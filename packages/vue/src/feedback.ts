@@ -1,10 +1,11 @@
 import { defineComponent, h, mergeProps, ref, useId } from "vue";
-import type { PropType } from "vue";
+import type { PropType, SlotsType } from "vue";
 import { toggleOption } from "@hawiyah/core/internal";
 import type { FeedbackValue, Option } from "@hawiyah/core";
 import { Button } from "./button.js";
 import { Textarea } from "./textarea.js";
 import { controlHandle, needText, optionalText, useValue } from "./shared.js";
+import type { PlainSlot } from "./shared.js";
 export type { FeedbackValue } from "@hawiyah/core";
 
 export const Feedback = defineComponent({
@@ -33,6 +34,7 @@ export const Feedback = defineComponent({
     "update:modelValue": (_value: FeedbackValue) => true,
     feedback: (_value: FeedbackValue) => true,
   },
+  slots: Object as SlotsType<{ default?: PlainSlot }>,
   setup(props, { attrs, emit, slots, expose }) {
     const id = useId(), root = ref<HTMLElement>();
     expose(controlHandle(root, group => group.querySelector<HTMLElement>(".hw-feedback-actions button")));

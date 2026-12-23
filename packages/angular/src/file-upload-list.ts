@@ -21,9 +21,9 @@ export type HwFileUploadItem = FileUploadItem;
     </li>
   }</ul><div class="hw-sr-only" role="status">@for (file of announced; track file.id) {<p><bdi>{{file.name}}</bdi> {{file.text}}</p>}</div></div>`,
 })
-export class HwFileUploadListComponent extends HwNamedRoot implements DoCheck, AfterViewChecked {
+export class HwFileUploadListComponent<Item extends HwFileUploadItem = HwFileUploadItem> extends HwNamedRoot implements DoCheck, AfterViewChecked {
   /** `label`, or an aria-label or aria-labelledby on the host, names the list. */
-  @Input({ required: true }) files: readonly HwFileUploadItem[] = [];
+  @Input({ required: true }) files: readonly Item[] = [];
   /** Status texts. Each is needed only while a file has that status and no `message`. */
   @Input() selectedLabel = '';
   @Input() uploadingLabel = '';

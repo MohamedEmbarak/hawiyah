@@ -1,5 +1,5 @@
 import { defineComponent, h, mergeProps } from "vue";
-import type { PropType } from "vue";
+import type { PropType, Slot, SlotsType } from "vue";
 import type { HeadingLevel } from "@hawiyah/core";
 import { headingTag, rootLabel } from "./shared.js";
 
@@ -21,6 +21,7 @@ export const Timeline = defineComponent({
     /** Level of the item titles, 1 to 6. */
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 3 },
   },
+  slots: Object as SlotsType<{ item?: Slot<{ item: TimelineItem; index: number }> }>,
   setup(props, { attrs, slots }) {
     return () =>
       h(

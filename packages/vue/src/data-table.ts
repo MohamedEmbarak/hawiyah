@@ -1,14 +1,14 @@
 import { defineComponent, h, mergeProps, useId } from "vue";
-import type { PropType, VNodeChild } from "vue";
+import type { PropType, Slot, SlotsType, VNodeChild } from "vue";
 import { sortRows } from "@hawiyah/core";
 import { needText, optionalText, ownText, useValue } from "./shared.js";
 
-export interface DataTableColumn {
+export interface DataTableColumn<Row = Record<string, unknown>> {
   key: string;
   label: string;
   sortable?: boolean;
   rowHeader?: boolean;
-  cell?: (row: Record<string, unknown>, index: number) => VNodeChild;
+  cell?: (row: Row, index: number) => VNodeChild;
 }
 export const DataTable = defineComponent({
   name: "HwDataTable",
@@ -43,6 +43,7 @@ export const DataTable = defineComponent({
     "update:sortKey": (_value: string) => true,
     "update:sortDirection": (_value: "ascending" | "descending") => true,
   },
+  slots: Object as SlotsType<{ [name: `cell-${string}`]: Slot<{ row: Record<string, unknown>; index: number; column: DataTableColumn }> | undefined }>,
   setup(props, { attrs, slots, emit }) {
     const captionId = useId();
     const key = useValue(
@@ -136,7 +137,7 @@ export const DataTable = defineComponent({
                       key: column.key,
                       scope: column.rowHeader ? "row" : undefined,
                     },
-                    slots[`cell-${column.key}`]?.({ row, index, column }) ??
+                    slots[`cell-${column.key}` as const]?.({ row, index, column }) ??
                       column.cell?.(row, index) ??
                       String(row[column.key] ?? ""),
                   ),

@@ -1,15 +1,18 @@
 import { defineComponent, h, mergeProps, ref } from "vue";
-import type { PropType } from "vue";
+import type { PropType, SlotsType } from "vue";
 import { isDisabled } from "@hawiyah/core/internal";
-import { controlHandle } from "./shared.js";
+import { controlHandle, useItemContent } from "./shared.js";
+import type { PlainSlot } from "./shared.js";
 
 export const Link = defineComponent({
   name: 'HwLink', inheritAttrs: false,
   props: {href:String,disabled:Boolean,external:Boolean,variant:String as PropType<'default'|'neutral'|'standalone'>},
+  slots: Object as SlotsType<{ default?: PlainSlot }>,
   setup(props,{attrs,slots,expose}) {
     const element=ref<HTMLAnchorElement>();
     // A disabled link keeps tabindex="-1", so that it does not lose a focus it has.
     expose(controlHandle(element,link=>isDisabled(link)?undefined:link));
+    useItemContent('Link',()=>[element.value]);
     return ()=>{
       const unavailable=props.disabled || attrs['aria-disabled']===true || attrs['aria-disabled']==='true';
       const activation=(name:string)=>(event:MouseEvent)=>{

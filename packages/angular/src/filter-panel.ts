@@ -92,12 +92,12 @@ export type HwAppliedFilterItem = AppliedFilterItem;
  * removes the item. When that removes the button that had focus, focus goes to the next chip, else the previous one, else
  * the toggle of the nearest hw-filter-panel while it is displayed, else the first control of that panel. */
 @Component({selector: 'hw-applied-filters', exportAs: 'hwAppliedFilters', standalone: true, host: {'[class.hw-applied-filters]': 'items.length > 0'}, template: `@if (items.length) {<ul role="list">@for (item of items; track item.id) {<li><span class="hw-chip" data-tone="neutral">{{ item.label }}@if (hasRemoveListener()) {<button type="button" [attr.aria-label]="texts.call('getRemoveLabel', getRemoveLabel, [item], 'a remove listener is bound')" (click)="requestRemoval(item.id)"><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button>}</span></li>}</ul>}`})
-export class HwAppliedFiltersComponent {
+export class HwAppliedFiltersComponent<Item extends HwAppliedFilterItem = HwAppliedFilterItem> {
   /** Name of the group. Required unless aria-label or aria-labelledby is written on the host. */
   @Input() label = '';
-  @Input({required: true}) items: readonly HwAppliedFilterItem[] = [];
+  @Input({required: true}) items: readonly Item[] = [];
   /** Accessible name of the remove button of a chip, which is rendered while a (removed) listener is bound. Required then. */
-  @Input() getRemoveLabel?: string | ((item: HwAppliedFilterItem) => string);
+  @Input() getRemoveLabel?: string | ((item: Item) => string);
   protected readonly hasRemoveListener = signal(false);
   /** The id of the item to remove. */
   @Output() readonly removed: EventEmitter<string> = new HwObservedEmitter<string>(observed => this.hasRemoveListener.set(observed));

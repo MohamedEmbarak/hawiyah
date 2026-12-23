@@ -70,7 +70,8 @@ function submit() {
     </section>
     <Alert v-if="success" tone="success" :title="t('تم إرسال طلبك بنجاح', 'Your request has been submitted')">{{ t('يمكنك متابعة الحالة من قائمة الطلبات أدناه.', 'Follow its progress in the request list below.') }}</Alert>
     <Tabs v-model="tab" :label="t('مساحة الخدمات', 'Service workspace')" :overflow-label="t('المزيد من التبويبات', 'More tabs')" :items="[{value:'apply',label:t('طلب جديد','New application')},{value:'requests',label:t('طلباتي','My requests')},{value:'components',label:t('المكونات','Components')}]">
-      <template #apply>
+      <template #panel="{ item }">
+      <template v-if="item.value === 'apply'">
         <div class="hw-form-layout">
             <div class="hw-stepper-responsive">
               <Stepper :label="t('مراحل الطلب', 'Application steps')" :complete-label="t('مكتملة', 'Complete')" :upcoming-label="t('قادمة', 'Upcoming')" :current="reviewOpen ? 'review' : 'details'" :items="[{value:'details',label:t('التفاصيل','Details')},{value:'review',label:t('المراجعة','Review')},{value:'send',label:t('الإرسال','Submit')}]" />
@@ -101,7 +102,7 @@ function submit() {
             </div>
         </div>
       </template>
-      <template #requests>
+      <template v-else-if="item.value === 'requests'">
         <Card><template #header><div class="section-heading"><div><h2>{{ t('طلباتك في مكان واحد', 'Your requests, together') }}</h2><p class="hw-hint">{{ t('تابع آخر التحديثات وتفاصيل كل طلب.', 'Track the latest updates and every request detail.') }}</p></div><Button @click="tab = 'apply'">{{ t('طلب جديد', 'New application') }}</Button></div></template>
           <div class="request-filters"><TextField v-model="search" type="search" :label="t('البحث في الطلبات', 'Search requests')" :placeholder="t('رقم الطلب أو اسم مقدمه', 'Request number or applicant')" /><Select v-model="status" :label="t('الحالة', 'Status')" :options="[{value:'all',label:t('كل الحالات','All statuses')},{value:'review',label:t('قيد المراجعة','In review')},{value:'complete',label:t('مكتمل','Completed')}]" /></div>
           <Table v-if="visible.length" :caption="t('قائمة الطلبات', 'Request list')" :empty-message="t('لا توجد سجلات', 'No records')" :rows="visible" :columns="columns" :row-key="row => String(row.id)" />
@@ -109,11 +110,12 @@ function submit() {
           <Pagination v-if="filtered.length" v-model:page="page" :total-pages="Math.ceil(filtered.length / 3)" :label="t('صفحات الطلبات','Request pages')" :previous-label="t('السابق','Previous')" :next-label="t('التالي','Next')" :get-page-label="value => t(`صفحة ${number(value)}`, `Page ${value}`)" :get-gap-label="(start, end) => t(`الصفحات ${number(start)} إلى ${number(end)}`, `Pages ${start} to ${end}`)" :jump-label="t('الانتقال إلى صفحة', 'Go to page')" :go-label="t('انتقال', 'Go')" :format-page="number" />
         </Card>
       </template>
-      <template #components>
+      <template v-else>
         <div class="catalog-grid">
           <Card><template #header><h2>{{ t('الحالات والإشعارات', 'Status and feedback') }}</h2></template><div class="hw-stack"><div class="hw-cluster"><Badge tone="success">{{ t('مكتمل','Complete') }}</Badge><Badge tone="warning">{{ t('قيد المراجعة','In review') }}</Badge><Badge tone="danger">{{ t('يحتاج تعديل','Needs attention') }}</Badge></div><Alert tone="warning" :title="t('تذكير','Reminder')">{{ t('راجع البيانات قبل تأكيد الإرسال.','Review your information before confirming.') }}</Alert><Progress :label="t('تقدم المعالجة','Processing progress')" :value="65" /><div class="hw-cluster"><Spinner :label="t('جار التحميل','Loading')" /><span>{{ t('جار تجهيز التفاصيل…','Preparing your details…') }}</span></div><Skeleton style="height: 1rem; width: 80%" /><Skeleton style="height: 1rem; width: 55%" /></div></Card>
           <Card><template #header><h2>{{ t('تكوين الحقول', 'Composing fields') }}</h2></template><div class="hw-stack"><Field :label="t('مرجع الطلب','Reference')" :hint="t('حقل داخل مكوّن Field مشترك.','An input inside a shared Field component.')"><TextField default-value="HW-1042" readonly /></Field><TextField :label="t('حقل مع خطأ','Field with an error')" :error="t('أدخل قيمة صالحة.','Enter a valid value.')" /><div class="hw-cluster"><Button>{{ t('أساسي','Primary') }}</Button><Button variant="secondary">{{ t('ثانوي','Secondary') }}</Button><Button variant="danger">{{ t('حذف','Delete') }}</Button><Button disabled>{{ t('غير متاح','Unavailable') }}</Button></div><Divider /><EmptyState :title="t('مساحة لبداية جديدة','Room for a fresh start')" :description="t('ستظهر العناصر الجديدة هنا.','New items will appear here.')" /></div></Card>
         </div>
+      </template>
       </template>
     </Tabs>
     <Section data-testid="calendar-showcase" aria-labelledby="calendar-showcase-title" :padding="{base: 4, md: 6}">

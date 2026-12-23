@@ -1,5 +1,5 @@
 import { defineComponent, h, mergeProps, onUpdated, ref, useId } from "vue";
-import type { PropType } from "vue";
+import type { PropType, Slot, SlotsType } from "vue";
 import { prepareRemovalFocus } from "@hawiyah/core";
 import type { HeadingLevel } from "@hawiyah/core";
 import { Button } from "./button.js";
@@ -36,6 +36,7 @@ export const NotificationList = defineComponent({
     // A listener is also a rendering input: the mark-read and dismiss actions are rendered only while @read / @dismiss is bound.
     onRead: listener<[id: string]>(), onDismiss: listener<[id: string]>(),
   },
+  slots: Object as SlotsType<{ item?: Slot<{ item: NotificationItem; index: number }> }>,
   setup(props, { attrs, emit, slots }) {
     const id = useId();
     const region = ref<HTMLElement>();

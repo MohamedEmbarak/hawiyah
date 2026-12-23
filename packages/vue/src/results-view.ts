@@ -1,5 +1,5 @@
 import { defineComponent, h, mergeProps, onUpdated, ref, useId } from 'vue';
-import type { PropType } from 'vue';
+import type { PropType, SlotsType } from 'vue';
 import { prepareRemovalFocus } from '@hawiyah/core';
 import { hasText } from '@hawiyah/core/internal';
 import type { Option } from '@hawiyah/core';
@@ -7,6 +7,7 @@ import { Alert } from './alert.js';
 import { Button } from './button.js';
 import { Select } from './select.js';
 import { controlHandle, listener, listens, needText, useValue } from './shared.js';
+import type { PlainSlot } from './shared.js';
 
 export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
 /** The states around a list: loading, none, failed, sorted, paged. The content and the pagination stay mounted in every
@@ -46,6 +47,7 @@ export const ResultsView = defineComponent({
   },
   // Without retry: Vue does not update a component when only a listener named here is bound or removed.
   emits: { 'update:sort': (_sort: string) => true, 'update:pageSize': (_pageSize: number) => true },
+  slots: Object as SlotsType<{ toolbar?: PlainSlot; default?: PlainSlot; empty?: PlainSlot; pagination?: PlainSlot }>,
   setup(props, { attrs, slots, emit, expose }) {
     const generated = useId();
     // A value that no option carries shows the first option, also after a form reset.

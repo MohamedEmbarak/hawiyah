@@ -10,7 +10,7 @@ const reported = new Set<string>();
  * bundle folds it to false in a browser, where `process` does not exist. Without a
  * bundler the read throws there, which means development.
  * `globalThis.__HAWIYAH_DEV__` (boolean) overrides the check for pages without a bundler. */
-function development(): boolean {
+export function development(): boolean {
   const flag = (globalThis as { __HAWIYAH_DEV__?: unknown }).__HAWIYAH_DEV__;
   if (typeof flag === 'boolean') return flag;
   try { return process.env.NODE_ENV !== 'production'; } catch { return true; }

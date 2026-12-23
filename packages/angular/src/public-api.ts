@@ -123,6 +123,8 @@ export type { HwCarouselSlide } from './carousel';
 export type { HwMenuItem } from './menu';
 export type { HwToastMessage } from './toast-region';
 export type { HwTreeNode } from './tree-view';
+export { HwItemDirective } from './item-template';
+export type { HwItemContext } from './item-template';
 
 export { HwAppShellComponent } from './app-shell';
 export { HwAspectRatioComponent, HwCenterComponent, HwColumnsComponent, HwContainerComponent, HwGridComponent, HwInlineComponent, HwSectionComponent, HwSidebarComponent, HwSpacerComponent, HwStackComponent } from './layout';

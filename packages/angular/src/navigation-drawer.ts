@@ -18,9 +18,9 @@ export interface HwNavigationDrawerItem extends NavigationItem { children?: read
     <div hwDrawerFooter><ng-content select="[hwNavigationDrawerFooter]" /></div>
   </hw-drawer>
   ${navigationListTemplate}` })
-export class HwNavigationDrawerComponent {
+export class HwNavigationDrawerComponent<Item extends HwNavigationDrawerItem = HwNavigationDrawerItem> {
   @Input({ required: true }) title = '';
-  @Input() items: readonly HwNavigationDrawerItem[] = [];
+  @Input() items: readonly Item[] = [];
   /** Id of the drawer title, which names the dialog. Generated when omitted. */
   @Input() titleId = injectId('hw-navigation-drawer-title');
   /** A paragraph at the start of the body that describes the dialog. */

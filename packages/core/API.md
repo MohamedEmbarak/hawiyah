@@ -31,7 +31,8 @@ The [versioning policy](../../docs/versioning.md) says what may change. The entr
   English puts the sign before the number; `ar-SA` puts it after the number,
   which shows to its left in right-to-left text. `formatRiyal` joins the parts
   into one string. The style, the currency (`SAR`) and its display are fixed;
-  `locale` is required. See docs/saudi-riyal.md for the accessible pattern.
+  `locale` is required. See
+  [docs/saudi-riyal.md](../../docs/saudi-riyal.md) for the accessible pattern.
 - `formatDate(Date|number|string, { locale, calendar='gregory',
   timeZone='Asia/Riyadh', ...Intl.DateTimeFormatOptions })`. `locale` is
   required. The calendar and time zone defaults are not locale choices. Use ISO
@@ -505,7 +506,8 @@ import from it. The comment of each function in `src/` is its reference.
   (`createComboboxState`, `transitionCombobox`, `getComboboxOptions`,
   `getComboboxCommitOption`).
 - Text: `requireText`, `hasText`, `formatTextTemplate`, `warnInDevelopment`,
-  `checkLabelInName`, `checkDistinctName`, `normalizeHeadingLevel`; `needText` and
+  `checkLabelInName`, `checkDistinctName`, `checkItemContent` (a control inside an
+  option, a menu item, a tab or a link), `normalizeHeadingLevel`; `needText` and
   `findText` (the text of a component, else that of the provider), `fillText` and
   `inheritSettings` (a provider inside another).
 - Forms: `observeFailedSubmission`, `setOwnValidity` (keeps a custom validity of the

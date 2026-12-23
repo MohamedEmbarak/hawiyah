@@ -1,7 +1,8 @@
 import { defineComponent, h, mergeProps, onUnmounted } from "vue";
-import type { PropType } from "vue";
+import type { PropType, SlotsType } from "vue";
 import { prepareRemovalFocus } from "@hawiyah/core";
 import { listener, listens, needText } from "./shared.js";
+import type { PlainSlot } from "./shared.js";
 
 export const Chip = defineComponent({
   name: "HwChip",
@@ -20,6 +21,7 @@ export const Chip = defineComponent({
     size: String as PropType<"sm" | "lg">,
     onRemove: listener<[]>(),
   },
+  slots: Object as SlotsType<{ default?: PlainSlot }>,
   setup(props, { attrs, slots, emit }) {
     // Focus hand-over prepared at activation and run once the application has removed the chip.
     let pending: (() => void) | undefined;

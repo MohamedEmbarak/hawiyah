@@ -1,10 +1,11 @@
 import { computed, defineComponent, h, mergeProps, useId } from 'vue';
-import type { VNodeArrayChildren, VNodeChild } from 'vue';
+import type { Slot, SlotsType, VNodeArrayChildren, VNodeChild } from 'vue';
 import { decorationProps, isDecorated, joinIds, provideField, requiredMarker } from './shared.js';
-import type { FieldDecoration } from './shared.js';
+import type { FieldContext, FieldDecoration } from './shared.js';
 
 export const Field = defineComponent({
   name: 'HwField', inheritAttrs: false, props: { ...decorationProps, controlId: String },
+  slots: Object as SlotsType<{ default?: Slot<FieldContext> }>,
   setup(props, { attrs, slots }) {
     const generated = `hw-${useId()}`;
     const context = computed(() => ({ id: props.controlId ?? generated, labelId: props.label ? `${props.controlId ?? generated}-label` : undefined,

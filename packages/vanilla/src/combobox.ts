@@ -1,6 +1,6 @@
 import { observeFieldValue, observeFormReset } from '@hawiyah/core';
 import type { Option } from '@hawiyah/core';
-import { createCleanup, createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, observeFailedSubmission, observeScriptFocus, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
+import { checkItemContent, createCleanup, createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, observeFailedSubmission, observeScriptFocus, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
 import type { ComboboxEvent } from '@hawiyah/core/internal';
 import { emit, ensureId, eventElement, focusOn, keywords, nativeChange, remember, rememberValidity, required, requireText, templated, text, validityMessage } from './dom.js';
 import { bindSettings } from './provider.js';
@@ -93,6 +93,7 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     remember(scope, node, ['role', 'aria-selected', 'data-active', 'hidden']);
     node.setAttribute('role', 'option');
   });
+  checkItemContent('Combobox', nodes);
   const initialValue = options.value ?? hidden?.value ?? nodes.find(node => node.getAttribute('aria-selected') === 'true')?.dataset.hwValue ?? '';
   let state = createComboboxState(items, initialValue);
   if (!state.value && originalInputValue && options.value === undefined) state = { ...state, query: originalInputValue };

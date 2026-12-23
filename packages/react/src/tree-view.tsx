@@ -7,15 +7,16 @@ import { cx, rootLabel, text, useControllable, useRootRef } from './shared.js';
 import type { RootName } from './shared.js';
 
 export interface TreeNode { id: string; label: ReactNode; disabled?: boolean; children?: readonly TreeNode[] }
-interface TreeViewBaseProps extends Omit<ComponentPropsWithRef<'ul'>, 'onChange' | 'defaultValue'> { items: readonly TreeNode[]; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; expanded?: readonly string[]; defaultExpanded?: readonly string[]; onExpandedChange?: (expanded: string[]) => void; disabled?: boolean; /** Names of the button before a branch; in a string `{label}` is the text of the node. */ getExpandLabel?: string | ((node: TreeNode) => string); getCollapseLabel?: string | ((node: TreeNode) => string) }
+interface TreeViewBaseProps<Item extends TreeNode> extends Omit<ComponentPropsWithRef<'ul'>, 'onChange' | 'defaultValue'> { items: readonly Item[]; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; expanded?: readonly string[]; defaultExpanded?: readonly string[]; onExpandedChange?: (expanded: string[]) => void; disabled?: boolean; /** Names of the button before a branch; in a string `{label}` is the text of the node. */ getExpandLabel?: string | ((node: Item) => string); getCollapseLabel?: string | ((node: Item) => string) }
 /** Named by `label`, or by an aria-label / aria-labelledby prop. */
-export type TreeViewProps = TreeViewBaseProps & RootName;
-export function TreeView({ items, label, value, getExpandLabel, getCollapseLabel, defaultValue = '', onValueChange, expanded, defaultExpanded = [], onExpandedChange, disabled, className, ref, ...props }: TreeViewProps) {
+export type TreeViewProps<Item extends TreeNode = TreeNode> = TreeViewBaseProps<Item> & RootName;
+export function TreeView<Item extends TreeNode = TreeNode>({ items, label, value, getExpandLabel, getCollapseLabel, defaultValue = '', onValueChange, expanded, defaultExpanded = [], onExpandedChange, disabled, className, ref, ...props }: TreeViewProps<Item>) {
   const toggleLabel = { expand: text('TreeView', 'getExpandLabel', getExpandLabel), collapse: text('TreeView', 'getCollapseLabel', getCollapseLabel) };
   const id = useId(); const [selected, select] = useControllable(value, defaultValue, onValueChange); const [opened, setOpened] = useControllable<readonly string[]>(expanded, defaultExpanded, next => onExpandedChange?.([...next])); const [focused, setFocused] = useState<string | undefined>(selected || undefined); const nodes = useRef(new Map<string, HTMLLIElement>()); const typeahead = useRef(createTypeahead());
   useEffect(() => { const current = typeahead.current; return () => current.reset(); }, []);
-  const visible: { node: TreeNode; level: number; parent?: string; index: number; count: number }[] = [];
-  const walk = (children: readonly TreeNode[], level: number, parent?: string) => children.forEach((node, index) => { visible.push({ node, level, parent, index, count: children.length }); if (opened.includes(node.id) && node.children?.length) walk(node.children, level + 1, node.id); }); walk(items, 1);
+  // The nodes of every level have the fields of the application's node type.
+  const visible: { node: Item; level: number; parent?: string; index: number; count: number }[] = [];
+  const walk = (children: readonly Item[], level: number, parent?: string) => children.forEach((node, index) => { visible.push({ node, level, parent, index, count: children.length }); if (opened.includes(node.id) && node.children?.length) walk(node.children as readonly Item[], level + 1, node.id); }); walk(items, 1);
   const enabled = visible.filter(item => !item.node.disabled && !disabled); const tabStop = enabled.find(item => item.node.id === focused)?.node.id ?? enabled.find(item => item.node.id === selected)?.node.id ?? enabled[0]?.node.id;
   const expand = (node: TreeNode, next: boolean) => setOpened(next ? [...new Set([...opened, node.id])] : opened.filter(item => item !== node.id)); const focus = (next?: string) => { if (next) { setFocused(next); nodes.current.get(next)?.focus(); } };
   const [, assign] = useRootRef(ref, (_tree, options) => { if (tabStop) nodes.current.get(tabStop)?.focus(options); });

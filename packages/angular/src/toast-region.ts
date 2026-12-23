@@ -20,13 +20,13 @@ export interface HwToastMessage { id: string; title?: string; message: string; t
       </div>
     }
   </section>`})
-export class HwToastRegionComponent {
+export class HwToastRegionComponent<Item extends HwToastMessage = HwToastMessage> {
   @Input() variant: 'default' | 'inline' | 'banner' = 'default';
   @Input() position?: 'inline' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
   @Input({required: true}) label = '';
-  @Input() messages: readonly HwToastMessage[] = [];
+  @Input() messages: readonly Item[] = [];
   /** Accessible name of a toast's dismiss button. Required when (dismissed) is handled and a message is dismissible. */
-  @Input() getDismissLabel?: string | ((message: HwToastMessage) => string);
+  @Input() getDismissLabel?: string | ((message: Item) => string);
   protected readonly texts = new HwTexts('hw-toast-region');
   protected readonly hasDismissListener = signal(false);
   @Output() readonly dismissed: EventEmitter<string> = new HwObservedEmitter<string>(observed => this.hasDismissListener.set(observed));
@@ -35,7 +35,7 @@ export class HwToastRegionComponent {
   private pending?: () => void;
   protected get polite() { return this.messages.filter(message => !message.urgent); }
   protected get urgent() { return this.messages.filter(message => message.urgent); }
-  protected requestDismiss(toast: HwToastMessage, event: Event) {
+  protected requestDismiss(toast: Item, event: Event) {
     if (toast.dismissible === false || !this.dismissed.observed) return;
     const notice = (event.currentTarget as HTMLElement).closest<HTMLElement>('[data-hw-toast]');
     if (notice && this.region) this.pending = prepareToastDismissFocus(this.region.nativeElement, notice);

@@ -5,8 +5,8 @@ import { cx, rootLabel, StepperOwner, text } from './shared.js';
 import type { RootName } from './shared.js';
 
 export interface StepItem { value: string; label: ReactNode; description?: ReactNode; status?: 'complete' | 'current' | 'upcoming' }
-interface StepperBaseProps extends ComponentPropsWithRef<'ol'> {
-  items: readonly StepItem[]; current?: string;
+interface StepperBaseProps<Item extends StepItem> extends ComponentPropsWithRef<'ol'> {
+  items: readonly Item[]; current?: string;
   /** Zero-based active step; -1 means not started, items.length means complete. Overrides current. */
   activeIndex?: number;
   /** Visually hidden state text after the label of a complete step. */
@@ -14,8 +14,8 @@ interface StepperBaseProps extends ComponentPropsWithRef<'ol'> {
   /** Visually hidden state text after the label of an upcoming step. */
   upcomingLabel?: string;
 }
-export type StepperProps = StepperBaseProps & RootName;
-export function Stepper({ items, current, activeIndex, completeLabel, upcomingLabel, label, className, ...props }: StepperProps) {
+export type StepperProps<Item extends StepItem = StepItem> = StepperBaseProps<Item> & RootName;
+export function Stepper<Item extends StepItem = StepItem>({ items, current, activeIndex, completeLabel, upcomingLabel, label, className, ...props }: StepperProps<Item>) {
   const owner = useContext(StepperOwner);
   const stateText = { complete: text(owner, 'completeLabel', completeLabel), upcoming: text(owner, 'upcomingLabel', upcomingLabel), current: undefined };
   const requested = activeIndex ?? items.findIndex(item => item.value === current);

@@ -1,5 +1,5 @@
 import { getDirection } from '@hawiyah/core';
-import { createCleanup, getNextEnabledIndex, isDisabled, observeTabOverflow } from '@hawiyah/core/internal';
+import { checkItemContent, createCleanup, getNextEnabledIndex, isDisabled, observeTabOverflow } from '@hawiyah/core/internal';
 import { emit, ensureId, eventElement, focusOn, remember, required, text, writeOptional, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
 import type { FocusableController } from './value-controller.js';
@@ -53,6 +53,7 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
     panel.setAttribute('aria-labelledby', ensureId(scope, tab, 'tab'));
     if (!panel.hasAttribute('tabindex')) panel.tabIndex = 0;
   });
+  checkItemContent('Tabs', tabs);
   const overflowButtons = tabs.map((tab, index) => {
     const button = root.ownerDocument.createElement('button');
     button.type = 'button'; button.className = 'hw-tab-overflow-item'; button.dataset.hwOverflowIndex = String(index);

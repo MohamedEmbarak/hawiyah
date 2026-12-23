@@ -14,9 +14,9 @@ import { HW_TEXT_OWNER, HwTexts } from './text';
   host: { ...forwardedAriaHost, class: 'hw-stepper-responsive', '[attr.data-display]': 'display', '[attr.data-tone]': 'tone' },
   template: `@if (state; as state) {<hw-stepper [items]="items" [current]="current" [activeIndex]="activeIndex" [completeLabel]="texts.need('completeLabel', completeLabel) ?? ''" [upcomingLabel]="texts.need('upcomingLabel', upcomingLabel) ?? ''" [aria-label]="rootName" [aria-labelledby]="ariaLabelledby" [aria-describedby]="ariaDescribedby" /><div class="hw-stepper-mobile" role="group" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby"><span class="hw-stepper-ring" aria-hidden="true" [style.--hw-step-progress]="state.progress + '%'">{{ print(state.position) }}/{{ print(state.total) }}</span><div class="hw-stepper-summary">@if (texts.call('getProgressLabel', getProgressLabel, [state.position, state.total]); as text) {<p class="hw-stepper-position">{{ text }}</p>}@if (state.current) {<strong>{{ state.current.label }}</strong>}@if (state.next && texts.own('getNextLabel', getNextLabel, [state.next]); as text) {<p class="hw-stepper-next">{{ text }}</p>}</div></div>}`,
 })
-export class HwStepProgressComponent extends HwNamedRoot {
+export class HwStepProgressComponent<Item extends HwStepItem = HwStepItem> extends HwNamedRoot {
   protected readonly texts = new HwTexts('hw-step-progress');
-  @Input({ required: true }) items: readonly HwStepItem[] = [];
+  @Input({ required: true }) items: readonly Item[] = [];
   /** Value of the current step. */
   @Input() current?: string;
   /** Overrides current. -1 means not started; items.length means complete. */
@@ -27,7 +27,7 @@ export class HwStepProgressComponent extends HwNamedRoot {
    * a string holds them as `{position}` and `{total}`. */
   @Input({ required: true }) getProgressLabel!: string | ((position: number, total: number) => string);
   /** Text for the step after the current one, which a string holds as `{label}`. Not rendered on the last step. */
-  @Input() getNextLabel?: string | ((item: HwStepItem) => string);
+  @Input() getNextLabel?: string | ((item: Item) => string);
   /** Prints the two numbers inside the decorative ring, for example with the digits of the page; as given without it. */
   @Input() formatValue?: (value: number) => string;
   /** responsive shows the list from 60rem and the radial view below it; radial and list show one view at every width. */

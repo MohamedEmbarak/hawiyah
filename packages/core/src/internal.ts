@@ -6,6 +6,7 @@ export type { CleanupScope } from './cleanup.js';
 export { isDisabled, restoreFocus, restoreFocusAfterClose } from './focus.js';
 export { focusContent, getGroupControl, observeScriptFocus, replaceFocus } from './control-focus.js';
 export type { ScriptFocus } from './control-focus.js';
+export { checkItemContent } from './item-content.js';
 export { hasText, requireText, formatTextTemplate, warnInDevelopment } from './text.js';
 export { findText, needText, fillText, inheritSettings } from './shared-texts.js';
 export type { FoundText, TextReader } from './shared-texts.js';

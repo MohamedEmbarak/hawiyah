@@ -3,13 +3,13 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { getDirection } from '@hawiyah/core';
 import type { Orientation } from '@hawiyah/core';
-import { getNextEnabledIndex, observeTabOverflow } from '@hawiyah/core/internal';
+import { checkItemContent, getNextEnabledIndex, observeTabOverflow } from '@hawiyah/core/internal';
 import { cx, rootLabel, text, useControllable, useRootRef } from './shared.js';
 import type { RootName } from './shared.js';
 
 export interface TabItem { value: string; label: ReactNode; content: ReactNode; disabled?: boolean }
-interface TabsBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'defaultValue' | 'onChange'> {
-  items: readonly TabItem[];
+interface TabsBaseProps<Item extends TabItem> extends Omit<ComponentPropsWithRef<'div'>, 'defaultValue' | 'onChange'> {
+  items: readonly Item[];
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -17,8 +17,8 @@ interface TabsBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'defaultValue
   activationMode?: 'automatic' | 'manual';
 }
 /** With the default `overflow="menu"`, `overflowLabel` names the overflow disclosure. `label`, aria-label or aria-labelledby name the tablist. */
-export type TabsProps = TabsBaseProps & RootName & { overflow?: 'menu' | 'scroll'; overflowLabel?: string };
-export function Tabs({ items, value, defaultValue, onValueChange, label, orientation = 'horizontal', activationMode = 'automatic', overflow = 'menu', overflowLabel, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, className, ref, ...props }: TabsProps) {
+export type TabsProps<Item extends TabItem = TabItem> = TabsBaseProps<Item> & RootName & { overflow?: 'menu' | 'scroll'; overflowLabel?: string };
+export function Tabs<Item extends TabItem = TabItem>({ items, value, defaultValue, onValueChange, label, orientation = 'horizontal', activationMode = 'automatic', overflow = 'menu', overflowLabel, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, className, ref, ...props }: TabsProps<Item>) {
   const id = useId();
   const [selected, select] = useControllable(value, defaultValue ?? items.find(item => !item.disabled)?.value ?? '', onValueChange);
   const [focused, setFocused] = useState<string | undefined>();
@@ -57,6 +57,7 @@ export function Tabs({ items, value, defaultValue, onValueChange, label, orienta
   }, []);
   useEffect(() => { observer.current?.refresh(); const focusedElement = bar.current?.ownerDocument.activeElement; if (focusedElement?.getAttribute('data-hw-overflow-hidden') === 'true' && bar.current?.contains(focusedElement)) disclosure.current?.querySelector('summary')?.focus(); }, [items, overflow, orientation]);
   useEffect(() => { close(); }, [active]);
+  useEffect(() => { checkItemContent('Tabs', buttons.current.values()); }, [items]);
   useEffect(() => {
     const destination = pendingFocus.current; pendingFocus.current = undefined;
     if (destination?.kind === 'summary') disclosure.current?.querySelector('summary')?.focus();

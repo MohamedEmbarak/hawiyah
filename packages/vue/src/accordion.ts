@@ -1,13 +1,15 @@
 import { computed, defineComponent, h, mergeProps, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { createAccordionMotion } from '@hawiyah/core/internal';
 import type { AccordionMotion } from '@hawiyah/core/internal';
-import type { PropType, VNodeChild } from 'vue';
+import type { PropType, Slot, SlotsType, VNodeChild } from 'vue';
 import { useValue } from './shared.js';
+import type { PlainSlot } from './shared.js';
 
 export interface AccordionItem { value: string; title: string; content?: VNodeChild; /** Initially open; read only when neither `expanded` nor `defaultExpanded` is given. */ open?: boolean }
 const AccordionDetail = defineComponent({
   props: { title: { type: String, required: true }, open: Boolean, name: String },
   emits: { change: (_open: boolean) => true },
+  slots: Object as SlotsType<{ title?: PlainSlot; default?: PlainSlot }>,
   setup(props, { slots, emit }) {
     const details = ref<HTMLDetailsElement>();
     const content = ref<HTMLElement>();
@@ -42,6 +44,7 @@ export const Accordion = defineComponent({
     defaultExpanded: Array as PropType<readonly string[]>,
   },
   emits: { 'update:expanded': (_value: string[]) => true },
+  slots: Object as SlotsType<{ title?: Slot<{ item: AccordionItem; index: number }>; content?: Slot<{ item: AccordionItem; index: number }> }>,
   setup(props, { attrs, slots, emit }) {
     const group = `hw-${useId()}`;
     const model = useValue<readonly string[] | undefined>(() => props.expanded, props.defaultExpanded, value => emit('update:expanded', [...value!]));

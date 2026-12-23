@@ -7,14 +7,14 @@ import { assignRef, cx, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 
 export interface ToastMessage { id: string; title?: ReactNode; message: ReactNode; tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger'; urgent?: boolean; dismissible?: boolean }
-interface ToastRegionBaseProps extends ComponentPropsWithRef<'section'> {
-  messages: readonly ToastMessage[];
+interface ToastRegionBaseProps<Item extends ToastMessage> extends ComponentPropsWithRef<'section'> {
+  messages: readonly Item[];
   variant?: 'default' | 'inline' | 'banner';
   position?: 'inline' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
 }
 /** `getDismissLabel` names a toast's dismiss button and is required with `onDismiss`. In a string `{title}` is the text of the title, or of the message without one. */
-export type ToastRegionProps = ToastRegionBaseProps & RootName & { onDismiss?: (id: string) => void; getDismissLabel?: string | ((message: ToastMessage) => string) };
-export function ToastRegion({ messages, onDismiss, label, getDismissLabel, variant, position, className, ref, ...props }: ToastRegionProps) {
+export type ToastRegionProps<Item extends ToastMessage = ToastMessage> = ToastRegionBaseProps<Item> & RootName & { onDismiss?: (id: string) => void; getDismissLabel?: string | ((message: Item) => string) };
+export function ToastRegion<Item extends ToastMessage = ToastMessage>({ messages, onDismiss, label, getDismissLabel, variant, position, className, ref, ...props }: ToastRegionProps<Item>) {
   const name = rootLabel('ToastRegion', props, label); const dismissLabel = onDismiss ? text('ToastRegion', 'getDismissLabel', getDismissLabel, 'onDismiss is given') : undefined;
   const region = useRef<HTMLElement | null>(null);
   const pending = useRef<(() => void) | undefined>(undefined);
@@ -25,7 +25,7 @@ export function ToastRegion({ messages, onDismiss, label, getDismissLabel, varia
     pending.current?.();
     pending.current = undefined;
   }, [request]);
-  const render = (message: ToastMessage) => <article key={message.id} className="hw-toast" data-hw-toast={message.id} data-tone={message.tone ?? 'info'}>
+  const render = (message: Item) => <article key={message.id} className="hw-toast" data-hw-toast={message.id} data-tone={message.tone ?? 'info'}>
     {presentation === 'banner' && <span className="hw-toast-icon" aria-hidden="true" />}
     <div className="hw-toast-content">{message.title && <strong>{message.title}</strong>}<p>{message.message}</p></div>
     {onDismiss && message.dismissible !== false && <Button type="button" variant="ghost" className="hw-toast-dismiss" data-hw-dismiss="" aria-label={dismissLabel?.(message) || undefined} onClick={event => {

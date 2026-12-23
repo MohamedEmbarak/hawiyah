@@ -1,8 +1,9 @@
 import { computed, defineComponent, h, provide, ref } from "vue";
-import type { PropType } from "vue";
+import type { PropType, Slot, SlotsType } from "vue";
 import type { HeadingLevel } from "@hawiyah/core";
 import { Dialog } from "./dialog.js";
 import { dialogOwner, drawerOwner, useTextOwner } from "./shared.js";
+import type { OpenModal } from "./shared.js";
 
 export const Drawer = defineComponent({
   name: "HwDrawer",
@@ -22,6 +23,7 @@ export const Drawer = defineComponent({
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
   },
   emits: { "update:open": (_value: boolean) => true },
+  slots: Object as SlotsType<{ trigger?: Slot<{ open: OpenModal }>; default?: Slot<{ close: () => void }>; footer?: Slot<{ close: () => void }> }>,
   setup(props, { attrs, slots, emit, expose }) {
     provide(dialogOwner, useTextOwner(drawerOwner, "Drawer"));
     const dialog = ref<{

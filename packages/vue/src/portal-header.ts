@@ -1,8 +1,9 @@
 import { defineComponent, h, mergeProps, onMounted, onBeforeUnmount, ref, useId } from "vue";
-import type { PropType } from "vue";
+import type { PropType, SlotsType } from "vue";
 import { getFragmentHref, getPortalBranchSummary } from "@hawiyah/core/internal";
 import type { HeadingLevel } from "@hawiyah/core";
 import { headingTag, needText, optionalText, useBrandName, useFragmentLinks, useValue } from "./shared.js";
+import type { PlainSlot } from "./shared.js";
 
 export interface PortalNavLink {
   label: string;
@@ -33,6 +34,7 @@ export const PortalHeader = defineComponent({
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
   },
   emits: { "update:open": (_value: boolean) => true },
+  slots: Object as SlotsType<{ notice?: PlainSlot; brand?: PlainSlot; actions?: PlainSlot; default?: PlainSlot }>,
   setup(props, { attrs, slots, emit }) {
     const id = useId(); const open = useValue(() => props.open, props.defaultOpen, value => emit("update:open", value));
     const root = ref<HTMLElement>(); const trigger = ref<HTMLButtonElement>();

@@ -1,9 +1,10 @@
 import { defineComponent, h, mergeProps, onBeforeUnmount, ref, useId, watchEffect } from 'vue';
-import type { PropType } from 'vue';
+import type { PropType, Slot, SlotsType } from 'vue';
 import type { HeadingLevel } from '@hawiyah/core';
 import { restoreFocusAfterClose } from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import { dialogOwner, headingTag, needText, useTextOwner, useValue } from './shared.js';
+import type { OpenModal } from './shared.js';
 
 export const Dialog = defineComponent({
   name: 'HwDialog', inheritAttrs: false,
@@ -11,6 +12,7 @@ export const Dialog = defineComponent({
     /** Level of the title, 1 to 6. */
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 } },
   emits: { 'update:open': (_open: boolean) => true },
+  slots: Object as SlotsType<{ trigger?: Slot<{ open: OpenModal }>; default?: Slot<{ close: () => void }>; footer?: Slot<{ close: () => void }> }>,
   setup(props, { attrs, slots, emit, expose }) {
     const id = `hw-${useId()}`, owner = useTextOwner(dialogOwner, 'Dialog');
     const element = ref<HTMLDialogElement>();

@@ -1,7 +1,8 @@
 import { computed, defineComponent, h, mergeProps, ref } from "vue";
-import type { PropType } from "vue";
+import type { PropType, SlotsType } from "vue";
 import { Button } from "./button.js";
 import { controlHandle, rootLabel } from "./shared.js";
+import type { PlainSlot } from "./shared.js";
 
 export const IconButton = defineComponent({
   name: "HwIconButton",
@@ -18,6 +19,7 @@ export const IconButton = defineComponent({
     disabled: Boolean,
     loading: Boolean,
   },
+  slots: Object as SlotsType<{ default?: PlainSlot }>,
   setup(props, { attrs, slots, expose }) {
     const button = ref<{ element: HTMLButtonElement | undefined }>();
     expose(controlHandle(computed(() => button.value?.element)));

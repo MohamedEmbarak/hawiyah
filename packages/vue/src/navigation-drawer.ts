@@ -1,7 +1,8 @@
 import { computed, defineComponent, h, provide, ref } from 'vue';
-import type { PropType, VNodeChild } from 'vue';
+import type { PropType, Slot, SlotsType, VNodeChild } from 'vue';
 import { Drawer } from './drawer.js';
 import { drawerOwner, needText } from './shared.js';
+import type { OpenModal, PlainSlot } from './shared.js';
 
 import { getNavigationGroupEntries } from '@hawiyah/core';
 import { getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen } from '@hawiyah/core/internal';
@@ -35,6 +36,7 @@ export const NavigationDrawer = defineComponent({
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
   },
   emits: { 'update:open': (_value: boolean) => true },
+  slots: Object as SlotsType<{ trigger?: Slot<{ open: OpenModal }>; user?: PlainSlot; footer?: Slot<{ close: () => void }> }>,
   setup(props, { attrs, slots, emit, expose }) {
     provide(drawerOwner, 'NavigationDrawer');
     const drawer = ref<{ show(): void; close(): void; element: HTMLDialogElement }>();

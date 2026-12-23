@@ -1,8 +1,9 @@
 import { defineComponent, h, mergeProps, onUpdated, useId } from 'vue';
-import type { PropType } from 'vue';
+import type { PropType, Slot, SlotsType } from 'vue';
 import { checkDistinctName, checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core/internal';
 import type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
 import { listener, listens, needText, textOf } from './shared.js';
+import type { PlainSlot } from './shared.js';
 
 export type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
 
@@ -21,6 +22,7 @@ export const SummaryList = defineComponent({
     // focus moves to the same action of the next row, else of the previous one, else to the list.
     onAction: listener<[event: SummaryListActionEvent]>(),
   },
+  slots: Object as SlotsType<{ value?: Slot<{ item: SummaryListItem; index: number }> }>,
   setup(props, { attrs, slots, emit }) {
     let restoreFocus: (() => void) | undefined;
     onUpdated(() => restoreFocus?.());
@@ -53,6 +55,7 @@ export const SummaryCard = defineComponent({
     title: { type: String, required: true },
     headingLevel: { type: Number as PropType<1 | 2 | 3 | 4 | 5 | 6>, default: 3 },
   },
+  slots: Object as SlotsType<{ actions?: PlainSlot; default?: PlainSlot }>,
   setup(props, { attrs, slots }) {
     const generated = `hw-${useId()}`;
     return () => {

@@ -414,17 +414,33 @@ whose controllers write the name of the month, take the option or
 
 A list component takes data. Where an application displays more than the fields of
 an item, it writes one slot or template for all items, which receives the item and
-its index; there is no slot for one id or value.
+its index; there is no slot for one id or value. The names are the same in every
+component; in vanilla the application writes the markup of the items.
 
-- Vue: `#item="{ item, index }"` on DescriptionList, Timeline and
-  NotificationList; `#tab` and `#panel` with the same two values on Tabs.
-- Angular: the input `itemTemplate`, whose context is `$implicit` (the item) and
-  `index`, on the same three. The tabs are `hw-tab` elements with projected panels.
-- React: the fields of an item (`title`, `description`, `content`, `label`) are nodes,
-  so an item carries its own content.
-- In DescriptionList the content stands in place of the description; in Timeline
-  and NotificationList it follows the fields of the item and comes before its
-  buttons. The component keeps the list, the item element, its state and its key.
+| Place | React | Vue | Angular |
+| --- | --- | --- | --- |
+| The item | the fields of an item (`title`, `description`, `content`, `label`) are nodes; `renderItem(item, index)` where the component needs a field as text | `#item="{ item, index }"` | `itemTemplate`, whose context is `$implicit` (the item) and `index` |
+| A second place in the item | the field `actions`, a node; `renderActions(item, index)` where the items are data of the application | `#actions` with the same two values | `actionsTemplate` with the same context |
+| One part of an item | the field | `#title` and `#content` (Accordion), `#tab` and `#panel` (Tabs), `#slide` (Carousel), `#value` (SummaryList), `#requirement` (ServiceDetails) | `titleTemplate` and `contentTemplate`, `slideTemplate`, `valueTemplate`, `requirementTemplate`; the tabs are `hw-tab` elements with projected panels |
+
+- What a component adds about an item (`level`, `current`, `selected`, `expanded`)
+  joins the same object. An item of a Carousel is a slide in every name.
+- The component keeps the list, the item element, its state, its key and the
+  keyboard. In DescriptionList the content stands in place of the description; in
+  Timeline and NotificationList it follows the fields of the item and comes before
+  its buttons.
+- The name of an option, a menu item, a card or a toggle comes from its `label`, a
+  text, because a field, the type-ahead and an announcement need one whatever is
+  drawn. In a link or a row of a tree the content is the name, so it holds the words.
+- An option, a menu item, a tab and a link (a card with `href` is one) are a single
+  control: their content holds no other control. A development build names one that it
+  finds there. Place it beside the item.
+- An item carries fields of the application. The components are generic in the item,
+  so a slot, a template and a function that receive it know those fields. In Angular
+  `ng-template[hwItem]` gives the type to a strict template:
+  `<ng-template #row [hwItem]="requests" let-item>`; it changes nothing at run time.
+- A function that draws content does not cross from a React server component, so
+  `renderItem` stands in a client component.
 - A table has one slot per column instead: `cell-<key>` in Vue, `cell` of the
   column in React and Angular.
 

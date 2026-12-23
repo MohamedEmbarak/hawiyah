@@ -8,24 +8,24 @@ import { cx, text } from './shared.js';
 export type { SummaryListAction, SummaryListActionEvent } from '@hawiyah/core';
 /** A string or number `value` is isolated in bdi; any other content is rendered as given. */
 export type SummaryListItem = SummaryListItemOf<ReactNode>;
-export interface SummaryListProps extends Omit<ComponentPropsWithRef<'dl'>, 'children'> {
+export interface SummaryListProps<Item extends SummaryListItem = SummaryListItem> extends Omit<ComponentPropsWithRef<'dl'>, 'children'> {
   /** The answers. `id` keys the row, so two items may not share one. */
-  items: readonly SummaryListItem[];
+  items: readonly Item[];
   /** Text in place of an answer that has no value. */
   missingMessage?: string;
   /** The full accessible name of an action, such as "Change full name" or "{label} {term}"; it contains the visible label and names the row. Required when an item has actions. */
-  getActionLabel?: string | ((action: SummaryListAction, item: SummaryListItem) => string);
+  getActionLabel?: string | ((action: SummaryListAction, item: Item) => string);
   /** An action without `href` is a button that is rendered only with this handler. When the application removes the row in response,
    * focus moves to the same action of the next row, else of the previous one, else to the list. */
   onAction?: (event: SummaryListActionEvent) => void;
 }
 
 /** The answers a reader checks before submitting, each with the links or buttons that change it. */
-export function SummaryList({ items, missingMessage, getActionLabel, onAction, className, ...props }: SummaryListProps) {
+export function SummaryList<Item extends SummaryListItem = SummaryListItem>({ items, missingMessage, getActionLabel, onAction, className, ...props }: SummaryListProps<Item>) {
   const restoreFocus = useRef<(() => void) | undefined>(undefined);
   useLayoutEffect(() => { restoreFocus.current?.(); });
   const names = new Map<string, unknown>();
-  const actionName = (action: SummaryListAction, item: SummaryListItem) => {
+  const actionName = (action: SummaryListAction, item: Item) => {
     const name = text('SummaryList', 'getActionLabel', getActionLabel, 'an item has actions')?.(action, item) || undefined;
     if (name) { checkLabelInName('SummaryList', 'getActionLabel', action.label, name); checkDistinctName('SummaryList', 'getActionLabel', names, item.id, name); }
     return name;

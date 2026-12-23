@@ -1,7 +1,7 @@
 'use client';
 import { createContext, isValidElement, use, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
 import { observeFieldValue, sameValue, type FieldValueElement, type FieldValueObserver, type HawiyahSettings, type HeadingLevel } from '@hawiyah/core';
-import { bindFragmentLink, findText, getFragmentHref, getGroupControl, hasText, isDisabled, needText, normalizeHeadingLevel, observeFailedSubmission, observeScriptFocus, replaceFocus, requireText, type FailedSubmissionObserver, type FoundText, type FragmentLinkOptions, type ScriptFocus, type TextReader } from '@hawiyah/core/internal';
+import { bindFragmentLink, checkItemContent, findText, getFragmentHref, getGroupControl, hasText, isDisabled, needText, normalizeHeadingLevel, observeFailedSubmission, observeScriptFocus, replaceFocus, requireText, type FailedSubmissionObserver, type FoundText, type FragmentLinkOptions, type ScriptFocus, type TextReader } from '@hawiyah/core/internal';
 import type { ComponentPropsWithRef, Dispatch, HTMLAttributes, ReactNode, Ref, RefObject, SetStateAction } from 'react';
 
 export const cx = (...classes: (string | undefined | false)[]) => classes.filter(Boolean).join(' ');
@@ -115,10 +115,12 @@ function attachRef<T>(ref: Ref<T> | undefined, node: T, end: () => void): () => 
   return () => { end(); if (typeof cleanup === 'function') cleanup(); else assignRef(ref, null); };
 }
 /** The ref of a link. A disabled link keeps tabindex="-1", so that it does not lose a focus it has; `focus()` passes over
- * it, as over a disabled button. */
-export function useLinkRef<T extends HTMLElement>(ref: Ref<T> | undefined) {
-  const callback = useCallback((node: T | null): void | (() => void) => node ? attachRef(ref, node, replaceFocus(node, (native, options) => { if (!isDisabled(node)) native(options); })) : assignRef(ref, null), [ref]);
-  return ref ? callback : undefined;
+ * it, as over a disabled button. Another control inside the link is reported in development. */
+export function useLinkRef<T extends HTMLElement>(component: string, ref: Ref<T> | undefined): Ref<T> {
+  return useCallback((node: T | null): void | (() => void) => {
+    if (node?.localName === 'a') checkItemContent(component, [node]);
+    if (ref) return node ? attachRef(ref, node, replaceFocus(node, (native, options) => { if (!isDisabled(node)) native(options); })) : assignRef(ref, null);
+  }, [component, ref]);
 }
 /** The ref of a control that opens a list when the reader reaches it. `active` of the first value is true while a script
  * moves the focus there, which opens nothing. */

@@ -1,8 +1,9 @@
 import { defineComponent, h, mergeProps, ref } from "vue";
-import type { PropType } from "vue";
+import type { PropType, SlotsType } from "vue";
 import { evaluateFileSelection } from "@hawiyah/core";
 import { isDisabled, isFileDrag } from "@hawiyah/core/internal";
 import { controlHandle, decorationProps, joinIds, needText, optionalText, ownText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset } from "./shared.js";
+import type { PlainSlot } from "./shared.js";
 
 export const FileDropzone = defineComponent({
   name: "HwFileDropzone",
@@ -24,6 +25,7 @@ export const FileDropzone = defineComponent({
     "update:files": (_files: File[]) => true,
     reject: (_files: File[]) => true,
   },
+  slots: Object as SlotsType<{ default?: PlainSlot }>,
   setup(props, { attrs, emit, slots, expose }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();

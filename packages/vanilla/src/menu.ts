@@ -1,4 +1,4 @@
-import { createCleanup, createTypeahead, getNextEnabledIndex, isDisabled, isTypeaheadKey, restoreFocus } from '@hawiyah/core/internal';
+import { checkItemContent, createCleanup, createTypeahead, getNextEnabledIndex, isDisabled, isTypeaheadKey, restoreFocus } from '@hawiyah/core/internal';
 import { emit, eventElement, remember, required } from './dom.js';
 import type { PopoverOptions, PopoverController } from './popover.js';
 import { createPopover } from './popover.js';
@@ -9,7 +9,7 @@ export function createMenu(root: HTMLElement, options: MenuOptions = {}): MenuCo
   const trigger = required<HTMLElement>(root, '[data-hw-trigger]'); const panel = required<HTMLElement>(root, '[data-hw-panel]');
   const items = [...panel.querySelectorAll<HTMLElement>('[role="menuitem"]')]; const scope = createCleanup();
   remember(scope, trigger, ['aria-haspopup']); remember(scope, panel, ['role']); trigger.setAttribute('aria-haspopup', 'menu'); panel.setAttribute('role', 'menu');
-  items.forEach(item => { remember(scope, item, ['tabindex']); item.tabIndex = -1; });
+  items.forEach(item => { remember(scope, item, ['tabindex']); item.tabIndex = -1; }); checkItemContent('Menu', items);
   const typeahead = createTypeahead(); scope.add(() => typeahead.reset());
   const disclosure = createPopover(root, { align: options.align, onOpenChange: open => { if (!open) typeahead.reset(); options.onOpenChange?.(open); } });
   const focus = (index: number) => { if (index < 0) return; items.forEach((item, position) => { item.tabIndex = position === index ? 0 : -1; }); items[index]!.focus(); };

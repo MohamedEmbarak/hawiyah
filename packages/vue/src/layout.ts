@@ -1,8 +1,9 @@
-import type { HTMLAttributes, PropType } from "vue";
+import type { HTMLAttributes, PropType, SlotsType } from "vue";
 import { defineComponent, h, mergeProps } from "vue";
 import { layoutStyles } from "@hawiyah/core";
 import type { LayoutProps } from "@hawiyah/core";
 import type { WithNativeAttributes } from "./native-attributes.js";
+import type { PlainSlot } from "./shared.js";
 
 export const layoutProps = {
   as: { type: String, default: "div" },
@@ -27,6 +28,7 @@ function layout(name: string, className: string, tag = "div") {
     name,
     inheritAttrs: false,
     props: { ...layoutProps, as: { type: String, default: tag } },
+    slots: Object as SlotsType<{ default?: PlainSlot }>,
     setup(props, { attrs, slots }) {
       return () =>
         h(

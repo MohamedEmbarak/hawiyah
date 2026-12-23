@@ -88,7 +88,12 @@ change made by the application is never echoed as an event.
 A component that prints a heading takes `heading-level`, 1 to 6; the default is in the
 tables below, and the look does not change with the level. The content of an item is
 one slot, `#item="{ item, index }"` (`#tab` and `#panel` in `Tabs`), never a slot per
-id; check `item` in the slot where one item differs.
+id; check `item` in the slot where one item differs. An item may carry fields of your
+own: the types of the components are generic in it, so a strict template knows the
+fields in the slot and in a function such as `get-dismiss-label`. Every component
+declares its slots, so an editor and `vue-tsc` know their names and values. A tab, a
+link and a card with `href` are one control: place no button or link inside them (a
+development build names one that it finds).
 
 ### Native form reset
 
@@ -336,7 +341,7 @@ Migration notes for feedback, content and service patterns (breaking, 0.3.0):
 | `Radio`                 | A single option: string `v-model`, `value`, `readonly`, shared native `name`; compose a group inside a fieldset with a legend                                          |
 | `Combobox`              | String `v-model`, `size` and `variant` as for `TextField`, `options`, `disabled`, `readonly`; `v-model:open` (`open` controlled when not undefined, `defaultOpen=false`; ignored while disabled or read-only); required `emptyMessage` and `getResultsMessage(count)`; `requiredMessage` when `required` is set; `update:query` is emitted only for typed text; exposes `show()` and `close()`. Structure: `div.hw-field > label, div.hw-combobox, p.hw-hint, p.hw-error`; `div.hw-combobox` wraps only the input, hidden input, listbox and status |
 | `Tabs` | `items`, `label` (or `aria-label` / `aria-labelledby`, written on the tablist and never on `div.hw-tabs`), string `v-model`, `orientation`, `activationMode`, `overflow: menu/scroll` (default menu), `overflowLabel` (required when `overflow` is `menu`); the item's `label` and `content`, or the slots `#tab="{item, index}"` and `#panel="{item, index}"` in their place. Compact horizontal containers move excess labels into a keyboard-accessible disclosure; vertical tabs remain visible. |
-| `Dialog` | Required `title` (`headingLevel` 2) and `closeLabel`, `description` (the native dialog's `aria-describedby`), `closeOnBackdrop`; the first focus goes to the control with `autofocus` in the content, else to the close button; default/footer slots receive `{close}`, trigger slot receives `{open}`; `footer.hw-dialog-footer` is rendered only when the footer slot is given |
+| `Dialog` | Required `title` (`headingLevel` 2) and `closeLabel`, `description` (the native dialog's `aria-describedby`), `closeOnBackdrop`; the first focus goes to the control with `autofocus` in the content, else to the close button; default/footer slots receive `{close}`, trigger slot receives `{open}`; `footer.hw-dialog-footer` is rendered only when the footer slot is given. Unmounting an open dialog, for example with `v-if` or a change of the route, closes it and returns the focus as closing does |
 | `Accordion` | `items: {value,title,content?,open?}[]`, `exclusive`; native details; scoped slots `#title="{item, index}"` (rich content of the summary, which must contain text) and `#content="{item, index}"`; a click on a link, button or form control inside a rich title does not toggle; the state is the array of open item values: `v-model:expanded` / `defaultExpanded` (an item's `open` counts only while neither is given). With `exclusive`, opening an item emits `update:expanded` once, with the one open item |
 | `Card`                  | `header`, default and `footer` slots                                                                                                                                  |
 | `Badge` | Static label; `tone="neutral\|success\|warning\|danger\|info"`, `variant="soft\|outline\|dot"`; [source and adaptations](../../docs/nic-badges.md). |

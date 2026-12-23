@@ -1,10 +1,13 @@
 import { defineComponent, h, mergeProps, ref } from 'vue';
+import type { SlotsType } from 'vue';
 import { controlHandle, decorationProps, useFailedSubmission, useField, useFormReset } from './shared.js';
+import type { PlainSlot } from './shared.js';
 import { decorate } from './field.js';
 
 export const FileUpload = defineComponent({
   name: 'HwFileUpload', inheritAttrs: false, props: decorationProps,
   emits: { 'update:files': (_files: File[]) => true },
+  slots: Object as SlotsType<{ default?: PlainSlot }>,
   setup(props, { attrs, slots, emit, expose }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();

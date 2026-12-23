@@ -1,7 +1,8 @@
 // Compiled by public-members.test.ts with the Angular compiler; no test imports it.
 // Accepted binds every list input, accepted() calls every documented method, and each line of rejected uses a member that is not public.
 import { Component, signal } from '@angular/core';
-import { HwAccordionComponent, HwButtonDirective, HwCalendarComponent, HwCheckboxGroupComponent, HwComboboxComponent, HwConfirmationPanelComponent, HwCopyButtonComponent, HwDateFieldsComponent, HwDialogComponent, HwDrawerComponent, HwErrorSummaryComponent, HwFileDropzoneComponent, HwFileUploadComponent, HwIconButtonComponent, HwIdentifierFieldComponent, HwLinkDirective, HwMenuComponent, HwMultiSelectComponent, HwNavigationDrawerComponent, HwPopoverComponent, HwPortalHeaderComponent, HwRadioGroupComponent, HwRangeSliderComponent, HwResultsViewComponent, HwSearchFieldComponent, HwTabComponent, HwTabsComponent, HwTagInputComponent, HwTextFieldComponent, HwToggleGroupComponent, HwTreeViewComponent } from '@hawiyah/angular';
+import { HwAccordionComponent, HwAppliedFiltersComponent, HwButtonDirective, HwCalendarComponent, HwCarouselComponent, HwCheckboxGroupComponent, HwComboboxComponent, HwConfirmationPanelComponent, HwCopyButtonComponent, HwDateFieldsComponent, HwDescriptionListComponent, HwDialogComponent, HwDrawerComponent, HwErrorSummaryComponent, HwFileDropzoneComponent, HwFileUploadComponent, HwIconButtonComponent, HwIdentifierFieldComponent, HwItemDirective, HwLinkDirective, HwMenuComponent, HwMultiSelectComponent, HwNavigationDrawerComponent, HwNotificationListComponent, HwPopoverComponent, HwPortalHeaderComponent, HwRadioGroupComponent, HwRangeSliderComponent, HwResultsViewComponent, HwSearchFieldComponent, HwStepProgressComponent, HwSummaryListComponent, HwTabComponent, HwTabsComponent, HwTagInputComponent, HwTextFieldComponent, HwTimelineComponent, HwToastRegionComponent, HwToggleGroupComponent, HwTreeViewComponent } from '@hawiyah/angular';
+import type { HwItemContext } from '@hawiyah/angular';
 
 const group = 'label="Sites" [options]="options"';
 const search = `${group} searchLabel="Filter" emptyMessage="None" [getResultsMessage]="count"`;
@@ -31,6 +32,24 @@ export class Accepted {
 <hw-text-field #field="hwTextField" label="Name" /><a hwLink #next="hwLink" href="/next">Next</a><hw-popover #panel="hwPopover" label="Help" triggerLabel="Help">Text</hw-popover>
 <button hwButton #save="hwButton" type="button" (click)="field.focus({ preventScroll: true }); next.focus(); panel.close(); save.focus()">Save</button>` })
 export class Named {}
+
+/** An entry carries fields of the application: `hwItem` gives them to its template, and a function that receives the entry knows them. */
+interface Permit { id: string; value: string; label: string; title: string; term: string; description: string; message: string; office: string }
+@Component({ selector: 'app-entries', standalone: true, imports: [HwAccordionComponent, HwAppliedFiltersComponent, HwCarouselComponent, HwDescriptionListComponent, HwItemDirective, HwNotificationListComponent, HwStepProgressComponent, HwSummaryListComponent, HwTimelineComponent, HwToastRegionComponent, HwTreeViewComponent], template: `
+<ng-template #office [hwItem]="rows" let-item let-index="index">{{ item.office.toUpperCase() }} {{ index.toFixed() }}</ng-template>
+<hw-accordion [items]="rows" [titleTemplate]="office" [contentTemplate]="office" /><hw-carousel label="A" previousLabel="B" nextLabel="N" getSlideLabel="{position}" emptyLabel="None" [slides]="rows" [slideTemplate]="office" />
+<hw-description-list [items]="rows" [itemTemplate]="office" /><hw-timeline label="A" [items]="rows" [itemTemplate]="office" />
+<hw-notification-list label="A" emptyMessage="None" [items]="rows" [getMarkReadLabel]="name" [getDismissLabel]="name" [itemTemplate]="office" /><hw-summary-list [items]="rows" missingMessage="None" [getActionLabel]="action" [valueTemplate]="office" />
+<hw-tree-view label="A" [items]="rows" [getExpandLabel]="name" [getCollapseLabel]="name" /><hw-toast-region label="A" [messages]="rows" [getDismissLabel]="name" />
+<hw-applied-filters label="A" [items]="rows" [getRemoveLabel]="name" /><hw-step-progress label="A" [items]="rows" getProgressLabel="{position}" [getNextLabel]="name" />` })
+export class Entries {
+  rows: Permit[] = []; name = (item: Permit) => item.office; action = (action: { label: string }, item: Permit) => action.label + item.office;
+  context: HwItemContext<Permit> | undefined; first = () => this.context?.$implicit.office.toUpperCase();
+}
+
+/** Refused: the entries have no field of this name. */
+@Component({ selector: 'app-unknown-field', standalone: true, imports: [HwDescriptionListComponent, HwItemDirective], template: `<ng-template #branch [hwItem]="rows" let-item>{{ item.branch }}</ng-template><hw-description-list [items]="rows" [itemTemplate]="branch" />` })
+export class UnknownField { rows: Permit[] = []; }
 
 /** The components as template references and queries give them. */
 interface Page {

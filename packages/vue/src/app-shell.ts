@@ -1,7 +1,9 @@
 import { defineComponent, h, mergeProps, ref, useId } from "vue";
+import type { SlotsType } from "vue";
 import { layoutStyles } from "@hawiyah/core";
 import { getFragmentHref } from "@hawiyah/core/internal";
 import { needText, useFragmentLinks } from "./shared.js";
+import type { PlainSlot } from "./shared.js";
 import { layoutProps } from "./layout.js";
 
 export const AppShell = defineComponent({
@@ -12,6 +14,7 @@ export const AppShell = defineComponent({
     mainId: String,
     skipLabel: String,
   },
+  slots: Object as SlotsType<{ header?: PlainSlot; sidebar?: PlainSlot; default?: PlainSlot; footer?: PlainSlot }>,
   setup(props, { attrs, slots }) {
     const defaultMainId = `hw-shell-${useId()}-main`;
     const skip = ref<HTMLAnchorElement>();

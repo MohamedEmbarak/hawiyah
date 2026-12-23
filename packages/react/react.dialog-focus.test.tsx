@@ -49,6 +49,18 @@ for (const Component of [Dialog, Drawer]) {
     await settled(); expect(dialog.open).toBe(true); expect(asked).toEqual([]);
   });
 
+  it(`[dialog-unmount] an open ${Component.name} that the application removes closes and returns focus, and reports nothing`, async () => {
+    // A browser returns no focus for a dialog that has left the page, so the component has to.
+    Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value(this: HTMLDialogElement) { this.open = false; setTimeout(() => this.dispatchEvent(new Event('close'))); } });
+    const container = document.createElement('div'); document.body.append(container);
+    const root = createRoot(container); roots.push(root); const asked: boolean[] = [];
+    const render = (shown: boolean) => act(() => root.render(<><button data-opener>Open</button>{shown && <Component title="Review" closeLabel="Close" defaultOpen onOpenChange={value => { asked.push(value); }} />}</>));
+    await render(false); const opener = container.querySelector<HTMLButtonElement>('[data-opener]')!; opener.focus();
+    await render(true); const dialog = container.querySelector('dialog')!; expect(dialog.open).toBe(true); expect(document.activeElement).not.toBe(opener);
+    await render(false); expect(dialog.open).toBe(false); expect(document.activeElement).toBe(opener);
+    await settled(); expect(document.activeElement).toBe(opener); expect(asked).toEqual([]);
+  });
+
   it(`[dialog-focus] focus that moves on before the close event of a ${Component.name} arrives stays`, async () => {
     const { dialog, field } = await mount(Component);
     await act(() => dialog.dispatchEvent(new Event('cancel', { cancelable: true })));

@@ -1,5 +1,5 @@
 import { computed, defineComponent, h, mergeProps, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
-import type { PropType } from "vue";
+import type { PropType, Slot, SlotsType } from "vue";
 import { createTypeahead, getNextEnabledIndex, isTypeaheadKey, restoreFocus } from "@hawiyah/core/internal";
 import type { ButtonVariant } from "./button.js";
 import { controlHandle, needText, rootLabel, useValue, withoutName } from "./shared.js";
@@ -11,6 +11,8 @@ export interface MenuItem {
   disabled?: boolean;
   href?: string;
 }
+/** For the application's own trigger, as a whole: `v-bind="attrs"`. */
+interface MenuTriggerAttrs { disabled?: boolean; "aria-haspopup": "menu"; "aria-expanded": boolean; "aria-controls": string; onClick: () => void; onKeydown: (event: KeyboardEvent) => void }
 export const Menu = defineComponent({
   name: "HwMenu",
   inheritAttrs: false,
@@ -28,6 +30,7 @@ export const Menu = defineComponent({
     align: { type: String as PropType<"start" | "end">, default: "start" },
   },
   emits: { "update:open": (_value: boolean) => true, action: (_value: string) => true },
+  slots: Object as SlotsType<{ trigger?: Slot<{ attrs: MenuTriggerAttrs; open: boolean }> }>,
   setup(props, { attrs, emit, slots, expose }) {
     const id = `hw-${useId()}`;
     const root = ref<HTMLElement>();

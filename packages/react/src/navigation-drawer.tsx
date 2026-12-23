@@ -16,8 +16,8 @@ export interface NavigationDrawerItem extends NavigationItem {
 }
 /** The same item model; one array feeds SideNavigation and NavigationDrawer. */
 export type SideNavigationItem = NavigationDrawerItem;
-export interface NavigationDrawerProps extends Omit<DrawerProps, 'children' | 'side'> {
-  items: readonly NavigationDrawerItem[];
+export interface NavigationDrawerProps<Item extends NavigationDrawerItem = NavigationDrawerItem> extends Omit<DrawerProps, 'children' | 'side'> {
+  items: readonly Item[];
   /** Name of the navigation landmark. `closeLabel` names the close button. */
   navigationLabel: string;
   userContent?: ReactNode;
@@ -50,7 +50,7 @@ function routeActivation(event: MouseEvent<HTMLElement>, close: () => void) {
 }
 
 /** Page navigation in an existing modal Drawer; groups are native disclosures. */
-export function NavigationDrawer({ items, navigationLabel, userContent, side = 'start', closeLabel, className, ...props }: NavigationDrawerProps) {
+export function NavigationDrawer<Item extends NavigationDrawerItem = NavigationDrawerItem>({ items, navigationLabel, userContent, side = 'start', closeLabel, className, ...props }: NavigationDrawerProps<Item>) {
   const name = text('NavigationDrawer', 'navigationLabel', navigationLabel);
   return <DialogPanel {...props} component="NavigationDrawer" closeLabel={closeLabel} className={cx('hw-drawer', 'hw-navigation-drawer', className)} data-side={side}>
     {({ close }) => <>{userContent && <div className="hw-navigation-drawer-user">{userContent}</div>}
@@ -59,15 +59,15 @@ export function NavigationDrawer({ items, navigationLabel, userContent, side = '
   </DialogPanel>;
 }
 
-interface SideNavigationBaseProps extends Omit<ComponentPropsWithRef<'nav'>, 'children'> {
-  items: readonly NavigationDrawerItem[];
+interface SideNavigationBaseProps<Item extends NavigationDrawerItem> extends Omit<ComponentPropsWithRef<'nav'>, 'children'> {
+  items: readonly Item[];
   /** Writes data-sticky="true": from 64rem the navigation sticks and scrolls inside its own box. */
   sticky?: boolean;
 }
 /** `label` names the navigation landmark; an aria-label or aria-labelledby from the application names it instead. */
-export type SideNavigationProps = SideNavigationBaseProps & RootName;
+export type SideNavigationProps<Item extends NavigationDrawerItem = NavigationDrawerItem> = SideNavigationBaseProps<Item> & RootName;
 /** The NavigationDrawer list outside a drawer: page links and native group disclosures, no script but revealing the current link inside its own scroll box. */
-export function SideNavigation({ items, label, sticky = false, className, ref, ...props }: SideNavigationProps) {
+export function SideNavigation<Item extends NavigationDrawerItem = NavigationDrawerItem>({ items, label, sticky = false, className, ref, ...props }: SideNavigationProps<Item>) {
   const name = rootLabel('SideNavigation', props, label);
   const navigation = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => navigation.current!, []);

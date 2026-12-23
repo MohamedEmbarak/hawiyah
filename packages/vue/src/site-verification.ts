@@ -1,12 +1,14 @@
 import {defineComponent,h,mergeProps,ref} from 'vue';
-import type {PropType} from 'vue';
+import type {PropType, SlotsType} from 'vue';
 import type {HeadingLevel} from '@hawiyah/core';
 import {headingTag,needText} from './shared.js';
+import type { PlainSlot } from './shared.js';
 
 export const SiteVerification=defineComponent({
   name:'HwSiteVerification',inheritAttrs:false,
   props:{label:{type:String,required:true},detailsLabel:{type:String,required:true},domainLabel:{type:String,required:true},domainDescription:{type:String,required:true},httpsLabel:{type:String,required:true},httpsDescription:{type:String,required:true},registrationLabel:String,domain:String,registrationHref:String,registrationNumber:String,externalLabel:String,registrationExternal:{type:Boolean,default:true},open:{type:Boolean,default:undefined},defaultOpen:Boolean,/** Level of the two check headings, 1 to 6. */headingLevel:{type:Number as PropType<HeadingLevel>,default:2}},
   emits:{'update:open':(_open:boolean)=>true},
+  slots: Object as SlotsType<{ mark?: PlainSlot; default?: PlainSlot; actions?: PlainSlot }>,
   setup(props,{attrs,slots,emit}) {
     const localOpen=ref(props.defaultOpen);
     const icon=(name:string)=>h('span',{class:'hw-icon','data-icon':name,'aria-hidden':'true'});

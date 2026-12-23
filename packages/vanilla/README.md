@@ -235,10 +235,10 @@ positioned `.hw-combobox`, so the list opens under the input:
 `{ value, label }` when the selection changed, `{ open }` when the popup opened or
 closed, and `{ query }` for every accepted input event (typed text only; a
 selection, a reset or a script write notifies no query). Read the value with
-`'value' in event.detail`. Focus on the input opens the popup, as do a click,
-typing and the arrow keys, in the four adapters; the focus the controller gives
-the input after a pointer selection does not reopen it. The popup stays closed
-while the input is disabled or read-only.
+`'value' in event.detail`. A reader who reaches the input with Tab or a click opens
+the popup, as do typing and the arrow keys, in the four adapters; a script that
+gives the input the focus does not. The popup stays closed while the input is
+disabled or read-only.
 
 In an open list, PageDown and PageUp move the active option by the number of
 options the list shows; Home, End, ArrowLeft and ArrowRight move the text caret
@@ -273,6 +273,11 @@ gives one development warning, since its child has usually lost its `aria-level`
 
 `createTabs` looks for each panel inside its root, so a root may be enhanced
 before it is inserted into the document; a panel outside the root is rejected.
+
+The markup inside an option, a menu item and a tab is yours, but each of them is one
+control: place no button or link inside it, because the keyboard and a screen reader do
+not reach it there. `createCombobox`, `createMenu` and `createTabs` name one that they
+find in a development build.
 
 **ToggleGroup.** Single mode: `label > input[type=radio] + text` per option
 (no class, span or `data-selected`), empty value `''`, `required` on the radios.

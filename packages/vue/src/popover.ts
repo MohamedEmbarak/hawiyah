@@ -1,10 +1,12 @@
 import { defineComponent, h, mergeProps, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
-import type { PropType } from "vue";
+import type { PropType, Slot, SlotsType } from "vue";
 import { focusClickedTrigger, restoreFocus } from "@hawiyah/core/internal";
 import type { ButtonVariant } from "./button.js";
 import { controlHandle, needText, rootLabel, useValue, withoutName } from "./shared.js";
 import { usePanelInView } from "./panel.js";
 
+/** For the application's own trigger, as a whole: `v-bind="attrs"`. */
+interface PopoverTriggerAttrs { disabled?: boolean; "aria-expanded": boolean; "aria-controls": string; onClick: () => void }
 export const Popover = defineComponent({
   name: "HwPopover",
   inheritAttrs: false,
@@ -21,6 +23,7 @@ export const Popover = defineComponent({
     align: { type: String as PropType<"start" | "end">, default: "start" },
   },
   emits: { "update:open": (_value: boolean) => true },
+  slots: Object as SlotsType<{ trigger?: Slot<{ attrs: PopoverTriggerAttrs; open: boolean }>; default?: Slot<{ close: () => void }> }>,
   setup(props, { attrs, slots, emit, expose }) {
     const id = `hw-${useId()}`;
     const root = ref<HTMLElement>();

@@ -86,6 +86,16 @@ A disabled control does not take the focus, and a list does not open: `Combobox`
 `SearchField` open when the reader reaches the input with Tab or a click. A form
 library that focuses the first field with an error needs nothing but the `ref`.
 
+### Content of an item
+
+The fields of an item that a component prints (`title`, `description`, `content`,
+`label`) are nodes, except where the component needs a text, such as the `label` of a
+`NavigationDrawer` entry. An item may carry fields of your own: the types are generic in
+the item, so a function that receives one, such as `getDismissLabel`, knows them
+(`NotificationListProps<Message>`). A menu item, a tab, a link and a card with `href`
+are one control: place no button or link inside them (a development build names one that
+it finds).
+
 ### Forms: reset, required marker and validation
 
 **Native form reset.** A reset of the control's form (also one associated through
@@ -368,6 +378,10 @@ Closing restores the prior focused
 element when it remains connected. The optional trigger is one button-like React
 element that forwards `onClick`; its original handler runs first and can prevent
 opening. You can also use a separate button with controlled `open`.
+
+Unmounting an open dialog, for example when the application stops rendering it or
+changes the route, closes it and returns the focus in the same way. `onOpenChange` is
+not called then.
 
 Server rendering emits a closed dialog; a default-open dialog becomes modal after
 hydration. For controlled state, handle `onOpenChange` to apply requests from the

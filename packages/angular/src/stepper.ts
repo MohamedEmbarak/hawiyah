@@ -5,9 +5,9 @@ import { HwNamedRoot } from './root-name';
 /** `value` keys the step; `current` of the stepper names the current step by it. */
 export interface HwStepItem { value: string; label: string; description?: string; status?: 'complete' | 'current' | 'upcoming' }
 @Component({ selector: 'hw-stepper', exportAs: 'hwStepper', standalone: true, template: `<ol class="hw-stepper" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (step of items; track step.value; let i = $index) {<li class="hw-step" [attr.aria-current]="state(i) === 'current' ? 'step' : null" [attr.data-state]="state(i)"><span>{{ step.label }}</span>@if (stateText(i); as text) {<span class="hw-sr-only" data-hw-step-status>{{ text }}</span>}@if (step.description) {<p class="hw-hint">{{ step.description }}</p>}</li>}</ol>` })
-export class HwStepperComponent extends HwNamedRoot {
+export class HwStepperComponent<Item extends HwStepItem = HwStepItem> extends HwNamedRoot {
   protected readonly texts = new HwTexts(inject(HW_TEXT_OWNER, { optional: true }) ?? 'hw-stepper');
-  @Input() items: readonly HwStepItem[] = [];
+  @Input() items: readonly Item[] = [];
   /** Value of the current step. This is a progress indicator, not navigation. Without it and without activeIndex no step is current. */
   @Input() current?: string;
   /** Overrides current. -1 means not started; items.length means complete. */

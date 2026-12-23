@@ -1,7 +1,8 @@
 import { defineComponent, h, mergeProps, ref } from "vue";
-import type { PropType } from "vue";
+import type { PropType, SlotsType } from "vue";
 import type { HeadingLevel } from "@hawiyah/core";
 import { headingTag, needText, optionalText, useBrandName } from "./shared.js";
+import type { PlainSlot } from "./shared.js";
 import type { PortalNavLink } from "./portal-header.js";
 
 export interface PortalFooterLink extends PortalNavLink { external?: boolean }
@@ -20,6 +21,7 @@ export const PortalFooter = defineComponent({
     /** Level of the headings of the link lists and of the support section, 1 to 6. */
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
   },
+  slots: Object as SlotsType<{ brand?: PlainSlot; support?: PlainSlot; partners?: PlainSlot; default?: PlainSlot }>,
   setup(props, { attrs, slots }) {
     const brand = ref<HTMLElement>();
     useBrandName("PortalFooter", () => brand.value);

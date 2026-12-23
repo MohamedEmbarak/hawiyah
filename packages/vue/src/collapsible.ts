@@ -1,5 +1,7 @@
 import { defineComponent, h, mergeProps, ref } from "vue";
+import type { SlotsType } from "vue";
 import { controlHandle, useValue } from "./shared.js";
+import type { PlainSlot } from "./shared.js";
 
 export const Collapsible = defineComponent({
   name: "HwCollapsible",
@@ -11,6 +13,7 @@ export const Collapsible = defineComponent({
     disabled: Boolean,
   },
   emits: { "update:open": (_value: boolean) => true },
+  slots: Object as SlotsType<{ default?: PlainSlot }>,
   setup(props, { attrs, slots, emit, expose }) {
     const root = ref<HTMLDetailsElement>();
     expose(controlHandle(root, details => details.querySelector<HTMLElement>(":scope > summary")));

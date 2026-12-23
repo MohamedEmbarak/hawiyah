@@ -10,8 +10,8 @@ import { cx, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 
 export type { FileUploadItem } from '@hawiyah/core';
-interface FileUploadListBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'children'> {
-  files: readonly FileUploadItem[];
+interface FileUploadListBaseProps<Item extends FileUploadItem> extends Omit<ComponentPropsWithRef<'div'>, 'children'> {
+  files: readonly Item[];
   /** Status texts. Each is needed only while a file has that status and no `message`. */
   selectedLabel?: string; uploadingLabel?: string; completeLabel?: string; errorLabel?: string;
   /** Accessible name of the progress bar of one file. Required while a file is uploading. */
@@ -20,13 +20,13 @@ interface FileUploadListBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'ch
 }
 /** `label` names the list. A button exists only while its handler is given: `removeLabel` and `retryLabel` are the texts,
  * `getRemoveLabel(name)` and `getRetryLabel(name)` the accessible names, which also name the file (`{name}` in a string). */
-export type FileUploadListProps = FileUploadListBaseProps & RootName
+export type FileUploadListProps<Item extends FileUploadItem = FileUploadItem> = FileUploadListBaseProps<Item> & RootName
   & { onRemove?: (id: string) => void; removeLabel?: string; getRemoveLabel?: string | ((name: string) => string) }
   & { onRetry?: (id: string) => void; retryLabel?: string; getRetryLabel?: string | ((name: string) => string) };
 
 /** The files are application state: a button reports the id, and the application changes `files`.
  * A button that disappears hands focus to the same button of the next file, else of the previous one, else to the list. */
-export function FileUploadList({ files, label, selectedLabel, uploadingLabel, completeLabel, errorLabel, getProgressLabel, disabled, onRemove, removeLabel, getRemoveLabel, onRetry, retryLabel, getRetryLabel, className, 'aria-label': ariaLabel, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, ...props }: FileUploadListProps) {
+export function FileUploadList<Item extends FileUploadItem = FileUploadItem>({ files, label, selectedLabel, uploadingLabel, completeLabel, errorLabel, getProgressLabel, disabled, onRemove, removeLabel, getRemoveLabel, onRetry, retryLabel, getRetryLabel, className, 'aria-label': ariaLabel, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, ...props }: FileUploadListProps<Item>) {
   const list = useRef<HTMLUListElement>(null); const pending = useRef<(() => void) | undefined>(undefined);
   const [announce] = useState(createFileUploadAnnouncer); const [announced, setAnnounced] = useState<readonly FileUploadStatus[]>([]);
   const name = rootLabel('FileUploadList', { 'aria-label': ariaLabel, 'aria-labelledby': labelledBy }, label);

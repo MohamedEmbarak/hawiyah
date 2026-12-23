@@ -11,13 +11,13 @@ import type { FieldName } from './shared.js';
 import { Link } from './link.js';
 
 export interface NotificationItem { id: string; title: ReactNode; description?: ReactNode; href?: string; dateTime?: string; dateLabel?: ReactNode; read?: boolean }
-interface NotificationListBaseProps extends ComponentPropsWithRef<'section'> { items: readonly NotificationItem[]; emptyMessage: ReactNode; unreadLabel?: string; /** Level of the list heading, 1 to 6 (default 2); the item titles are one level below it. */ headingLevel?: HeadingLevel }
+interface NotificationListBaseProps<Item extends NotificationItem> extends ComponentPropsWithRef<'section'> { items: readonly Item[]; emptyMessage: ReactNode; unreadLabel?: string; /** Level of the list heading, 1 to 6 (default 2); the item titles are one level below it. */ headingLevel?: HeadingLevel }
 /** `label` is the visible heading (or pass aria-label / aria-labelledby). `getMarkReadLabel(item)` is the text of the mark-read button rendered with `onRead`; `getDismissLabel(item)` names the dismiss button rendered with `onDismiss`. In a string `{title}` is the text of the title. */
-export type NotificationListProps = NotificationListBaseProps & FieldName
-  & { onRead?: (id: string) => void; getMarkReadLabel?: string | ((item: NotificationItem) => string) }
-  & { onDismiss?: (id: string) => void; getDismissLabel?: string | ((item: NotificationItem) => string) };
+export type NotificationListProps<Item extends NotificationItem = NotificationItem> = NotificationListBaseProps<Item> & FieldName
+  & { onRead?: (id: string) => void; getMarkReadLabel?: string | ((item: Item) => string) }
+  & { onDismiss?: (id: string) => void; getDismissLabel?: string | ((item: Item) => string) };
 /** After an action, focus moves to the same control of the next item, else the previous one, else the list. */
-export function NotificationList({ items, label, emptyMessage, onRead, getMarkReadLabel, onDismiss, getDismissLabel, unreadLabel, headingLevel, className, ref, ...props }: NotificationListProps) {
+export function NotificationList<Item extends NotificationItem = NotificationItem>({ items, label, emptyMessage, onRead, getMarkReadLabel, onDismiss, getDismissLabel, unreadLabel, headingLevel, className, ref, ...props }: NotificationListProps<Item>) {
   const Heading = headingTag(headingLevel, 2), ItemHeading = headingTag(headingLevel, 2, 1);
   const id = useId(); const named = hasText(props['aria-label']) || hasText(props['aria-labelledby']);
   const heading = named ? (hasText(label) ? label : undefined) : text('NotificationList', 'label', label);

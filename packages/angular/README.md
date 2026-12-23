@@ -894,12 +894,17 @@ pipeline for a production application. No request or file is submitted externall
 
 The combobox is local and single-select. Table and DataTable take a `cell`
 template per column and Accordion a `titleTemplate` and a `contentTemplate`; no
-component accepts an HTML string.
+component accepts an HTML string. An item may carry fields of your own, such as
+`linkText` below: the components are generic in their item, and `[hwItem]` with
+`HwItemDirective` gives `let-item` its type in a strict template. It is optional and
+changes nothing at run time. A menu item, a tab, a link and a card with `href` are one
+control: place no button or link inside them (a development build names one that it
+finds).
 
 ```html
 <hw-accordion [items]="questions" [titleTemplate]="title" [contentTemplate]="answer" />
-<ng-template #title let-item let-index="index">{{ index + 1 }}. {{ item.title }}</ng-template>
-<ng-template #answer let-item><p>{{ item.content }}</p><a [href]="item.href">{{ item.linkText }}</a></ng-template>
+<ng-template #title [hwItem]="questions" let-item let-index="index">{{ index + 1 }}. {{ item.title }}</ng-template>
+<ng-template #answer [hwItem]="questions" let-item><p>{{ item.content }}</p><a [href]="item.href">{{ item.linkText }}</a></ng-template>
 
 <ng-template #reference let-row><a [href]="row.href">{{ row.id }}</a></ng-template>
 <hw-table caption="الطلبات" emptyMessage="لا توجد طلبات" [rowKey]="byId" [rows]="rows"

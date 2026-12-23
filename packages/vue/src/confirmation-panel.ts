@@ -1,9 +1,10 @@
 import { defineComponent, h, mergeProps, ref, useId } from 'vue';
-import type { PropType } from 'vue';
+import type { PropType, SlotsType } from 'vue';
 import { confirmationIcons, hasText } from '@hawiyah/core/internal';
 import type { ConfirmationTone } from '@hawiyah/core';
 import { CopyButton } from './copy-button.js';
 import { controlHandle, needText, optionalText } from './shared.js';
+import type { PlainSlot } from './shared.js';
 
 export type { ConfirmationTone } from '@hawiyah/core';
 
@@ -22,6 +23,7 @@ export const ConfirmationPanel = defineComponent({
     /** `copyLabel` adds a button that copies the reference and then needs the other two. */
     copyLabel: String, copiedMessage: String, failedMessage: String,
   },
+  slots: Object as SlotsType<{ default?: PlainSlot; actions?: PlainSlot }>,
   setup(props, { attrs, slots, expose }) {
     const generated = `hw-${useId()}`;
     const root = ref<HTMLElement>(), headingNode = ref<HTMLElement>();

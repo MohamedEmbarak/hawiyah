@@ -1,5 +1,5 @@
 import { defineComponent, h, mergeProps } from "vue";
-import type { PropType, VNodeChild } from "vue";
+import type { PropType, Slot, SlotsType, VNodeChild } from "vue";
 
 export interface DescriptionItem {
   term: string;
@@ -15,6 +15,7 @@ export const DescriptionList = defineComponent({
     },
     variant: String as PropType<"stacked" | "horizontal" | "compact">,
   },
+  slots: Object as SlotsType<{ item?: Slot<{ item: DescriptionItem; index: number }> }>,
   setup(props, { attrs, slots }) {
     return () =>
       h(

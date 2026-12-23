@@ -1,9 +1,9 @@
 import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
-import type { PropType, VNodeChild } from 'vue';
+import type { PropType, Slot, SlotsType, VNodeChild } from 'vue';
 import { getDirection } from '@hawiyah/core';
 import type { Orientation } from '@hawiyah/core';
 import { getNextEnabledIndex, observeTabOverflow } from '@hawiyah/core/internal';
-import { controlHandle, needText, optionalText, rootLabel, useValue, withoutName } from './shared.js';
+import { controlHandle, needText, optionalText, rootLabel, useItemContent, useValue, withoutName } from './shared.js';
 
 export interface TabItem { value: string; label: string; content?: VNodeChild; disabled?: boolean }
 export const Tabs = defineComponent({
@@ -12,6 +12,7 @@ export const Tabs = defineComponent({
     orientation: { type: String as PropType<Orientation>, default: 'horizontal' }, activationMode: { type: String as PropType<'automatic' | 'manual'>, default: 'automatic' },
     overflow: {type: String as PropType<'menu' | 'scroll'>, default: 'menu'}, overflowLabel: String },
   emits: { 'update:modelValue': (_value: string) => true },
+  slots: Object as SlotsType<{ tab?: Slot<{ item: TabItem; index: number }>; panel?: Slot<{ item: TabItem; index: number }> }>,
   setup(props, { attrs, slots, emit, expose }) {
     const id = `hw-${useId()}`, root = ref<HTMLElement>();
     const model = useValue(() => props.modelValue, props.defaultValue ?? props.items.find(item => !item.disabled)?.value ?? '', value => emit('update:modelValue', value));
@@ -27,6 +28,7 @@ export const Tabs = defineComponent({
     const focusValue = computed(() => visible.value.find(item => item.value === focused.value)?.value ?? visible.value.find(item => item.value === active.value)?.value ?? visible.value[0]?.value);
     // While every tab is in the overflow menu, its button is what the reader reaches.
     expose(controlHandle(root, () => focusValue.value === undefined ? disclosure.value?.querySelector('summary') : buttons.get(focusValue.value)));
+    useItemContent('Tabs', () => buttons.values());
     const close = () => {if (disclosure.value) disclosure.value.open = false;};
     const outside = (event: Event) => {if (!bar.value?.contains(event.target as Node)) close();};
     onMounted(() => {

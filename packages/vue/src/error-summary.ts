@@ -1,8 +1,9 @@
 import { computed, defineComponent, h, mergeProps, onMounted, ref, useId, watch } from 'vue';
-import type { PropType } from 'vue';
+import type { PropType, SlotsType } from 'vue';
 import { focusErrorTarget, type ErrorSummaryItem } from '@hawiyah/core';
 import { cancelMissingErrorLink, getErrorSummaryEntries, getFragmentHref, hasText } from '@hawiyah/core/internal';
 import { controlHandle, needText, useFragmentLinks } from './shared.js';
+import type { PlainSlot } from './shared.js';
 
 /** Lists what is wrong in a form and leads to each field. The application builds `items` and empties it. The default
  * slot is shown between the title and the list. Nothing is rendered while `items` is empty. */
@@ -18,6 +19,7 @@ export const ErrorSummary = defineComponent({
     /** Moves focus to the summary when `items` goes from none to some. */
     autoFocus: { type: Boolean, default: true },
   },
+  slots: Object as SlotsType<{ default?: PlainSlot }>,
   setup(props, { attrs, slots, expose }) {
     const generated = `hw-${useId()}`;
     const root = ref<HTMLElement>();

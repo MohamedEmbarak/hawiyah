@@ -42,6 +42,18 @@ for (const Component of [Dialog, Drawer]) {
     controller.value!.show(opener); await nextTick(); dialog.close(); await settled(); expect(document.activeElement).toBe(opener);
   });
 
+  it(`[dialog-unmount] an open ${Component.name} that the application removes closes and returns focus, and reports nothing`, async () => {
+    // A browser returns no focus for a dialog that has left the page, so the component has to.
+    Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value(this: HTMLDialogElement) { this.open = false; setTimeout(() => this.dispatchEvent(new Event('close'))); } });
+    const container = document.createElement('div'); document.body.append(container);
+    const shown = ref(false); const asked: boolean[] = [];
+    const app = createApp({ render: () => [h('button', { 'data-opener': '' }, 'Open'), shown.value ? h(Component, { title: 'Review', closeLabel: 'Close', defaultOpen: true, 'onUpdate:open': (value: boolean) => { asked.push(value); } }) : undefined] });
+    apps.push(app); app.mount(container); const opener = container.querySelector<HTMLButtonElement>('[data-opener]')!; opener.focus();
+    shown.value = true; await nextTick(); const dialog = container.querySelector('dialog')!; expect(dialog.open).toBe(true); expect(document.activeElement).not.toBe(opener);
+    shown.value = false; await nextTick(); expect(dialog.open).toBe(false); expect(document.activeElement).toBe(opener);
+    await settled(); expect(document.activeElement).toBe(opener); expect(asked).toEqual([]);
+  });
+
   it(`[dialog-reopen] a ${Component.name} that opens again before the close event arrives stays open`, async () => {
     const open = ref(true); const asked: boolean[] = [];
     const container = document.createElement('div'); document.body.append(container);

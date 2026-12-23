@@ -16,19 +16,19 @@ export type HwSummaryListItem = SummaryListItem;
   selector: 'hw-summary-list', exportAs: 'hwSummaryList', standalone: true, imports: [NgTemplateOutlet], host: forwardedAriaHost,
   template: `<dl class="hw-summary-list" [attr.tabindex]="hasActionListener() ? -1 : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (item of items; track item.id; let index = $index) {<div class="hw-summary-row"><dt class="hw-summary-term">{{ item.term }}</dt>@if (hasText(item.value)) {<dd class="hw-summary-value">@if (valueTemplate) {<ng-container [ngTemplateOutlet]="valueTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<bdi>{{ item.value }}</bdi>}</dd>} @else {<dd class="hw-summary-value" data-missing="true">{{ texts.need('missingMessage', missingMessage, 'an item has no value') }}</dd>}@if (actionsOf(item); as actions) {<dd class="hw-summary-actions">@for (action of actions; track action.value) {@if (action.href != null) {<a class="hw-link" [attr.href]="action.href" [attr.aria-label]="actionName(action, item)">{{ action.label }}</a>} @else {<button type="button" class="hw-button" data-variant="link" [attr.data-hw-action]="action.value" [attr.aria-label]="actionName(action, item)" (click)="activate(item, action, $event)">{{ action.label }}</button>}}</dd>}</div>}</dl>`,
 })
-export class HwSummaryListComponent implements DoCheck, AfterViewChecked {
+export class HwSummaryListComponent<Item extends HwSummaryListItem = HwSummaryListItem> implements DoCheck, AfterViewChecked {
   /** Written on the host, these reach the dl; the host keeps none of them. */
   @Input({ alias: 'aria-label' }) ariaLabel: string | null = null;
   @Input({ alias: 'aria-labelledby' }) ariaLabelledby: string | null = null;
   @Input({ alias: 'aria-describedby' }) ariaDescribedby: string | null = null;
   /** The answers. `id` keys the row, so two items may not share one. */
-  @Input({ required: true }) items: readonly HwSummaryListItem[] = [];
+  @Input({ required: true }) items: readonly Item[] = [];
   /** Text in place of an answer that has no value. */
   @Input() missingMessage = '';
   /** The full accessible name of an action; it contains the visible label and names the row. Required when an item has actions. */
-  @Input() getActionLabel?: string | ((action: HwSummaryListAction, item: HwSummaryListItem) => string);
+  @Input() getActionLabel?: string | ((action: HwSummaryListAction, item: Item) => string);
   /** Shows the value of every item that has one, with the context {$implicit: item, index}. It is not wrapped in bdi. */
-  @Input() valueTemplate?: TemplateRef<{ $implicit: HwSummaryListItem; index: number }>;
+  @Input() valueTemplate?: TemplateRef<{ $implicit: Item; index: number }>;
   protected readonly hasActionListener = signal(false);
   /** An action without href is a button that is rendered while a listener is bound. When the application removes the row in
    * response, focus moves to the same action of the next row, else of the previous one, else to the list. */
@@ -36,19 +36,19 @@ export class HwSummaryListComponent implements DoCheck, AfterViewChecked {
   protected readonly texts = new HwTexts('hw-summary-list');
   protected readonly hasText = hasText;
   /** The actions of a row, or null, which renders no region. */
-  protected actionsOf(item: HwSummaryListItem): HwSummaryListAction[] | null {
+  protected actionsOf(item: Item): HwSummaryListAction[] | null {
     const actions = getSummaryListActions(item.actions, this.hasActionListener());
     return actions.length ? actions : null;
   }
   private restoreFocus?: () => void;
-  protected activate(item: HwSummaryListItem, action: HwSummaryListAction, event: Event): void {
+  protected activate(item: Item, action: HwSummaryListAction, event: Event): void {
     this.restoreFocus = prepareSummaryListFocus(event.currentTarget as HTMLElement);
     this.action.emit({ item: item.id, action: action.value });
   }
   ngAfterViewChecked(): void { this.restoreFocus?.(); }
   private readonly names = new Map<string, unknown>();
   ngDoCheck(): void { this.names.clear(); }
-  protected actionName(action: HwSummaryListAction, item: HwSummaryListItem): string | null {
+  protected actionName(action: HwSummaryListAction, item: Item): string | null {
     const name = this.texts.call('getActionLabel', this.getActionLabel, [action, item], 'an item has actions');
     if (name) { checkLabelInName('hw-summary-list', 'getActionLabel', action.label, name); checkDistinctName('hw-summary-list', 'getActionLabel', this.names, item.id, name); }
     return name;

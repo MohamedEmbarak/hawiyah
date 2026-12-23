@@ -1,9 +1,10 @@
 import { defineComponent, h, mergeProps, useId } from "vue";
-import type { PropType } from "vue";
+import type { PropType, SlotsType } from "vue";
 import type { ConsentChoice, HeadingLevel } from "@hawiyah/core";
 import { Button } from "./button.js";
 import { Link } from "./link.js";
 import { headingTag, listener, listens, needText, optionalText, useValue } from "./shared.js";
+import type { PlainSlot } from "./shared.js";
 export type { ConsentChoice } from "@hawiyah/core";
 
 export const CookieConsent = defineComponent({
@@ -30,6 +31,7 @@ export const CookieConsent = defineComponent({
     consent: (_choice: ConsentChoice) => true,
     preferences: () => true,
   },
+  slots: Object as SlotsType<{ default?: PlainSlot }>,
   setup(props, { attrs, slots, emit }) {
     const id = useId();
     const model = useValue(

@@ -1,11 +1,12 @@
 import { defineComponent, h, mergeProps } from "vue";
-import type { PropType, VNodeArrayChildren } from "vue";
+import type { PropType, SlotsType, VNodeArrayChildren } from "vue";
 import type { HeadingLevel } from "@hawiyah/core";
 import { Badge } from "./badge.js";
 import { Card } from "./card.js";
 import { Link } from "./link.js";
 import type { DescriptionItem } from "./description-list.js";
 import { headingTag, needText } from "./shared.js";
+import type { PlainSlot } from "./shared.js";
 
 /** Service facts as a stacked description list; written inline so the markup does not follow DescriptionList's default variant. */
 export function serviceFacts(metadata: readonly DescriptionItem[] | undefined) {
@@ -26,6 +27,7 @@ export const ServiceCard = defineComponent({
     /** Level of the title, 1 to 6. */
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 3 },
   },
+  slots: Object as SlotsType<{ icon?: PlainSlot; default?: PlainSlot; action?: PlainSlot }>,
   setup(props, { attrs, slots }) {
     return () =>
       h(Card, mergeProps(attrs, { class: "hw-service-card" }), {

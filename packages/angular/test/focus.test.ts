@@ -68,7 +68,7 @@ const others = [
   'HwAvatarGroupComponent', 'HwBadgeComponent', 'HwBreadcrumbComponent', 'HwButtonGroupComponent', 'HwCarouselComponent', 'HwCenterComponent', 'HwChipComponent', 'HwColumnsComponent',
   'HwContainerComponent', 'HwContentNavigationComponent', 'HwCookieConsentComponent', 'HwDataTableComponent', 'HwDescriptionListComponent', 'HwDialogComponent', 'HwDividerComponent',
   'HwDrawerComponent', 'HwEmptyStateComponent', 'HwFieldComponent', 'HwFileUploadListComponent', 'HwFilterPanelComponent', 'HwGridComponent', 'HwInlineComponent', 'HwInputEndDirective',
-  'HwInputGroupComponent', 'HwInputStartDirective', 'HwMenuTriggerDirective', 'HwMeterComponent', 'HwMobileTopBarComponent', 'HwNavigationDrawerComponent', 'HwNotificationListComponent',
+  'HwInputGroupComponent', 'HwInputStartDirective', 'HwItemDirective', 'HwMenuTriggerDirective', 'HwMeterComponent', 'HwMobileTopBarComponent', 'HwNavigationDrawerComponent', 'HwNotificationListComponent',
   'HwPaginationComponent', 'HwPopoverTriggerDirective', 'HwPortalFooterComponent', 'HwPortalHeaderComponent', 'HwPortalLayoutComponent', 'HwProgressComponent', 'HwRatingDisplayComponent',
   'HwSecondaryNavComponent', 'HwSectionComponent', 'HwServiceCardComponent', 'HwServiceDetailsComponent', 'HwSideNavigationComponent', 'HwSidebarComponent', 'HwSiteVerificationComponent',
   'HwSkeletonComponent', 'HwSpacerComponent', 'HwSpinnerComponent', 'HwStackComponent', 'HwStatComponent', 'HwStepProgressComponent', 'HwStepperComponent', 'HwSummaryCardComponent',

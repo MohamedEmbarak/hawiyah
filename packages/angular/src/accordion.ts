@@ -54,12 +54,12 @@ export class HwAccordionMotionDirective implements AfterViewInit, OnChanges, OnD
   ngOnDestroy() { this.motion?.destroy(); }
 }
 @Component({selector: 'hw-accordion', exportAs: 'hwAccordion', standalone: true, imports: [HwAccordionMotionDirective, NgTemplateOutlet], host: forwardedAriaHost, template: `<div class="hw-accordion" [attr.role]="ariaLabel || ariaLabelledby ? 'group' : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (item of items; track item.value; let index = $index) {<details class="hw-accordion-item" [hwAccordionOpen]="current.includes(item.value)" [hwAccordionGroup]="exclusive ? groupName : undefined" (hwAccordionOpenChange)="request(item.value, $event)"><summary class="hw-accordion-trigger">@if (titleTemplate) {<ng-container [ngTemplateOutlet]="titleTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.title }}</ng-container>}</summary><div class="hw-accordion-content">@if (contentTemplate) {<ng-container [ngTemplateOutlet]="contentTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.content }}</ng-container>}</div></details>}<ng-content /></div>`})
-export class HwAccordionComponent {
-  @Input() items: readonly HwAccordionItem[] = [];
+export class HwAccordionComponent<Item extends HwAccordionItem = HwAccordionItem> {
+  @Input() items: readonly Item[] = [];
   /** Displays the title of each item in its summary; it must render text, which names the summary. */
-  @Input() titleTemplate?: TemplateRef<{$implicit: HwAccordionItem; index: number}>;
+  @Input() titleTemplate?: TemplateRef<{$implicit: Item; index: number}>;
   /** Displays the content of each item. */
-  @Input() contentTemplate?: TemplateRef<{$implicit: HwAccordionItem; index: number}>;
+  @Input() contentTemplate?: TemplateRef<{$implicit: Item; index: number}>;
   /** Written on the host, these name and describe the accordion as a group; the host keeps none of them. */
   @Input({alias: 'aria-label'}) ariaLabel: string | null = null;
   @Input({alias: 'aria-labelledby'}) ariaLabelledby: string | null = null;

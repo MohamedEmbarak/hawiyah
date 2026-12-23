@@ -1,10 +1,11 @@
 import { defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUnmounted, onUpdated, ref, useId } from 'vue';
-import type { PropType } from 'vue';
+import type { PropType, SlotsType } from 'vue';
 import type { AppliedFilterItem } from '@hawiyah/core';
 import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
 import { Chip } from './chip.js';
 import { Button } from './button.js';
 import { controlHandle, listener, listens, needText, rootLabel, textOf, useValue } from './shared.js';
+import type { PlainSlot } from './shared.js';
 
 export type { AppliedFilterItem } from '@hawiyah/core';
 
@@ -35,6 +36,7 @@ export const FilterPanel = defineComponent({
   },
   // Without apply and clear: Vue does not update a component when only a listener named here is bound or removed.
   emits: { 'update:open': (_open: boolean) => true },
+  slots: Object as SlotsType<{ default?: PlainSlot }>,
   setup(props, { attrs, slots, emit }) {
     const act = emit as (event: string, ...values: unknown[]) => void;
     const generated = useId();
@@ -94,6 +96,7 @@ export const FilterGroup = defineComponent({
     open: { type: Boolean, default: undefined }, defaultOpen: { type: Boolean, default: true },
   },
   emits: { 'update:open': (_open: boolean) => true },
+  slots: Object as SlotsType<{ default?: PlainSlot }>,
   setup(props, { attrs, slots, emit, expose }) {
     const generated = useId(), element = ref<HTMLDetailsElement>();
     expose(controlHandle(element, details => details.querySelector<HTMLElement>(':scope > summary')));

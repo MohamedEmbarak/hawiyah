@@ -38,11 +38,11 @@ it('[SURFACE-02] a class offers its inputs, its outputs, the form hooks and the 
   expect(found).toEqual(methods);
 }, 120_000);
 
-it('[SURFACE-03] a list input takes a read-only list and reports a list the application may change; a member of the template is a compile error', () => {
+it('[SURFACE-03] a list input takes a read-only list and reports a list the application may change; an entry keeps the fields of the application; a member of the template and an unknown field are compile errors', () => {
   const options = { ...compiler, experimentalDecorators: true, strictTemplates: true }, fixture = resolve(import.meta.dirname, 'fixtures/public-types.ts');
   const program = new NgtscProgram([fixture], options, ts.createCompilerHost(options));
   expect([...program.getTsOptionDiagnostics(), ...program.getTsSyntacticDiagnostics()].map(message)).toEqual([]);
-  expect(program.getNgSemanticDiagnostics().map(message)).toEqual([]);
+  expect(program.getNgSemanticDiagnostics().map(message)).toEqual([`Property 'branch' does not exist on type 'Permit'`]);
   expect(program.getTsSemanticDiagnostics().map(message)).toEqual([
     `Property 'state' is protected and only accessible within class 'HwComboboxComponent' and its subclasses`,
     `Property 'input' is private and only accessible within class 'HwTextFieldComponent'`,
@@ -50,6 +50,6 @@ it('[SURFACE-03] a list input takes a read-only list and reports a list the appl
     // Members that only another class of the package uses are not in the declarations.
     `Property 'dialog' does not exist on type 'HwDialogComponent'`,
     `Property 'panelId' does not exist on type 'HwTabComponent'`,
-    `Property 'triggerKey' does not exist on type 'HwMenuComponent'`,
+    `Property 'triggerKey' does not exist on type 'HwMenuComponent<HwMenuItem>'`,
   ]);
 }, 240_000);

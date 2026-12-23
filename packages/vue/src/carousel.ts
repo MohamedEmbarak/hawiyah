@@ -1,5 +1,5 @@
 import { defineComponent, h, mergeProps } from "vue";
-import type { PropType, VNodeChild } from "vue";
+import type { PropType, Slot, SlotsType, VNodeChild } from "vue";
 import { Button } from "./button.js";
 import { needText, optionalText, rootLabel, textOf, useValue } from "./shared.js";
 
@@ -29,6 +29,7 @@ export const Carousel = defineComponent({
     loop: Boolean,
   },
   emits: { "update:index": (_value: number) => true },
+  slots: Object as SlotsType<{ slide?: Slot<{ item: CarouselSlide; index: number }> }>,
   setup(props, { attrs, slots, emit }) {
     const model = useValue(
       () => props.index,

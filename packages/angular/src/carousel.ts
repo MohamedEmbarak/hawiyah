@@ -24,9 +24,9 @@ export interface HwCarouselSlide { id?: string; title?: string; content?: string
       <span class="hw-carousel-status hw-sr-only" role="status" aria-live="polite">{{ slides.length ? texts.call('getSlideLabel', getSlideLabel, [indexValue + 1, slides.length]) : texts.need('emptyLabel', emptyLabel) }}</span>
     </div>
   </section>`})
-export class HwCarouselComponent extends HwNamedRoot {
-  @Input() slides: readonly HwCarouselSlide[] = [];
-  @Input() slideTemplate?: TemplateRef<{$implicit: HwCarouselSlide; index: number}>;
+export class HwCarouselComponent<Slide extends HwCarouselSlide = HwCarouselSlide> extends HwNamedRoot {
+  @Input() slides: readonly Slide[] = [];
+  @Input() slideTemplate?: TemplateRef<{$implicit: Slide; index: number}>;
   @Input() index = 0;
   /** Level of the slide titles, 1 to 6. */
   @Input() headingLevel: HeadingLevel = 3;

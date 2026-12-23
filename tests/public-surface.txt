@@ -391,6 +391,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwInputEndDirective
     HwInputGroupComponent
     HwInputStartDirective
+    HwItemDirective
     HwLinkDirective
     HwMenuComponent
     HwMenuTriggerDirective

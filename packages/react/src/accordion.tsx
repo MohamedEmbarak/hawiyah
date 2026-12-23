@@ -6,8 +6,8 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cx, useControllable } from './shared.js';
 
 export interface AccordionItem { value: string; title: ReactNode; content: ReactNode; /** Initially open; read only when neither `expanded` nor `defaultExpanded` is given. */ open?: boolean }
-export interface AccordionProps extends ComponentPropsWithRef<'div'> {
-  items: readonly AccordionItem[];
+export interface AccordionProps<Item extends AccordionItem = AccordionItem> extends ComponentPropsWithRef<'div'> {
+  items: readonly Item[];
   /** At most one item is open: opening one reports `[value]` once. */
   exclusive?: boolean;
   /** Values of the open items. */
@@ -35,7 +35,7 @@ function AccordionDetail({ item, name, open, setOpen }: { item: AccordionItem; n
     }}>{item.title}</summary><div ref={content} className="hw-accordion-content">{item.content}</div>
   </details>;
 }
-export function Accordion({ items, exclusive, expanded, defaultExpanded, onExpandedChange, className, ...props }: AccordionProps) {
+export function Accordion<Item extends AccordionItem = AccordionItem>({ items, exclusive, expanded, defaultExpanded, onExpandedChange, className, ...props }: AccordionProps<Item>) {
   const group = useId();
   const [stored, setExpanded] = useControllable<readonly string[] | undefined>(expanded, defaultExpanded, next => onExpandedChange?.([...next!]));
   // Until an item is toggled, the items with `open` are open, also those that arrive later.

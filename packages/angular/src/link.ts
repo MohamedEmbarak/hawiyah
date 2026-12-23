@@ -1,6 +1,6 @@
 import { booleanAttribute, Directive, ElementRef, HostAttributeToken, Input, Renderer2, inject } from '@angular/core';
-import type { AfterViewChecked, DoCheck, OnDestroy } from '@angular/core';
-import { isDisabled } from '@hawiyah/core/internal';
+import type { AfterViewChecked, AfterViewInit, DoCheck, OnDestroy } from '@angular/core';
+import { checkItemContent, isDisabled } from '@hawiyah/core/internal';
 import { injectHostAttribute } from './host-attributes';
 import { injectIsBrowser } from './platform';
 
@@ -8,7 +8,7 @@ import { injectIsBrowser } from './platform';
  * aria-current, target, rel, role, aria-disabled and tabindex are written only while the directive has a value for them;
  * what the application wrote comes back otherwise. A disabled link has no href, is not focusable and cancels its activation. */
 @Directive({selector: 'a[hwLink]', exportAs: 'hwLink', standalone: true, host: {class: 'hw-link', '[attr.data-variant]': 'variant'}})
-export class HwLinkDirective implements DoCheck, AfterViewChecked, OnDestroy {
+export class HwLinkDirective implements DoCheck, AfterViewInit, AfterViewChecked, OnDestroy {
   @Input() variant?: 'default' | 'neutral' | 'standalone';
   /** Writes aria-current="page". */
   @Input({transform: booleanAttribute}) current = false;
@@ -38,6 +38,7 @@ export class HwLinkDirective implements DoCheck, AfterViewChecked, OnDestroy {
     this.tabindexAttribute.set(this.disabled ? '-1' : null);
     this.syncHref();
   }
+  ngAfterViewInit(): void { if (this.browser) checkItemContent('hwLink', [this.host]); }
   /** Again after the host bindings of the other directives on the anchor, which may write href in the same pass. */
   ngAfterViewChecked(): void { this.syncHref(); }
   // While disabled the href is taken off; the value the application last wrote is put back when disabled ends.

@@ -1,8 +1,9 @@
 import { computed, defineComponent, inject, provide, toValue } from 'vue';
-import type { App, MaybeRefOrGetter, PropType } from 'vue';
+import type { App, MaybeRefOrGetter, PropType, SlotsType } from 'vue';
 import type { CalendarSystem, HawiyahSettings, HawiyahTexts } from '@hawiyah/core';
 import { inheritSettings } from '@hawiyah/core/internal';
 import { settingsKey } from './shared.js';
+import type { PlainSlot } from './shared.js';
 
 /** Each is a value, or a ref or getter whose change updates every component that is shown. */
 export interface HawiyahOptions {
@@ -24,6 +25,7 @@ export function createHawiyah({ texts, locale, calendar }: HawiyahOptions): { in
 export const HawiyahProvider = defineComponent({
   name: 'HawiyahProvider',
   props: { texts: Object as PropType<HawiyahTexts>, locale: String, calendar: String as PropType<CalendarSystem> },
+  slots: Object as SlotsType<{ default?: PlainSlot }>,
   setup(props, { slots }) {
     const outer = inject(settingsKey, undefined);
     provide(settingsKey, computed(() => inheritSettings(outer?.value, props)));

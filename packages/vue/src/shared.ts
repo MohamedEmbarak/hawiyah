@@ -2,14 +2,14 @@ import { Comment, computed, Fragment, getCurrentInstance, h, inject, isVNode, ne
 import type { ComputedRef, InjectionKey, PropType, Ref, VNode } from 'vue';
 import { observeFieldValue, observeFormReset, sameValue } from '@hawiyah/core';
 import type { FieldValueObserver, HawiyahSettings, HeadingLevel } from '@hawiyah/core';
-import { bindFragmentLink, findText, hasText, needText as needSharedText, normalizeHeadingLevel, observeFailedSubmission, observeFieldFocus, observeScriptFocus, requireText } from '@hawiyah/core/internal';
+import { bindFragmentLink, checkItemContent, findText, hasText, needText as needSharedText, normalizeHeadingLevel, observeFailedSubmission, observeFieldFocus, observeScriptFocus, requireText } from '@hawiyah/core/internal';
 import type { FailedSubmissionObserver, FieldFocusHandlers, FieldFocusObserver, FoundText, FragmentLink, FragmentLinkOptions, ScriptFocus, TextReader } from '@hawiyah/core/internal';
 
 export interface FieldDecoration { label?: string; hint?: string; error?: string; required?: boolean }
 export const decorationProps = { label: String, hint: String, error: String, required: { type: Boolean, default: undefined } } as const;
 /** Density and look of a text control, rendered as data-size and data-variant. The native `size` is not offered. */
 export const appearanceProps = { size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' }, variant: { type: String as PropType<'outline' | 'filled'>, default: 'outline' } } as const;
-interface FieldContext { id: string; labelId?: string; describedby?: string; invalid?: boolean; required?: boolean }
+export interface FieldContext { id: string; labelId?: string; describedby?: string; invalid?: boolean; required?: boolean }
 const fieldKey: InjectionKey<ComputedRef<FieldContext>> = Symbol('hawiyah-field');
 /** The element of a printed heading: the level the application asked for, else the component's own; `nested` as in core normalizeHeadingLevel. */
 export const headingTag = (level: HeadingLevel | undefined, fallback: HeadingLevel, nested = 0) => `h${normalizeHeadingLevel(level, fallback, nested)}`;
@@ -61,6 +61,11 @@ export function useScriptFocus(element: Ref<HTMLElement | undefined>): () => boo
   let script: ScriptFocus | undefined;
   followElement(element, control => { const next = script = observeScriptFocus(control as HTMLElement); return () => next.destroy(); });
   return () => Boolean(script?.active);
+}
+/** Reports in development another control inside an entry that is a control itself, such as a button in a tab. */
+export function useItemContent(component: string, entries: () => Iterable<Element | null | undefined>) {
+  const check = () => checkItemContent(component, entries());
+  onMounted(check); onUpdated(check);
 }
 /** Keeps `failed` true from the `invalid` event of the control or group in `element` until it is valid again or its
  * form resets (CONTRACT.md "Validation state"). The check after each render sees a value the application wrote. */
@@ -181,4 +186,9 @@ export function useBrandName(component: string, element: () => Element | null | 
   });
 }
 
+/** A slot that hands nothing over. One with values is `name?: Slot<{ … }>` in the `slots` option: the shorter `name?: { … }`
+ * hands over `undefined` as well, which a strict template refuses. */
+export type PlainSlot = () => VNode[];
+/** `trigger` is the element that opens the dialog, or the event of its activation; it receives the focus on close. */
+export type OpenModal = (trigger?: HTMLElement | Event) => void;
 export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';

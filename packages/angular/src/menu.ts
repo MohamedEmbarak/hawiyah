@@ -8,8 +8,8 @@ import { HwTriggerDirective } from './trigger';
 /** `value` is what (action) reports; an item with `href` is a link that also navigates. */
 export interface HwMenuItem { value: string; label: string; disabled?: boolean; href?: string; }
 @Component({selector: 'hw-menu', exportAs: 'hwMenu', standalone: true, template: `<div class="hw-menu" [attr.data-align]="align"><ng-content select="[hwMenuTrigger]" />@if (!ownTrigger) {<button #trigger type="button" class="hw-button" [attr.data-variant]="triggerVariant" aria-haspopup="menu" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-controls]="panelId" (click)="press()" (keydown)="triggerKey($event)">{{ texts.need('triggerLabel', triggerLabel, 'no hwMenuTrigger is given') }}</button>}<div #panel class="hw-menu-content" role="menu" [id]="panelId" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [hidden]="!open" (keydown)="keydown($event)">@for (item of items; track item.value; let index = $index) {@if (item.href) {<a class="hw-menu-item" role="menuitem" [attr.href]="item.disabled ? null : item.href" [attr.aria-disabled]="item.disabled || null" [tabIndex]="index === active ? 0 : -1" (focus)="active = index" (click)="choose(item, $event)">{{ item.label }}</a>} @else {<button type="button" role="menuitem" class="hw-menu-item" [disabled]="item.disabled" [tabIndex]="index === active ? 0 : -1" (focus)="active = index" (click)="choose(item, $event)">{{ item.label }}</button>}}</div></div>`})
-export class HwMenuComponent extends HwPopoverComponent {
-  @Input() items: readonly HwMenuItem[] = []; @Output() readonly action = new EventEmitter<string>(); protected active = -1;
+export class HwMenuComponent<Item extends HwMenuItem = HwMenuItem> extends HwPopoverComponent {
+  @Input() items: readonly Item[] = []; @Output() readonly action = new EventEmitter<string>(); protected active = -1;
   protected override readonly texts = new HwTexts('hw-menu');
   private readonly typeahead = createTypeahead();
   private pendingFocus = false;
@@ -35,7 +35,7 @@ export class HwMenuComponent extends HwPopoverComponent {
   }
   /** A disabled link item does not navigate; an enabled one reports its value, closes the menu and then navigates natively.
    * The trigger takes focus before the action, so a dialog the action opens returns focus to it; an action that moves focus elsewhere wins. */
-  protected choose(item: HwMenuItem, event?: Event) { if (this.disabled || item.disabled) { event?.preventDefault(); return; } this.opener?.focus(); this.action.emit(item.value); this.close(true); }
+  protected choose(item: Item, event?: Event) { if (this.disabled || item.disabled) { event?.preventDefault(); return; } this.opener?.focus(); this.action.emit(item.value); this.close(true); }
 }
 /** The same for hw-menu: also aria-haspopup, and ArrowDown and ArrowUp open the menu. */
 @Directive({selector: 'button[hwMenuTrigger]', exportAs: 'hwMenuTrigger', standalone: true, host: {'aria-haspopup': 'menu', '[attr.aria-expanded]': 'popup.open', '[attr.aria-controls]': 'popup.panelId', '(click)': 'popup.press()', '(keydown)': 'popup.triggerKey($event)'}})

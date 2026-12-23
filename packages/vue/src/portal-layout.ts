@@ -1,11 +1,12 @@
 import { defineComponent, h, mergeProps, useId } from 'vue';
-import type { HTMLAttributes, PropType } from 'vue';
+import type { HTMLAttributes, PropType, SlotsType } from 'vue';
 import type { HeadingLevel } from '@hawiyah/core';
 import { Breadcrumb } from './breadcrumb.js';
 import type { BreadcrumbItem } from './breadcrumb.js';
 import { PortalHeader } from './portal-header.js';
 import { PortalFooter } from './portal-footer.js';
 import { needText } from './shared.js';
+import type { PlainSlot } from './shared.js';
 import type { PortalFooterGroup, PortalFooterLink } from './portal-footer.js';
 import type { PortalNavItem } from './portal-header.js';
 import type { SecondaryNavItem } from './secondary-nav.js';
@@ -40,6 +41,10 @@ export const PortalLayout = defineComponent({
     secondaryLabel: String, breadcrumbLabel: String, footerLabel: String,
     footerProps: Object as PropType<PortalLayoutFooterProps>,
   },
+  slots: Object as SlotsType<{
+    brand?: PlainSlot; notice?: PlainSlot; actions?: PlainSlot; default?: PlainSlot; support?: PlainSlot; partners?: PlainSlot;
+    footer?: PlainSlot;
+  }>,
   setup(props, { attrs, slots }) {
     const id = useId();
     return () => { const mainId = props.mainId ?? `${id}-main`; return h('div', mergeProps(attrs, { class: 'hw-portal-layout', dir: props.dir }), [

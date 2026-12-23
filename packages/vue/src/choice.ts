@@ -1,13 +1,15 @@
 import { onMounted, onUpdated, onBeforeUnmount, defineComponent, h, mergeProps, ref, watchEffect } from 'vue';
-import type { PropType } from 'vue';
+import type { PropType, SlotsType } from 'vue';
 import { observeReadonlyChoice } from '@hawiyah/core/internal';
 import { controlHandle, decorationProps, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
+import type { PlainSlot } from './shared.js';
 
 export function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio' | 'switch', normalize: (value: boolean | string) => Value) {
   return defineComponent({
     name: `Hw${kind[0]!.toUpperCase()}${kind.slice(1)}`, inheritAttrs: false,
     props: { ...decorationProps, modelValue: { type: [Boolean, String] as PropType<boolean | string>, default: undefined }, defaultValue: { type: [Boolean, String] as PropType<boolean | string>, default: false }, value: { type: String, default: 'on' }, readonly: Boolean, indeterminate: Boolean },
     emits: { 'update:modelValue': (_value: Value) => true },
+    slots: Object as SlotsType<{ default?: PlainSlot }>,
     setup(props, { attrs, slots, emit, expose }) {
       const field = useField(props, attrs);
       const element = ref<HTMLInputElement>();

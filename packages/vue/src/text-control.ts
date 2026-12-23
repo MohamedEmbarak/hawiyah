@@ -1,7 +1,8 @@
 import { onMounted, defineComponent, h, mergeProps, nextTick, ref } from 'vue';
-import type { PropType, Ref } from 'vue';
+import type { PropType, Ref, SlotsType } from 'vue';
 import type { Option } from '@hawiyah/core';
 import { appearanceProps, controlHandle, decorationProps, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
+import type { PlainSlot } from './shared.js';
 import { decorate } from './field.js';
 
 const valueProps = { ...decorationProps, modelValue: String, defaultValue: String, placeholder: String } as const;
@@ -10,6 +11,8 @@ export function textControl(tag: 'input' | 'textarea' | 'select', className: str
     name, inheritAttrs: false,
     props: { ...valueProps, ...appearanceProps, options: { type: Array as PropType<readonly Option[]>, default: () => [] } },
     emits: { 'update:modelValue': (_value: string) => true },
+    // Only a select shows content, its options; the two text fields have none.
+    slots: Object as SlotsType<{ default?: PlainSlot }>,
     setup(props, { attrs, slots, emit, expose }) {
       const field = useField(props, attrs, true);
       const element = ref<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>();

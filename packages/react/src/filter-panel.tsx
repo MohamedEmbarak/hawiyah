@@ -104,13 +104,13 @@ export function FilterGroup({ label, open: controlled, defaultOpen = true, onOpe
   </details>;
 }
 
-interface AppliedFiltersBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'role'> { items: readonly AppliedFilterItem[] }
+interface AppliedFiltersBaseProps<Item extends AppliedFilterItem> extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'role'> { items: readonly Item[] }
 /** Named by `label`, or by an aria-label / aria-labelledby prop. `getRemoveLabel` names the button rendered in each chip with `onRemove`. */
-export type AppliedFiltersProps = AppliedFiltersBaseProps & RootName & { onRemove?: (id: string) => void; getRemoveLabel?: string | ((item: AppliedFilterItem) => string) };
+export type AppliedFiltersProps<Item extends AppliedFilterItem = AppliedFilterItem> = AppliedFiltersBaseProps<Item> & RootName & { onRemove?: (id: string) => void; getRemoveLabel?: string | ((item: Item) => string) };
 /** The filters in use, as chips; nothing is rendered without items. The application removes the item. When that removes the
  * button that had focus, focus goes to the next chip, else the previous one, else the toggle of the nearest FilterPanel
  * while it is displayed, else the first control of that panel. */
-export function AppliedFilters({ items, label, getRemoveLabel, onRemove, className, ref: forwarded, ...props }: AppliedFiltersProps) {
+export function AppliedFilters<Item extends AppliedFilterItem = AppliedFilterItem>({ items, label, getRemoveLabel, onRemove, className, ref: forwarded, ...props }: AppliedFiltersProps<Item>) {
   const root = useRef<HTMLDivElement | null>(null);
   const ref = useCallback((node: HTMLDivElement | null) => { root.current = node; if (typeof forwarded === 'function') return forwarded(node); assignRef(forwarded, node); }, [forwarded]);
   const pending = useRef<{ id: string; focus: () => void } | undefined>(undefined);

@@ -1,5 +1,6 @@
 import { defineComponent, h, mergeProps } from "vue";
-import type { PropType } from "vue";
+import type { PropType, SlotsType } from "vue";
+import type { PlainSlot } from "./shared.js";
 
 export const Stat = defineComponent({
   name: "HwStat",
@@ -13,6 +14,7 @@ export const Stat = defineComponent({
     variant: String as PropType<"plain">,
     trendTone: String as PropType<"success" | "danger">,
   },
+  slots: Object as SlotsType<{ value?: PlainSlot; trend?: PlainSlot; default?: PlainSlot }>,
   setup(props, { attrs, slots }) {
     // #value and #trend replace what is displayed; numbers are printed as given.
     return () =>
