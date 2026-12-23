@@ -147,12 +147,16 @@ export function createSwipe(viewport: HTMLElement, options: SwipeOptions): { des
 
 const OFFSET = '--hw-swipe-offset';
 const SWIPING = 'data-hw-swiping';
+const EDGES = ['start', 'end', 'top', 'bottom'] as const;
 
+/** The edge over which an element leaves, in the direction of the text. */
+export type SwipeEdge = (typeof EDGES)[number];
 export interface SwipeDismissOptions {
-  /** The edge over which the element leaves, in the direction of the text. Asked at every press. */
-  edge(): 'start' | 'end' | 'top' | 'bottom';
+  /** Asked at every press. Without it the stylesheet answers with `--_hw-swipe-edge`, because it alone knows the layout of a
+   * narrow window. An element that names no edge has no swipe. */
+  edge?(): SwipeEdge | undefined;
   /** Whether a swipe may begin with this press, for example on the header only. */
-  canStart?(event: PointerEvent): boolean;
+  canStart?(event: PointerEvent, edge: SwipeEdge): boolean;
   /** The finger went far or fast enough. Close the element and return true, or return false to bring it back. */
   onDismiss(event: PointerEvent): boolean;
 }
@@ -179,11 +183,12 @@ export function bindSwipeDismiss(element: HTMLElement, options: SwipeDismissOpti
   const view = getView(element); if (!view) return () => {};
   let axis: Axis = 'x'; let sign = 1; let leaving: number | undefined; let ended = false;
   const towards = (x: number, y: number) => sign * (axis === 'x' ? x : y);
+  const styleEdge = () => { const word = view.getComputedStyle(element).getPropertyValue('--_hw-swipe-edge').trim(); return EDGES.find(edge => edge === word); };
   const reset = () => { view.clearTimeout(leaving); leaving = undefined; element.removeAttribute(SWIPING); removeProperties(element, OFFSET); };
   const stop = trackSwipe(element, {
     accept(event) {
-      if (leaving !== undefined || options.canStart?.(event) === false) return false;
-      const edge = options.edge(); axis = edge === 'top' || edge === 'bottom' ? 'y' : 'x';
+      const edge = leaving === undefined && (options.edge ?? styleEdge)(); if (!edge || options.canStart?.(event, edge) === false) return false;
+      axis = edge === 'top' || edge === 'bottom' ? 'y' : 'x';
       sign = edge === 'bottom' || edge === (getDirection(element) === 'rtl' ? 'start' : 'end') ? 1 : -1;
       return true;
     },

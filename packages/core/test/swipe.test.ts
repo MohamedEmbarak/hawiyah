@@ -132,6 +132,13 @@ describe('bindSwipeDismiss', () => {
   it('[SWIPE-11] with reduced motion it still follows the finger, and leaves without a movement', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' })); const { element, target, onDismiss } = drawer(); send(target, 'pointerdown', [0, 0, 0]); send(target, 'pointermove', [200, 0, 1000]); expect(offset(element)).toBe('200px'); send(target, 'pointerup', [200, 0, 2000]); expect(onDismiss).toHaveBeenCalledTimes(1); expect(offset(element)).toBe('200px'); vi.advanceTimersByTime(120); expect(element.hasAttribute('style')).toBe(false);
   });
+  it('[SWIPE-13] asks the stylesheet at every press for its edge, and has no swipe where that names none', () => {
+    const { element, target, onDismiss } = drawer({ edge: undefined }); const canStart = vi.fn(() => true); const all = () => { for (const [x, y] of [[300, 0], [-300, 0], [0, 150], [0, -150]] as const) { swipe(target, slowly([500, 500], [500 + x, 500 + y])); vi.advanceTimersByTime(120); } return onDismiss.mock.calls.splice(0).length; };
+    for (const word of ['', 'none', 'middle']) { element.style.setProperty('--_hw-swipe-edge', word); expect(all(), word).toBe(0); }
+    for (const word of ['start', 'end', 'top', 'bottom']) { element.style.setProperty('--_hw-swipe-edge', word); expect(all(), word).toBe(1); }
+    // Without an edge there is nothing to ask the component, and with one it hears which it is.
+    const other = drawer({ edge: () => undefined, canStart }); swipe(other.target, slowly([0, 0], [300, 0])); expect(canStart).not.toHaveBeenCalled(); const last = drawer({ canStart }); swipe(last.target, slowly([0, 0], [300, 0])); expect(canStart).toHaveBeenCalledWith(expect.objectContaining({ type: 'pointerdown' }), 'end');
+  });
   it('[SWIPE-11] begins only where the component allows it, and leaves the mouse and the content that scrolls alone', () => {
     const { target, onDismiss } = drawer({ canStart: event => (event.target as Element).matches('h2') }, false, '<h2>Title</h2><p>Text</p>'); swipe(target.nextElementSibling!, slowly([0, 0], [300, 0])); swipe(target, slowly([0, 0], [300, 0]), { pointerType: 'mouse' }); expect(onDismiss).not.toHaveBeenCalled(); swipe(target, slowly([0, 0], [300, 0])); expect(onDismiss).toHaveBeenCalledTimes(1);
     const sheet = drawer({ edge: () => 'bottom' }, false, '<div style="overflow-y: auto"></div>'); size(sheet.target, { clientHeight: 100, scrollHeight: 500, scrollTop: 40 }); swipe(sheet.target, slowly([0, 0], [0, 150])); expect(sheet.onDismiss).not.toHaveBeenCalled(); (sheet.target as HTMLElement).scrollTop = 0; swipe(sheet.target, slowly([0, 0], [0, 150])); expect(sheet.onDismiss).toHaveBeenCalledTimes(1);

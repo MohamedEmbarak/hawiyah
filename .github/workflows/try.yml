@@ -100,7 +100,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/dialog-look.spec.ts tests/host/dialog.spec.ts tests/host/initial-focus.spec.ts tests/host/core-panels.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/dialog-look.spec.ts tests/host/dialog-parts.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: chromium }
       - name: Report
         if: always()
@@ -123,7 +123,7 @@ jobs:
         run: pnpm exec playwright install --with-deps firefox > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/dialog-look.spec.ts tests/host/dialog.spec.ts tests/host/initial-focus.spec.ts tests/host/core-panels.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/dialog-look.spec.ts tests/host/dialog-parts.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: firefox }
       - name: Report
         if: always()
@@ -146,7 +146,7 @@ jobs:
         run: pnpm exec playwright install --with-deps webkit > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/dialog-look.spec.ts tests/host/dialog.spec.ts tests/host/initial-focus.spec.ts tests/host/core-panels.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/dialog-look.spec.ts tests/host/dialog-parts.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: webkit }
       - name: Report
         if: always()

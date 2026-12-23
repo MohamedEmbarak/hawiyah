@@ -2,8 +2,9 @@ const controls = 'a[href], button:not(:disabled), input:not(:disabled), select:n
 
 /** `showModal` and `close` for jsdom, which has neither, with the focusing steps of the platform: the first control with an
  * autofocus attribute, else the first control, else the dialog. With `lateClose` the close event comes in a later task, as it
- * does in a browser. */
-export function stubNativeDialog({ lateClose = false } = {}): void {
+ * does in a browser. It can be a hook itself, so the parameter is not taken apart: vitest would read fixtures there. */
+export function stubNativeDialog(options?: { lateClose?: boolean }): void {
+  const lateClose = options?.lateClose === true;
   Object.defineProperties(HTMLDialogElement.prototype, {
     showModal: { configurable: true, writable: true, value(this: HTMLDialogElement) {
       if (this.open) throw new DOMException('The dialog is already open.', 'InvalidStateError');

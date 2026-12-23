@@ -37,6 +37,7 @@ export function observeVisibleArea(element: HTMLElement): () => void {
 }
 
 const BODY_SCROLLED = 'data-hw-body-scrolled';
+const BODY_WIDE = 'data-hw-body-wide';
 const TAB_STOPS = 'a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [tabindex]';
 
 /** Whether Tab stops somewhere inside `area`. The attribute is asked, because the property `tabIndex` of an editable text and of
@@ -50,7 +51,8 @@ function hasTabStop(area: HTMLElement): boolean {
  * Lets the keyboard scroll the body of a dialog. While the body overflows and Tab stops nowhere inside it, it is a stop of its
  * own: `tabindex="0"` with `role="group"` and the title as its name. A role or a name of the application stays. The stop goes
  * when it is no longer needed, but not while it has the focus. The dialog around the body carries `data-hw-body-scrolled`
- * while the body is scrolled, from which the stylesheet draws a line under the header.
+ * while the body is scrolled, from which the stylesheet draws a line under the header, and `data-hw-body-wide` while it holds
+ * more than its width shows: then a finger scrolls it sideways, and does not push a drawer away.
  *
  * Call it when the dialog has opened. The returned function ends it when the dialog closes and puts the attributes back.
  */
@@ -70,14 +72,14 @@ export function observeScrollableBody(body: HTMLElement, titleId: string | null)
     };
   };
   const measure = () => {
-    dialog?.toggleAttribute(BODY_SCROLLED, body.scrollTop > 0);
-    const overflows = body.scrollHeight - body.clientHeight > 1 || body.scrollWidth - body.clientWidth > 1;
-    if (!overflows || hasTabStop(body)) { if (focusedBeside(body) !== body) takeBack?.(); } else if (!takeBack) makeStop();
+    const wide = body.scrollWidth - body.clientWidth > 1;
+    dialog?.toggleAttribute(BODY_SCROLLED, body.scrollTop > 0); dialog?.toggleAttribute(BODY_WIDE, wide);
+    if (!(wide || body.scrollHeight - body.clientHeight > 1) || hasTabStop(body)) { if (focusedBeside(body) !== body) takeBack?.(); } else if (!takeBack) makeStop();
   };
   const task = createFrameTask(view, measure);
   for (const type of ['scroll', 'blur']) scope.listen(body, type, task.request, { passive: true });
   scope.add(watchContent(body, task.request, { subtree: true, attributeFilter: ['disabled', 'hidden', 'href', 'inert', 'tabindex'] }));
-  scope.add(() => { task.cancel(); takeBack?.(); dialog?.removeAttribute(BODY_SCROLLED); });
+  scope.add(() => { task.cancel(); takeBack?.(); for (const name of [BODY_SCROLLED, BODY_WIDE]) dialog?.removeAttribute(name); });
   measure();
   return scope.destroy;
 }

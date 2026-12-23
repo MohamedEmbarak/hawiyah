@@ -86,7 +86,9 @@ async function withoutFocusIndicator(page: Page, adapter: Adapter): Promise<stri
   await root.evaluate((element) => {
     const start = document.createElement('button');
     start.id = 'focus-start';
-    element.before(start);
+    // Everything beside a modal dialog is inert, so there the way begins inside.
+    const dialog = element.querySelector('dialog[open]');
+    if (dialog) dialog.prepend(start); else element.before(start);
     start.focus();
   });
   const plain: string[] = [];

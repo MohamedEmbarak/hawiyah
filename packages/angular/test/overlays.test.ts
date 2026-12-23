@@ -50,11 +50,12 @@ describe('hw-dialog and hw-drawer', () => {
     update({ text: '' }); for (const dialog of dialogs.slice(0, 3)) { expect(dialog.hasAttribute('aria-describedby')).toBe(false); expect(dialog.textContent).not.toContain('About'); }
   });
 
-  it('[overlays-10] the drawer is the dialog markup with its side and its own footer marker', () => {
+  it('[overlays-10] the drawer is the dialog markup with its side, and at the lower edge with the bar for a finger', () => {
     const { root } = page(`<hw-dialog title="Review" titleId="t" closeLabel="Close"><p>Body</p></hw-dialog><hw-drawer title="Review" titleId="t2" closeLabel="Close" side="bottom"><p>Body</p></hw-drawer>`);
     const [dialog, drawer] = [...root.querySelectorAll('dialog')];
     expect(drawer!.className).toBe('hw-dialog hw-drawer'); expect(drawer!.getAttribute('data-side')).toBe('bottom'); expect(dialog!.className).toBe('hw-dialog'); expect(dialog!.hasAttribute('data-side')).toBe(false);
     const shape = (element: Element): unknown => [element.localName, element.className, [...element.children].map(shape)];
+    const bar = drawer!.querySelector('header')!.firstElementChild!; expect(shape(bar)).toEqual(['span', 'hw-drawer-handle', []]); expect(bar.getAttribute('aria-hidden')).toBe('true'); bar.remove();
     expect(shape(drawer!)).toEqual(['dialog', 'hw-dialog hw-drawer', (shape(dialog!) as unknown[])[2]]);
   });
 });

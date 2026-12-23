@@ -63,5 +63,9 @@ describe('observeScrollableBody', () => {
   it('[VISIBLE-04] marks the dialog while its body is scrolled', () => {
     for (const tag of ['dialog', 'div role="dialog"']) { const { root, body, stop: end } = dialog('<p>Text</p>', { tag }); const marked = () => root.hasAttribute('data-hw-body-scrolled'); expect(marked()).toBe(false); body.scrollTop = 1; body.dispatchEvent(new Event('scroll')); expect(marked()).toBe(false); frame(); expect(marked()).toBe(true); body.scrollTop = 0; body.dispatchEvent(new Event('scroll')); frame(); expect(marked()).toBe(false); body.scrollTop = 50; body.dispatchEvent(new Event('scroll')); frame(); end(); expect(marked()).toBe(false); document.body.replaceChildren(); }
   });
+  it('[VISIBLE-05] says on the dialog whether the body is wider than it shows, because then a finger scrolls it', () => {
+    const { root, body, stop: end } = dialog('<table></table><button>Next</button>'); const wide = () => root.hasAttribute('data-hw-body-wide'); expect(wide()).toBe(false); change(body, { scrollWidth: 301 }); expect(wide()).toBe(false);
+    change(body, { scrollWidth: 500 }); expect(wide()).toBe(true); change(body, { scrollWidth: 300 }); expect(wide()).toBe(false); change(body, { scrollWidth: 500 }); end(); expect(wide()).toBe(false);
+  });
   it('[VISIBLE-04] leaves nothing behind', () => { const left = countListeners(); const { body, state, stop: end } = dialog(); body.dispatchEvent(new Event('scroll')); end(); end(); expect(state()).toEqual(none); expect(left()).toEqual([]); expect(watched()).toBe(0); expect(vi.getTimerCount()).toBe(0); });
 });

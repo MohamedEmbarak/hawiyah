@@ -31,6 +31,35 @@ describe.each(themes.map(([theme, mode]) => { const look = palette(theme, mode);
   });
 });
 
+describe('the swipe', () => {
+  const panel = (attributes: string, className = 'hw-dialog hw-drawer') => `<dialog class="${className}" open ${attributes}><header class="hw-dialog-header"><h2>Title</h2></header><div class="hw-dialog-body"><p>Text</p></div></dialog>`;
+  /** The edge that the script reads, and what the browser keeps of a touch on the panel, on the body and on the header. */
+  const swipe = (html: string, media: string[] = []) => {
+    const look = palette('dga', 'light', media); document.body.innerHTML = html; const dialog = document.querySelector('dialog:not(:has(dialog))')!;
+    return [look.style(dialog, '--_hw-swipe-edge'), ...[dialog, dialog.querySelector('.hw-dialog-body')!, dialog.querySelector('header')!].map(part => look.style(part, 'touch-action') || 'auto')];
+  };
+  const sideways = 'pan-y pinch-zoom', none = ['none', 'auto', 'auto', 'auto'], down = ['bottom', 'auto', 'auto', 'pinch-zoom'];
+  it('[DRAWER-SWIPE-01] a drawer names its own edge, and the body that scrolls keeps the directions of the browser', () => {
+    for (const side of ['start', 'end']) expect(swipe(panel(`data-side="${side}"`)), side).toEqual([side, sideways, sideways, 'auto']);
+    expect(swipe(panel('data-side="bottom"'))).toEqual(down); expect(swipe(panel('data-side="end" data-hw-body-wide')), 'a wide table').toEqual(['end', 'auto', 'auto', 'auto']);
+    expect(swipe(panel('', 'hw-dialog'))).toEqual(none); expect(swipe(panel('data-side="end"').replace('<p>Text</p>', panel('', 'hw-dialog'))), 'a dialog in a drawer').toEqual(none);
+  });
+  it('[DRAWER-SWIPE-01] in a narrow window a sheet leaves at the lower edge, and what fills the window has no swipe', () => {
+    const narrow = ['(max-width: 39.999rem)'];
+    for (const [attributes, className] of [['', 'hw-dialog'], ['data-side="end"', undefined], ['data-side="start"', undefined], ['data-side="bottom"', undefined]] as const) {
+      expect(swipe(panel(`${attributes} data-narrow-layout="sheet"`, className), narrow), attributes).toEqual(down);
+      expect(swipe(panel(`${attributes} data-narrow-layout="full"`, className), narrow).slice(0, 3), attributes).toEqual(none.slice(0, 3));
+    }
+    expect(swipe(panel('data-side="end" data-narrow-layout="sheet"')), 'a wide window').toEqual(['end', sideways, sideways, 'auto']);
+    expect(swipe(panel('data-variant="notification" data-narrow-layout="sheet"', 'hw-dialog'), narrow)[0], 'the look of a short message').toBe('none');
+  });
+  it('[TOAST-SWIPE-04] a message leaves at the side of its region, and one in the text of the page does not leave', () => {
+    const look = palette('dga', 'light'), toast = (attributes: string) => { document.body.innerHTML = `<section class="hw-toast-region" ${attributes}><div><article class="hw-toast"></article></div></section>`; const message = document.querySelector('.hw-toast')!; return [look.style(message, '--_hw-swipe-edge'), look.style(message, 'touch-action') || 'auto']; };
+    for (const variant of ['', 'data-variant="banner"']) { for (const place of ['', 'data-position="top-end"', 'data-position="bottom-end"']) expect(toast(`${variant} ${place}`), place).toEqual(['end', sideways]); for (const place of ['top-start', 'bottom-start']) expect(toast(`${variant} data-position="${place}"`), place).toEqual(['start', sideways]); }
+    for (const inline of ['data-variant="inline"', 'data-position="inline"', 'data-variant="banner" data-position="inline"']) expect(toast(inline), inline).toEqual(['none', 'auto']);
+  });
+});
+
 describe('the backdrop and the movement', () => {
   const still = '(prefers-reduced-motion: reduce)', moving = '(prefers-reduced-motion: no-preference)', forced = '(forced-colors: active)';
   const dialog = (more = '', className = 'hw-dialog') => { document.body.innerHTML = `<dialog class="${className}" ${more}></dialog>`; return document.querySelector('dialog')!; };

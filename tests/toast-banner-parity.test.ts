@@ -12,6 +12,7 @@ import { ToastRegion as ReactToast } from '../packages/react/src/toast-region';
 import { ToastRegion as VueToast } from '../packages/vue/src/toast-region';
 import { createToastRegion } from '../packages/vanilla/src/toast-region';
 import { prepareToastDismissFocus } from '../packages/core/src/toast-focus';
+import { giveSize, swipe } from './helpers/swipe';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const disposal: Array<() => void | Promise<void>> = [];
@@ -129,6 +130,13 @@ for (const adapter of ['react', 'vue', 'angular'] as const) {
     ui.mode('redirect'); await ui.press('two'); expect(document.activeElement).toBe(ui.external);
     await ui.remove('urgent'); expect(document.activeElement).toBe(ui.external);
   });
+  it(`[TOAST-SWIPE-03] ${adapter}: a finger that pushes a message away does what its button does, with its id and its focus`, async () => {
+    const ui = await mount(adapter), push = (id: string) => run(() => { const notice = ui.region.querySelector<HTMLElement>(`[data-hw-toast="${id}"]`)!; notice.style.setProperty('--_hw-swipe-edge', 'end'); giveSize(notice, 200); swipe(notice.querySelector('p')!, 120, 0); }), { run } = ui;
+    ui.button('one')!.focus(); await push('pinned'); ui.mode('reject'); await push('one'); expect(ui.dismiss.mock.calls).toEqual([['one']]); expect(document.activeElement).toBe(ui.button('one'));
+    ui.mode('accept'); await new Promise(resolve => setTimeout(resolve, 150)); await push('one'); expect(ui.dismiss.mock.calls).toEqual([['one'], ['one']]); expect(ui.region.querySelector('[data-hw-toast="one"]')).toBeNull(); expect(document.activeElement).toBe(ui.button('two'));
+    // A message that comes later, and one that is urgent, are pushed away as well.
+    await push('urgent'); expect(ui.dismiss.mock.calls.at(-1)).toEqual(['urgent']);
+  });
   it(`${adapter} exposes dismiss actions only while the owner listens`, async () => {
     const ui = await mount(adapter);
     await ui.listen(false); expect(ui.region.querySelector('[data-hw-dismiss]')).toBeNull();
@@ -166,6 +174,16 @@ it('vanilla retains mixed live buckets, protects pinned messages, skips disabled
   last.click(); expect(document.activeElement).toBe(root);
   expect(callback.mock.calls.map(([id]) => id)).toEqual(['one', 'last']);
   controller.destroy(); expect(root.outerHTML).toBe(original);
+});
+
+it('[TOAST-SWIPE-03] vanilla: a finger that pushes a message away does what its button does, with its id and its focus', () => {
+  const root = document.createElement('section'); root.className = 'hw-toast-region'; const heard = vi.fn();
+  root.innerHTML = ['one', 'pinned', 'two'].map(id => `<article class="hw-toast" data-hw-toast id="${id}" ${id === 'pinned' ? 'data-hw-dismissible="false"' : ''} style="--_hw-swipe-edge: end"><p>${id}</p><button data-hw-dismiss>Close</button></article>`).join('');
+  document.body.append(root); const before = root.outerHTML; root.addEventListener('hw:change', event => heard((event as CustomEvent).detail)); const controller = createToastRegion(root, { label: 'Notifications' });
+  for (const notice of root.children) giveSize(notice, 200); const [one, pinned, two] = [...root.children] as HTMLElement[];
+  one!.querySelector('button')!.focus(); swipe(pinned!.querySelector('p')!, 120, 0); swipe(one!.querySelector('p')!, 120, 0);
+  expect(heard.mock.calls).toEqual([[{ dismiss: 'one' }]]); expect(one!.hidden).toBe(true); expect(pinned!.hidden).toBe(false); expect(document.activeElement).toBe(two!.querySelector('button'));
+  controller.destroy(); expect(root.outerHTML).toBe(before); swipe(two!.querySelector('p')!, 120, 0); expect(heard).toHaveBeenCalledTimes(1);
 });
 
 it('vanilla preserves unrelated focus and does not intercept nested region dismissals', () => {

@@ -16,7 +16,7 @@ const settled = async () => { await nextTick(); await new Promise(resolve => set
 
 const dialog = { title: 'Review', closeLabel: 'Close' }, items = [{ value: 'a', label: 'A' }];
 const components: Record<string, Record<string, unknown>> = {
-  Dialog: dialog, Drawer: dialog, NavigationDrawer: { ...dialog, navigationLabel: 'Main', items: [] },
+  Dialog: dialog, Drawer: dialog, DialogRoot: { 'aria-label': 'Review' }, DrawerRoot: { 'aria-label': 'Review' }, ConfirmDialog: { title: 'Delete', confirmLabel: 'Delete', cancelLabel: 'Keep' }, NavigationDrawer: { ...dialog, navigationLabel: 'Main', items: [] },
   Popover: { label: 'Details', triggerLabel: 'Details' }, Menu: { label: 'Actions', triggerLabel: 'Actions', items },
   Collapsible: { label: 'Details' }, Combobox: { label: 'City', emptyMessage: 'None', getResultsMessage: String, options: items },
   FilterPanel: { label: 'Filter requests', filterLabel: 'Filter', applyLabel: 'Apply' }, FilterGroup: { label: 'Status' },
@@ -38,7 +38,7 @@ describe('open', () => {
     expect(changed).not.toHaveBeenCalled();
   });
 
-  const overlays = ['Dialog', 'Drawer', 'NavigationDrawer', 'Popover', 'Menu'];
+  const overlays = ['Dialog', 'Drawer', 'DialogRoot', 'DrawerRoot', 'ConfirmDialog', 'NavigationDrawer', 'Popover', 'Menu'];
   it.each(overlays.flatMap(name => [true, false].map(bound => [name, bound] as const)))('[OPEN-04] %s: show() and close() report the change at once and once, and a call that changes nothing reports nothing (bound: %s)', async (name, bound) => {
     const open = ref(false), heard: boolean[] = [], instance = ref<{ show(): void; close(): void }>();
     mount(() => part(name, { ref: instance, ...(bound ? { open: open.value } : {}), 'onUpdate:open': (next: boolean) => { heard.push(next); open.value = next; } })); await settled(); const { show, close } = instance.value!;

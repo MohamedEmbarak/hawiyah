@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Collapsible, Combobox, CookieConsent, Dialog, Drawer, FilterGroup, FilterPanel, Menu, NavigationDrawer, Popover, PortalHeader, SiteVerification } from './src/index.js';
+import { Collapsible, Combobox, ConfirmDialog, CookieConsent, Dialog, DialogRoot, Drawer, DrawerRoot, FilterGroup, FilterPanel, Menu, NavigationDrawer, Popover, PortalHeader, SiteVerification } from './src/index.js';
 
 // CONTRACT.md "Controlled and observable state": who hears about a change of `open`, and when. The same ids as in the Vue and Angular tests.
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -21,7 +21,8 @@ const render = (node: ReactNode) => act(async () => { root.render(node); await n
 type Open = { open?: boolean; defaultOpen?: boolean; disabled?: boolean; onOpenChange?: (open: boolean) => void };
 const dialog = { title: 'Review', closeLabel: 'Close' }, items = [{ value: 'a', label: 'A' }], trigger = <button type="button">Open</button>;
 const components: Record<string, (state: Open) => ReactNode> = {
-  Dialog: state => <Dialog {...dialog} {...state} />, Drawer: state => <Drawer {...dialog} {...state} />, NavigationDrawer: state => <NavigationDrawer {...dialog} navigationLabel="Main" items={[]} {...state} />,
+  Dialog: state => <Dialog {...dialog} {...state} />, Drawer: state => <Drawer {...dialog} {...state} />, DialogRoot: state => <DialogRoot aria-label="Review" {...state} />, DrawerRoot: state => <DrawerRoot aria-label="Review" {...state} />,
+  ConfirmDialog: state => <ConfirmDialog title="Delete" confirmLabel="Delete" cancelLabel="Keep" {...state} />, NavigationDrawer: state => <NavigationDrawer {...dialog} navigationLabel="Main" items={[]} {...state} />,
   Popover: state => <Popover label="Details" trigger={trigger} {...state} />, Menu: state => <Menu label="Actions" trigger={trigger} items={items} {...state} />,
   Collapsible: state => <Collapsible label="Details" {...state} />, Combobox: state => <Combobox label="City" emptyMessage="None" getResultsMessage={String} options={items} {...state} />,
   FilterPanel: state => <FilterPanel label="Filter requests" filterLabel="Filter" applyLabel="Apply" {...state} />, FilterGroup: state => <FilterGroup label="Status" {...state} />,

@@ -170,7 +170,7 @@ is a function that returns the whole string, or a string with the same
 | `createSummaryList` | `getActionLabel(action, item)` for each link or button of a row that has no name in the markup |
 | `createTabs` | `overflowLabel` when overflow is `menu` |
 | `createTagInput` | `getRemoveLabel(tag)`; `requiredMessage` when required |
-| `createToastRegion` | `label`; `getDismissLabel(toast)` (the toast element; template attribute `{title}`) for dismissible toasts |
+| `createToastRegion` | `label`; `getDismissLabel(toast)` (the toast element; template attribute `{title}`) for dismissible toasts, which a finger can also push away |
 | `createToggleGroup` | `requiredMessage` for a required multiple group |
 
 ### Common texts, language and calendar

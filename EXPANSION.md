@@ -94,7 +94,7 @@ boundary, not a simulated implementation.
   notification. Confirm does not close it: the application does its work under `loading`
   and closes. Content turns it into a form. `useConfirm()`, or `confirm()` in Angular and
   vanilla, asks from code and answers with a boolean.
-- ToastRegion: stable live region, caller-owned messages, dismiss buttons,
+- ToastRegion: stable live region, caller-owned messages, dismiss buttons and swipe,
   no automatic expiry by default. Alert tone only assertive for urgent messages.
 - TreeView: one flat list of tree items with `aria-level` in every adapter
   (the authored vanilla markup too; an item never contains its child items),

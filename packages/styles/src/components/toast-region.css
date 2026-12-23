@@ -1,7 +1,22 @@
-.hw-toast-region { position: fixed; z-index: var(--hw-z-toast); inset-block-end: var(--hw-space-5); inset-inline-end: var(--hw-space-5); display: grid; gap: var(--hw-space-3); inline-size: min(25rem, calc(100vw - 2.5rem)); max-block-size: calc(100dvh - 2.5rem); overflow: auto; padding: var(--hw-space-1); list-style: none; }
-.hw-toast-region[data-position='top-end'], .hw-toast-region[data-position='top-start'] { inset-block-start: var(--hw-space-5); inset-block-end: auto; }
-.hw-toast-region[data-position='top-start'], .hw-toast-region[data-position='bottom-start'] { inset-inline-start: var(--hw-space-5); inset-inline-end: auto; }
-.hw-toast-region[data-variant='inline'] { position: static; inline-size: 100%; max-block-size: none; overflow: visible; padding: 0; }
+/* A finger pushes a message over the edge at which the region stands: the script asks for --_hw-swipe-edge. In the text of the
+   page there is no such edge. What a notch or the home bar covers of the window is kept free. */
+.hw-toast-region {
+  --_hw-swipe-edge: end;
+  --_hw-toast-safe-start: calc((env(safe-area-inset-left, 0px) * (1 + var(--_hw-inline-sign, 1)) + env(safe-area-inset-right, 0px) * (1 - var(--_hw-inline-sign, 1))) / 2);
+  --_hw-toast-safe-end: calc((env(safe-area-inset-right, 0px) * (1 + var(--_hw-inline-sign, 1)) + env(safe-area-inset-left, 0px) * (1 - var(--_hw-inline-sign, 1))) / 2);
+  position: fixed; z-index: var(--hw-z-toast); inset-block-end: calc(var(--hw-space-5) + env(safe-area-inset-bottom, 0px)); inset-inline-end: calc(var(--hw-space-5) + var(--_hw-toast-safe-end)); display: grid; gap: var(--hw-space-3); inline-size: min(25rem, calc(100vw - 2.5rem - var(--_hw-toast-safe-start) - var(--_hw-toast-safe-end))); max-block-size: calc(100dvh - 2.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow: hidden auto; padding: var(--hw-space-1); list-style: none;
+}
+.hw-toast-region[data-position='top-end'], .hw-toast-region[data-position='top-start'] { inset-block-start: calc(var(--hw-space-5) + env(safe-area-inset-top, 0px)); inset-block-end: auto; }
+.hw-toast-region[data-position='top-start'], .hw-toast-region[data-position='bottom-start'] { --_hw-swipe-edge: start; inset-inline-start: calc(var(--hw-space-5) + var(--_hw-toast-safe-start)); inset-inline-end: auto; }
+.hw-toast-region[data-variant='inline'] { --_hw-swipe-edge: none; position: static; inline-size: 100%; max-block-size: none; overflow: visible; padding: 0; }
+.hw-toast-region:not([data-variant='inline'], [data-position='inline']) .hw-toast { touch-action: pan-y pinch-zoom; }
+.hw-toast[data-hw-swiping] { user-select: none; }
+.hw-toast[style*='--hw-swipe-offset'] { translate: var(--hw-swipe-offset) 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hw-toast { animation: hw-toast-in var(--hw-duration-fast) var(--hw-ease-standard); }
+  .hw-toast:not([data-hw-swiping]) { transition: translate var(--hw-duration-fast) var(--hw-ease-standard); }
+}
+@keyframes hw-toast-in { from { opacity: 0; } }
 .hw-toast { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--hw-space-3); padding: var(--hw-space-4); border: 1px solid var(--hw-color-border); border-inline-start: 3px solid var(--hw-color-primary); border-radius: var(--hw-radius-md); background: var(--hw-color-surface-raised); color: var(--hw-color-text); box-shadow: var(--hw-shadow-md); font-size: var(--hw-text-sm); }
 .hw-toast > :is(.hw-toast-content, div) { flex: 1; min-inline-size: 0; }
 .hw-toast :is(h2, h3, p) { margin: 0; font-size: inherit; }
@@ -22,24 +37,25 @@
 /* NIC global.css 3797–3876 and master.js 318–412. */
 .hw-toast-region[data-variant='banner'] {
   --_hw-toast-gutter: 20px;
-  --_hw-toast-top: var(--hw-toast-header-offset, 80px);
+  --_hw-toast-top: calc(var(--hw-toast-header-offset, 80px) + env(safe-area-inset-top, 0px)); --_hw-toast-bottom: calc(var(--_hw-toast-gutter) + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
   inset-block: var(--_hw-toast-top) auto;
-  inset-inline: auto var(--_hw-toast-gutter);
-  inline-size: min(450px, calc(100% - 2 * var(--_hw-toast-gutter)));
-  max-block-size: calc(100dvh - var(--_hw-toast-top) - var(--_hw-toast-gutter));
+  inset-inline: auto calc(var(--_hw-toast-gutter) + var(--_hw-toast-safe-end));
+  inline-size: min(450px, calc(100% - 2 * var(--_hw-toast-gutter) - var(--_hw-toast-safe-start) - var(--_hw-toast-safe-end)));
+  max-block-size: calc(100dvh - var(--_hw-toast-top) - var(--_hw-toast-bottom));
   padding: 0;
   overscroll-behavior: contain;
   /* The viewport edge bounds a fixed stack; notices may be taller when text wraps. */
 }
 .hw-toast-region[data-variant='banner']:is([data-position='top-start'], [data-position='bottom-start']) {
-  inset-inline: var(--_hw-toast-gutter) auto;
+  inset-inline: calc(var(--_hw-toast-gutter) + var(--_hw-toast-safe-start)) auto;
 }
 .hw-toast-region[data-variant='banner']:is([data-position='bottom-start'], [data-position='bottom-end']) {
-  inset-block: auto var(--_hw-toast-gutter);
-  max-block-size: calc(100dvh - 2 * var(--_hw-toast-gutter));
+  inset-block: auto var(--_hw-toast-bottom);
+  max-block-size: calc(100dvh - var(--_hw-toast-gutter) - env(safe-area-inset-top, 0px) - var(--_hw-toast-bottom));
 }
 .hw-toast-region[data-position='inline'] {
+  --_hw-swipe-edge: none;
   position: static;
   inline-size: 100%;
   max-block-size: none;
@@ -100,7 +116,7 @@
 .hw-toast-region[data-variant='banner'] .hw-toast-content p { color: inherit; }
 .hw-toast-region[data-variant='banner'] .hw-toast-dismiss { grid-column: 3; grid-row: 1; align-self: center; color: inherit; }
 @media (max-width: 576px) {
-  .hw-toast-region[data-variant='banner'] { --_hw-toast-gutter: 10px; --_hw-toast-top: var(--hw-toast-header-offset, 70px); }
+  .hw-toast-region[data-variant='banner'] { --_hw-toast-gutter: 10px; --_hw-toast-top: calc(var(--hw-toast-header-offset, 70px) + env(safe-area-inset-top, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hw-toast-region[data-variant='banner'] .hw-toast { animation: none; }

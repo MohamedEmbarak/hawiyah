@@ -15,14 +15,16 @@
    </dialog>
 
    One element may stand around the body and the footer, such as a form. While the dialog is open, core writes on it
-   data-hw-covered (another dialog is in front), data-hw-body-scrolled, --hw-visible-block-size, --hw-keyboard-inset and, for a
-   finger that pushes it away, data-hw-swiping and --hw-swipe-offset. */
+   data-hw-covered (another dialog is in front), data-hw-body-scrolled, data-hw-body-wide, --hw-visible-block-size,
+   --hw-keyboard-inset and, for a finger that pushes it away, data-hw-swiping and --hw-swipe-offset. */
 :is(.hw-dialog, .hw-drawer) {
   /* Written on every dialog, because one can stand inside another and would inherit them. "away" is where it comes from. */
   --_hw-dialog-gutter: var(--hw-space-6);
   --_hw-dialog-backdrop: var(--hw-color-overlay);
   --_hw-dialog-away: 0 0.5rem; --_hw-dialog-away-opacity: 0; --_hw-dialog-away-scale: 0.985; --_hw-dialog-motion: var(--hw-duration-normal);
   --_hw-dialog-swiped: 0 var(--hw-swipe-offset);
+  /* The edge over which a finger pushes it out, which the script asks for, and what the browser keeps of a touch. */
+  --_hw-swipe-edge: none; --_hw-dialog-touch: auto;
   /* What a notch or the home bar covers of the edges that the dialog touches. The start of the window is at the left, in a
      right-to-left page at the right. */
   --_hw-dialog-safe-top: 0px; --_hw-dialog-safe-bottom: 0px; --_hw-dialog-safe-start: 0px; --_hw-dialog-safe-end: 0px;
@@ -45,6 +47,10 @@
   color: var(--hw-color-text);
   box-shadow: var(--hw-shadow-lg);
 }
+/* What scrolls gives every direction back to the browser unless it says so itself, so the body says it as well. A body that is
+   wider than the panel is scrolled sideways by the finger. */
+:is(.hw-dialog, .hw-drawer), .hw-dialog-body { touch-action: var(--_hw-dialog-touch, auto); }
+:is(.hw-dialog, .hw-drawer)[data-hw-body-wide] { --_hw-dialog-touch: auto; }
 /* In the middle of what the on-screen keyboard leaves free, also while it goes away and is no longer :modal. */
 .hw-dialog:where(:modal, :not([open])) { inset-block: 0 var(--hw-keyboard-inset, 0px); }
 .hw-dialog[data-size='sm'] { --_hw-dialog-size: var(--hw-width-xs); }
@@ -56,6 +62,9 @@
 .hw-dialog-header > :is(h1, h2, h3, h4, h5, h6) { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
 /* The body begins a little above its text, so that the ring around its first control is not cut off. */
 .hw-dialog-body { padding-block: var(--hw-space-1) max(var(--hw-space-6), var(--_hw-dialog-safe-bottom, 0px)); }
+/* The first paragraph follows the title and the last one ends the body, without the space that a browser puts around it. */
+.hw-dialog-body > :where(:first-child) { margin-block-start: 0; }
+.hw-dialog-body > :where(:last-child) { margin-block-end: 0; }
 .hw-dialog-footer { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: var(--hw-space-3); padding-block: var(--hw-space-4) max(var(--hw-space-4), var(--_hw-dialog-safe-bottom, 0px)); border-block-start: 1px solid var(--hw-color-border); background: var(--hw-color-surface-raised); }
 /* A footer region that is always rendered (Angular projection) takes no space while it is empty. The element that marks there
    what belongs into it lets its buttons stand in the row like those of the other adapters. */
@@ -110,13 +119,13 @@
    page of the server looks the same. The look of a short message keeps its own measures. */
 @media (max-width: 39.999rem) {
   :is(.hw-dialog, .hw-drawer):is([data-narrow-layout='sheet'], [data-narrow-layout='full']):not([data-variant='notification'], [data-variant='notification'] > *) {
-    --_hw-dialog-away: 0 100%; --_hw-dialog-away-opacity: 1; --_hw-dialog-away-scale: 1; --_hw-dialog-motion: var(--hw-duration-slow); --_hw-dialog-swiped: 0 var(--hw-swipe-offset);
+    --_hw-dialog-away: 0 100%; --_hw-dialog-away-opacity: 1; --_hw-dialog-away-scale: 1; --_hw-dialog-motion: var(--hw-duration-slow); --_hw-dialog-swiped: 0 var(--hw-swipe-offset); --_hw-swipe-edge: bottom; --_hw-dialog-touch: auto;
     --_hw-dialog-safe-top: 0px; --_hw-dialog-safe-bottom: env(safe-area-inset-bottom, 0px); --_hw-dialog-safe-start: var(--_hw-window-start); --_hw-dialog-safe-end: var(--_hw-window-end);
     inset: auto 0 var(--hw-keyboard-inset, 0px); margin: 0; inline-size: 100%; block-size: auto; max-block-size: min(85dvh, var(--hw-visible-block-size, 100dvh));
-    border-width: 1px 0 0; border-radius: var(--hw-profile-dialog-radius) var(--hw-profile-dialog-radius) 0 0; touch-action: auto;
+    border-width: 1px 0 0; border-radius: var(--hw-profile-dialog-radius) var(--hw-profile-dialog-radius) 0 0;
   }
   :is(.hw-dialog, .hw-drawer)[data-narrow-layout='full']:not([data-variant='notification'], [data-variant='notification'] > *) {
-    --_hw-dialog-safe-top: env(safe-area-inset-top, 0px);
+    --_hw-dialog-safe-top: env(safe-area-inset-top, 0px); --_hw-swipe-edge: none;
     inset-block: 0 auto; block-size: 100dvh; max-block-size: min(100dvh, var(--hw-visible-block-size, 100dvh)); border: 0; border-radius: 0;
   }
 }
@@ -135,6 +144,7 @@
 dialog:is(.hw-dialog, .hw-drawer):not([open]) { opacity: var(--_hw-dialog-away-opacity); translate: var(--_hw-dialog-away); pointer-events: none; }
 dialog:is(.hw-dialog, .hw-drawer):not([open])::backdrop { opacity: 0; pointer-events: none; }
 :is(.hw-dialog, .hw-drawer)[open][style*='--hw-swipe-offset'] { translate: var(--_hw-dialog-swiped); }
+:is(.hw-dialog, .hw-drawer)[data-hw-swiping] { user-select: none; }
 @media (prefers-reduced-motion: no-preference) {
   :is(.hw-dialog, .hw-drawer)[open] { animation: hw-dialog-in var(--_hw-dialog-motion) var(--hw-ease-standard); transition: opacity var(--hw-duration-fast) var(--hw-ease-standard), translate var(--hw-duration-fast) var(--hw-ease-standard); }
   :is(.hw-dialog, .hw-drawer)[open]::backdrop { animation: hw-backdrop-in var(--hw-duration-normal) var(--hw-ease-standard); }
