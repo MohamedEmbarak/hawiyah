@@ -1,6 +1,6 @@
 import { normalizeSearch, observeFieldValue, observeFormReset, prepareRemovalFocus, sameValue } from '@hawiyah/core';
 import { createCleanup, isDisabled, observeFailedSubmission, setOwnValidity } from '@hawiyah/core/internal';
-import { emit, eventElement, readOnly, remember, rememberValidity, required, requireText, templated, text, validityMessage, writeText } from './dom.js';
+import { emit, eventElement, focusOn, readOnly, remember, rememberValidity, required, requireText, templated, text, validityMessage, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
 import type { ValueController } from './value-controller.js';
 
@@ -87,7 +87,7 @@ export function createTagInput(root: HTMLElement, options: TagInputOptions = {})
   const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
   const reset = observeFormReset(input, () => {
     if (scope.destroyed) return;
-    const previous = value; value = [...initial]; input.value = ''; failed = false; applyInvalid(); render();
+    const previous = value; value = [...initial]; input.value = ''; render();
     if (!sameValue(previous, value)) { emit<'TagInput'>(root, { value: [...value] }); options.onValueChange?.([...value]); }
   });
   scope.add(() => reset.destroy());
@@ -100,5 +100,5 @@ export function createTagInput(root: HTMLElement, options: TagInputOptions = {})
     }
     scope.add(() => observer.disconnect());
   }
-  render(); return { get value() { return [...value]; }, add, remove, destroy: () => scope.destroy() };
+  render(); return { get value() { return [...value]; }, add, remove, focus: focusOn(scope, () => input), destroy: () => scope.destroy() };
 }

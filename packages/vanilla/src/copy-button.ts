@@ -1,7 +1,8 @@
 import type { CopyFeedbackState, CopyResult } from '@hawiyah/core';
 import { copyFeedbackIcons, createCleanup, createCopyFeedback, hasText } from '@hawiyah/core/internal';
-import { emit, named, remember, required, requireText, text, writeContent, writeText } from './dom.js';
+import { emit, focusOn, named, remember, required, requireText, text, writeContent, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
+import type { FocusableController } from './value-controller.js';
 
 /** Texts are required; text, label and the messages fall back to `data-hw-*` attributes on the root (see README). */
 export interface CopyButtonOptions {
@@ -17,7 +18,7 @@ export interface CopyButtonOptions {
   feedbackDuration?: number;
   onCopyResult?: (result: CopyResult) => void;
 }
-export interface CopyButtonController { readonly state: CopyFeedbackState; copy(): Promise<CopyResult | undefined>; destroy(): void }
+export interface CopyButtonController extends FocusableController { readonly state: CopyFeedbackState; copy(): Promise<CopyResult | undefined>; destroy(): void }
 
 /** Enhances authored `span.hw-copy` markup: the first button copies, `.hw-copy-message` announces the outcome. */
 export function createCopyButton(root: HTMLElement, options: CopyButtonOptions = {}): CopyButtonController {
@@ -61,5 +62,5 @@ export function createCopyButton(root: HTMLElement, options: CopyButtonOptions =
   scope.add(() => feedback.destroy());
   render('idle');
   scope.listen(button, 'click', () => { if (!button.disabled && button.getAttribute('aria-disabled') !== 'true') void feedback.copy(); });
-  return { get state() { return feedback.state; }, copy: () => feedback.copy(), destroy: () => scope.destroy() };
+  return { get state() { return feedback.state; }, copy: () => feedback.copy(), focus: focusOn(scope, () => button), destroy: () => scope.destroy() };
 }
