@@ -1,9 +1,8 @@
 export { Button, Checkbox, Radio, Switch, TextField, Textarea, Select, FileUpload, IconButton, PasswordField, SearchField, NumberField, Slider, PinInput, TagInput, MultiSelect, FileDropzone, Combobox, DatePicker, NavigationDrawer, CopyButton, SideNavigation } from './native-attributes.js';
 // The types of these carry the members they expose, and the value of ToggleGroup follows `multiple`.
-export { Dialog, Drawer, Popover, Menu, Calendar, ConfirmationPanel, Rating, ResultsView, ToggleGroup } from './native-attributes.js';
+export { Dialog, Drawer, Popover, Calendar, ConfirmationPanel, ResultsView, ToggleGroup } from './native-attributes.js';
 export { RangeCalendar } from './native-attributes.js';
 export type { CalendarDayState, DateRange } from '@hawiyah/core';
-export { Dialog, Drawer, Popover, Calendar, ConfirmationPanel, ResultsView, ToggleGroup } from './native-attributes.js';
 export { Card, Collapsible, Feedback, FilterGroup, Link, Menu, PageHeader, RangeSlider, Rating, Tabs, TreeView } from './native-attributes.js';
 export { Field } from './field.js';
 export { Tooltip } from './tooltip.js';
