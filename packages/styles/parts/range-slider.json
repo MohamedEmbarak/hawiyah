@@ -1,0 +1,21 @@
+{
+  "name": "Range slider",
+  "parts": [
+    {
+      "class": "hw-range-slider",
+      "element": "fieldset",
+      "description": "Two sliders for the ends of a range.",
+      "attributes": {
+        "aria-invalid": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-range-slider-value",
+      "element": "output",
+      "description": "The chosen range in words.",
+      "hook": true,
+      "since": "0.3.0"
+    }
+  ]
+}

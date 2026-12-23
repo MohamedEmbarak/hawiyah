@@ -1,0 +1,14 @@
+{
+  "name": "Progress",
+  "parts": [
+    {
+      "class": "hw-progress",
+      "element": "progress",
+      "description": "How far a task has come.",
+      "attributes": {
+        "data-size": ["sm", "lg"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

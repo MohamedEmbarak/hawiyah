@@ -1,0 +1,29 @@
+{
+  "name": "Featured icon",
+  "note": "`brand` and `error`, the words of the Platforms Code, mean `primary` and `danger`.",
+  "parts": [
+    {
+      "class": "hw-icon-background",
+      "element": "span, hw-featured-icon",
+      "description": "An icon in a coloured circle or square. Without `data-variant` it is the older round background, with the sizes `xs`, `md` and `xl`.",
+      "attributes": {
+        "data-variant": ["featured"],
+        "data-size": ["xs", "sm", "md", "lg", "xl"],
+        "data-tone": ["primary", "neutral", "info", "success", "warning", "danger"],
+        "data-style": ["light", "outline", "dark"],
+        "data-shape": ["circle", "square"]
+      },
+      "authored": {
+        "data-tone": ["brand", "error"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-featured-symbol",
+      "element": "span",
+      "description": "A letter or a sign in the place of the icon.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ]
+}

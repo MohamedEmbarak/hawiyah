@@ -1,0 +1,42 @@
+{
+  "name": "Typography",
+  "parts": [
+    {
+      "class": "hw-type",
+      "element": "*",
+      "description": "The size, the weight and the line of a text, whatever its element is.",
+      "attributes": {
+        "data-scale": ["display-2xl", "display-xl", "display-lg", "display-md", "display-sm", "display-xs", "heading-lg", "heading-md", "heading-sm", "body-xl", "body-lg", "body-md", "body-sm", "body-xs"],
+        "data-tone": ["muted", "subtle"]
+      },
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-line-clamp",
+      "element": "*",
+      "description": "The first lines of a longer text; without `data-lines` it is one.",
+      "attributes": {
+        "data-lines": ["2", "3", "4", "10"]
+      },
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-type-weight",
+      "default": "var(--hw-weight-regular)",
+      "description": "The weight.",
+      "note": "Each `data-scale` has its own.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-type-spacing",
+      "default": "0",
+      "description": "The space under the text.",
+      "note": "Each `data-scale` has its own.",
+      "since": "0.2.0"
+    }
+  ]
+}

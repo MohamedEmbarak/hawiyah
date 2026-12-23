@@ -1,0 +1,54 @@
+{
+  "name": "Step progress",
+  "parts": [
+    {
+      "class": "hw-stepper-responsive",
+      "element": "div, hw-step-progress",
+      "description": "The steps of a form as a list, and as a ring in a narrow window.",
+      "attributes": {
+        "data-display": ["responsive", "radial", "list"],
+        "data-tone": ["primary", "neutral"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-stepper-mobile",
+      "element": "div",
+      "description": "The ring and its text.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-stepper-ring",
+      "element": "span",
+      "description": "The ring with the number of the step.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-stepper-summary",
+      "element": "div",
+      "description": "The text beside the ring; the name of the step is a `strong`.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-stepper-position",
+      "element": "p",
+      "description": "The place of the step, such as \"Step 2 of 5\".",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-stepper-next",
+      "element": "p",
+      "description": "The step after it.",
+      "since": "1.0.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-step-progress",
+      "default": "25%",
+      "description": "How much of the ring is filled.",
+      "note": "The component writes it; in HTML it stands in the `style` of the element.",
+      "since": "0.2.0"
+    }
+  ]
+}

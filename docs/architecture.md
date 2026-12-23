@@ -40,7 +40,7 @@ The Angular example uses Vite and deliberately loads `@angular/compiler` for JIT
 
 ## Styling contract
 
-Public component classes use the `hw-` prefix; design variables use `--hw-`. Component styles are scoped to their classes. A separately imported reset allows existing applications to adopt Hawiyah incrementally.
+Public component classes use the `hw-` prefix; design variables use `--hw-`. `packages/styles/parts/<id>.json` lists the public classes, states and properties of each component; the build joins the files into `@hawiyah/styles/parts.json`. Component styles are scoped to their classes. A separately imported reset allows existing applications to adopt Hawiyah incrementally.
 
 Theme, color mode, density, direction, and locale are separate axes:
 

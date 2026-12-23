@@ -1,0 +1,97 @@
+{
+  "name": "Portal footer",
+  "parts": [
+    {
+      "class": "hw-portal-footer",
+      "element": "footer",
+      "description": "The end of every page of a portal.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-main",
+      "element": "div",
+      "description": "The upper part: brand, links and contact.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-brand",
+      "element": "div",
+      "description": "The brand and the description.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-brand-marks",
+      "element": "div",
+      "description": "The brand itself.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-group",
+      "element": "nav",
+      "description": "A group of links with its heading.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-links",
+      "element": "ul",
+      "description": "The links of a group.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-external",
+      "element": "span, hw-icon",
+      "description": "The arrow after a link to another site.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-support",
+      "element": "section",
+      "description": "The contact.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-support-content",
+      "element": "div",
+      "description": "What stands under its heading.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-extra",
+      "element": "div",
+      "description": "What the application adds.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-bottom",
+      "element": "div",
+      "description": "The lower part: legal links, rights and partners.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-legal",
+      "element": "nav",
+      "description": "The legal links.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-partners",
+      "element": "div",
+      "description": "The marks of the partners.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-actions",
+      "element": "div",
+      "description": "Buttons in the footer.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-footer-wordmark",
+      "element": "span",
+      "description": "The wordmark of Hawiyah in the colour of the footer.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ]
+}

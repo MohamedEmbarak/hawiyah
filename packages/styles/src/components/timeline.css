@@ -10,27 +10,69 @@
      <li class="hw-timeline-item" data-state="upcoming"><h3>Decision<span class="hw-sr-only" data-hw-timeline-status> Not started</span></h3></li>
    </ol>
    The marker is a drawing, so a hidden word after the title says the state; aria-current says the current one. The role is
-   written because Safari takes a list without list markers out of the accessibility tree. */
+   written because Safari takes a list without list markers out of the accessibility tree.
+   An entry may have an icon, a tone, whose word is then a badge, and the person or the office before the date. In a list with
+   icons every entry has the element of the marker, and otherwise only an entry with a tone:
+   <ol class="hw-timeline" role="list" aria-label="Request history" data-markers="icon" data-size="sm">
+     <li class="hw-timeline-item" data-state="complete">
+       <span class="hw-timeline-marker" data-tone="danger" aria-hidden="true"><span class="hw-icon" data-icon="cancel-circle" aria-hidden="true"></span></span>
+       <h3>Returned <span class="hw-badge" data-tone="danger">Papers missing</span></h3>
+       <span class="hw-timeline-byline">Licensing office</span> <time datetime="2026-10-29">29 October 2026</time>
+     </li>
+     <li class="hw-timeline-item"><span class="hw-timeline-marker" aria-hidden="true"></span><h3>In review</h3></li>
+   </ol> */
 .hw-timeline { margin: 0; padding: 0; color: var(--hw-color-text); list-style: none; }
-.hw-timeline > li { position: relative; padding-inline-start: var(--hw-space-8); padding-block-end: var(--hw-space-6); }
-.hw-timeline > li::before { content: ''; position: absolute; inset-inline-start: 0.3125rem; inset-block-start: 0.6rem; inline-size: 0.625rem; block-size: 0.625rem; border: 2px solid var(--hw-color-surface); border-radius: 50%; background: var(--hw-color-border-strong); box-shadow: 0 0 0 1px var(--hw-color-border-strong); }
-.hw-timeline > li:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: 0.5625rem; inset-block: 1.6875rem .0625rem; inline-size: 1px; background: var(--hw-color-border); }
-.hw-timeline > li:is([data-state='complete'], [data-state='current'], [aria-current='step'])::before { box-sizing: border-box; inset-inline-start: .0625rem; inset-block-start: .1875rem; inline-size: 1.125rem; block-size: 1.125rem; }
-.hw-timeline > li[data-state='complete']::before { border: 0; background: var(--hw-color-primary-text); box-shadow: none; mask: url('../assets/icons/tick-02.svg') center / .75rem no-repeat exclude, linear-gradient(#000 0 0); }
-.hw-timeline > li:is([data-state='current'], [aria-current='step'])::before { border: .3125rem solid var(--hw-color-primary-text); background: var(--hw-color-surface); box-shadow: 0 0 0 3px var(--hw-color-primary-subtle-hover); }
-.hw-timeline time { display: block; color: var(--hw-color-text-muted); font-size: var(--hw-text-xs); }
-.hw-timeline-item :is(h1, h2, h3, h4, h5, h6) { margin-block: 0 var(--hw-space-1); font-size: var(--hw-text-md); font-weight: var(--hw-weight-medium); }
+.hw-timeline[data-size='sm'] { --_hw-timeline-title: var(--hw-text-sm); font-size: var(--hw-text-sm); }
+.hw-timeline > li { --_hw-timeline-mark: var(--hw-color-border-strong); position: relative; padding-inline-start: var(--hw-space-8); padding-block-end: var(--hw-space-6); }
+.hw-timeline[data-size='sm'] > li { padding-block-end: var(--hw-space-4); }
+.hw-timeline > li:last-child { padding-block-end: 0; }
+/* The colours of a marker: its mark, the ground under an icon, and the edge, which is also the halo of the current entry. The
+   state gives them, unless the entry has a tone. */
+.hw-timeline > li:is([data-state='complete'], [data-state='current'], [aria-current='step']) { --_hw-timeline-mark: var(--hw-color-primary-text); --_hw-timeline-ground: var(--hw-color-primary-subtle); --_hw-timeline-edge: var(--hw-color-primary-subtle-hover); }
+.hw-timeline-marker[data-tone='neutral'] { --_hw-timeline-mark: var(--hw-color-badge-neutral-text); --_hw-timeline-ground: var(--hw-color-badge-neutral-background); --_hw-timeline-edge: var(--hw-color-badge-neutral-border); }
+.hw-timeline-marker[data-tone='primary'] { --_hw-timeline-mark: var(--hw-color-primary-text); --_hw-timeline-ground: var(--hw-color-primary-subtle); --_hw-timeline-edge: var(--hw-color-primary-subtle-hover); }
+.hw-timeline-marker[data-tone='info'] { --_hw-timeline-mark: var(--hw-color-badge-info-text); --_hw-timeline-ground: var(--hw-color-badge-info-background); --_hw-timeline-edge: var(--hw-color-badge-info-border); }
+.hw-timeline-marker[data-tone='success'] { --_hw-timeline-mark: var(--hw-color-badge-success-text); --_hw-timeline-ground: var(--hw-color-badge-success-background); --_hw-timeline-edge: var(--hw-color-badge-success-border); }
+.hw-timeline-marker[data-tone='warning'] { --_hw-timeline-mark: var(--hw-color-badge-warning-text); --_hw-timeline-ground: var(--hw-color-badge-warning-background); --_hw-timeline-edge: var(--hw-color-badge-warning-border); }
+.hw-timeline-marker[data-tone='danger'] { --_hw-timeline-mark: var(--hw-color-badge-danger-text); --_hw-timeline-ground: var(--hw-color-badge-danger-background); --_hw-timeline-edge: var(--hw-color-badge-danger-border); }
+/* Without icons the state gives the shape: a small dot, a disc with a check mark, a ring with a halo. The marker of an entry
+   with a tone is the same drawing in its colours and lies on that of the list item. Its middle is that of the first line. */
+.hw-timeline > li::before { content: ''; }
+.hw-timeline > li::before, .hw-timeline:not([data-markers='icon']) > li > .hw-timeline-marker { position: absolute; inset-inline-start: .3125rem; inset-block-start: calc(.5lh - .3125rem); inline-size: .625rem; block-size: .625rem; border: 2px solid var(--hw-color-surface); border-radius: 50%; background: var(--_hw-timeline-mark); box-shadow: 0 0 0 1px var(--_hw-timeline-mark); }
+.hw-timeline > li:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: .5625rem; inset-block: calc(.5lh + .9375rem) .0625rem; inline-size: 1px; background: var(--hw-color-border); }
+.hw-timeline > li:is([data-state='complete'], [data-state='current'], [aria-current='step'])::before, .hw-timeline:not([data-markers='icon']) > li:is([data-state='complete'], [data-state='current'], [aria-current='step']) > .hw-timeline-marker { box-sizing: border-box; inset-inline-start: .0625rem; inset-block-start: calc(.5lh - .5625rem); inline-size: 1.125rem; block-size: 1.125rem; }
+.hw-timeline > li[data-state='complete']::before, .hw-timeline:not([data-markers='icon']) > li[data-state='complete'] > .hw-timeline-marker { border: 0; box-shadow: none; mask: url('../assets/icons/tick-02.svg') center / .75rem no-repeat exclude, linear-gradient(#000 0 0); }
+/* A check mark says that all is well. */
+.hw-timeline:not([data-markers='icon']) > li[data-state='complete'] > .hw-timeline-marker:is([data-tone='warning'], [data-tone='danger']) { mask: none; }
+.hw-timeline > li:is([data-state='current'], [aria-current='step'])::before, .hw-timeline:not([data-markers='icon']) > li:is([data-state='current'], [aria-current='step']) > .hw-timeline-marker { border: .3125rem solid var(--_hw-timeline-mark); background: var(--hw-color-surface); box-shadow: 0 0 0 3px var(--_hw-timeline-edge); }
+.hw-timeline > li:has(> .hw-timeline-marker)::before, .hw-timeline[data-markers='icon'] > li::before { content: none; }
+/* With icons every marker is a circle around an icon, or around a dot. The title moves to the middle of the first one. */
+.hw-timeline[data-markers='icon'] { --_hw-timeline-half: .875rem; }
+.hw-timeline[data-markers='icon'][data-size='sm'] { --_hw-timeline-half: .75rem; }
+.hw-timeline[data-markers='icon'] > li { padding-block-start: max(0px, var(--_hw-timeline-half) - .5lh); padding-inline-start: calc(2 * var(--_hw-timeline-half) + var(--hw-space-3)); }
+.hw-timeline[data-markers='icon'] > li:not(:last-child)::after { inset-inline-start: calc(var(--_hw-timeline-half) - .0625rem); inset-block: calc(max(.5lh, var(--_hw-timeline-half)) + var(--_hw-timeline-half) + var(--hw-space-1)) var(--hw-space-1); }
+.hw-timeline[data-markers='icon'] > li > .hw-timeline-marker { --hw-icon-context-size: calc(var(--_hw-timeline-half) + .125rem); position: absolute; inset-inline-start: 0; inset-block-start: max(0px, .5lh - var(--_hw-timeline-half)); display: grid; place-items: center; box-sizing: border-box; inline-size: calc(2 * var(--_hw-timeline-half)); block-size: calc(2 * var(--_hw-timeline-half)); border: 1px solid var(--_hw-timeline-edge, var(--hw-color-badge-neutral-border)); border-radius: 50%; background: var(--_hw-timeline-ground, var(--hw-color-badge-neutral-background)); color: var(--_hw-timeline-mark); }
+.hw-timeline[data-markers='icon'] > li:is([data-state='current'], [aria-current='step']) > .hw-timeline-marker { border-color: var(--_hw-timeline-mark); box-shadow: 0 0 0 3px var(--_hw-timeline-edge); }
+.hw-timeline[data-markers='icon'] > li > .hw-timeline-marker:empty::before { content: ''; inline-size: .5rem; block-size: .5rem; border-radius: 50%; background: currentColor; }
+.hw-timeline-byline, .hw-timeline time { display: block; color: var(--hw-color-text-muted); font-size: var(--hw-text-xs); }
+.hw-timeline-byline { font-weight: var(--hw-weight-medium); }
+/* The date follows the person on the same line, and what comes after it begins a new one. */
+.hw-timeline-byline:has(+ time), .hw-timeline-byline + time { display: inline; unicode-bidi: isolate; }
+.hw-timeline-byline + time::after { content: '\A'; white-space: pre; }
+.hw-timeline-item :is(h1, h2, h3, h4, h5, h6) { margin-block: 0 var(--hw-space-1); font-size: var(--_hw-timeline-title, var(--hw-text-md)); font-weight: var(--hw-weight-medium); }
 .hw-timeline-item:is([data-state='current'], [aria-current='step']) > :is(h1, h2, h3, h4, h5, h6) { font-weight: var(--hw-weight-semibold); }
 .hw-timeline-item p { margin: 0; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
+.hw-timeline-item :is(time, .hw-timeline-byline) + p { margin-block-start: var(--hw-space-1); }
 @media print {
   /* The markers and the line are backgrounds, which a browser leaves out on paper unless it is told not to. Chromium prints no
      mask that excludes a shape, so the check mark stands in a ring instead of being cut out of the disc. */
-  .hw-timeline > li::before, .hw-timeline > li::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .hw-timeline > li[data-state='complete']::before { mask: url('../assets/icons/tick-02.svg') center / .75rem no-repeat, radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px)); }
+  .hw-timeline > li::before, .hw-timeline > li::after, .hw-timeline-marker { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hw-timeline > li[data-state='complete']::before, .hw-timeline:not([data-markers='icon']) > li[data-state='complete'] > .hw-timeline-marker:not([data-tone='warning'], [data-tone='danger']) { mask: url('../assets/icons/tick-02.svg') center / .75rem no-repeat, radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px)); }
   .hw-timeline > li { break-inside: avoid; }
 }
 @media (forced-colors: active) {
   /* Forced colours paint every background in the colour of the page, so the disc around the cut-out check mark and the line would be gone. */
-  .hw-timeline > li[data-state='complete']::before, .hw-timeline > li:not(:last-child)::after { background: CanvasText; forced-color-adjust: none; }
-  .hw-timeline > li:is([data-state='current'], [aria-current='step'])::before { border-color: CanvasText; }
+  .hw-timeline > li[data-state='complete']::before, .hw-timeline:not([data-markers='icon']) > li[data-state='complete'] > .hw-timeline-marker, .hw-timeline > li:not(:last-child)::after, .hw-timeline[data-markers='icon'] > li > .hw-timeline-marker:empty::before { background: CanvasText; forced-color-adjust: none; }
+  .hw-timeline > li:is([data-state='current'], [aria-current='step'])::before, .hw-timeline:not([data-markers='icon']) > li:is([data-state='current'], [aria-current='step']) > .hw-timeline-marker { border-color: CanvasText; }
+  .hw-timeline[data-markers='icon'] > li > .hw-timeline-marker.hw-timeline-marker { border-color: CanvasText; background: Canvas; color: CanvasText; }
 }

@@ -964,6 +964,21 @@ new entry in a status text of the page.
 </ol>
 ```
 
+##### Timeline with icons and results
+
+`data-markers="icon"` makes every marker a circle, so every item has a
+`span.hw-timeline-marker` with its icon, or empty for a dot. `data-tone` on the marker is its
+colour; a badge of the same tone says it in words. The person or the office stands before
+the date, with a space between the two. `data-size="sm"` is for a side column.
+
+```html
+<ol class="hw-timeline" role="list" aria-label="Handling of the request" data-markers="icon" data-size="sm">
+  <li class="hw-timeline-item" data-state="complete"><span class="hw-timeline-marker" data-tone="danger" aria-hidden="true"><span class="hw-icon" data-icon="cancel-circle" aria-hidden="true"></span></span><h3>Returned <span class="hw-badge" data-tone="danger">Papers missing</span></h3><span class="hw-timeline-byline">Licensing office</span> <time datetime="2026-10-29">29 October 2026</time><p>Add the lease.</p></li>
+  <li class="hw-timeline-item" data-state="current" aria-current="step"><span class="hw-timeline-marker" aria-hidden="true"></span><h3>In review<span class="hw-sr-only" data-hw-timeline-status> Since yesterday</span></h3><span class="hw-timeline-byline">Sara Alharbi</span></li>
+  <li class="hw-timeline-item" data-state="upcoming"><span class="hw-timeline-marker" data-tone="neutral" aria-hidden="true"></span><h3>Decision<span class="hw-sr-only" data-hw-timeline-status> Not started</span></h3><time>Within five days</time></li>
+</ol>
+```
+
 #### ResultList
 
 Results of a search, news or documents. The title is the only link of an entry, and the

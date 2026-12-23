@@ -1,5 +1,5 @@
-import { defineComponent, h, mergeProps, nextTick, ref } from "vue";
-import type { PropType } from "vue";
+import { cloneVNode, defineComponent, h, mergeProps, nextTick, ref } from "vue";
+import type { PropType, VNode } from "vue";
 import { hasText, isNumberStepLimit, stepNumberInput } from "@hawiyah/core/internal";
 import type { NumberStepRules } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
@@ -60,7 +60,7 @@ export const NumberField = defineComponent({
         "input",
         mergeProps(attrs, controlAttributes(field.value), {
           ref: element,
-          class: "hw-input hw-number-field",
+          class: "hw-input",
           "data-size": field.value.size,
           "data-variant": field.value.variant,
           type: "number",
@@ -73,12 +73,14 @@ export const NumberField = defineComponent({
           },
         }),
       );
-      return renderField(
+      const root = renderField(
         field.value,
         slots,
         increment && decrement ? h("div", { class: "hw-number-field-control" }, [step("down", decrement), control, step("up", increment)]) : control,
         { bare: true },
-      );
+      ) as VNode;
+      // The class of the component stands on its root: the field, else the row of the buttons, else the input.
+      return cloneVNode(root, { class: "hw-number-field" });
     };
   },
 });

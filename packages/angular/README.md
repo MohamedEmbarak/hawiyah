@@ -284,8 +284,10 @@ server too:
 
 Write them as attributes or bind them as `[aria-label]="expr"`;
 `[attr.aria-label]` on a wrapper host is not supported. `aria-describedby` on the
-control lists the application's ids, the ids of a surrounding field, the hint id
-and the error id, in that order and without duplicates. `id`, `class` and `style`
+control lists the application's ids, the ids of a surrounding field, the id of a
+part that describes the control (the chosen date in words, the instruction of a
+FileDropzone), the hint id and the error id, in that order and without duplicates.
+`id`, `class` and `style`
 stay on the host, and the inner control keeps `controlId`, so no id is duplicated.
 Wrapper components that are not value controls (`hw-progress`, `hw-meter`,
 `hw-timeline`, `hw-icon-button`, `hw-card`, `hw-notification-list`, `hw-feedback`
@@ -295,19 +297,21 @@ The hosts of form controls are block boxes; `hw-toggle-group` generates no box
 (`display: contents`), so its fieldset is the flex or grid item. Both rules leave
 `hidden` on a host working.
 
-A control is named, in this order, by `aria-label`, by `aria-labelledby`, by the
-label of a surrounding `hw-field`, or by its own `label`. `label` is required text
-only where a component cannot be used without a name and none of the other three
-is given: `hw-toggle-group`, `hw-search-field` and `hw-file-dropzone` then render
-no legend or label and report the missing text once in development.
+A control is named, in this order, by `aria-labelledby`, by `aria-label`, by its
+own `label`, or by the label of a surrounding `hw-field`. An empty text names
+nothing and renders no element. `label` is required text only where a component
+cannot be used without a name and none of the other three is given:
+`hw-radio-group`, `hw-checkbox-group`, `hw-toggle-group`, `hw-multi-select`,
+`hw-date-fields`, `hw-date-picker`, `hw-identifier-field`, `hw-search-field` and
+`hw-file-dropzone` then report the missing text once in development.
 
 ### Field
 
 `hw-field` renders `div.hw-field > label.hw-label#{id}-label[for={id}]`, the
 projected control, `p.hw-hint#{id}-hint` and `p.hw-error#{id}-error`. A Hawiyah
-value control declared inside it takes the field's id and is labelled, described,
-required and invalid through the field, so it needs no `label`, `controlId` or
-`required` of its own:
+value control or group declared inside it takes the field's id and is labelled,
+described, required and invalid through the field, so it needs no `label`,
+`controlId` or `required` of its own:
 
 ```html
 <hw-field label="الاسم" hint="كما في الهوية" [error]="nameError" required>
@@ -357,8 +361,10 @@ become valid, through the reader or the application, or been reset since; or the
 constraint the component checks itself (an incomplete PinInput after blur, a
 rejected file). It is never set because a required control is still empty before a
 submission, and never because a message text is missing: a missing
-`requiredMessage` still blocks submission. The `invalid` event is not
-default-prevented, so the browser focuses the control and shows its message.
+`requiredMessage` still blocks submission. A disabled control is not validated:
+only an `error` or an `aria-invalid` of the application marks it. The `invalid`
+event is not default-prevented, so the browser focuses the control and shows its
+message.
 
 A required control with a visible label shows one marker,
 `<span class="hw-required-marker" aria-hidden="true"> *</span>`, as the last child
@@ -981,10 +987,10 @@ behavior. Readonly controls retain submitted values where HTML permits it.
 | FeaturedIcon — `HwFeaturedIconComponent` | `hw-featured-icon`, for an icon larger than 24px; the host is the tile. `icon` (required), `size: sm/md/lg/xl` (32, 40, 48, 56px; `md`), `tone: neutral/primary/info/success/warning/danger` (`primary`), `iconStyle: light/outline/dark` (`light`), `shape: circle/square` (`circle`), `directional` as for the icon. Decoration beside a text; an `aria-label` on the host makes it an image. |
 | IconButton | `hw-icon-button`; `label` is the accessible name, required unless `aria-label` or `aria-labelledby` is written on the host (see Names); `aria-describedby` is forwarded as well and the host keeps none of the three. `type` (button), `disabled`, `loading`, `pressed`, `expanded`, `controls`, `hasPopup`, `variant` (ghost), `size` (md), `shape: square/circle`, `form`, `name`, `value`; `activated(MouseEvent)`; public `focus()`. Project a decorative icon. |
 | ButtonGroup | `hw-button-group`; the host is the group (`hw-button-group.hw-button-group[role=group]`); `variant: default/attached`, `orientation: horizontal/vertical` (no `data-variant` and no `data-orientation` unless given); project native buttons or IconButtons. `label` is written as the `aria-label` of the host and is required unless the host itself carries `aria-label` or `aria-labelledby`; while `label` is given it wins over an application `aria-label`, which returns when `label` is removed: give one source of the name. |
-| Chip | `hw-chip`; the host is the chip (`hw-chip.hw-chip`); `tone: neutral/success/warning/danger/info` (default `neutral`), `variant: soft/outline` (no `data-variant` unless given), `size: sm/lg`, `disabled`. Remove: while a `(removed)` listener is bound the chip ends with a plain `button[type=button]` (no `hw-button` class; 24px square from the chip rule) that holds the `cancel-01` icon and is named by `removeLabel`, required then and not otherwise; `disabled` disables it. `(removed)` has no payload and asks the application to remove the chip. A chip removed while its button had focus hands focus to the remove button of the next chip beside it, else of the previous one; when the last chip goes the application places focus, for example on the control that adds chips. |
+| Chip | `hw-chip`; the host is the chip (`hw-chip.hw-chip`); `tone: neutral/success/warning/danger/info` (default `neutral`), `variant: soft/outline` (no `data-variant` unless given), `size: sm/md/lg` (no `data-size` unless given), `disabled`. Remove: while a `(removed)` listener is bound the chip ends with a plain `button[type=button]` (no `hw-button` class; 24px square from the chip rule) that holds the `cancel-01` icon and is named by `removeLabel`, required then and not otherwise; `disabled` disables it. `(removed)` has no payload and asks the application to remove the chip. A chip removed while its button had focus hands focus to the remove button of the next chip beside it, else of the previous one; when the last chip goes the application places focus, for example on the control that adds chips. |
 | DescriptionList | `hw-description-list`; `items: {term,description}[]`, `variant: stacked/horizontal/compact` (stacked is the default and writes no `data-variant`); `dl.hw-description-list > div > dt, dd` inside the host. `[itemTemplate]` (`TemplateRef<{$implicit: HwDescriptionItem; index: number}>`) displays the description of each item in its place; further native `dt` and `dd` can be projected. |
 | Stat | `hw-stat`; the host is the stat (`hw-stat.hw-stat`): the icon, `span.hw-stat-label`, `span.hw-stat-label-end`, `strong.hw-stat-value` with `span.hw-stat-unit`, `p.hw-stat-description` (when given), `span.hw-stat-trend`, `div.hw-stat-chart`, default content, `div.hw-stat-actions`. Required `label`; `value: string \| number` (printed as given), `icon`, `unit` with `unitPlacement: end/start`, `description`, `trend` with `trendDirection: up/down/none` for an arrow, `trendLabel` for the same in words (needed with an arrow, for example "Up:") and `trendTone: success/danger` for what is good or bad, `chartLabel`, the result of the chart in words (needed with a chart), `chartPlacement: end/bottom`, `tone: neutral/success/danger`, `variant: plain`. Projected content: `[hwStatLabelEnd]` for help beside the label, `[hwStatChart]` for a chart that the application draws, `[hwStatActions]` for one link or quiet button; `[hwStatValue]`, `[hwStatUnit]` and `[hwStatTrend]` for rich content, rendered after the string input, so pass one of the two. These regions are always rendered and the stylesheet hides an empty one. A currency value carries its hidden currency name: see "Stat with a currency value". |
-| Timeline | `hw-timeline`; `items: HwTimelineItem[]` = `{id,title,description?,dateTime?,dateLabel?,status?}` with `status: complete/current/upcoming`; items are keyed by `id`. `ol.hw-timeline[role=list] > li.hw-timeline-item[data-state={status}] > h3, time, p`; `headingLevel` (3) is the level of the titles, and `[itemTemplate]` (`$implicit` is the item, `index`) adds content after the description; the current item has `aria-current="step"`. `completeLabel` and `upcomingLabel` are required once an item has that status: the state in words, in `span.hw-sr-only[data-hw-timeline-status]` after its title. The timeline announces nothing by itself: say a new entry in a status text of the page. `dateLabel` is the visible date and `dateTime` its machine-readable value (`<time datetime>`); a `dateTime` without `dateLabel` renders no date. `label` names the list and is required unless `aria-label` or `aria-labelledby` is written on `hw-timeline` (see Names). |
+| Timeline | `hw-timeline`; `items: HwTimelineItem[]` = `{id,title,description?,dateTime?,dateLabel?,status?,icon?,tone?,statusLabel?,byline?}` with `status: complete/current/upcoming`; items are keyed by `id`. `ol.hw-timeline[role=list] > li.hw-timeline-item[data-state={status}] > h3, time, p`; `headingLevel` (3) is the level of the titles, and `[itemTemplate]` (`$implicit` is the item, `index`) adds content after the description; the current item has `aria-current="step"`. `completeLabel` and `upcomingLabel` are required once an item has that status: the state in words, in `span.hw-sr-only[data-hw-timeline-status]` after its title. An entry may have an `icon` in its marker (every marker of the list is then a circle), a `tone` for its colour (`neutral`, `primary`, `info`, `success`, `warning`, `danger`), a `statusLabel` in place of the general word, and a `byline`, the person or the office, before its date. With a `tone` the word is a visible badge after the title, and without one it is hidden; a tone other than `neutral` and `primary` needs it. `size="sm"` is for a side column. `[bylineTemplate]` (`$implicit` is the item, `index`) prints more than a text there, for every item. The timeline announces nothing by itself: say a new entry in a status text of the page. `dateLabel` is the visible date and `dateTime` its machine-readable value (`<time datetime>`); a `dateTime` without `dateLabel` renders no date. `label` names the list and is required unless `aria-label` or `aria-labelledby` is written on `hw-timeline` (see Names). |
 | Meter | `hw-meter`; `value` (0), `min` (0), `max` (100); `low`, `high` and `optimum` have no default and are attributes only when given, so without them the bar has the optimum colour at every value. One `meter.hw-meter` inside the host, without fallback text and without a visible label: `label` is the accessible name, required unless `aria-label` or `aria-labelledby` is written on `hw-meter` (see Names). There is no size option. |
 | SummaryList | `hw-summary-list`; required `items: HwSummaryListItem[]` = `{id,term,value?,actions?: {value,label,href?}[]}`; a `value` is a string, isolated in `bdi`, or rendered by `itemTemplate` (`TemplateRef<{$implicit: HwSummaryListItem; index: number}>`). Required `missingMessage`, the text of an item without a value. `getActionLabel(action, item)` returns the full accessible name of each link and button and is required once an item has actions. An action without `href` is a button, rendered only while `(action)` is bound, which emits `{item, action}`; when the application then removes the row, focus moves to the same action of the next row, else of the previous one, else to the list. |
 | ResultList | `hw-result-list`; results of a search, news or documents: `items: HwResultListItem[]` = `{id,title,href?,description?,category?,metadata?: {label?,value,dateTime?}[],image?: {src,alt},icon?}`, or `sections: HwResultListSection[]` = `{id,title,items}`, each a region with its own heading and list; an empty section is left out. `headingLevel` (3) is the level of the titles, or of the sections with the entries one level below. The title is the only link of an entry; without `href` it is text. `category` is a badge, each `metadata` item a detail with an optional `label` and an ISO `dateTime`, `image` a picture at the end (decoration with an empty `alt`) and `icon` the kind of a document. `query` marks the words of a search in titles and descriptions. `variant="compact"` prints titles and details only. `[itemTemplate]` (`$implicit` is the item, `index`) adds content after the description, `[actionsTemplate]` with the same context buttons and links below the details, each with a name that says which entry it is for. The application searches, sorts and prints the dates; say the number of results with ResultsView or a status text. `label` names the list and is required unless `aria-label` or `aria-labelledby` is written on `hw-result-list` (see Names); with `sections` it is optional. |

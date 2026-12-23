@@ -6,7 +6,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { resetTextWarnings } from '@hawiyah/core';
 import { HawiyahProvider, Timeline } from './src/index.js';
-import { contentMarkup, requestHistory, requestHistoryMarkup } from '../core/test/fixtures/content-markup.js';
+import { contentMarkup, requestHandling, requestHandlingMarkup, requestHistory, requestHistoryMarkup } from '../core/test/fixtures/content-markup.js';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let container: HTMLDivElement; let root: Root; let warn: ReturnType<typeof vi.spyOn>;
@@ -37,11 +37,31 @@ it('[TIMELINE-06] the root says that it is a list, takes native attributes and r
 });
 
 it('[TIMELINE-07] the server prints the same markup, and hydration changes nothing', async () => {
-  const node = <Timeline {...requestHistory} />, html = renderToString(node);
-  const host = document.createElement('div'); host.innerHTML = html; document.body.append(host);
-  expect(contentMarkup(host.firstElementChild!)).toBe(requestHistoryMarkup);
-  const errors = vi.fn(), error = vi.spyOn(console, 'error').mockImplementation(() => undefined); let hydrated: Root;
-  await act(async () => { hydrated = hydrateRoot(host, node, { onRecoverableError: errors }); });
-  expect(errors).not.toHaveBeenCalled(); expect(error).not.toHaveBeenCalled(); expect(contentMarkup(host.firstElementChild!)).toBe(requestHistoryMarkup);
-  await act(async () => hydrated!.unmount()); host.remove();
+  for (const [node, markup] of [[<Timeline {...requestHistory} />, requestHistoryMarkup], [<Timeline {...requestHandling} />, requestHandlingMarkup]] as const) {
+    const host = document.createElement('div'); host.innerHTML = renderToString(node); document.body.append(host);
+    expect(contentMarkup(host.firstElementChild!)).toBe(markup);
+    const errors = vi.fn(), error = vi.spyOn(console, 'error').mockImplementation(() => undefined); let hydrated: Root;
+    await act(async () => { hydrated = hydrateRoot(host, node, { onRecoverableError: errors }); });
+    expect(errors).not.toHaveBeenCalled(); expect(error).not.toHaveBeenCalled(); expect(contentMarkup(host.firstElementChild!)).toBe(markup);
+    await act(async () => hydrated!.unmount()); host.remove();
+  }
+});
+
+it('[TIMELINE-09] an entry shows its icon, the word of its tone as a badge and the office before the date; a word without a tone is hidden and replaces the general one', async () => {
+  await render(<Timeline {...requestHandling} />);
+  expect(contentMarkup(list())).toBe(requestHandlingMarkup); expect(list().querySelector('li')!.textContent).toBe('Returned Papers missingLicensing office 29 October 2026Add the lease.'); expect(warn).not.toHaveBeenCalled();
+});
+
+it('[TIMELINE-10] a tone that says something needs a word, and without it the general text stays; neutral and primary need none', async () => {
+  const entry = (tone: 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info') => ({ id: tone, title: tone, tone, status: 'complete' as const });
+  await render(<Timeline {...requestHistory} items={[entry('neutral'), entry('primary')]} />); expect(warn).not.toHaveBeenCalled();
+  await render(<Timeline {...requestHistory} items={[entry('success'), entry('warning'), entry('danger'), entry('info'), { ...entry('info'), id: 'again' }]} />);
+  expect([...list().querySelectorAll('h3')].map(title => title.textContent)).toEqual(['success Complete', 'warning Complete', 'danger Complete', 'info Complete', 'info Complete']); expect(list().querySelector('.hw-badge')).toBeNull();
+  expect(warnings()).toEqual(['success', 'warning', 'danger', 'info'].map(tone => expect.stringContaining(`Timeline requires "statusLabel" when an item has the tone "${tone}"`)));
+});
+
+it('[TIMELINE-11] without an icon only an entry with a tone has a marker of its own, and the size is written when it is given', async () => {
+  await render(<Timeline {...requestHistory} items={[{ id: 'a', title: 'Sent' }, { id: 'b', title: 'Returned', tone: 'danger', statusLabel: 'Papers missing' }]} />);
+  expect([...list().children].map(item => item.firstElementChild!.className)).toEqual(['', 'hw-timeline-marker']); expect([list().hasAttribute('data-size'), list().hasAttribute('data-markers')]).toEqual([false, false]);
+  await render(<Timeline {...requestHistory} size="md" items={[{ id: 'a', title: 'Sent', byline: <b>Sara</b>, icon: 'upload-01' }]} />); expect(list().dataset).toMatchObject({ size: 'md', markers: 'icon' }); expect(list().querySelector('.hw-timeline-byline > b')!.textContent).toBe('Sara');
 });

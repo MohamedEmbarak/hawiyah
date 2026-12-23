@@ -84,7 +84,7 @@ export { resolveIdentifierFormat, getIdentifierInputMode } from './identifier-fi
 export { bindGroupLabel, observeFieldFocus } from './field-focus.js';
 export type { FieldFocusHandlers, FieldFocusObserver } from './field-focus.js';
 export { observeScrollableBody, observeVisibleArea } from './visible-area.js';
-export { checkBadgeText } from './badge.js';
+export { checkBadgeText, toneHasMeaning } from './badge.js';
 export { checkIndicatorLabel, getIndicatorText } from './indicator.js';
 export { checkSingleLine, codeLines, foldedLines, observeCodeArea, revealFolded } from './code-snippet.js';
 export type { CodeArea } from './code-snippet.js';

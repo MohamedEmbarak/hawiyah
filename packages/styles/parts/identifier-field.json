@@ -1,0 +1,11 @@
+{
+  "name": "Identifier field",
+  "parts": [
+    {
+      "class": "hw-identifier-field",
+      "element": "input",
+      "description": "The input of an identity number; it carries `hw-input` too.",
+      "since": "1.0.0"
+    }
+  ]
+}

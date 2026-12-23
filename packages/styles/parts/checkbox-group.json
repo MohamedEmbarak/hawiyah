@@ -1,0 +1,15 @@
+{
+  "name": "Checkbox group",
+  "parts": [
+    {
+      "class": "hw-checkbox-group",
+      "element": "fieldset",
+      "description": "Choices of which several can be taken, with their legend.",
+      "attributes": {
+        "data-orientation": ["vertical", "horizontal"],
+        "aria-invalid": ["true"]
+      },
+      "since": "1.0.0"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Code snippet",
+  "parts": [
+    {
+      "class": "hw-code-snippet",
+      "element": "div",
+      "description": "The code block of the component; it carries `hw-code-block` too and has the same parts.",
+      "attributes": {
+        "data-variant": ["multi-line", "single-line"],
+        "data-wrap": ["true"],
+        "data-expanded": ["true", "false"]
+      },
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-code-line",
+      "element": "span",
+      "description": "One line of numbered code, with its line break.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-code-block-more",
+      "element": "div",
+      "description": "The row of the button that shows a folded block whole.",
+      "since": "1.0.0"
+    }
+  ]
+}

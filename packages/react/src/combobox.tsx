@@ -134,7 +134,7 @@ export function Combobox(all: ComboboxProps) {
       }} />
     <input type="hidden" name={name} form={form} value={selected} disabled={disabled} />
     <ul ref={list} className="hw-listbox" id={listId} role="listbox" aria-label={props['aria-label']} aria-labelledby={field.labelId} hidden={!open}>
-      {results.map((option, index) => <li key={option.value} id={`${field.id}-option-${index}`} className="hw-option" role="option" aria-selected={selected === option.value} aria-disabled={option.disabled || undefined} data-active={state.activeIndex === index ? 'true' : undefined} data-state={state.activeIndex === index ? 'active' : undefined}
+      {results.map((option, index) => <li key={option.value} id={`${field.id}-option-${index}`} className="hw-option" role="option" aria-selected={selected === option.value} aria-disabled={option.disabled || undefined} data-active={state.activeIndex === index ? '' : undefined}
         onPointerDown={event => event.preventDefault()} onClick={() => { if (!option.disabled) { dispatch({ type: 'select', value: option.value }); input.current?.focus(); } }}>{option.label}</li>)}
       {!results.length && copy.empty && <li role="presentation" className="hw-hint">{copy.empty}</li>}
     </ul>

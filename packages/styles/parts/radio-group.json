@@ -1,0 +1,15 @@
+{
+  "name": "Radio group",
+  "parts": [
+    {
+      "class": "hw-radio-group",
+      "element": "fieldset",
+      "description": "Choices of which one can be taken, with their legend.",
+      "attributes": {
+        "data-orientation": ["vertical", "horizontal"],
+        "aria-invalid": ["true"]
+      },
+      "since": "0.3.0"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Indicator",
+  "parts": [
+    {
+      "class": "hw-indicator",
+      "element": "span, hw-indicator",
+      "description": "A count or a dot on the corner of one element, or alone in a line of text.",
+      "attributes": {
+        "data-placement": ["top-end", "top-start", "bottom-end", "bottom-start"],
+        "data-anchor": ["circle"],
+        "data-inline": [""]
+      },
+      "since": "1.0.0"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "Code block",
+  "parts": [
+    {
+      "class": "hw-code-block",
+      "element": "div, figure",
+      "description": "A longer piece of code with a heading.",
+      "attributes": {
+        "data-wrap": ["true"]
+      },
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-block-header",
+      "element": "div, figcaption",
+      "description": "The row above the code.",
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-block-title",
+      "element": "span, p",
+      "description": "The name of the file or of the language.",
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-block-actions",
+      "element": "div",
+      "description": "The buttons beside the name or beside the code, such as a copy button.",
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-block-content",
+      "element": "pre",
+      "description": "The code itself, which scrolls sideways.",
+      "since": "0.3.0",
+      "attributes": {
+        "data-overflow": ["none", "start", "end", "both"]
+      }
+    }
+  ]
+}

@@ -106,11 +106,11 @@ NumberField is a native number input in a `[data-hw="number-field"]` root; its t
 buttons are optional authored markup, both or neither:
 
 ```html
-<div class="hw-field" data-hw="number-field">
+<div class="hw-field hw-number-field" data-hw="number-field">
   <label class="hw-label" for="seats">Seats</label>
   <div class="hw-number-field-control">
     <button type="button" class="hw-button hw-number-field-decrement" data-variant="secondary" data-size="md" data-hw-number-decrement aria-label="One fewer seat"><span class="hw-icon" data-icon="minus-sign" data-size="md" aria-hidden="true"></span></button>
-    <input class="hw-input hw-number-field" id="seats" name="seats" type="number" min="1" max="20" data-size="md" data-variant="outline" data-hw-number-input>
+    <input class="hw-input" id="seats" name="seats" type="number" min="1" max="20" data-size="md" data-variant="outline" data-hw-number-input>
     <button type="button" class="hw-button hw-number-field-increment" data-variant="secondary" data-size="md" data-hw-number-increment aria-label="One more seat"><span class="hw-icon" data-icon="add-01" data-size="md" aria-hidden="true"></span></button>
   </div>
 </div>

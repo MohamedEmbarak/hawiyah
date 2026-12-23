@@ -57,58 +57,321 @@ compiler, or CSS-in-JS runtime.
 
 ## Stable class and state API
 
-| Family | Classes and attributes |
+Rules of an application may select the classes and attributes of these tables and set
+their custom properties. What stands here stays until the next major version; a part that
+gets another name carries both until then. A class, an attribute or a property that is not
+here is private, also when it begins with `hw-`, and so is every property that begins with
+`--_hw-`.
+
+Use a class for a width, a position or a print rule on your pages:
+
+```css
+.request-page .hw-content-nav { inline-size: 16rem; }
+@media print { .request-page .hw-pagination { display: none; } }
+```
+
+Do not use it for other colors, corners or sizes: they come from the tokens of a theme, so
+that they fit every component, both modes and each density. A class of your own goes on the
+component, as `className` in React and as `class` in Vue and Angular.
+
+`@hawiyah/styles/parts.json` holds the same for tests and editors: for each component its
+`parts`, with the element, one sentence and the version that brought each of them, and its
+`properties`. The element is the one that a component renders; a class for layout, such as
+`hw-stack`, works on other elements too.
+
+The first table holds what the components render. The values of an attribute are all that a
+component writes; one marked "your own" is written by the application alone.
+
+<!-- parts: components -->
+| Component | Classes and attributes |
 | --- | --- |
-| Actions | `hw-button`; `data-variant="primary|default|secondary|outline|outline-white|light|danger|ghost|soft|link"`; `data-size="sm|md|lg"`; `data-icon-only` |
-| Icons | `hw-icon` with `data-icon` and `data-size="sm|md|lg|xl|2xl"`; `hw-icon-button`; `data-shape="square|circle"`; `hw-icon-background` with `data-size="xs|md|xl"`; `hw-icon-background` with `data-variant="featured"`, `data-size="sm|md|lg|xl"`, `data-tone`, `data-style="light|outline|dark"`, `data-shape="square"` ([Featured icon](../../docs/dga-featured-icons.md)) |
-| Forms | `hw-field`, `hw-label`, `hw-input`, `hw-textarea`, `hw-select`, `hw-hint`, `hw-error`; `aria-invalid="true"` |
-| Date fields | `hw-date-fields` on the `fieldset`, `hw-date-fields-inputs` around the three labels; `data-size` and `data-variant` on the `fieldset` and on each `hw-input` |
-| Date field parts | `hw-date-fields-part` on each label; `data-part="day|month|year"`; `--hw-date-fields-part-size` (5rem) and `--hw-date-fields-year-size` (7rem) set the widths |
-| Identifier field | `hw-identifier-field` on the `hw-input` |
-| Search | `hw-search-field`, `hw-search-control`, `hw-search-clear`, `hw-search-suggestions`, `hw-search-option`, `hw-search-submit`; composition: `hw-search-form`, `hw-search-terms`, `hw-search-term`, `hw-search-advanced`; active option uses `aria-selected="true"` |
-| Choices | `hw-choice` on a label; `hw-checkbox`, `hw-radio`, `hw-switch` on native inputs |
-| Choice groups | `hw-radio-group` and `hw-checkbox-group` on a `fieldset` with `hw-field`; `data-orientation="vertical|horizontal"` |
-| Choice group parts | `hw-choice-list` around the options; `hw-choice-description` on the text under the label of an option |
-| Tabs | `hw-tabs`, `hw-tab-list`, `hw-tab`, `hw-tab-panel`; `aria-selected`; optional vertical `aria-orientation` |
-| Tab overflow | `hw-tab-bar`, `hw-tabs-overflow` (`details`), `hw-tab-overflow-trigger` (`summary`), `hw-tab-overflow-menu`, `hw-tab-overflow-item`; controller-owned `data-hw-overflow-hidden`; [source and keyboard notes](../../docs/nic-tabs.md) |
-| Content navigation | `hw-content-nav`, `hw-content-nav-heading`, `hw-content-nav-list`, `hw-content-nav-sublist`, `hw-content-nav-link`, `hw-content-nav-marker`, `hw-content-nav-label`; `aria-current="location"`; optional `data-sticky="true"`, `--hw-content-nav-top`, `--hw-content-nav-bottom-reserve`, `--hw-content-nav-indent` |
-| Dialog | `hw-dialog` on native `dialog`; `hw-dialog-header`, `hw-dialog-body`, `hw-dialog-footer` |
-| Combobox | `hw-combobox`, `hw-input`, `hw-listbox`, `hw-option`; `data-active` for keyboard focus, `aria-selected` for committed selection; `--hw-listbox-max-block-size` sets the height of the open list (default `18rem`), and an option row is `--hw-control-height` tall, padding included, unless its label wraps |
-| Surfaces | `hw-card`, `hw-card-header`, `hw-card-body`, `hw-card-footer` |
-| Feedback | `hw-badge` and `hw-alert`; `data-tone="neutral|success|warning|danger|info"` (neutral is badge default); badges also have the tone `primary`, `data-variant="soft|neutral|outline|inverted|ghost|dot"`, an `hw-icon` before or after the text and `hw-badges` wrapping groups; [source notes](../../docs/nic-badges.md) |
-| Error summary | `hw-error-summary`, with `hw-error-summary-title` on its heading and `hw-error-summary-list` on its list of links |
-| Data | `hw-table-wrap`, `hw-table`, `hw-pagination`, `hw-breadcrumb`; native table semantics, `aria-current="page"`; `data-numeric` on numeric cells; `data-selected` on the `tr` of a selected row |
-| Pagination | `hw-pagination-item`, `hw-pagination-arrow`, `hw-pagination-gap` (`details`), `hw-pagination-gap-trigger` (`summary`), `hw-pagination-menu`, `hw-pagination-jump`; [source and keyboard notes](../../docs/nic-pagination.md) |
-| Rating | `hw-rating` for native integer radios; `hw-rating-display`, `hw-rating-stars`, `hw-rating-star`, `hw-rating-fill`, `hw-rating-score` for non-interactive fractional scores; [source and accessibility notes](../../docs/nic-rating.md) |
-| Disclosure | `hw-accordion`; `hw-accordion-item` on `details`; `hw-accordion-trigger` on `summary`; optional `hw-accordion-content` |
-| Popover and menu | `hw-popover`, `hw-popover-panel`, `hw-menu`, `hw-menu-content`, `hw-menu-item`; `data-align="start|end"` on the root; an open panel is moved by the controller-owned `--hw-panel-shift` to stay inside the viewport |
-| Status | `hw-progress`, `hw-skeleton`, `hw-spinner`, `hw-avatar`, `hw-divider` |
-| Mark on a corner | `hw-indicator-mark`; `data-dot`; `data-tone="danger|primary|neutral|info|success|warning"`; [shared rules](#rules-that-components-share) |
-| Indicator | `hw-indicator` around one element and its `hw-indicator-mark`, with `data-placement="top-end|top-start|bottom-end|bottom-start"` and `data-anchor="circle"`; `data-inline` for a mark in a line of text, which also takes the class `hw-badge` and `data-size="sm"` |
-| Colored surface | `data-on-color="true|false"` on the surface; what stands on it reads `--hw-on-color`, `--hw-on-color-hover` and `--hw-on-color-pressed`; [shared rules](#rules-that-components-share) |
-| Avatar options | `hw-avatar`; `data-size="40|64|80|120|sm|md|lg|xl"`, `data-variant="circle|square"`; [geometry and theme notes](../../docs/nic-avatars.md) |
-| Filter panel | `hw-filter-panel` on the `form`, with `data-open="true|false"`, the state of the content below 48rem |
-| Filter panel parts | `hw-filter-panel-toggle`, `hw-filter-panel-count`, `hw-filter-panel-content`, `hw-filter-panel-actions`; `hw-filter-group` on `details`, `hw-filter-group-summary`, `hw-filter-group-content`; `hw-applied-filters` around the list of chips |
-| Results view | `hw-results` on the `section`, with `data-status="ready|loading|empty|error"` |
-| Results view parts | `hw-results-header`, `hw-results-title`, `hw-results-status`, `hw-results-controls`, `hw-results-control`, `hw-results-content`, `hw-results-pagination` |
-| Stat | `hw-stat` with `data-tone="neutral|success|danger"` and `data-variant="plain"` around `hw-stat-label`, `hw-stat-value`, `hw-stat-description` and `hw-stat-trend`, which has `data-tone="success|danger"` and `data-direction="up|down|none"` |
-| Stat parts | `hw-stat-label-end` for help beside the label, `hw-stat-unit` in the value, `hw-stat-chart` with `data-placement="end|bottom"`, and `hw-stat-actions` |
-| Result list | `hw-result-list` on the `ul`, with `data-variant="compact"`; `hw-result` on each entry; `hw-result-sections` around several `hw-result-section`, each with its `hw-result-section-title` |
-| Result list parts | `hw-result-body`, `hw-result-title`, `hw-result-description`, `hw-result-metadata`, `hw-result-label`, `hw-result-actions`, `hw-result-icon`, `hw-result-image`; `hw-result-match` on a `mark` around a word of the search |
-| Workflow | `hw-toolbar`, `hw-chip`, `hw-empty`, `hw-stepper`, `hw-step`, `hw-timeline`, `hw-upload`, `hw-tooltip` |
-| Step progress | `hw-stepper-responsive` with `data-display="responsive|radial|list"` and `data-tone="primary|neutral"` |
-| Step progress parts | `hw-stepper-mobile`, `hw-stepper-ring` (`--hw-step-progress` sets its fill), `hw-stepper-summary` |
-| Layout | `hw-stack`, `hw-cluster`, `hw-container`, `hw-sr-only` |
-| Code snippet | `hw-code-snippet` on the `hw-code-block`, with `data-variant="single-line"`, `data-wrap="true"` and `data-expanded="true|false"`; `hw-code-line` around each numbered line, `hw-code-block-more` around the button of a folded block; `data-overflow="none|start|end|both"` on the `pre`; [the component](../../docs/code-and-prose.md#codesnippet) |
-| Code | `hw-code-block` (`figure`; `data-wrap="true"` wraps lines), `hw-code-block-header`, `hw-code-block-title`, `hw-code-block-actions`, `hw-code-block-content` (`pre`), `hw-code`, `hw-kbd`; syntax roles `hw-code-token-comment`, `-punctuation`, `-keyword`, `-property`, `-string`, `-constant`, `-attribute`, `-tag`, `-type`, `-function`; [contract and accessibility notes](../../docs/code-and-prose.md) |
-| Prose | `hw-prose` on a container styles class-less content inside it and leaves classed elements and their contents alone; [mapping and limits](../../docs/code-and-prose.md#prose) |
-| Text tone | `hw-type` with `data-tone="muted|subtle"` |
-| Sliders | `hw-slider`, `hw-range-slider`; optional value text in `output.hw-slider-value` and `output.hw-range-slider-value` |
-| Tree view | `hw-tree-view`, `hw-tree-item`, `hw-tree-toggle` (a `button`, 1.75rem target). The tree is one flat list in every adapter: each `li[role=treeitem]` holds its toggle and its label only, carries `aria-level` and `--hw-tree-depth` (the level minus one) and is indented by `--hw-tree-indent` per level; a tree item never contains its child items, and there is no `[role=group]` rule |
-| File dropzone | `hw-file-dropzone`; `data-state="dragging|error"`; `data-hw-readonly="true"` on the root of a read-only zone, whose file input stays enabled with `aria-disabled="true"` |
-| Notifications | `hw-notification-list`; items carry `data-state="read|unread"` |
-| Alert dismiss | `hw-alert-dismiss` on the optional dismiss button, a direct child of `hw-alert` |
-| Portal header actions | `hw-portal-header-actions` in every adapter; shrinks and wraps its controls. The earlier `hw-portal-actions` is still styled for one release |
+| Accordion | `hw-accordion`; `hw-accordion-item`; `hw-accordion-trigger` with `aria-expanded="true\|false"`; `hw-accordion-content` |
+| Alert | `hw-alert` with `data-tone="neutral\|info\|success\|warning\|danger"`, `data-variant="default\|outline\|minimal"`; `hw-alert-content`; `hw-alert-dismiss` |
+| App shell | `hw-app-shell` with `data-side="start\|end"`; `hw-app-shell-header`; `hw-app-shell-sidebar`; `hw-app-shell-main`; `hw-app-shell-footer` |
+| Applied filters | `hw-applied-filters` |
+| Aspect ratio | `hw-aspect-ratio` with `data-fit="cover\|contain"` |
+| Avatar | `hw-avatar` with `data-size="sm\|md\|lg\|xl\|40\|64\|80\|120"`, `data-variant="circle\|square"` |
+| Avatar group | `hw-avatar-group` |
+| Badge | `hw-badge` with `data-tone="neutral\|primary\|info\|success\|warning\|danger"`, `data-variant="soft\|neutral\|outline\|inverted\|ghost\|dot"` |
+| Breadcrumb | `hw-breadcrumb`. The last entry carries `aria-current="page"`. |
+| Button | `hw-button` with `data-variant="primary\|default\|secondary\|outline\|outline-white\|light\|danger\|ghost\|soft\|link"`, `data-size="sm\|md\|lg"`, `data-icon-only`, `aria-busy="true"`, `aria-disabled="true"`, `aria-pressed="true\|false"`, `aria-expanded="true\|false"`, `aria-current="page"` |
+| Button group | `hw-button-group` with `data-orientation="horizontal\|vertical"`, `data-variant="default\|attached"` |
+| Calendar | `hw-calendar`; `hw-calendar-prev`; `hw-calendar-heading`; `hw-calendar-next`; `hw-calendar-grid`; `hw-calendar-day` with `aria-current="date"` |
+| Card | `hw-card` with `data-variant="default\|flat\|elevated\|outlined\|ghost"`, `data-disabled="true"`, `aria-disabled="true"`; `hw-card-header`; `hw-card-body`; `hw-card-footer`; `hw-card-action` with `aria-disabled="true"` |
+| Carousel | `hw-carousel`; `hw-carousel-viewport`; `hw-carousel-slides`; `hw-carousel-track`; `hw-carousel-slide`; `hw-carousel-empty`; `hw-carousel-controls`; `hw-carousel-pagination`; `hw-carousel-dot` with `aria-current="true"`; `hw-carousel-arrows`; `hw-carousel-arrow` with `aria-disabled="true"`; `hw-carousel-status` |
+| Center | `hw-center` |
+| Checkbox | `hw-checkbox` with `aria-invalid="true"`, `aria-disabled="true"` |
+| Checkbox group | `hw-checkbox-group` with `data-orientation="vertical\|horizontal"`, `aria-invalid="true"` |
+| Chip | `hw-chip` with `data-tone="neutral\|info\|success\|warning\|danger"`, `data-variant="soft\|outline"`, `data-size="sm\|md\|lg"` |
+| Choices | `hw-choice`; `hw-choice-list`; `hw-choice-description` |
+| Code block | `hw-code-block` with `data-wrap="true"`; `hw-code-block-header`; `hw-code-block-title`; `hw-code-block-actions`; `hw-code-block-content` with `data-overflow="none\|start\|end\|both"` |
+| Code snippet | `hw-code-snippet` with `data-variant="multi-line\|single-line"`, `data-wrap="true"`, `data-expanded="true\|false"`; `hw-code-line`; `hw-code-block-more` |
+| Collapsible | `hw-collapsible`; `hw-collapsible-trigger` with `aria-disabled="true"`; `hw-collapsible-content` |
+| Columns | `hw-columns` |
+| Combobox | `hw-combobox`; `hw-listbox`; `hw-option` with `aria-selected="true\|false"`, `data-active`, `aria-disabled="true"`. An option is `--hw-control-height` tall, unless its label wraps. |
+| Confirmation panel | `hw-confirmation` with `data-tone="success\|info\|warning"`; `hw-confirmation-icon`; `hw-confirmation-title`; `hw-confirmation-description`; `hw-confirmation-reference`; `hw-confirmation-reference-value`; `hw-confirmation-content`; `hw-confirmation-actions` |
+| Container | `hw-container` with `data-variant="fluid"` |
+| Content navigation | `hw-content-nav` with `data-sticky="true"`; `hw-content-nav-heading`; `hw-content-nav-list`; `hw-content-nav-sublist`; `hw-content-nav-link` with `aria-current="location"`, `aria-disabled="true"`; `hw-content-nav-marker`; `hw-content-nav-label` |
+| Cookie consent | `hw-cookie-consent` with `data-variant="banner"` |
+| Copy button | `hw-copy` with `data-state="idle\|copied\|failed"`; `hw-copy-message` |
+| Data table | `hw-data-table` |
+| Date fields | `hw-date-fields` with `data-size="sm\|md\|lg"`, `data-variant="outline\|filled"`, `aria-invalid="true"`; `hw-date-fields-inputs`; `hw-date-fields-part` with `data-part="day\|month\|year"`. `data-size` and `data-variant` stand on each `hw-input` too. |
+| Date picker | `hw-date-picker`; `hw-date-picker-control`; `hw-date-picker-trigger` with `aria-expanded="true\|false"`; `hw-date-picker-icon`; `hw-date-picker-value`; `hw-calendar-options`; `hw-calendar-system` with `data-calendar="gregory\|islamic-umalqura"`; `hw-calendar-switch` with `data-calendar="gregory\|islamic-umalqura"` |
+| Description list | `hw-description-list` with `data-variant="stacked\|horizontal\|compact"` |
+| Dialog | `hw-dialog` with your own `data-variant="notification"`, `data-tone="neutral\|info\|success\|warning\|danger"`; `hw-dialog-header`; `hw-dialog-body`; `hw-dialog-footer` |
+| Divider | `hw-divider` with `aria-orientation="horizontal\|vertical"`, `data-tone="neutral\|primary\|gold\|tertiary"` |
+| Drawer | `hw-drawer` with `data-side="start\|end\|bottom"` |
+| Empty state | `hw-empty`; `hw-empty-icon` |
+| Error summary | `hw-error-summary`; `hw-error-summary-title`; `hw-error-summary-list` |
+| Featured icon | `hw-icon-background` with `data-variant="featured"`, `data-size="xs\|sm\|md\|lg\|xl"`, `data-tone="primary\|neutral\|info\|success\|warning\|danger"`, `data-style="light\|outline\|dark"`, `data-shape="circle\|square"`, your own `data-tone="brand\|error"`. `brand` and `error`, the words of the Platforms Code, mean `primary` and `danger`. |
+| Feedback | `hw-feedback` with `data-choice-variant="text\|icon\|icon-text"`; `hw-feedback-actions`; `hw-feedback-icon`; `hw-feedback-label`; `hw-feedback-comment`; `hw-feedback-reasons` |
+| Field | `hw-field`; `hw-label`; `hw-required-marker`; `hw-input` with `data-size="sm\|md\|lg"`, `data-variant="outline\|filled"`, `aria-invalid="true"`, `aria-disabled="true"`, `aria-expanded="true\|false"`; `hw-hint`; `hw-error` |
+| File dropzone | `hw-file-dropzone` with `data-state="dragging\|error"`, `data-hw-readonly="true"`; `hw-file-dropzone-instruction`. The file input of a read-only area stays enabled and carries `aria-disabled="true"`. |
+| File upload | `hw-upload` with your own `data-state="dragging\|error"` |
+| File upload list | `hw-file-upload-list`; `hw-upload-list`; `hw-upload-item` with `data-status="selected\|uploading\|complete\|error"`, `data-message="true"`; `hw-upload-name`; `hw-file-size`; `hw-upload-status`; `hw-upload-retry`; `hw-upload-remove` |
+| Filter group | `hw-filter-group`; `hw-filter-group-summary`; `hw-filter-group-content` |
+| Filter panel | `hw-filter-panel` with `data-open="true\|false"`; `hw-filter-panel-toggle` with `aria-expanded="true\|false"`; `hw-filter-panel-count`; `hw-filter-panel-content`; `hw-filter-panel-actions` |
+| Grid | `hw-grid` |
+| Icon | `hw-icon` with `data-icon`, `data-size="sm\|md\|lg\|xl\|2xl"`, `data-directional="true"` |
+| Icon button | `hw-icon-button` with `data-shape="square\|circle"` |
+| Identifier field | `hw-identifier-field` |
+| Indicator | `hw-indicator` with `data-placement="top-end\|top-start\|bottom-end\|bottom-start"`, `data-anchor="circle"`, `data-inline` |
+| Inline | `hw-inline` |
+| Input group | `hw-input-group`; `hw-input-addon` |
+| Link | `hw-link` with `data-variant="default\|neutral\|standalone"`, `aria-current="page"`, `aria-disabled="true"` |
+| Menu | `hw-menu` with `data-align="start\|end"`; `hw-menu-content`; `hw-menu-item` with `aria-disabled="true"`, your own `data-tone="danger"` |
+| Meter | `hw-meter` |
+| Mobile top bar | `hw-mobile-top-bar` with `data-variant="main\|internal"`; `hw-mobile-top-bar-leading`; `hw-mobile-top-bar-back`; `hw-mobile-top-bar-copy`; `hw-mobile-top-bar-title`; `hw-mobile-top-bar-subtitle`; `hw-mobile-top-bar-actions` |
+| Multi-select | `hw-multi-select` with `aria-invalid="true"`; `hw-multi-select-options`; `hw-multi-select-selected` |
+| Navigation drawer | `hw-navigation-drawer`; `hw-navigation-drawer-user`; `hw-navigation-drawer-nav`; `hw-navigation-drawer-group`; `hw-navigation-drawer-row` with `aria-current="page"`, `aria-disabled="true"`; `hw-navigation-drawer-label` |
+| Notification list | `hw-notification-list`. Each `li` carries `data-state="read\|unread"`. |
+| Number field | `hw-number-field`; `hw-number-field-control`; `hw-number-field-decrement`; `hw-number-field-increment` |
+| Page header | `hw-page-header`; `hw-page-header-main`; `hw-page-header-actions` |
+| Pagination | `hw-pagination` with `data-disabled="true"`; `hw-pagination-arrow` with `aria-disabled="true"`; `hw-pagination-item` with `aria-current="page"`; `hw-pagination-ellipsis`; `hw-pagination-gap`; `hw-pagination-gap-trigger`; `hw-pagination-menu`; `hw-pagination-jump` |
+| Password field | `hw-password-field`; `hw-password-control`; `hw-password-toggle` with `data-toggle-variant="icon\|text"`, `aria-pressed="true\|false"`; `hw-password-icon` |
+| Pin input | `hw-pin-input` |
+| Popover | `hw-popover` with `data-align="start\|end"`; `hw-popover-panel` |
+| Portal footer | `hw-portal-footer`; `hw-portal-footer-main`; `hw-portal-footer-brand`; `hw-portal-footer-brand-marks`; `hw-portal-footer-group`; `hw-portal-footer-links`; `hw-portal-footer-external`; `hw-portal-footer-support`; `hw-portal-footer-support-content`; `hw-portal-footer-extra`; `hw-portal-footer-bottom`; `hw-portal-footer-legal`; `hw-portal-footer-partners` |
+| Portal header | `hw-portal-header` with your own `data-variant="sticky"`; `hw-portal-notice`; `hw-portal-brand`; `hw-portal-menu-toggle` with `aria-expanded="true\|false"`; `hw-portal-branch` with `data-current="true"`; `hw-portal-branch-panel`; `hw-portal-branch-overview`; `hw-portal-branch-group`; `hw-portal-header-actions` |
+| Portal layout | `hw-portal-layout`; `hw-portal-layout-main` |
+| Progress | `hw-progress` with `data-size="sm\|lg"` |
+| Radio | `hw-radio` with `aria-invalid="true"` |
+| Radio group | `hw-radio-group` with `data-orientation="vertical\|horizontal"`, `aria-invalid="true"` |
+| Range slider | `hw-range-slider` with `aria-invalid="true"`; `hw-range-slider-value` |
+| Rating | `hw-rating` with `data-hw-readonly="true"`, `aria-invalid="true"`; `hw-rating-display`; `hw-rating-stars`; `hw-rating-star`; `hw-rating-fill`; `hw-rating-score` |
+| Result list | `hw-result-list` with `data-variant="default\|compact"`; `hw-result`; `hw-result-body`; `hw-result-title`; `hw-result-description`; `hw-result-metadata`; `hw-result-label`; `hw-result-actions`; `hw-result-icon`; `hw-result-image`; `hw-result-match`; `hw-result-sections`; `hw-result-section`; `hw-result-section-title` |
+| Results view | `hw-results` with `data-status="ready\|loading\|empty\|error"`; `hw-results-header`; `hw-results-title`; `hw-results-status`; `hw-results-controls`; `hw-results-control`; `hw-results-content`; `hw-results-pagination` |
+| Search field | `hw-search-field`; `hw-search-control`; `hw-search-clear`; `hw-search-clear-icon`; `hw-search-submit`; `hw-search-submit-icon`; `hw-search-suggestions`; `hw-search-option` with `aria-selected="true\|false"` |
+| Secondary navigation | `hw-secondary-nav` with `data-variant="default\|mobile"` |
+| Section | `hw-section` with `data-tone="default\|muted\|brand"` |
+| Select | `hw-select` with `data-size="sm\|md\|lg"`, `data-variant="outline\|filled"`, `aria-invalid="true"` |
+| Service card | `hw-service-card` with `data-variant="featured\|compact"`; `hw-service-card-icon` |
+| Service details | `hw-service-details` |
+| Shared | `hw-sr-only`; `hw-indicator-mark` with `data-dot`, `data-tone="neutral\|primary\|info\|success\|warning\|danger"`, `data-size="sm"`. `data-on-color="true\|false"` on a surface sets or takes back the three `--hw-on-color` values. |
+| Side navigation | `hw-side-navigation` with `data-sticky="true"` |
+| Sidebar | `hw-sidebar` with `data-side="start\|end"`, `data-collapse-at="sm\|md\|lg"` |
+| Site verification | `hw-site-verification`; `hw-verification-mark`; `hw-verification-toggle`; `hw-verification-content`; `hw-verification-checks`; `hw-verification-registration`; `hw-verification-actions` |
+| Skeleton | `hw-skeleton` with `data-variant="text\|circle"` |
+| Skip link | `hw-skip-link` |
+| Slider | `hw-slider` with `aria-invalid="true"`; `hw-slider-value` |
+| Spacer | `hw-spacer` |
+| Spinner | `hw-spinner` with `data-size="sm\|lg"` |
+| Stack | `hw-stack` |
+| Stat | `hw-stat` with `data-variant="plain"`, `data-tone="neutral\|success\|danger"`; `hw-stat-label`; `hw-stat-label-end`; `hw-stat-value`; `hw-stat-unit`; `hw-stat-description`; `hw-stat-trend` with `data-tone="success\|danger"`, `data-direction="up\|down\|none"`; `hw-stat-chart` with `data-placement="end\|bottom"`; `hw-stat-actions` |
+| Step progress | `hw-stepper-responsive` with `data-display="responsive\|radial\|list"`, `data-tone="primary\|neutral"`; `hw-stepper-mobile`; `hw-stepper-ring`; `hw-stepper-summary`; `hw-stepper-position`; `hw-stepper-next` |
+| Stepper | `hw-stepper`; `hw-step` with `data-state="complete\|current\|upcoming\|error"`, `aria-current="step"` |
+| Summary card | `hw-summary-card`; `hw-summary-card-header`; `hw-summary-card-title`; `hw-summary-card-actions` |
+| Summary list | `hw-summary-list`; `hw-summary-row`; `hw-summary-term`; `hw-summary-value` with `data-missing="true"`; `hw-summary-actions` |
+| Switch | `hw-switch` with `aria-invalid="true"`, `aria-disabled="true"` |
+| Table | `hw-table-wrap`; `hw-table` with `data-variant="default\|striped\|bordered"`, `data-size="sm\|md\|lg"`. A cell with numbers carries `data-numeric`; the `tr` of a selected row carries `data-selected`. |
+| Tabs | `hw-tabs` with your own `data-variant="pills"`; `hw-tab-bar` with `data-orientation="horizontal\|vertical"`; `hw-tab-list` with `aria-orientation="horizontal\|vertical"`; `hw-tab` with `aria-selected="true\|false"`, your own `aria-disabled="true"`; `hw-tab-panel`; `hw-tabs-overflow`; `hw-tab-overflow-trigger` with `data-active="true"`; `hw-tab-overflow-menu`; `hw-tab-overflow-item` with `aria-pressed="true\|false"`. The component writes `data-hw-overflow-hidden` on a tab that stands in the menu. |
+| Tag input | `hw-tag-input` |
+| Text field | It has the parts of Field; the input is `hw-input`. |
+| Text area | `hw-textarea` with `data-size="sm\|md\|lg"`, `data-variant="outline\|filled"`, `aria-invalid="true"` |
+| Timeline | `hw-timeline` with `data-markers="icon"`, `data-size="sm\|md"`; `hw-timeline-item` with `data-state="complete\|current\|upcoming"`, `aria-current="step"`; `hw-timeline-marker` with `data-tone="neutral\|primary\|info\|success\|warning\|danger"`; `hw-timeline-byline` |
+| Toast region | `hw-toast-region` with `data-position="inline\|top-start\|top-end\|bottom-start\|bottom-end"`, `data-variant="default\|inline\|banner"`; `hw-toast` with `data-tone="neutral\|info\|success\|warning\|danger"`; `hw-toast-icon`; `hw-toast-content`; `hw-toast-dismiss` |
+| Toggle group | `hw-toggle-group` with `data-variant="segmented\|outline"`, `data-hw-readonly="true"`, `aria-invalid="true"` |
+| Tooltip | `hw-tooltip-anchor`; `hw-tooltip-trigger`; `hw-tooltip` with `data-placement="top\|bottom\|start\|end"`, `data-align="start\|center\|end"` |
+| Tree view | `hw-tree-view`; `hw-tree-item` with `aria-expanded="true\|false"`, `aria-selected="true\|false"`, `aria-disabled="true"`; `hw-tree-toggle`. An item carries `aria-level`; the tree is one flat list, and an item never contains its children. |
+<!-- /parts: components -->
+
+`hw-sr-only` hides a text from the eye and leaves it to screen readers, on any element. It
+needs no component: `<span class="hw-sr-only">Loading requests</span>`.
+
+### Classes for HTML
+
+No component renders these. They are for HTML that an application writes itself, in every
+framework.
+
+<!-- parts: recipes -->
+| Class | Element | Attributes | What it does |
+| --- | --- | --- | --- |
+| `hw-app-shell-body` | `div` |  | A box around the side area and the main region that takes no part in the layout. |
+| `hw-badges` | `div`, `ul` |  | A row of badges that wraps. |
+| `hw-brand-loader` | `div`, `span` |  | The moving wordmark while a page loads, with the status text beside it. |
+| `hw-brand-loader-motion` | `img` |  | The moving image; it is hidden under reduced motion. |
+| `hw-brand-loader-static` | `img` |  | The still image that stands there under reduced motion. |
+| `hw-brand-loader-light` | `picture`, `img`, `span` |  | The artwork for light mode. |
+| `hw-brand-loader-dark` | `picture`, `img`, `span` |  | The artwork for dark mode. |
+| `hw-card-title` | `h2`, `h3`, `h4`, `h5`, `h6`, `p` |  | The heading of a card outside `hw-card-header`. Markup only, until a component writes it. |
+| `hw-card-description` | `p`, `div` |  | The text under the heading. Markup only, until a component writes it. |
+| `hw-card-image` | `img` |  | A picture as wide as the card. Markup only, until a component writes it. |
+| `hw-code` | `code` |  | Code within a line of text. |
+| `hw-kbd` | `kbd` |  | A key of the keyboard. |
+| `hw-code-token-comment` | `span` |  | The colour of a comment in highlighted code. |
+| `hw-code-token-punctuation` | `span` |  | The colour of punctuation in highlighted code. |
+| `hw-code-token-keyword` | `span` |  | The colour of a keyword in highlighted code. |
+| `hw-code-token-property` | `span` |  | The colour of a property or a key in highlighted code. |
+| `hw-code-token-string` | `span` |  | The colour of a string in highlighted code. |
+| `hw-code-token-constant` | `span` |  | The colour of a number or another constant in highlighted code. |
+| `hw-code-token-attribute` | `span` |  | The colour of the name of an attribute in highlighted code. |
+| `hw-code-token-tag` | `span` |  | The colour of the name of an element in highlighted code. |
+| `hw-code-token-type` | `span` |  | The colour of a type in highlighted code. |
+| `hw-code-token-function` | `span` |  | The colour of the name of a function in highlighted code. |
+| `hw-featured-symbol` | `span` |  | A letter or a sign in the place of the icon. |
+| `hw-file-dropzone-icon` | `span`, `svg` |  | An icon above the sentence. Markup only, until a component writes it. |
+| `hw-form-layout` | `div` |  | A form beside its progress and its help; one column below 60rem. |
+| `hw-form-main` | `div`, `form` |  | The form in it. |
+| `hw-form-grid` | `div` |  | Fields in two columns; `data-span="full"` on a field takes both. |
+| `hw-cluster` | `div`, `ul` |  | Items in a row that wraps, without the options of Inline. |
+| `hw-list-ordered` | `ol` |  | A numbered list. Markup only, until a component writes it. |
+| `hw-list-icon` | `ul` |  | A list with an icon before each item. Markup only, until a component writes it. |
+| `hw-list-custom` | `ul` |  | A list with a mark in the line of the text. Markup only, until a component writes it. |
+| `hw-list-marker` | `span` |  | The icon or the mark; an empty one draws a ring. Markup only, until a component writes it. |
+| `hw-notification` | `article`, `li` | `data-state="read\|unread"` | One notification outside the list. |
+| `hw-page-header-content` | `div` |  | The heading and its text beside the actions, without a way to the page. |
+| `hw-pagination-items` | `span`, `div` |  | The place that `createPagination` fills with the pages. |
+| `hw-portal-footer-actions` | `div` |  | Buttons in the footer. |
+| `hw-portal-footer-wordmark` | `span` |  | The wordmark of Hawiyah in the colour of the footer. |
+| `hw-portal-actions` | `div` |  | The earlier name of `hw-portal-header-actions`. |
+| `hw-portal-header-inner` | `div` |  | A box around brand, navigation and actions, in the width of the content. |
+| `hw-portal-header-main` | `div` |  | The same box over the whole width. |
+| `hw-portal-wordmark` | `span` |  | The wordmark of Hawiyah in the colour of the text. |
+| `hw-prose` | `article`, `div`, `section` |  | Text without classes, such as Markdown or the output of an editor; what has a class in it keeps its own look. |
+| `hw-riyal` | `span` |  | The sign of the riyal in the size and the colour of the text. |
+| `hw-search-form` | `form` |  | A search field beside its button. |
+| `hw-search-terms` | `div` |  | Frequent searches under the field. |
+| `hw-search-term` | `a`, `button` |  | One of them. |
+| `hw-search-advanced` | `div` |  | The way to the advanced search. |
+| `hw-service-container` | `div` |  | The content of a page in the width of the platform. |
+| `hw-service-layout` | `div` |  | The text about a service beside its facts; one column below 60rem. |
+| `hw-service-main` | `div` |  | The text. |
+| `hw-service-aside` | `aside` |  | The facts and the button that starts the service. |
+| `hw-service-metadata` | `dl` |  | The facts as names and values. |
+| `hw-portal-masthead` | `div` | `data-variant="sticky"` | The line and the portal header together, with the same side space. |
+| `hw-table-heading` | `span` |  | A smaller heading of a column. |
+| `hw-table-sort-icon` | `span` |  | The arrows in the button of a column that sorts; they follow `aria-sort` of the `th`. |
+| `hw-toolbar` | `div` |  | A row of controls that wraps; a search in it takes the free width. |
+| `hw-type` | any | `data-scale="display-2xl\|display-xl\|display-lg\|display-md\|display-sm\|display-xs\|heading-lg\|heading-md\|heading-sm\|body-xl\|body-lg\|body-md\|body-sm\|body-xs"`, `data-tone="muted\|subtle"` | The size, the weight and the line of a text, whatever its element is. |
+| `hw-line-clamp` | any | `data-lines="2\|3\|4\|10"` | The first lines of a longer text; without `data-lines` it is one. |
+<!-- /parts: recipes -->
+
+### Custom properties
+
+Set one on the component or around it, unless its line names another place. The default is
+the value in the DGA theme.
+
+<!-- parts: properties -->
+| Property | Default | What it sets |
+| --- | --- | --- |
+| `--hw-avatar-size` | `2.5rem` | Width and height. 2.75rem in the theme hawiyah. |
+| `--hw-brand-loader-size` | `4rem` | Width and height of the artwork. |
+| `--hw-carousel-gap` | `1rem` | The space between two slides. |
+| `--hw-carousel-index` | `0` | The number of the slide in view, from 0. The component writes it; in HTML without it the first slide stands there. |
+| `--hw-listbox-max-block-size` | `18rem` | The height from which the open list scrolls. |
+| `--hw-content-nav-top` | `145px` | The distance to the upper edge of the window while it is sticky. |
+| `--hw-content-nav-bottom-reserve` | `165px` | The height that stays free under it while it is sticky. |
+| `--hw-content-nav-indent` | `16px` | The indent of a section inside a section. |
+| `--hw-date-fields-part-size` | `5rem` | The width of day and month. |
+| `--hw-date-fields-year-size` | `7rem` | The width of the year. |
+| `--hw-profile-helper-size` | `var(--hw-text-xs)` | The text size of the hint. `var(--hw-text-sm)` in the theme hawiyah. |
+| `--hw-profile-error-size` | `.75rem` | The text size of the error. `var(--hw-text-sm)` in the theme hawiyah. |
+| `--hw-icon-size` | `1.5rem` | Width and height; in a button 1.25rem, in a small one 1rem. |
+| `--hw-icon-image` | `linear-gradient(transparent, transparent)` | The picture of an own icon: `url(…)` of a one-colour SVG or PNG. Without one, nothing is drawn. |
+| `--hw-gap` | `var(--hw-space-4)` | The space between the items of a layout. `var(--hw-space-3)` in `hw-cluster`. |
+| `--hw-layout-gap` | `var(--hw-gap, var(--hw-space-4))` | The same space, written on the element itself; the prop `gap` sets it. |
+| `--hw-layout-gap-sm` | `initial` | The same from a window of 40rem. |
+| `--hw-layout-gap-md` | `initial` | The same from a window of 48rem. |
+| `--hw-layout-gap-lg` | `initial` | The same from a window of 64rem. |
+| `--hw-layout-gap-xl` | `initial` | The same from a window of 80rem. |
+| `--hw-layout-padding` | `0px` | The space inside the edge. `var(--hw-space-6)` in `hw-section`. |
+| `--hw-layout-padding-sm` | `initial` | The same from a window of 40rem. |
+| `--hw-layout-padding-md` | `initial` | The same from a window of 48rem. |
+| `--hw-layout-padding-lg` | `initial` | The same from a window of 64rem. |
+| `--hw-layout-padding-xl` | `initial` | The same from a window of 80rem. |
+| `--hw-layout-columns` | `1` | The number of columns of `hw-grid` and `hw-columns`. |
+| `--hw-layout-columns-sm` | `initial` | The same from a window of 40rem. |
+| `--hw-layout-columns-md` | `initial` | The same from a window of 48rem. |
+| `--hw-layout-columns-lg` | `initial` | The same from a window of 64rem. |
+| `--hw-layout-columns-xl` | `initial` | The same from a window of 80rem. |
+| `--hw-layout-min-item` | `0px` | The least width of an item in a grid. |
+| `--hw-layout-align` | `stretch` | The place of the items across the row or the column. `center` in `hw-inline` and `hw-center`. |
+| `--hw-layout-justify` | `start` | The place of the items along it. `center` in `hw-center`. |
+| `--hw-layout-wrap` | `wrap` | Whether a row wraps: `wrap` or `nowrap`. |
+| `--hw-layout-max-width` | `var(--hw-content-max)` | The greatest width of `hw-container`. |
+| `--hw-layout-sidebar-width` | `18rem` | The width of the side area of `hw-sidebar` and `hw-app-shell`. |
+| `--hw-layout-ratio` | `1.777777778` | The proportion of `hw-aspect-ratio`, width by height. |
+| `--hw-list-marker-size` | `16px` | The size of the mark. |
+| `--hw-list-marker-line` | `28px` | The height of the line on which an icon stands. |
+| `--hw-list-icon-indent` | `30px` | The indent of the text beside an icon. |
+| `--hw-list-custom-indent` | `20px` | The indent of a list with marks. |
+| `--hw-list-start-margin` | `5px` | The space before a numbered list or a list with icons. |
+| `--hw-password-show-icon` | `url('../assets/icons/view.svg')` | The icon while the password is hidden. |
+| `--hw-password-hide-icon` | `url('../assets/icons/view-off-slash.svg')` | The icon while it is visible. |
+| `--hw-password-icon-size` | `1.25rem` | The size of the icon. |
+| `--hw-rating-fill` | `0%` | How much of a star is filled. The component writes it; in HTML it stands in the `style` of the element. |
+| `--hw-riyal-input-size` | `1.75rem` | The size of the sign beside an input. |
+| `--hw-on-color` | `initial` | Text, icons and focus rings on a coloured surface. |
+| `--hw-on-color-hover` | `initial` | The fill under the pointer on such a surface. |
+| `--hw-on-color-pressed` | `initial` | The fill while it is pressed. |
+| `--hw-sticky-offset` | `0px` | The height of what stays at the top of the window, on `html`. |
+| `--hw-floating-offset` | `0px` | The height of what stays at the bottom, on `html`. |
+| `--hw-cookie-consent-size` | `0px` | The height of the question about cookies, on `html`. |
+| `--hw-floating-block-size` | `0px` | The height of a floating button, on `html`. |
+| `--hw-animation-busy` | `hw-spin var(--hw-duration-spinner, 0.7s) linear infinite` | The motion of every ring that says "busy"; `none` stops it. Under reduced motion `hw-pulse 2s ease-in-out infinite`. |
+| `--hw-side-navigation-top` | `var(--hw-space-4)` | The distance to the upper edge of the window while it is sticky. |
+| `--hw-side-navigation-bottom-reserve` | `var(--hw-space-4)` | The height that stays free under it while it is sticky. |
+| `--hw-portal-gutter` | `var(--hw-space-8)` | The space at the sides of `hw-portal-masthead`. `var(--hw-space-4)` below 48rem. |
+| `--hw-step-progress` | `25%` | How much of the ring is filled. The component writes it; in HTML it stands in the `style` of the element. |
+| `--hw-step-complete-color` | `var(--hw-color-text-muted)` | The text of a step that is done. |
+| `--hw-step-complete-weight` | `inherit` | The weight of that text. |
+| `--hw-step-complete-background` | `var(--hw-color-primary)` | The fill of its circle. |
+| `--hw-step-complete-border` | `var(--hw-color-primary)` | The edge of its circle. |
+| `--hw-step-complete-marker-color` | `var(--hw-color-primary-text)` | The mark or the number in its circle. |
+| `--hw-step-complete-connector` | `var(--hw-color-border)` | The line to the next step. |
+| `--hw-step-current-color` | `var(--hw-color-primary-text)` | The text of the current step. |
+| `--hw-step-current-weight` | `var(--hw-weight-semibold)` | The weight of that text. |
+| `--hw-step-current-background` | `var(--hw-color-primary)` | The fill of its circle. |
+| `--hw-step-current-border` | `var(--hw-color-primary)` | The edge of its circle. |
+| `--hw-step-current-marker-color` | `var(--hw-color-on-primary)` | The mark or the number in its circle. |
+| `--hw-step-current-connector` | `var(--hw-color-border)` | The line to the next step. |
+| `--hw-step-current-ring` | `0 0 0 4px var(--hw-color-primary-subtle)` | The ring around its circle, as a shadow. |
+| `--hw-step-upcoming-color` | `var(--hw-color-text-muted)` | The text of a step to come. |
+| `--hw-step-upcoming-weight` | `inherit` | The weight of that text. |
+| `--hw-step-upcoming-background` | `var(--hw-color-surface)` | The fill of its circle. |
+| `--hw-step-upcoming-border` | `var(--hw-color-border-strong)` | The edge of its circle. |
+| `--hw-step-upcoming-marker-color` | `var(--hw-color-text-muted)` | The mark or the number in its circle. |
+| `--hw-step-upcoming-connector` | `var(--hw-color-border)` | The line to the next step. |
+| `--hw-table-cell-padding` | `.5rem 1rem` | The space inside a cell. In the theme hawiyah `var(--hw-density-cell-padding) var(--hw-space-5)`. |
+| `--hw-table-cell-height` | `3rem` | The least height of a cell. `auto` in the theme hawiyah. |
+| `--hw-toast-header-offset` | `80px` | The distance of a banner to the upper edge of the window. |
+| `--hw-tooltip-max-width` | `15rem` | The greatest width. 20rem in the theme hawiyah. |
+| `--hw-tooltip-min-width` | `10rem` | The least width. 0px in the theme hawiyah. |
+| `--hw-tooltip-padding` | `var(--hw-space-2)` | The space inside the edge. `var(--hw-space-2) var(--hw-space-3)` in the theme hawiyah. |
+| `--hw-tooltip-background` | `var(--hw-color-surface)` | The surface. `var(--hw-color-inverse)` in the theme hawiyah. |
+| `--hw-tooltip-color` | `var(--hw-color-text-muted)` | The text. `var(--hw-color-on-inverse)` in the theme hawiyah. |
+| `--hw-tooltip-shadow` | `0 4px 6px -2px rgb(16 24 40 / .03), 0 12px 16px -4px rgb(16 24 40 / .08)` | The shadow. `var(--hw-shadow-sm)` in the theme hawiyah. |
+| `--hw-tree-indent` | `calc(var(--hw-space-2) + 2 * var(--hw-space-3) + 1px)` | The indent of one level, set on `hw-tree-view`. |
+| `--hw-tree-depth` | `0` | The level of the item minus one. The component writes it; in HTML it stands in the `style` of the element. |
+| `--hw-type-weight` | `var(--hw-weight-regular)` | The weight. Each `data-scale` has its own. |
+| `--hw-type-spacing` | `0` | The space under the text. Each `data-scale` has its own. |
+<!-- /parts: properties -->
+
+Notes on the sources and the keyboard: [tabs](../../docs/nic-tabs.md),
+[pagination](../../docs/nic-pagination.md), [badges](../../docs/nic-badges.md),
+[rating](../../docs/nic-rating.md), [avatars](../../docs/nic-avatars.md),
+[featured icons](../../docs/dga-featured-icons.md), and
+[code and prose](../../docs/code-and-prose.md).
 
 Defaults are primary/medium buttons, comfortable density, light mode, and the
 DGA reference theme. Select `data-hw-theme="hawiyah"` for the original palette. Use `data-hw-density="compact"` to reduce control and
@@ -136,8 +399,8 @@ Regions that an adapter always renders (`hw-dialog-footer`, the trend, chart,
 actions and help of `hw-stat`, `hw-empty-icon`, the footer of
 `hw-service-details`) take no space while empty.
 Angular wrapper elements (`hw-text-field`, `hw-table`, `hw-popover` and the
-others) get their box from zero-specificity rules in `layout.css`, which a
-class or a rule of the application overrides and which leave `hidden` alone.
+others) get their box from zero-specificity rules in `src/components/angular-hosts.css`,
+which a class or a rule of the application overrides and which leave `hidden` alone.
 Keep inactive panels and closed tooltips/listboxes `hidden`; component display
 rules preserve that attribute. The stylesheet does not assign roles, manage focus,
 trap dialogs, announce errors, or implement keyboard navigation. Use native HTML

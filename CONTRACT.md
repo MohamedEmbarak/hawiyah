@@ -13,21 +13,37 @@ conversion or an arithmetic Hijri fallback for the reference provider.
 
 ## Shared CSS
 
-- `.hw-button` data-variant=primary|default|secondary|outline|outline-white|light|danger|ghost|soft|link data-size=sm|md|lg
-- `.hw-field`, `.hw-label`, `.hw-input`, `.hw-textarea`, `.hw-select`,
-  `.hw-hint`, `.hw-error`, `.hw-checkbox`, `.hw-radio`, `.hw-switch`;
-  `.hw-input`, `.hw-textarea` and `.hw-select` data-size=sm|md|lg data-variant=outline|filled
-- `.hw-tabs`, `.hw-tab-list`, `.hw-tab`, `.hw-tab-panel`
-- `.hw-dialog` (native dialog), `.hw-dialog-header`, `.hw-dialog-body`,
-  `.hw-dialog-footer`, `.hw-combobox`, `.hw-listbox`, `.hw-option`
-- `.hw-card`, `.hw-card-header`, `.hw-card-body`, `.hw-card-footer`
-- `.hw-badge` data-tone=neutral|success|warning|danger|info data-variant=soft|outline|dot; optional `.hw-badges` wrapping group
-- `.hw-alert` data-tone=neutral|info|success|warning|danger
-- `.hw-table-wrap`, `.hw-table`, `.hw-pagination`, `.hw-breadcrumb`
-- `.hw-accordion`, `.hw-accordion-item` (details), `.hw-accordion-trigger` (summary)
-- `.hw-progress`, `.hw-skeleton`, `.hw-spinner`, `.hw-avatar`, `.hw-divider`
-- `.hw-toolbar`, `.hw-chip`, `.hw-empty`, `.hw-stepper`, `.hw-step`, `.hw-timeline`
-- `.hw-upload`, `.hw-tooltip`, `.hw-sr-only`, `.hw-stack`, `.hw-cluster`, `.hw-container`
+The classes, states and custom properties that an application may use stand in
+`packages/styles/parts/<id>.json`, one file for each component. A part has its class, its
+element, one sentence, the version that brought it and the state attributes that the
+component writes; a property has its default. The build joins the files into
+`@hawiyah/styles/parts.json`. `node scripts/parts.mjs` writes the tables of
+`packages/styles/README.md` from them, and `node scripts/parts.mjs --page <id>` prints the
+tables of the parts and of the properties for the page of a component. A test compares a
+page of `docs/unreleased/` that holds them with the files.
+
+- What is listed stays until the next major version. A class, an attribute or a property
+  that is not listed is private, also when it begins with `hw-`, and so is every property
+  that begins with `--_hw-`.
+- A part is called `hw-<component>-<part>`. The change that adds a part, a state or a
+  property enters it in the file, as it enters a new component in the index file of its
+  package and in `tests/public-surface.txt`.
+- `recipe` marks a class for HTML that no component renders, `hook` a class without a rule
+  of its own, and `authored` holds the attributes that only an application writes.
+  `hw-sr-only` hides a text from the eye and leaves it to screen readers, on any element,
+  so there is no component for it.
+- `tests/parts/<id>.ts` writes a component once for each adapter, in the state that shows its
+  parts. `tests/parts.test.ts` renders the four and compares them with each other and
+  with the lists: same classes, same elements, same states, and none that is missing here.
+  What the adapters do not write alike yet stands there under `apart`, each with its
+  reason, and goes with the difference: the test names an exception that nothing needs.
+- A class of the application goes to the root of a component, as `className` or `class`.
+  Where that name belongs to a native element inside, as in a table or a field, the
+  wrapper takes its own through `wrapperProps`. No component takes classes or styles for
+  its other parts, under names such as `classNames`, `styles`, `pt` or `slotProps`: a rule
+  of the application selects the listed class.
+- Until 1.0.0 a class that gets another name goes at once. Later the element carries both
+  names until the next major version, and the migration table of the changelog has a line.
 
 CSS handles native disabled/invalid, aria-selected/expanded, data-state. A selected
 table row carries `data-selected` (present, or `true`) on its `tr`: `aria-selected`
@@ -307,7 +323,7 @@ An Angular component is one of two kinds.
   stay on the host. Documented `data-variant`, `data-size` and `data-tone`
   values are inputs (`variant`, `size`, `tone`).
 - A wrapper host is a box through zero-specificity rules in the stylesheet
-  (`layout.css`): a block box by default, `display: contents` for
+  (`components/angular-hosts.css`): a block box by default, `display: contents` for
   `hw-toggle-group` and `hw-content-navigation`, an inline block for
   `hw-popover` and `hw-menu`. The rules leave a host with `hidden` to the browser.
 - A named region that Angular must always render (a dialog or card footer, the
@@ -413,6 +429,18 @@ prevented, so the browser's own report remains.
   CheckboxGroup, ToggleGroup with `multiple`, DateFields), the message is
   `requiredMessage`, which is required under that condition.
 
+## Names of a size
+
+Every `size` takes its names from one row: `2xs`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`; never a
+number and never `small`. `md` is one of them in every component and names the size that the
+component has without the prop: `data-size="md"` looks like the element without the attribute.
+A component takes only the names that it has a look for. Where the Platforms Code has names of
+its own, the page of the component holds the table; Avatar alone also takes the four pixel
+sizes `40`, `64`, `80` and `120`. An Icon without `size` follows the component around it, so
+its `md` is a size of its own (20px). The height of a control and of a chip comes from
+`--hw-control-height`, `-sm` or `-lg`, so it follows the density in every size.
+`tests/size-names.test.ts` reads the types of the four packages.
+
 ## Field size and variant
 
 TextField, Textarea, Select and the fields built on them (PasswordField,
@@ -468,6 +496,8 @@ its index; there is no slot for one id or value.
   place of the value of every item that has one; in Timeline
   and NotificationList it follows the fields of the item and comes before its
   buttons. The component keeps the list, the item element, its state and its key.
+- Timeline also has a place for the person or the office before the date of an entry:
+  `#byline="{ item, index }"` in Vue, `bylineTemplate` in Angular, a node in React.
 - A table has one slot per column instead: `cell-<key>` in Vue, `cell` of the
   column in React and Angular.
 

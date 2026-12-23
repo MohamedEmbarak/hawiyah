@@ -1,0 +1,20 @@
+{
+  "name": "Riyal sign",
+  "parts": [
+    {
+      "class": "hw-riyal",
+      "element": "span",
+      "description": "The sign of the riyal in the size and the colour of the text.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-riyal-input-size",
+      "default": "1.75rem",
+      "description": "The size of the sign beside an input.",
+      "since": "0.2.0"
+    }
+  ]
+}

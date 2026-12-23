@@ -68,7 +68,7 @@ palette. Dark mode uses readable existing status colors; its soft borders use
 the tone color. Custom themes inherit DGA geometry and can override
 `--hw-color-badge-{tone}-text`, `--hw-color-badge-{tone}-background`,
 `--hw-color-badge-{tone}-border` and `--hw-color-badge-neutral-dot`.
-The existing `--hw-tone` / `--hw-tone-bg` component overrides remain available.
+`--hw-tone` and `--hw-tone-bg` carry these colors inside the component and are private.
 Forced colors gives every variant system text and a border and preserves the decorative dot.
 No animation, calendar calculations or interactive input behavior changes.
 

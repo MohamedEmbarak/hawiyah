@@ -28,6 +28,21 @@ export const requestHistoryMarkup = '<ol aria-label="Request history" class="hw-
   + '<li aria-current="step" class="hw-timeline-item" data-state="current"><h3>In review</h3></li>'
   + '<li class="hw-timeline-item" data-state="upcoming"><h3>Decision<span class="hw-sr-only" data-hw-timeline-status=""> Not started</span></h3></li></ol>';
 
+/** The same history with who did what: an entry with an icon, a tone and its word, one whose own word is hidden, and one that
+ * has its marker because of the icons of the others. */
+export const requestHandling = {
+  label: 'Handling of the request', completeLabel: 'Complete', upcomingLabel: 'Not started', size: 'sm',
+  items: [
+    { id: 'returned', title: 'Returned', icon: 'cancel-circle', tone: 'danger', statusLabel: 'Papers missing', byline: 'Licensing office', dateTime: '2026-10-29', dateLabel: '29 October 2026', description: 'Add the lease.', status: 'complete' },
+    { id: 'review', title: 'In review', byline: 'Sara Alharbi', statusLabel: 'Since yesterday', status: 'current' },
+    { id: 'decision', title: 'Decision', tone: 'neutral', dateLabel: 'Within five days', status: 'upcoming' },
+  ],
+} as const;
+export const requestHandlingMarkup = '<ol aria-label="Handling of the request" class="hw-timeline" data-markers="icon" data-size="sm" role="list">'
+  + '<li class="hw-timeline-item" data-state="complete"><span aria-hidden="true" class="hw-timeline-marker" data-tone="danger"><span aria-hidden="true" class="hw-icon" data-icon="cancel-circle"></span></span><h3>Returned <span class="hw-badge" data-tone="danger">Papers missing</span></h3><span class="hw-timeline-byline">Licensing office</span> <time datetime="2026-10-29">29 October 2026</time><p>Add the lease.</p></li>'
+  + '<li aria-current="step" class="hw-timeline-item" data-state="current"><span aria-hidden="true" class="hw-timeline-marker"></span><h3>In review<span class="hw-sr-only" data-hw-timeline-status=""> Since yesterday</span></h3><span class="hw-timeline-byline">Sara Alharbi</span></li>'
+  + '<li class="hw-timeline-item" data-state="upcoming"><span aria-hidden="true" class="hw-timeline-marker" data-tone="neutral"></span><h3>Decision<span class="hw-sr-only" data-hw-timeline-status=""> Not started</span></h3><time>Within five days</time></li></ol>';
+
 /** A listing of three lines with a title. The code ends with a line break, as a file does. */
 export const requestBody = {
   id: 'body', label: 'Request body', title: 'request.json', code: '{\n  "service": "permit"\n}\n',

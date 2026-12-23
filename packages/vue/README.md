@@ -126,6 +126,10 @@ the `Field` ids, the hint and the error, without duplicates. An application
 acted (a `FileDropzone` rejection) renders in the same element with
 `role="alert"`, and the application's `error` wins when both exist.
 
+Every control and every group takes the id, the name, the description, the
+`required` and the invalid state of the `Field` around it, so it needs no `label`
+of its own there.
+
 A required control with a visible label shows one marker,
 `<span class="hw-required-marker" aria-hidden="true"> *</span>`, as the last child
 of its `label.hw-label` or `legend.hw-label`; it is present exactly when the
@@ -142,7 +146,8 @@ the control (its `invalid` event; until its validity is valid again, through the
 reader or the application, or the form resets), or the reader committed a value the component rejects itself
 (`PinInput` incomplete after blur, `FileDropzone` rejection). A required empty
 control is not marked before a submission, and a missing message text never
-marks it.
+marks it. A disabled control is not validated: only an `error` or an
+`aria-invalid` of the application marks it.
 
 Locale, direction, theme, mode and density are independent application choices.
 Set `lang`, `dir`, `data-hw-theme="hawiyah|dga|custom"`,
@@ -175,10 +180,11 @@ passed to the root satisfies it. Such root names (`AppliedFilters`, `AvatarGroup
 `Calendar`, `Carousel`, `ContentNavigation`, `Feedback`, `FilterPanel`, `Meter`, `NotificationList`, `Pagination`, `Progress`, `ResultList`,
 `SecondaryNav`, `SideNavigation`, `Spinner`, `StepProgress`, `Stepper`, `Tabs`, `Timeline`, `ToastRegion`, `ToggleGroup`, `TreeView`,
 the menu of `Menu`, the panel of `Popover`,
-the legend of `MultiSelect`, and the field label of `DatePicker`, `FileDropzone` and `SearchField`) are declared without
+the legend of `CheckboxGroup`, `DateFields`, `MultiSelect` and `RadioGroup`, and the field label of `DatePicker`, `FileDropzone`,
+`IdentifierField` and `SearchField`) are declared without
 `required: true` and checked at render: the warning comes only when `label`,
-`aria-label`, `aria-labelledby` and (for fields) a parent `Field` label are all
-absent, and no empty `aria-label` is written. A `Spinner` marked
+`aria-label`, `aria-labelledby` and (for fields and groups) a parent `Field` label
+are all absent, and no empty `aria-label` is written. A `Spinner` marked
 `aria-hidden="true"` needs no name. Every other text marked required below is
 `required: true`, unless it is one of the common texts.
 
@@ -538,10 +544,10 @@ caller-owned: update the supplied message array in response to the emitted ID.
 | `FeaturedIcon` | For an icon larger than 24px: `icon`, `size="sm\|md\|lg\|xl"` (32, 40, 48, 56px; `md`), `tone="neutral\|primary\|info\|success\|warning\|danger"` (`primary`), `iconStyle="light\|outline\|dark"` (`light`), `shape="circle\|square"` (`circle`), `directional` as for the icon. Decoration beside a text; an `aria-label` makes it an image |
 | `IconButton`       | Required accessible `label` (an `aria-label` or `aria-labelledby` attribute names it instead; without any of them the button is unnamed and a development warning reports it), `variant`, `size`, `disabled`, `loading`; default decorative icon slot                                                                                                                                                                                        |
 | `ButtonGroup` | `role=group` named by `label` (or `aria-label` / `aria-labelledby`, which win); default buttons slot; `variant="default\|attached"`, `orientation` |
-| `Chip` | `label` or default slot, `tone`, `variant="soft\|outline"`, `size="sm\|lg"`, `disabled`. `@remove` renders a plain remove button (no `hw-button` class) named by the then-required `remove-label`; the chip does not remove itself. When the application removes a chip whose button had focus, focus moves to the next chip's remove button, else the previous one; when the last chip goes, the application places focus |
+| `Chip` | `label` or default slot, `tone`, `variant="soft\|outline"`, `size="sm\|md\|lg"`, `disabled`. `@remove` renders a plain remove button (no `hw-button` class) named by the then-required `remove-label`; the chip does not remove itself. When the application removes a chip whose button had focus, focus moves to the next chip's remove button, else the previous one; when the last chip goes, the application places focus |
 | `DescriptionList` | `items: {term,description}[]`, `variant: stacked\|horizontal\|compact` (stacked by default, no `data-variant`); `#item="{item, index}"` displays the description of each item in its place |
 | `Stat` | `label`, string/number `value` printed as given, `description`; `icon`; `unit` with `unitPlacement="end\|start"`; `trend` with `trendDirection="up\|down\|none"` for an arrow, `trendLabel` for the same in words (needed with an arrow, for example "Up:") and `trendTone="success\|danger"` for what is good or bad; `chartLabel`, the result of the `#chart` in words (needed with a chart), and `chartPlacement="end\|bottom"`. Slots: `#value`, `#unit` and `#trend` take rich content and win over the props (for example the riyal pattern of [docs/saudi-riyal.md](../../docs/saudi-riyal.md)); `#label-end` for help beside the label, `#chart` for a chart that the application draws, the default slot, and `#actions` for one link or quiet button. `tone="neutral\|success\|danger"`, `variant="plain"`; no `locale`: format the number in the application (`formatNumber(value, { locale })` from `@hawiyah/core`) |
-| `Timeline` | `label` (or `aria-label` / `aria-labelledby`), `items: {id,title,description?,dateTime?,dateLabel?,status?: complete\|current\|upcoming}[]`; `li.hw-timeline-item` with `h3`, `time`, `p`; `dateLabel` is the visible date and `dateTime` the ISO value (no `time` without `dateLabel`); `headingLevel` (3) for the titles; `#item="{item, index}"` adds content after the description; `aria-current="step"` on the current item; `complete-label` and `upcoming-label` are required once an item has that status: the state in words, hidden after its title. The timeline announces nothing by itself: say a new entry in a status text of the page |
+| `Timeline` | `label` (or `aria-label` / `aria-labelledby`), `items: {id,title,description?,dateTime?,dateLabel?,status?: complete\|current\|upcoming,icon?,tone?,statusLabel?,byline?}[]`; `li.hw-timeline-item` with `h3`, `time`, `p`; `dateLabel` is the visible date and `dateTime` the ISO value (no `time` without `dateLabel`); `headingLevel` (3) for the titles; `#item="{item, index}"` adds content after the description; `aria-current="step"` on the current item; `complete-label` and `upcoming-label` are required once an item has that status: the state in words, hidden after its title. An entry may have an `icon` in its marker (every marker of the list is then a circle), a `tone` for its colour (`neutral`, `primary`, `info`, `success`, `warning`, `danger`), a `statusLabel` in place of the general word, and a `byline`, the person or the office, before its date. With a `tone` the word is a visible badge after the title, and without one it is hidden; a tone other than `neutral` and `primary` needs it. `size="sm"` is for a side column. `#byline="{item, index}"` prints more than a text there, for example a picture with the name. The timeline announces nothing by itself: say a new entry in a status text of the page |
 | `Meter` | One native `meter.hw-meter` named by `label` (or `aria-label` / `aria-labelledby`); defaults `min` 0, `max` 100, `value` 0; `low`, `high`, `optimum` only when given; no visible label and no size option |
 | `SummaryList` | `items: {id,term,value?,actions?: {value,label,href?}[]}[]`; a `value` is a string, isolated in `bdi`, or rendered by `#item="{item, index}"`. Required `missingMessage`, the text of an item without a value. `getActionLabel(action,item)` returns the full accessible name of each link and button and is required once an item has actions. An action without `href` is a button, rendered only while `@action` is bound, which receives `{item, action}`; when the application then removes the row, focus moves to the same action of the next row, else of the previous one, else to the list |
 | `ResultList` | Results of a search, news or documents: `items: {id,title,href?,description?,category?,metadata?: {label?,value,dateTime?}[],image?: {src,alt},icon?}[]`, named by `label` (or `aria-label` / `aria-labelledby`), or `sections: {id,title,items}[]`, each a region with its own heading and list; an empty section is left out. `headingLevel` (3) is the level of the titles, or of the sections with the entries one level below. The title is the only link of an entry; without `href` it is text. `category` is a badge, each `metadata` item a detail with an optional `label` and an ISO `dateTime`, `image` a picture at the end (decoration with an empty `alt`) and `icon` the kind of a document. `query` marks the words of a search in titles and descriptions. `variant="compact"` prints titles and details only. `#item="{item, index}"` adds content after the description, `#actions="{item, index}"` buttons and links below the details, each with a name that says which entry it is for. The application searches, sorts and prints the dates; say the number of results with `ResultsView` or a status text |

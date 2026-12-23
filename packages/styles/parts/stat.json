@@ -1,0 +1,70 @@
+{
+  "name": "Stat",
+  "parts": [
+    {
+      "class": "hw-stat",
+      "element": "div, hw-stat",
+      "description": "One number with its name.",
+      "attributes": {
+        "data-variant": ["plain"],
+        "data-tone": ["neutral", "success", "danger"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-stat-label",
+      "element": "span",
+      "description": "The name.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-stat-label-end",
+      "element": "span",
+      "description": "Help beside the name, which is not read as part of it.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-stat-value",
+      "element": "strong",
+      "description": "The number.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-stat-unit",
+      "element": "span",
+      "description": "The unit beside the number.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-stat-description",
+      "element": "p",
+      "description": "The sentence under it.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-stat-trend",
+      "element": "span",
+      "description": "The change since before.",
+      "attributes": {
+        "data-tone": ["success", "danger"],
+        "data-direction": ["up", "down", "none"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-stat-chart",
+      "element": "div",
+      "description": "The chart that the application draws.",
+      "attributes": {
+        "data-placement": ["end", "bottom"]
+      },
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-stat-actions",
+      "element": "div",
+      "description": "One link or one quiet button at the end.",
+      "since": "1.0.0"
+    }
+  ]
+}

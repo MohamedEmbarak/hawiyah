@@ -1,0 +1,92 @@
+{
+  "name": "Result list",
+  "parts": [
+    {
+      "class": "hw-result-list",
+      "element": "ul",
+      "description": "The entries that were found.",
+      "attributes": {
+        "data-variant": ["default", "compact"]
+      },
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-result",
+      "element": "li",
+      "description": "One entry.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-result-body",
+      "element": "div",
+      "description": "The texts of the entry.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-result-title",
+      "element": "h1, h2, h3, h4, h5, h6",
+      "description": "The title, which holds the only link to the page.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-result-description",
+      "element": "p",
+      "description": "The sentence under it.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-result-metadata",
+      "element": "ul",
+      "description": "The kind, the date and other short facts.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-result-label",
+      "element": "span",
+      "description": "What a fact is, before its value.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-result-actions",
+      "element": "div",
+      "description": "The buttons and links of the entry.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-result-icon",
+      "element": "span",
+      "description": "The kind of a document, before its texts.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-result-image",
+      "element": "img",
+      "description": "The picture at the end.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-result-match",
+      "element": "mark",
+      "description": "A word of the search.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-result-sections",
+      "element": "div",
+      "description": "Several lists, each with its heading.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-result-section",
+      "element": "section",
+      "description": "One of them.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-result-section-title",
+      "element": "h1, h2, h3, h4, h5, h6",
+      "description": "Its heading.",
+      "since": "1.0.0"
+    }
+  ]
+}

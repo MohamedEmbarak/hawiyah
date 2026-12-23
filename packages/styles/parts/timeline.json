@@ -1,0 +1,40 @@
+{
+  "name": "Timeline",
+  "parts": [
+    {
+      "class": "hw-timeline",
+      "element": "ol",
+      "description": "What has happened, in its order.",
+      "since": "0.2.0",
+      "attributes": {
+        "data-markers": ["icon"],
+        "data-size": ["sm", "md"]
+      }
+    },
+    {
+      "class": "hw-timeline-item",
+      "element": "li",
+      "description": "One event.",
+      "attributes": {
+        "data-state": ["complete", "current", "upcoming"],
+        "aria-current": ["step"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-timeline-marker",
+      "element": "span",
+      "description": "The marker of an event with a tone, and of every event when one has an icon.",
+      "attributes": {
+        "data-tone": ["neutral", "primary", "info", "success", "warning", "danger"]
+      },
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-timeline-byline",
+      "element": "span",
+      "description": "The person or the office, before the date.",
+      "since": "1.0.0"
+    }
+  ]
+}
