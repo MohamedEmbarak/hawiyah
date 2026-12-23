@@ -21,12 +21,13 @@ export function getConsentView(open: boolean, status: ConsentStatus, answers: bo
 
 export interface ConsentFocus {
   /** A button of the region was pressed. Safari does not focus a button that is clicked, so nothing else says there that the
-   * reader is in the region. */
+   * reader is in the region; and a dialog that the button opened can close when the button is already hidden. */
   pressed(): void;
   /** Call it after every render. The focus follows a new view: to the message, back to the title of the question, or, when the
    * region closes, to `finalFocus`. It stays where it is for a reader who has moved on; that reader hears the message. */
   follow(view: ConsentView, finalFocus?: FocusTarget): void;
-  /** The region leaves the page: the focus that was in it goes to `finalFocus`. */
+  /** The region leaves the page: the focus that was in it goes to `finalFocus`. So does the focus of a dialog that closes with
+   * the region, such as the settings that the question opened: the button to which it would return is gone. */
   leave(finalFocus?: FocusTarget): void;
 }
 
@@ -38,8 +39,9 @@ export function createConsentFocus(region: HTMLElement, view: ConsentView): Cons
     return element === body || element === documentElement ? null : element;
   };
   const leave = (finalFocus?: FocusTarget) => {
-    const element = active();
-    if (element ? region.contains(element) : inRegion) restoreFocus(typeof finalFocus === 'function' ? finalFocus() : finalFocus);
+    const handOn = () => restoreFocus(typeof finalFocus === 'function' ? finalFocus() : finalFocus), element = active();
+    if (element ? region.contains(element) : inRegion) handOn();
+    else element?.closest('dialog[open]')?.addEventListener('close', () => { if (!active() && (shown === 'closed' || !region.isConnected)) handOn(); }, { once: true });
     inRegion = false;
   };
   return {

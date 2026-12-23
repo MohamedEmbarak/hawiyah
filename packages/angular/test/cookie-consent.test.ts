@@ -125,6 +125,12 @@ describe('CookieConsent after the choice', () => {
     document.body.replaceChildren(); const hidden = open(`<button #menu>Menu</button><hw-cookie-consent ${labels} [finalFocus]="menu" />`); hidden.press('Reject all'); expect(region().hasAttribute('hidden')).toBe(true); expect(document.activeElement).toBe(button('Menu'));
   });
 
+  it('[CONSENT-17] the settings that the question opened close together with it: the focus, which is lost with them, goes to finalFocus', () => {
+    const view = open(`<button #menu>Menu</button><hw-cookie-consent ${labels} [open]="open" (preferencesRequested)="asked = true" preferencesLabel="Settings" [finalFocus]="menu" />`, { open: true, asked: false });
+    view.update({ open: false }); expect(document.activeElement).toBe(document.body);
+    view.update({ open: true }); view.press('Settings'); view.update({ open: false }); expect(document.activeElement).toBe(button('Menu'));
+  });
+
   it('[CONSENT-09] Undo shows the question again with the focus on its title, as often as the reader wants; without a listener there is no such button', () => {
     const { state, press } = open(`<hw-cookie-consent ${labels} ${answer} (consent)="events.push($event)" (undone)="events.push('undo')" />`, { events: [] as unknown[] });
     for (const choice of ['Accept all', 'Reject all']) {
