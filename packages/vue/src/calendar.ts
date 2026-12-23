@@ -1,8 +1,8 @@
 import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUpdate, onMounted, onBeforeUnmount, onUpdated, ref, useId, watch } from "vue";
 import type { PropType, Ref, SetupContext, SlotsType, VNodeChild } from "vue";
-import { formatCalendarDate, getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate } from "@hawiyah/core";
+import { getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate } from "@hawiyah/core";
 import type { CalendarDayState, CalendarSystem, HeadingLevel, WeekdayFormat } from "@hawiyah/core";
-import { fillText, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, observeDisplayedMonths, requireText } from "@hawiyah/core/internal";
+import { fillText, getCalendarDayName, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, observeDisplayedMonths } from "@hawiyah/core/internal";
 import type { CalendarCell, CalendarMonthChoices, DateRangeChoice, DateRangeRules } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { Icon } from "./icon.js";
@@ -167,7 +167,7 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
   // Another calendar system shows other days: the one that has the focus stays in view and keeps it.
   watch(system, () => { if (locale.value && focused.value && activeDay()) { wanted = focused.value; goTo(focused.value); } });
 
-  const fullDate = (value: string) => formatCalendarDate(value, { locale: locale.value!, calendar: system.value, dateStyle: "full" });
+  const fullDate = (value: string) => getCalendarDayName(value, { locale: locale.value!, calendar: system.value });
   function turn(find: (shown: string) => string | undefined) { focused.value = undefined; message.value = undefined; show(find); }
   function press({ day, refused }: CalendarCell, button: HTMLElement) {
     // Safari gives a pressed button no focus.
@@ -179,7 +179,7 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
     if (day.outside) show(() => day.value);
   }
   function dayButton(cell: CalendarCell, column: number, dayLabel: ((value: string, day: CalendarDayState) => string) | undefined) {
-    const { day, refused, tabStop } = cell, content = slots.day?.({ day }), filled = hasContent(content);
+    const { day, refused, tabStop } = cell;
     return h("button", {
       ref: (element: unknown) => {
         if (element) buttons.set(day.value, element as HTMLButtonElement);
@@ -189,7 +189,7 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
       class: "hw-calendar-day",
       "data-date": day.value,
       "data-outside": day.outside ? "true" : undefined,
-      "data-content": filled ? "true" : undefined,
+      "data-content": slots.day ? "true" : undefined,
       "aria-label": dayLabel ? optionalText(dayLabel(day.value, day)) : fullDate(day.value),
       "aria-current": day.today ? "date" : undefined,
       "aria-disabled": refused && !day.disabled ? "true" : undefined,
@@ -208,7 +208,7 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
         event.preventDefault(); goTo(target);
       },
       onClick: (event: MouseEvent) => press(cell, event.currentTarget as HTMLElement),
-    }, filled ? [h("span", { class: "hw-calendar-day-number" }, day.label), h("span", { class: "hw-calendar-day-content" }, [content])] : day.label);
+    }, slots.day ? [h("span", { class: "hw-calendar-day-number" }, day.label), h("span", { class: "hw-calendar-day-content" }, [slots.day({ day })])] : day.label);
   }
   const generated = `hw-${useId()}`;
   const labelName = owner.endsWith("Picker") ? "calendarLabel" : "label";
@@ -223,9 +223,9 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
     const rangeText = hijri ? needText(owner, "supportedRangeLabel", props.supportedRangeLabel, whenHijri) : undefined;
     const rule = getRefusalRule(rules()), unavailableText = rule ? needText(owner, "unavailableMessage", props.unavailableMessage, rule) : undefined;
     const loadingText = props.loading ? needText(owner, "loadingMessage", props.loadingMessage, "loading is true") : undefined;
-    const monthText = ownText(owner, "monthLabel", props.monthLabel), yearText = ownText(owner, "yearLabel", props.yearLabel);
-    if (monthText !== undefined && yearText === undefined) requireText(owner, "yearLabel", undefined, "monthLabel is given");
-    if (yearText !== undefined && monthText === undefined) requireText(owner, "monthLabel", undefined, "yearLabel is given");
+    // One of the two asks for the selects, so a provider that holds both for other components never adds them.
+    const chooses = hasText(props.monthLabel) || hasText(props.yearLabel);
+    const monthText = chooses ? needText(owner, "monthLabel", props.monthLabel, "yearLabel is given") : undefined, yearText = chooses ? needText(owner, "yearLabel", props.yearLabel, "monthLabel is given") : undefined;
     const dayLabel = ownText(owner, "getDayLabel", props.getDayLabel), names = { previous: needText(owner, "previousLabel", props.previousLabel), next: needText(owner, "nextLabel", props.nextLabel) };
     const { weekdays, months, hasPrevious, hasNext } = view.value;
     const choices = monthText !== undefined && yearText !== undefined ? getCalendarMonthChoices({ month: first.value, locale: locale.value!, calendar: system.value, min: props.min, max: props.max }) : undefined;
@@ -315,7 +315,8 @@ export const Calendar = defineComponent({
     const { render, rules, focus } = useCalendar(owner, props, { attrs, slots }, (value) => emit("update:month", value), {
       chosen: () => model.value.value,
       anchor: () => model.value.value,
-      choose: (date) => { model.set(date); return date; },
+      // A picker hears a choice of the chosen day too, because it closes.
+      choose: (date) => { if (owner !== "Calendar" && date === model.value.value) emit("update:modelValue", date); else model.set(date); return date; },
       chosenMessage: () => model.value.value ? optionalText(props.getSelectedMessage?.(model.value.value)) : undefined,
       // The calendar of a picker is no control of the form around it: the picker resets it.
       reset: owner === "Calendar" ? () => model.set(props.defaultValue) : undefined,

@@ -15,15 +15,14 @@ const labels = (view: CalendarView) => view.months.map(month => month.label);
 const weekend = [5, 6];
 
 describe('getCalendarView', () => {
-  it('[CALENDAR-10] shows six weeks of the month of the value, of a given month, or of today', () => {
+  it('[CALENDAR-10] shows six weeks of a given month, or of the month of today inside the limits', () => {
     const view = show();
     expect(labels(view)).toEqual(['October 2026']); expect(view.months[0]!.first).toBe('2026-10-01');
     expect(view.months[0]!.weeks.map(week => week.length)).toEqual([7, 7, 7, 7, 7, 7]);
     expect([cells(view)[0]!.day.value, cells(view)[4]!.day.value, cells(view)[41]!.day.value]).toEqual(['2026-09-27', '2026-10-01', '2026-11-07']);
     expect(values(view, cell => cell.day.today)).toEqual(['2026-10-14']);
-    expect(labels(show({ value: '2027-02-03' }))).toEqual(['February 2027']); expect(labels(show({ value: '2027-02-03', month: '2026-12-31' }))).toEqual(['December 2026']);
-    // A value outside the limits is no place to begin, and neither is text that is no date.
-    expect(labels(show({ value: '2027-02-03', max: '2026-12-31' }))).toEqual(['October 2026']); expect(labels(show({ value: 'soon', month: '2026-02-31' }))).toEqual(['October 2026']);
+    // Which month a value brings is the matter of the component, which knows whether the application or the reader set it.
+    expect(labels(show({ month: '2026-12-31' }))).toEqual(['December 2026']); expect(labels(show({ value: '2027-02-03' }))).toEqual(['October 2026']); expect(labels(show({ value: 'soon', month: '2026-02-31' }))).toEqual(['October 2026']);
     expect(labels(show({ min: '2030-05-05' }))).toEqual(['May 2030']); expect(labels(show({ max: '2020-05-05' }))).toEqual(['May 2020']);
   });
 
@@ -50,7 +49,7 @@ describe('getCalendarView', () => {
   });
 
   it('[CALENDAR-12] draws two months with one tab stop, and no day twice', () => {
-    const view = show({ months: 2, value: '2026-11-20' });
+    const view = show({ months: 2, month: '2026-11-20', value: '2026-11-20' });
     expect(labels(view)).toEqual(['November 2026', 'December 2026']); expect(view.months.map(month => month.first)).toEqual(['2026-11-01', '2026-12-01']);
     const shown = values(view, cell => !cell.empty); expect(shown).toHaveLength(61); expect(new Set(shown).size).toBe(61);
     expect(values(view, cell => cell.tabStop)).toEqual(['2026-11-20']); expect(stop({ months: 2, month: '2026-09-01' })).toEqual(['2026-10-14']);
@@ -91,8 +90,6 @@ describe('getCalendarView', () => {
     expect(places({ range: pending })).toEqual(['10-30 single -']);
     expect(places({ range: pending, reached: '2026-11-01' })).toEqual(['10-30 single start', '10-31 - middle', '11-01 - end']);
     expect(places({ range: pending, reached: '2026-10-28' })).toEqual(['10-28 - start', '10-29 - middle', '10-30 single end']);
-    // The month begins where the range begins.
-    expect(labels(show({ range: { value: ['2027-01-30', '2027-02-02'] } }))).toEqual(['January 2027']);
   });
 });
 

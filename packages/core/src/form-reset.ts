@@ -9,11 +9,12 @@ export function sameValue(a: unknown, b: unknown): boolean {
 }
 
 /** The form that owns `control` now: its own `form` for a listed element, else the form of the first
- * control inside it, else the closest form ancestor. Read at event time, so the `form` attribute,
+ * control inside it, else the closest form ancestor. A control with `form=""` belongs to no form on purpose, like the month
+ * select of a calendar, and says nothing about the element around it. Read at event time, so the `form` attribute,
  * a later association and a moved control are followed. */
 export function owningForm(control: Element): HTMLFormElement | null {
   if (control.matches('input, select, textarea, button, output')) return (control as HTMLInputElement).form;
-  const inner = control.querySelector<HTMLInputElement>('input, select, textarea');
+  const inner = control.querySelector<HTMLInputElement>(':is(input, select, textarea):not([form=""])');
   return inner ? inner.form : control.closest('form');
 }
 

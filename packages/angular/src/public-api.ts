@@ -17,6 +17,8 @@ export { HwTextareaComponent } from './textarea';
 export { HwTextFieldComponent } from './text-field';
 export type { HwFieldContext } from './value-control';
 export { HwCalendarComponent } from './calendar';
+export { HwRangeCalendarComponent } from './range-calendar';
+export type { CalendarDayState, DateRange } from '@hawiyah/core';
 export { HwDatePickerComponent } from './date-picker';
 export { HwFileDropzoneComponent } from './file-dropzone';
 export { HwInputEndDirective, HwInputGroupComponent, HwInputStartDirective } from './input-group';

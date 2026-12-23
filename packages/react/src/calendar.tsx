@@ -1,9 +1,9 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode, RefObject } from 'react';
-import { formatCalendarDate, getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate } from '@hawiyah/core';
+import { getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate } from '@hawiyah/core';
 import type { CalendarDayState, CalendarSystem, HeadingLevel, WeekdayFormat } from '@hawiyah/core';
-import { fillText, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, observeDisplayedMonths, requireText } from '@hawiyah/core/internal';
+import { fillText, getCalendarDayName, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, observeDisplayedMonths } from '@hawiyah/core/internal';
 import type { CalendarCell, CalendarMonthChoices, DateRangeChoice, DateRangeRules } from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
@@ -95,10 +95,11 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
     unsupported: hijri ? text(component, 'unsupportedMessage', unsupportedMessage, whenHijri) : undefined,
     unavailable: rule ? text(component, 'unavailableMessage', unavailableMessage, rule) : undefined,
     loading: loading ? text(component, 'loadingMessage', loadingMessage, 'loading is true') : undefined,
-    month: ownText(component, 'monthLabel', monthLabel), year: ownText(component, 'yearLabel', yearLabel), day: ownText(component, 'getDayLabel', getDayLabel),
+    // One of the two asks for the selects, so a provider that holds both for other components never adds them.
+    month: hasText(monthLabel) || hasText(yearLabel) ? text(component, 'monthLabel', monthLabel, 'yearLabel is given') : undefined,
+    year: hasText(monthLabel) || hasText(yearLabel) ? text(component, 'yearLabel', yearLabel, 'monthLabel is given') : undefined,
+    day: ownText(component, 'getDayLabel', getDayLabel),
   };
-  if (names.month !== undefined && names.year === undefined) requireText(component, 'yearLabel', undefined, 'monthLabel is given');
-  if (names.year !== undefined && names.month === undefined) requireText(component, 'monthLabel', undefined, 'yearLabel is given');
   const generated = useId(), id = props.id ?? generated, monthId = `${id}-month`;
   const [root, assignRoot] = useControlRef<HTMLElement>(ref);
   const quiet = useRef(false);
@@ -159,7 +160,7 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
     if (inGrid.current && page && (!page.activeElement || page.activeElement === page.body)) { wanted.current = undefined; root.current!.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')?.focus(); }
   });
   if (!view || tag === undefined) return <section {...props} ref={assignRoot} id={id} className={cx('hw-calendar', className)} aria-label={names.label} data-calendar={calendar}>{children}</section>;
-  const fullDate = (date: string) => formatCalendarDate(date, { locale: tag, calendar, dateStyle: 'full' });
+  const fullDate = (date: string) => getCalendarDayName(date, { locale: tag, calendar });
   const choices = names.month !== undefined && names.year !== undefined ? getCalendarMonthChoices({ month: first, locale: tag, calendar, min, max }) : undefined;
   const turn = (find: (shown: string) => string | undefined) => { setFocused(undefined); setMessage(undefined); show(find); };
   function press({ day, refused }: CalendarCell, button: HTMLButtonElement) {
@@ -185,8 +186,8 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
   const monthButton = (way: 'previous' | 'next', allowed: boolean) =>
     <Button variant="ghost" className={way === 'next' ? 'hw-calendar-next' : 'hw-calendar-prev'} aria-label={names[way]} disabled={disabled} aria-disabled={(!disabled && !allowed) || undefined} onClick={() => turn(shown => getCalendarStep(shown, way, { calendar, min, max, displayed }))}><Icon name={way === 'next' ? 'arrow-right-01' : 'arrow-left-01'} size="md" /></Button>;
   function dayButton(cell: CalendarCell, column: number) {
-    const { day, refused, tabStop } = cell, content = renderDay?.(day);
-    return <button type="button" className="hw-calendar-day" data-date={day.value} data-outside={day.outside || undefined} data-content={hasText(content) || undefined}
+    const { day, refused, tabStop } = cell;
+    return <button type="button" className="hw-calendar-day" data-date={day.value} data-outside={day.outside || undefined} data-content={renderDay ? true : undefined}
       aria-label={names.day?.(day.value, day) ?? fullDate(day.value)} aria-current={day.today ? 'date' : undefined} aria-disabled={(refused && !day.disabled) || undefined} disabled={day.disabled} tabIndex={tabStop ? 0 : -1}
       ref={node => { if (node) buttons.current.set(day.value, node); else buttons.current.delete(day.value); }}
       onFocus={() => {
@@ -200,7 +201,7 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
         const target = getCalendarKeyTarget(day.value, event, { calendar, min, max, weekStartsOn, rtl: getDirection(event.currentTarget) === 'rtl' });
         if (target === undefined) return;
         event.preventDefault(); goTo(target);
-      }}>{hasText(content) ? <><span className="hw-calendar-day-number">{day.label}</span><span className="hw-calendar-day-content">{content}</span></> : day.label}</button>;
+      }}>{renderDay ? <><span className="hw-calendar-day-number">{day.label}</span><span className="hw-calendar-day-content">{renderDay(day)}</span></> : day.label}</button>;
   }
   // The name of the region for keys is the name of the calendar and the month. Inside it there are only controls and live
   // regions, because a screen reader reads no other text there.

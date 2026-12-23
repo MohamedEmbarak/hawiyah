@@ -31,6 +31,7 @@ export type PinInputChangeDetail = ChangeDetails['PinInput'];
 export type PopoverChangeDetail = ChangeDetails['Popover'];
 export type PortalHeaderChangeDetail = ChangeDetails['PortalHeader'];
 export type RadioGroupChangeDetail = ChangeDetails['RadioGroup'];
+export type RangeCalendarChangeDetail = ChangeDetails['RangeCalendar'];
 export type RangeSliderChangeDetail = ChangeDetails['RangeSlider'];
 export type RatingChangeDetail = ChangeDetails['Rating'];
 export type ResultsViewChangeDetail = ChangeDetails['ResultsView'];

@@ -1,7 +1,7 @@
 // What a calendar shows and where its keys lead, the same for Calendar, for RangeCalendar and for the calendar of every
 // picker in the four adapters. An adapter only draws it. A server draws the same: only the last part needs a page.
 import { today } from '@internationalized/date';
-import { getCalendarMonth, isDateInRange, isDateRefused, monthNames, moveCalendarDate, weekdayNames, yearNames } from './calendar.js';
+import { formatCalendarDate, getCalendarMonth, isDateInRange, isDateRefused, monthNames, moveCalendarDate, weekdayNames, yearNames } from './calendar.js';
 import type { CalendarDay, CalendarMonth, CalendarSystem, WeekdayFormat } from './calendar.js';
 import { getDateRangeView } from './date-range.js';
 import type { DateRangeChoice, DateRangePlace, DateRangeRules } from './date-range.js';
@@ -20,7 +20,7 @@ export interface CalendarBounds { calendar?: CalendarSystem; min?: string; max?:
 export interface CalendarViewOptions extends CalendarBounds, DateRangeRules {
   /** BCP 47 tag for the names of the months and the weekdays. */
   locale: string;
-  /** A day of the first shown month. Without it the month of the value, else of today. */
+  /** A day of the first shown month. Without it the month of today, or the first or the last one inside `min` and `max`. */
   month?: string;
   /** The chosen day. */
   value?: string;
@@ -104,6 +104,17 @@ function drawMonth(month: number, now: string, { calendar = 'gregory', locale, w
   return drawn;
 }
 
+const dayNames = new Map<string, string>();
+/** The full date of a day: its name for a screen reader, and {date} in a text about it. */
+export function getCalendarDayName(value: string, { locale, calendar = 'gregory' }: { locale: string; calendar?: CalendarSystem }): string {
+  const key = [value, calendar, locale].join('/'), known = dayNames.get(key);
+  if (known) return known;
+  const name = formatCalendarDate(value, { locale, calendar, dateStyle: 'full' });
+  if (dayNames.size > 499) dayNames.clear();
+  dayNames.set(key, name);
+  return name;
+}
+
 /** The months, weeks and days of a calendar. The tab stop is the day that had the focus last, the chosen day, today, the
  * first day of the month that can be chosen, or the first one that can have the focus. */
 export function getCalendarView(options: CalendarViewOptions): CalendarView {
@@ -111,8 +122,7 @@ export function getCalendarView(options: CalendarViewOptions): CalendarView {
   const [low, high] = boundsOf(options), now = riyadhToday();
   const value = dateOf(range ? range.value[0] || range.value[1] : options.value);
   const inBounds = (date: string) => date >= low && date <= high;
-  const anchor = dateOf(options.month) ?? (value && isDateInRange(value, min, max) ? value : hold(now, low, high));
-  const shown = firstMonthOf(anchor, calendar, displayed), first = firstDayOf(shown, calendar);
+  const shown = firstMonthOf(dateOf(options.month) ?? hold(now, low, high), calendar, displayed), first = firstDayOf(shown, calendar);
   // A limit that is no date leaves no day to choose, as in `isDateInRange`.
   const broken = Boolean(min && !dateOf(min)) || Boolean(max && !dateOf(max));
   const drawn = Array.from({ length: Math.min(count, monthOf(supportedDates[calendar][1], calendar) - shown + 1) }, (_, index) => drawMonth(shown + index, now, options));

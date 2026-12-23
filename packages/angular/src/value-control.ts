@@ -111,7 +111,7 @@ export abstract class HwValueControl<T extends Given, Given = T> implements Cont
   /** A native reset is a value change made by the form. With Angular Forms attached the form model owns the value and
    * the component only shows what it holds; otherwise the initial value returns and is reported once when it differs.
    * It does not go through update(): read-only and disabled controls are reset too. */
-  private resetFromForm(): void {
+  protected resetFromForm(): void {
     if (!this.formsBound && !sameValue(this.value, this.initial)) { const initial = copy<T>(this.initial); this.value = initial; this.valueChange.emit(initial); }
     this.afterReset(); this.syncDom(); this.changeDetector.markForCheck();
   }

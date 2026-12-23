@@ -1,7 +1,7 @@
 import { effect, inject, InjectionToken, untracked } from '@angular/core';
 import type { Signal } from '@angular/core';
 import type { HawiyahSettings } from '@hawiyah/core';
-import { findText, needText, requireText } from '@hawiyah/core/internal';
+import { fillText, findText, needText, requireText } from '@hawiyah/core/internal';
 import type { FoundText, TextReader } from '@hawiyah/core/internal';
 
 declare const ngDevMode: unknown;
@@ -46,6 +46,8 @@ export class HwTexts {
   shared<T extends string>(name: string, value: T | null | undefined): T | null { return (findText(this.reader, this.component, name, value) as T | undefined) ?? null; }
   /** `call` for a text that adds a part to the component. It is read from the component alone, so that a provider never adds one. */
   own<A extends unknown[]>(name: string, get: string | ((...args: A) => string) | null | undefined, args: A): string | null { return (findText({ provider: '', key: this.key }, this.component, name, get) as ((...args: A) => string) | undefined)?.(...args) || null; }
+  /** A text that the application gave, with the values it names in braces. */
+  fill(name: string, text: string, values: Readonly<Record<string, string | number>>): string { return fillText(this.component, name, text, values); }
   /** Calls `update` after each change of what the provider holds, for a text that is written outside the template, such
    * as a custom validity: the change of a signal runs no lifecycle hook. It is given whether the calendar changed, which
    * is a rule for a date and not only a way to write it. */

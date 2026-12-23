@@ -1,11 +1,11 @@
 import { formatCalendarDate, getDateViolation, isCalendarDateSupported, isDateInRange, observeFieldValue, observeFormReset } from '@hawiyah/core';
-import type { CalendarSystem, HeadingLevel } from '@hawiyah/core';
-import { createCleanup, hasText, isDisabled, normalizeHeadingLevel, observeFailedSubmission, setOwnValidity } from '@hawiyah/core/internal';
+import type { CalendarDayState, CalendarSystem, HeadingLevel, WeekdayFormat } from '@hawiyah/core';
+import { createCleanup, fillText, getRefusalRule, hasText, isDisabled, normalizeHeadingLevel, observeFailedSubmission, setOwnValidity } from '@hawiyah/core/internal';
 import { createDialog } from './dialog.js';
 import { calendarSystem, emit, ensureId, eventElement, named, nativeChange, ownText, remember, rememberValidity, required, requireText, text, validityMessage, writeContent, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
 import type { CalendarTexts, CalendarController } from './calendar.js';
-import { calendarLocale, appendDateMessage, pickerCalendars, createCalendar, pickerOpenings, pickerUpdates } from './calendar.js';
+import { calendarLocale, appendDateMessage, dayAttributes, isLoading, pickerCalendars, createCalendar, pickerOpenings, pickerUpdates, refusalOf } from './calendar.js';
 
 /** Text the date picker places on the elements it creates. Each is also read from `data-hw-<kebab-name>` on the root. */
 export interface DatePickerTexts extends Omit<CalendarTexts, 'label'> {
@@ -17,11 +17,9 @@ export interface DatePickerTexts extends Omit<CalendarTexts, 'label'> {
   openLabel?: string;
   /** Validation message for malformed or out-of-range typed input. */
   invalidMessage?: string;
-  /** Validation message for a typed date that isDateDisabled rejects. Required when isDateDisabled is given. */
-  unavailableMessage?: string;
 }
 /** A BCP 47 `locale` (options.locale or data-hw-locale) is required: dates are formatted with Intl. Without it the picker warns in development, keeps the typed ISO value, its validation and the trigger, shows no formatted date and leaves the dialog calendar empty. */
-export interface DatePickerOptions extends DatePickerTexts { calendar?: CalendarSystem; /** False hides the calendar switch (data-hw-calendar-switchable="false"); true when omitted. */ calendarSwitchable?: boolean; locale?: string; getDayLabel?: string | ((value: string) => string); onValueChange?: (value: string) => void; onCalendarChange?: (calendar: CalendarSystem) => void; isDateDisabled?: (value: string) => boolean; /** Level of the authored dialog title (default 2; data-hw-heading-level); the month heading is one level below it. */ headingLevel?: HeadingLevel }
+export interface DatePickerOptions extends DatePickerTexts { calendar?: CalendarSystem; /** False hides the calendar switch (data-hw-calendar-switchable="false"); true when omitted. */ calendarSwitchable?: boolean; locale?: string; getDayLabel?: string | ((value: string, day: CalendarDayState) => string); onValueChange?: (value: string) => void; onCalendarChange?: (calendar: CalendarSystem) => void; isDateDisabled?: (value: string) => boolean; /** The reason for one date: the error of a typed one, and what the calendar says about a day. It is used instead of unavailableMessage when it returns a text. */ getUnavailableMessage?: (value: string) => string; /** As in the calendar: data-hw-disabled-dates and data-hw-disabled-weekdays. */ disabledDates?: readonly string[]; disabledWeekdays?: readonly number[]; /** data-hw-weekday-format */ weekdayFormat?: WeekdayFormat; /** One month in the dialog, or two side by side (default 1; data-hw-visible-months). */ visibleMonths?: 1 | 2; /** The application still looks up which days are free (data-hw-loading); loadingMessage says so. */ loading?: boolean; /** Content below the number of a day. It is not interactive and no part of the name of the day. */ renderDay?: (day: CalendarDayState) => Node | string; /** Level of the authored dialog title (default 2; data-hw-heading-level); the month heading is one level below it. */ headingLevel?: HeadingLevel }
 export interface DatePickerController extends CalendarController { show(): void; close(): void }
 export function createDatePicker(root: HTMLElement, options: DatePickerOptions = {}): DatePickerController {
   let locale = calendarLocale(root, options.locale, 'DatePicker');
@@ -89,7 +87,13 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
   if (!named(dialog)) write(() => writeText(dialog, 'aria-label', 'DatePicker', 'calendarLabel', say('calendarLabel')));
   else if (!named(host) && dialog.hasAttribute('aria-labelledby')) host.setAttribute('aria-labelledby', dialog.getAttribute('aria-labelledby')!);
   requireText('DatePicker', 'invalidMessage', say('invalidMessage')); requireText('DatePicker', 'unsupportedMessage', say('unsupportedMessage'));
-  if (options.isDateDisabled) requireText('DatePicker', 'unavailableMessage', say('unavailableMessage'), 'isDateDisabled is given');
+  let loading: boolean | undefined;
+  const refusal = () => ({ isDateDisabled: options.isDateDisabled, ...refusalOf(root, options) }), waits = () => loading ?? isLoading(root, options.loading);
+  if (getRefusalRule(refusal())) requireText('DatePicker', 'unavailableMessage', say('unavailableMessage'), getRefusalRule(refusal()));
+  const reasonFor = (date: string) => {
+    const own = options.getUnavailableMessage?.(date), message = say('unavailableMessage'); if (hasText(own)) return own;
+    return message && locale !== undefined ? fillText('DatePicker', 'unavailableMessage', message, { date: formatCalendarDate(date, { locale, calendar: calendar.calendar, dateStyle: 'full' }) }) : message;
+  };
   const modal = createDialog(dialog); scope.add(() => modal.destroy());
   const blocked = () => isDisabled(input) || input.readOnly;
   // The Gregorian / Hijri switch belongs to the picker: directly before the calendar root in the dialog body.
@@ -106,10 +110,11 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
   const syncSystem = () => { systemGroup.dataset.calendar = calendar.calendar; systemGroup.querySelectorAll<HTMLInputElement>('input').forEach(radio => { radio.checked = radio.value === calendar.calendar; radio.disabled = blocked(); }); };
   scope.listen(systemGroup, 'change', event => { const target = eventElement(event) as HTMLInputElement | null; if (target?.checked && !blocked()) calendar.setCalendar(target.value as CalendarSystem); });
   const validate = () => {
-    const violation = getDateViolation(draft, { min: input.min || undefined, max: input.max || undefined, calendar: calendar.calendar, isDateDisabled: options.isDateDisabled });
+    // Whether a typed date is free is known when the application has looked it up.
+    const violation = getDateViolation(draft, { min: input.min || undefined, max: input.max || undefined, calendar: calendar.calendar, ...(waits() ? {} : refusal()) });
     const supported = violation === '';
-    const message = violation === 'unsupported' ? say('unsupportedMessage') : violation === 'unavailable' ? say('unavailableMessage') : violation === 'invalid' ? say('invalidMessage') : undefined;
-    setOwnValidity(input, violation === '' ? '' : violation === 'unsupported' ? validityMessage('DatePicker', 'unsupportedMessage', message) : violation === 'unavailable' ? validityMessage('DatePicker', 'unavailableMessage', message, 'isDateDisabled is given') : validityMessage('DatePicker', 'invalidMessage', message));
+    const message = violation === 'unsupported' ? say('unsupportedMessage') : violation === 'unavailable' ? reasonFor(draft) : violation === 'invalid' ? say('invalidMessage') : undefined;
+    setOwnValidity(input, violation === '' ? '' : violation === 'unsupported' ? validityMessage('DatePicker', 'unsupportedMessage', message) : violation === 'unavailable' ? validityMessage('DatePicker', 'unavailableMessage', message, getRefusalRule(refusal())) : validityMessage('DatePicker', 'invalidMessage', message));
     if (failed && input.validity.valid) failed = false;
     showMessage(violation !== '' && hasText(message) ? message : undefined);
     if (!supported || failed) input.setAttribute('aria-invalid', 'true'); else if (originalInvalid === null) input.removeAttribute('aria-invalid'); else input.setAttribute('aria-invalid', originalInvalid);
@@ -121,11 +126,16 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
     input.value = renderedValue;
     presence.refresh();
   };
+  const visibleMonths = (options.visibleMonths ?? Number(root.dataset.hwVisibleMonths)) === 2 ? 2 : 1;
+  // The style sheet makes the dialog wide enough for two months by it.
+  if (visibleMonths === 2) { remember(scope, root, ['data-months']); root.dataset.months = '2'; }
   pickerCalendars.add(host); scope.add(() => pickerCalendars.delete(host));
   const calendar = createCalendar(host, {
-    value, get min() { return input.min || undefined; }, get max() { return input.max || undefined; }, get locale() { return locale; }, get calendar() { return calendarSystem(root, options.calendar); }, isDateDisabled: options.isDateDisabled, getDayLabel: ownText(root, 'getDayLabel', options.getDayLabel),
+    value, get min() { return input.min || undefined; }, get max() { return input.max || undefined; }, get locale() { return locale; }, get calendar() { return calendarSystem(root, options.calendar); }, isDateDisabled: options.isDateDisabled, getUnavailableMessage: options.getUnavailableMessage, getDayLabel: ownText(root, 'getDayLabel', options.getDayLabel), renderDay: options.renderDay,
+    get disabledDates() { return refusal().disabledDates; }, get disabledWeekdays() { return refusal().disabledWeekdays; }, get loading() { return waits(); }, visibleMonths, weekdayFormat: options.weekdayFormat ?? (root.dataset.hwWeekdayFormat as WeekdayFormat | undefined),
+    get monthLabel() { return ownText(root, 'monthLabel', options.monthLabel); }, get yearLabel() { return ownText(root, 'yearLabel', options.yearLabel); }, get unavailableMessage() { return say('unavailableMessage'); }, get loadingMessage() { return say('loadingMessage'); },
     get label() { return dialog.getAttribute('aria-label') ?? undefined; }, get previousLabel() { return say('previousLabel'); }, get nextLabel() { return say('nextLabel'); }, get unsupportedMessage() { return say('unsupportedMessage'); },
-    get rangeLabel() { return say('rangeLabel'); }, headingLevel: normalizeHeadingLevel(options.headingLevel ?? root.dataset.hwHeadingLevel, 2, 1),
+    get supportedRangeLabel() { return say('supportedRangeLabel'); }, headingLevel: normalizeHeadingLevel(options.headingLevel ?? root.dataset.hwHeadingLevel, 2, 1),
     onSelect(date) { if (blocked() || !isDateInRange(date, input.min || undefined, input.max || undefined)) return; input.value = date; nativeChange(input); modal.close(); },
     onCalendarChange(next) { validate(); emit<'DatePicker'>(root, { calendar: next }); options.onCalendarChange?.(next); },
   });
@@ -170,7 +180,8 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
     });
     observer.observe(input, { attributes: true, attributeOldValue: true, attributeFilter: ['disabled', 'readonly', 'min', 'max', 'form', 'name'] });
     scope.add(() => observer.disconnect());
+    const days = new Observer(() => { pickerUpdates.get(host)?.(); validate(); }); days.observe(root, { attributes: true, attributeFilter: dayAttributes }); scope.add(() => days.disconnect());
   }
   validate();
-  return { get value() { return value; }, get calendar() { return calendar.calendar; }, select: calendar.select, setValue(next) { if (!next || isDateInRange(next)) { value = next; draft = next; lastNotifiedValue = next; calendar.setValue(next); validate(); } }, setMonth: calendar.setMonth, setCalendar: calendar.setCalendar, show: () => show(), close: () => modal.close(), destroy: () => scope.destroy() };
+  return { get value() { return value; }, get calendar() { return calendar.calendar; }, select: calendar.select, setValue(next) { if (!next || isDateInRange(next)) { value = next; draft = next; lastNotifiedValue = next; calendar.setValue(next); validate(); } }, get month() { return calendar.month; }, setMonth: calendar.setMonth, setCalendar: calendar.setCalendar, setLoading(next) { loading = next; calendar.setLoading(next); validate(); }, focus: () => input.focus(), show: () => show(), close: () => modal.close(), destroy: () => scope.destroy() };
 }

@@ -59,6 +59,7 @@ import { createMenu } from './menu.js';
 import { createDrawer } from './drawer.js';
 import { createToastRegion } from './toast-region.js';
 import { createCalendar } from './calendar.js';
+import { createRangeCalendar } from './range-calendar.js';
 import { createDatePicker } from './date-picker.js';
 import { createToggleGroup } from './toggle-group.js';
 import { createFeedback } from './feedback.js';
@@ -72,6 +73,9 @@ export { createSearchField };
 export type { SearchFieldOptions, SearchFieldController } from './search-field.js';
 export { createPasswordField, createNumberField, createRangeSlider, createRating, createPinInput, createTagInput, createMultiSelect, createFileUpload, createFileDropzone, createPopover, createMenu, createDrawer, createToastRegion };
 export { createCalendar, createDatePicker };
+export { createRangeCalendar };
+export type { RangeCalendarOptions, RangeCalendarController } from './range-calendar.js';
+export type { CalendarDayState, DateRange } from '@hawiyah/core';
 export { createToggleGroup, createFeedback, createCookieConsent, createTreeView, createCarousel, createDataTable };
 export type { ToggleGroupOptions, ToggleGroupController } from './toggle-group.js';
 export type { FeedbackOptions, FeedbackController, FeedbackValue } from './feedback.js';
@@ -154,6 +158,7 @@ const factories = {
   popover: createPopover,
   'portal-header': createPortalHeader,
   'radio-group': createRadioGroup,
+  'range-calendar': createRangeCalendar,
   'range-slider': createRangeSlider,
   rating: createRating,
   'results-view': createResultsView,
