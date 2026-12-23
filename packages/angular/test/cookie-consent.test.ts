@@ -13,15 +13,20 @@ const texts = 'title="Cookies" description="We use cookies to improve the servic
 
 // The Angular side of tests/cookie-consent-parity.test.ts: the same case ids and assertions on the DOM.
 describe('CookieConsent', () => {
-  it('[CONSENT-01][service-patterns-19] the buttons are inside div.hw-button-group in the order Accept (primary), Reject (secondary), Preferences (ghost, only with a listener)', () => {
+  it('[CONSENT-01][service-patterns-19] the buttons are inside div.hw-button-group in the order Accept, Reject, Preferences (only with a listener)', () => {
     const { root } = page(`<hw-cookie-consent ${texts} policyHref="/cookies" policyLabel="Cookie policy" preferencesLabel="Preferences" (preferencesRequested)="seen = true"><p id="extra">More</p></hw-cookie-consent>`, { seen: false });
     const region = root.querySelector('.hw-cookie-consent')!;
     expect(contentOf(region).map(node => (node as Element).localName)).toEqual(['h2', 'p', 'a', 'p', 'div']); expect(region.querySelector('p')!.textContent).toBe('We use cookies to improve the service.');
     expect(attributesOf(region.querySelector('a')!)).toEqual({ class: 'hw-link', href: '/cookies' }); expect(region.querySelector('a')!.textContent).toBe('Cookie policy');
     const group = region.lastElementChild!; expect(attributesOf(group)).toEqual({ class: 'hw-button-group' });
-    expect([...group.children].map(button => [button.localName, button.getAttribute('type'), button.className, button.getAttribute('data-variant'), button.textContent])).toEqual([['button', 'button', 'hw-button', 'primary', 'Accept'], ['button', 'button', 'hw-button', 'secondary', 'Reject'], ['button', 'button', 'hw-button', 'ghost', 'Preferences']]);
+    expect([...group.children].map(button => [button.localName, button.getAttribute('type'), button.className, button.getAttribute('data-variant'), button.textContent])).toEqual([['button', 'button', 'hw-button', 'primary', 'Accept'], ['button', 'button', 'hw-button', 'primary', 'Reject'], ['button', 'button', 'hw-button', 'secondary', 'Preferences']]);
     // Tab order is the document order: the policy link, then the three buttons; nothing carries a tabindex.
     expect([...region.querySelectorAll('a, button')].map(control => control.textContent)).toEqual(['Cookie policy', 'Accept', 'Reject', 'Preferences']); expect(region.querySelector('[tabindex]')).toBeNull();
+  });
+
+  it('[CONSENT-18] accept and reject have one look, which choiceVariant sets for both; the way to the preferences is quieter', () => {
+    const { root } = page(['', 'choiceVariant="primary"', 'choiceVariant="secondary"'].map(look => `<hw-cookie-consent ${texts} ${look} preferencesLabel="Choose in detail" (preferencesRequested)="seen = true" />`).join(''), { seen: false });
+    expect([...root.querySelectorAll('hw-cookie-consent')].map(region => [...region.querySelectorAll('button')].map(button => button.dataset['variant']))).toEqual([['primary', 'primary', 'secondary'], ['primary', 'primary', 'secondary'], ['secondary', 'secondary', 'ghost']]);
   });
 
   it('[CONSENT-02][R04] the region is labelled by its h2 and carries no aria-label; an application aria-label replaces the reference', () => {

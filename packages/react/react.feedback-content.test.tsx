@@ -435,7 +435,7 @@ describe('Feedback', () => {
 describe('CookieConsent', () => {
   it('[CONSENT-01][service-patterns-19] Accept, Reject, Preferences inside div.hw-button-group', async () => {
     await render(<CookieConsent {...consentTexts} policyHref="/cookies" policyLabel="Cookie policy" onPreferences={() => undefined} preferencesLabel="Preferences"><p id="extra">More</p></CookieConsent>);
-    expect($$('.hw-cookie-consent > .hw-button-group > button').map(button => [button.textContent, button.dataset.variant])).toEqual([['Accept', 'primary'], ['Reject', 'secondary'], ['Preferences', 'ghost']]);
+    expect($$('.hw-cookie-consent > .hw-button-group > button').map(button => [button.textContent, button.dataset.variant])).toEqual([['Accept', 'primary'], ['Reject', 'primary'], ['Preferences', 'secondary']]);
     expect(Array.from($('.hw-cookie-consent').children).map(element => element.tagName)).toEqual(['H2', 'P', 'A', 'P', 'DIV']);
     await render(<CookieConsent {...consentTexts} />);
     expect($$('.hw-button-group > button')).toHaveLength(2);

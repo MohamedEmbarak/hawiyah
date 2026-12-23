@@ -30,6 +30,8 @@ interface CookiePreferencesBaseProps extends Omit<ComponentPropsWithRef<'section
   rejectLabel: string;
   /** The button that switches every category on. Not rendered without it. */
   acceptLabel?: string;
+  /** The look of reject and accept, which never differ (default `secondary`: the button that saves the present choice is the main one). */
+  choiceVariant?: 'primary' | 'secondary';
   /** Level of the title, 1 to 6 (default 2). */
   headingLevel?: HeadingLevel;
 }
@@ -43,7 +45,7 @@ export type CookiePreferencesProps = CookiePreferencesBaseProps & ConsentFlowPro
 /** The kinds of cookies of a service, each with a switch. A button reports `onSave(selected)`; nothing is stored and no script
  * is blocked. Then the settings stay as they are, or `successMessage` takes their place until the reader hides it or takes the
  * choice back. */
-export function CookiePreferences({ title, description, categories, selected, defaultSelected = [], onSelectedChange, onSave, requiredLabel, confirmLabel, rejectLabel, acceptLabel, policyHref, policyLabel, headingLevel, renderDetails, getDetailsLabel, open, defaultOpen, onOpenChange, status, loadingMessage, successMessage, errorMessage, hideLabel, onUndo, undoLabel, finalFocus, children, className, ref, ...props }: CookiePreferencesProps) {
+export function CookiePreferences({ title, description, categories, selected, defaultSelected = [], onSelectedChange, onSave, requiredLabel, confirmLabel, rejectLabel, acceptLabel, choiceVariant = 'secondary', policyHref, policyLabel, headingLevel, renderDetails, getDetailsLabel, open, defaultOpen, onOpenChange, status, loadingMessage, successMessage, errorMessage, hideLabel, onUndo, undoLabel, finalFocus, children, className, ref, ...props }: CookiePreferencesProps) {
   const name = 'CookiePreferences', Heading = headingTag(headingLevel, 2), id = useId();
   const named = hasText(props['aria-label']) || hasText(props['aria-labelledby']), heading = named ? title : text(name, 'title', title);
   const [held, hold] = useControllable<readonly string[]>(selected, defaultSelected, next => onSelectedChange?.([...next]));
@@ -77,8 +79,8 @@ export function CookiePreferences({ title, description, categories, selected, de
       {flow.error}
       <div className="hw-button-group">
         <Button {...flow.button('confirm', save(now => now))}>{text(name, 'confirmLabel', confirmLabel)}</Button>
-        <Button variant="secondary" {...flow.button('reject', save(() => []))}>{text(name, 'rejectLabel', rejectLabel)}</Button>
-        {accept && <Button variant="secondary" {...flow.button('accept', save(() => categories.map(category => category.id)))}>{accept}</Button>}
+        <Button variant={choiceVariant} {...flow.button('reject', save(() => []))}>{text(name, 'rejectLabel', rejectLabel)}</Button>
+        {accept && <Button variant={choiceVariant} {...flow.button('accept', save(() => categories.map(category => category.id)))}>{accept}</Button>}
       </div>
     </Fragment>}
   </section>;

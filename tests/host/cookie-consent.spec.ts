@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { wear } from './look';
 import { qualityCases } from './quality';
 import { accessibilityTree, clipped, doubleTextSize, findRoles, inChromium, NARROW, reported, WIDE } from './request-parts';
 import { ADAPTERS, box, computed, openCase, section, type Adapter } from './support';
@@ -69,5 +70,32 @@ for (const adapter of ADAPTERS) {
       expect(await clipped(page, adapter)).toEqual([]); await choice.click(); await answer(page, adapter, 'error'); expect(await clipped(page, adapter)).toEqual([]);
       await choice.click(); await answer(page, adapter, 'success'); await expect(message(page, adapter)).toBeVisible(); expect(await clipped(page, adapter)).toEqual([]);
       await page.setViewportSize(WIDE); await doubleTextSize(page); expect(await clipped(page, adapter)).toEqual([]);
+    });
+
+  for (const mode of ['light', 'dark'] as const)
+    test(`COOKIE-CONSENT-05 ${adapter}: to accept and to reject have one look and one width in every theme, and the way to the preferences has another look (${mode})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' }); await openCase(page, 'cookie-consent', { mode, adapters: [adapter], viewport: WIDE }); const buttons = region(page, adapter).locator('.hw-button');
+      const look = (index: number) => computed(buttons.nth(index), ['background-color', 'color', 'border-top-color', 'border-top-width', 'font-size', 'font-weight', 'box-shadow']);
+      for (const theme of ['dga', 'hawiyah', 'custom']) {
+        await wear(page, theme); const accept = await look(0); expect(await look(1), theme).toEqual(accept); expect(await look(2), theme).not.toEqual(accept);
+        const [first, second, third] = [await box(buttons.nth(0)), await box(buttons.nth(1)), await box(buttons.nth(2))];
+        expect(second.width, theme).toBeCloseTo(first.width, 0); expect([second.top, third.top, second.height, third.height], theme).toEqual([first.top, first.top, first.height, first.height]);
+      }
+    });
+
+  for (const lang of ['en', 'ar'] as const)
+    test(`COOKIE-CONSENT-06 ${adapter}: Tab reaches accept, reject and the preferences in this order, Escape answers nothing, and long labels keep one width (${lang})`, async ({ page }) => {
+      await openCase(page, 'cookie-consent', { lang, adapters: [adapter], viewport: WIDE }); const buttons = region(page, adapter).locator('.hw-button');
+      await region(page, adapter).getByRole('link').focus(); for (const index of [0, 1, 2]) { await page.keyboard.press('Tab'); await expect(buttons.nth(index)).toBeFocused(); }
+      await page.keyboard.press('Escape'); await expect(region(page, adapter)).toBeVisible(); expect(await reported(page, adapter)).toEqual([]);
+      const long = lang === 'ar' ? ['قبول جميع ملفات تعريف الارتباط الاختيارية', 'رفض جميع ملفات تعريف الارتباط الاختيارية', 'اختيار ملفات تعريف الارتباط بالتفصيل'] : ['Accept all of the optional cookies of this service', 'Reject all', 'Choose the optional cookies one by one'];
+      await buttons.evaluateAll((nodes, labels) => nodes.forEach((node, index) => { node.textContent = labels[index]!; }), long);
+      const boxes = async () => [await box(buttons.nth(0)), await box(buttons.nth(1)), await box(buttons.nth(2))] as const;
+      for (const width of [1280, 660]) {
+        await page.setViewportSize({ width, height: 900 }); const [accept, reject, other] = await boxes(); expect(reject.width, `${width}`).toBeCloseTo(accept.width, 0); expect([reject.top, other.top], `${width}`).toEqual([accept.top, accept.top]);
+        expect(lang === 'ar' ? accept.left >= reject.right && reject.left >= other.right : accept.right <= reject.left && reject.right <= other.left, `${width}`).toBe(true); expect(await clipped(page, adapter), `${width}`).toEqual([]);
+      }
+      await page.setViewportSize(NARROW); const [accept, reject, other] = await boxes(); for (const { width } of [reject, other]) expect(width).toBeCloseTo(accept.width, 0);
+      expect(accept.bottom).toBeLessThanOrEqual(reject.top); expect(reject.bottom).toBeLessThanOrEqual(other.top); expect(await clipped(page, adapter)).toEqual([]);
     });
 }

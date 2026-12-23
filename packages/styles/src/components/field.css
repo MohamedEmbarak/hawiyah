@@ -26,3 +26,10 @@
    label of a field does. */
 :where(fieldset.hw-field:not(.hw-multi-select, .hw-toggle-group)) { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 :where(fieldset.hw-field:not(.hw-multi-select, .hw-toggle-group) > legend:not(.hw-sr-only)) { padding: 0; margin-block-end: var(--hw-space-2); }
+/* What leads to a field shows it from its label on, with one and the same room for every field and every group: to the edge
+   of the window, or to the sticky header that gives its height as --hw-sticky-offset (foundations.css). */
+:where(.hw-field, .hw-toggle-group, .hw-rating) { scroll-margin-block-start: var(--hw-space-2); }
+/* Tab, and a browser that reports an invalid control, lead to the control itself and scroll no further than they must.
+   With the height of a label above it, the label comes into view too. Safari alone goes to the caret of a text field and
+   reads no margin there: the line of the caret stands below the header, and the label can stay above it. */
+:where(.hw-field) :where(.hw-input, .hw-textarea, .hw-select, .hw-slider) { scroll-margin-block-start: calc(var(--hw-text-sm) * var(--hw-leading-normal) + var(--hw-space-2)); }

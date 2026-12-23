@@ -38,8 +38,8 @@
   grid-column: close; grid-row: 1; min-block-size: 2.5rem; padding: 0 calc(0.625rem - 1px); margin-block: calc((var(--_hw-notification-line) - 2.5rem) / 2); margin-inline-end: -0.625rem;
 }
 .hw-notification-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); }
-/* The label of the first button begins where the text begins. */
-.hw-notification-actions > .hw-button[data-variant='ghost'] { padding-inline: var(--hw-space-2); }
+/* The labels have the size of the text, and the first one begins where the text begins. */
+.hw-notification-actions > .hw-button[data-variant='ghost'] { padding-inline: var(--hw-space-2); font-size: inherit; }
 .hw-notification-actions > .hw-button[data-variant='ghost']:first-child { margin-inline-start: calc(-1 * var(--hw-space-2) - 1px); }
 :is(.hw-notification-list > ul > li, .hw-notification-list > li)[data-state='unread'] { background: var(--hw-color-primary-subtle); }
 :is(.hw-notification-list > ul > li, .hw-notification-list > li)[data-state='unread'] > :is(p, time) { color: var(--hw-color-primary-text); }

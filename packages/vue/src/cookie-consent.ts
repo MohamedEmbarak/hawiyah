@@ -21,6 +21,8 @@ export const CookieConsent = defineComponent({
     preferencesLabel: String,
     policyHref: String,
     policyLabel: String,
+    /** The look of both choices, which never differ. */
+    choiceVariant: { type: String as PropType<"primary" | "secondary">, default: "primary" },
     variant: String as PropType<"banner">,
     /** Level of the title, 1 to 6. */
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
@@ -44,11 +46,12 @@ export const CookieConsent = defineComponent({
         slots.default?.(),
         flow.error(),
         h("div", { key: "question", class: "hw-button-group" }, [
-          h(Button, flow.button("accept", () => emit("consent", "accepted")), () => needText("CookieConsent", "acceptLabel", props.acceptLabel)),
-          h(Button, { variant: "secondary", ...flow.button("reject", () => emit("consent", "rejected")) }, () => needText("CookieConsent", "rejectLabel", props.rejectLabel)),
+          h(Button, { variant: props.choiceVariant, ...flow.button("accept", () => emit("consent", "accepted")) }, () => needText("CookieConsent", "acceptLabel", props.acceptLabel)),
+          h(Button, { variant: props.choiceVariant, ...flow.button("reject", () => emit("consent", "rejected")) }, () => needText("CookieConsent", "rejectLabel", props.rejectLabel)),
+          // Quieter than the choices, so that it does not look like a third answer.
           listens(props.onPreferences) && h(
             Button,
-            { variant: "ghost", ...flow.other(() => (emit as (event: string) => void)("preferences")) },
+            { variant: props.choiceVariant === "primary" ? "secondary" : "ghost", ...flow.other(() => (emit as (event: string) => void)("preferences")) },
             () => needText("CookieConsent", "preferencesLabel", props.preferencesLabel, "a preferences listener is bound"),
           ),
         ]),

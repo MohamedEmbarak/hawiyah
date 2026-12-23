@@ -6,7 +6,7 @@
      <a class="hw-link" href="/cookies">Cookie policy</a>
      content of the application
      <p class="hw-error" role="alert">Your choice was not saved. Try again.</p>
-     <div class="hw-button-group">three .hw-button: accept, reject and the preferences</div>
+     <div class="hw-button-group">.hw-button: accept and reject of the variant primary, the preferences of the variant secondary</div>
    </section>
    The error stands there while saving has failed. While the choice is being saved the buttons are aria-disabled and the
    pressed one is aria-busy too. After it, when there is a message, the title is hidden, because it still names the region,
@@ -19,14 +19,15 @@
 .hw-cookie-consent :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); }
 /* The error keeps its own colour. */
 .hw-cookie-consent p:where(:not(.hw-error)) { margin: 0; max-inline-size: 75ch; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
-.hw-cookie-consent > .hw-button-group { margin-block-start: var(--hw-space-2); }
+/* To accept and to reject are equal: one look and one width. The way to the preferences stands after them, as wide as its text. */
+.hw-cookie-consent > .hw-button-group { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; margin-block-start: var(--hw-space-2); }
 :is(.hw-cookie-consent, .hw-cookie-preferences) > .hw-cookie-consent-message { color: var(--hw-color-text); overflow-wrap: anywhere; }
 /* The component puts the focus on the message, and on the title after "undo"; a reader who came by pointer sees no frame. */
 :is(.hw-cookie-consent, .hw-cookie-preferences) > :is(.hw-cookie-consent-message, h1, h2, h3, h4, h5, h6):focus { outline: none; }
 :is(.hw-cookie-consent, .hw-cookie-preferences) > :is(.hw-cookie-consent-message, h1, h2, h3, h4, h5, h6):focus-visible { border-radius: var(--hw-radius-xs); outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
 .hw-cookie-consent[data-variant='banner'] { position: fixed; z-index: var(--hw-z-toast); inset-inline: var(--hw-space-4); inset-block-end: var(--hw-space-4); max-inline-size: var(--hw-content-max); margin-inline: auto; }
 @media (max-width: 39.999rem) {
-  .hw-cookie-consent .hw-button-group { display: grid; inline-size: 100%; }
+  .hw-cookie-consent > .hw-button-group { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); inline-size: 100%; }
 }
 @media (forced-colors: active) {
   .hw-cookie-consent { border-color: CanvasText; }

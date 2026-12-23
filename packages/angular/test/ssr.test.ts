@@ -141,7 +141,7 @@ describe('Angular server rendering', () => {
     // The only reports are the three development warnings: nothing throws and core is never called without a locale.
     expect(errors.map(error => error.split('. ')[0]).sort()).toEqual(['console.warn: Hawiyah: hw-calendar requires "locale"', 'console.warn: Hawiyah: hw-data-table requires "locale"', 'console.warn: Hawiyah: hw-date-picker requires "locale"']);
     expect(html).not.toMatch(/hw-calendar-toolbar|hw-calendar-grid|<th scope="col">/); expect(html.match(/<div class="hw-field hw-calendar"/g)).toHaveLength(2);
-    expect(html).toMatch(/<input type="hidden"[^>]*name="day"[^>]*value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"[^>]*name="date"[^>]*value="2024-03-11"/);
+    expect(html).toMatch(/<input type="hidden"(?=[^>]* name="day")[^>]* value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"(?=[^>]* name="date")[^>]* value="2024-03-11"/);
     expect(html).toMatch(/<output[^>]*hidden=""[^>]*><\/output>/); expect(html).toMatch(/<input[^>]*type="text"[^>]*value="2024-03-11"/);
     expect([...html.replace(/<!--.*?-->/g, '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(match => match[1])).toEqual(['b', 'c', 'a']); expect(html).toMatch(/<th[^>]*aria-sort="ascending"/);
     // With a locale the same page renders the grids, the formatted date and the sorted rows, and reports nothing.
@@ -467,9 +467,9 @@ describe('Angular server rendering', () => {
     expect(regions.map(region => / hidden=""/.test(region.attributes))).toEqual([false, false, true]); for (const region of regions) { expect(region.attributes).toContain(' class="hw-cookie-consent"'); expect(region.attributes).toContain(' role="region"'); expect(region.attributes).not.toMatch(/\stitle=/); }
     const heading = /^<h2 id="([^"]+)">Cookies<\/h2><p>Optional cookies\.<\/p>/.exec(regions[0]!.content)!;
     expect(regions[0]!.attributes).toContain(` aria-labelledby="${heading[1]}"`); expect(regions[0]!.attributes).not.toMatch(/\sdata-variant=/);
-    expect(regions[0]!.content).toMatch(/<div class="hw-button-group"><button class="hw-button" data-size="md" data-variant="primary" type="button">Accept optional cookies<\/button><button class="hw-button" data-size="md" data-variant="secondary" type="button">Reject optional cookies<\/button><\/div>$/);
+    expect(regions[0]!.content).toMatch(/<div class="hw-button-group"><button class="hw-button" data-size="md" data-variant="primary" type="button">Accept optional cookies<\/button><button class="hw-button" data-size="md" data-variant="primary" type="button">Reject optional cookies<\/button><\/div>$/);
     expect(regions[1]!.attributes).toContain(' aria-label="Cookie choices"'); expect(regions[1]!.attributes).not.toMatch(/\saria-labelledby=/); expect(regions[1]!.attributes).toContain(' data-variant="banner"');
-    expect(regions[1]!.content).toMatch(/<a class="hw-link" href="https:\/\/example.org\/cookies">Cookie policy<\/a><div class="hw-button-group">.*<button class="hw-button" data-size="md" data-variant="ghost" type="button">Manage preferences<\/button><\/div>$/);
+    expect(regions[1]!.content).toMatch(/<a class="hw-link" href="https:\/\/example.org\/cookies">Cookie policy<\/a><div class="hw-button-group">.*<button class="hw-button" data-size="md" data-variant="secondary" type="button">Manage preferences<\/button><\/div>$/);
     // The message is there without a script, and so are the button that takes the choice back and the one that hides it.
     const [answered, failed] = hostsOf((await render(named('consent after the choice'))).html, 'hw-cookie-consent');
     expect(answered!.attributes).not.toMatch(/ hidden=""/); expect(answered!.content).toMatch(/^<h2 hidden="" id="[^"]+">Cookies<\/h2><p class="hw-cookie-consent-message" tabindex="-1">You rejected the optional cookies\.<\/p><div class="hw-button-group"><button class="hw-button" data-size="md" data-variant="secondary" type="button">Undo<\/button><button class="hw-button" data-size="md" data-variant="secondary" type="button">Hide<\/button><\/div>$/);

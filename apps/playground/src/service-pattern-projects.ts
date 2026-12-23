@@ -73,8 +73,8 @@ function consent(t: Translate, typed: boolean): Recipe {
   return {
     vanilla: `<section class="hw-cookie-consent" data-hw="cookie-consent" aria-label="${title}"><h2>${title}</h2><p>${description}</p><div class="hw-button-group">
     <button type="button" class="hw-button" data-hw-consent="accepted">${accept}</button>
-    <button type="button" class="hw-button" data-variant="secondary" data-hw-consent="rejected">${reject}</button>
-    <button type="button" class="hw-button" data-variant="ghost" data-preferences>${prefs}</button>
+    <button type="button" class="hw-button" data-hw-consent="rejected">${reject}</button>
+    <button type="button" class="hw-button" data-variant="secondary" data-preferences>${prefs}</button>
   </div></section>
   <button type="button" class="hw-button" data-variant="secondary" data-review-choice>${reopen}</button>`,
     vanillaState: `const banner = root.querySelector('[data-hw="cookie-consent"]');

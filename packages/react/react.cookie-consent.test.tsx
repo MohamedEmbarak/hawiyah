@@ -27,6 +27,14 @@ const texts = { title: 'Cookies on this service', description: 'We use optional 
 const answer = { successMessage: 'You rejected the optional cookies.', hideLabel: 'Hide', undoLabel: 'Undo' };
 const question = [texts.title, texts.description, ['Accept all', 'Reject all']];
 
+it('[CONSENT-18] accept and reject have one look, which choiceVariant sets for both; the way to the preferences is quieter', async () => {
+  const looks = () => [...region().querySelectorAll('button')].map(item => item.dataset.variant);
+  for (const [choiceVariant, look, quieter] of [[undefined, 'primary', 'secondary'], ['primary', 'primary', 'secondary'], ['secondary', 'secondary', 'ghost']] as const) {
+    await render(<CookieConsent {...texts} {...(choiceVariant && { choiceVariant })} preferencesLabel="Choose in detail" onPreferences={() => undefined} />);
+    expect(looks(), choiceVariant).toEqual([look, look, quieter]);
+  }
+});
+
 it('[CONSENT-07] with successMessage the region stays open after the choice: the message replaces the question and takes the focus, with Undo and Hide in one group', async () => {
   const events: string[] = [];
   await render(<CookieConsent {...texts} {...answer} onConsent={choice => events.push(choice)} onOpenChange={open => events.push(`open:${open}`)} onUndo={() => events.push('undo')}><p>More about cookies</p></CookieConsent>);

@@ -61,18 +61,18 @@ const narrow = { maxInlineSize: '16rem' };
 const fixture: FixtureCase = {
   vanilla(root, { t }) {
     const text = texts(t);
-    const markup = (item: Identifier, described = '') => {
+    const markup = (item: Identifier, field = '') => {
       const id = `vanilla-${item.id}`, format = typeof item.format === 'string' ? item.format : JSON.stringify(item.format);
-      const ids = [described, item.hint && `${id}-hint`, item.error && `${id}-error`].filter(Boolean).join(' ');
+      const ids = [field && `${field}-hint`, item.hint && `${id}-hint`, item.error && `${id}-error`].filter(Boolean).join(' ');
       return `<div class="hw-field" data-hw="identifier-field" data-hw-format='${format}' data-hw-invalid-message="${item.invalidMessage}">
         ${item.label ? `<label class="hw-label" for="${id}">${item.label}${item.required ? '<span class="hw-required-marker" aria-hidden="true"> *</span>' : ''}</label>` : ''}
-        <input class="hw-input" id="${id}" data-size="md" data-variant="outline" data-hw-identifier-input name="${item.id}"${item.value ? ` value="${item.value}"` : ''}${item.placeholder ? ` placeholder="${item.placeholder}"` : ''}${ids ? ` aria-describedby="${ids}"` : ''}${item.error ? ' aria-invalid="true"' : ''}${item.required ? ' required' : ''}${item.disabled ? ' disabled' : ''}${item.readOnly ? ' readonly' : ''}>
+        <input class="hw-input" id="${id}" data-size="md" data-variant="outline" data-hw-identifier-input name="${item.id}"${item.value ? ` value="${item.value}"` : ''}${item.placeholder ? ` placeholder="${item.placeholder}"` : ''}${field ? ` aria-labelledby="${field}-label"` : ''}${ids ? ` aria-describedby="${ids}"` : ''}${item.error ? ' aria-invalid="true"' : ''}${item.required ? ' required' : ''}${item.disabled ? ' disabled' : ''}${item.readOnly ? ' readonly' : ''}>
         ${item.hint ? `<p class="hw-hint" id="${id}-hint">${item.hint}</p>` : ''}${item.error ? `<p class="hw-error" id="${id}-error">${item.error}</p>` : ''}
       </div>`;
     };
     html(root, `<form class="hw-stack">
       ${identifiers(t).map((item) => markup(item)).join('')}
-      <div class="hw-card" style="max-inline-size: ${narrow.maxInlineSize}"><div class="hw-card-body"><div class="hw-field"><label class="hw-label" for="vanilla-companion">${text.field.label}</label>${markup(companion(t), 'vanilla-companion-field-hint')}<p class="hw-hint" id="vanilla-companion-field-hint">${text.field.hint}</p></div></div></div>
+      <div class="hw-card" style="max-inline-size: ${narrow.maxInlineSize}"><div class="hw-card-body"><div class="hw-field"><label class="hw-label" id="vanilla-companion-field-label" for="vanilla-companion">${text.field.label}</label>${markup(companion(t), 'vanilla-companion-field')}<p class="hw-hint" id="vanilla-companion-field-hint">${text.field.hint}</p></div></div></div>
       <div class="hw-cluster"><button class="hw-button" data-variant="primary" type="submit">${text.submit}</button><button class="hw-button" data-variant="secondary" type="reset">${text.reset}</button></div>
     </form>`);
     return enhance(root);

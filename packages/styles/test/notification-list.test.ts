@@ -25,7 +25,7 @@ describe('the look of the notifications', () => {
   });
   it('[NOTIFICATION-07] the label of the first action begins where the text begins, and by touch every target is 44px high', () => {
     const style = show(list);
-    expect(style('[data-hw-mark-read]', 'padding-inline')).toBe('var(--hw-space-2)'); expect(style('[data-hw-mark-read]', 'margin-inline-start')).toBe('calc(-1 * var(--hw-space-2) - 1px)'); expect(style('#second', 'margin-inline-start')).toBeUndefined(); expect(style('.hw-notification-actions', 'flex-wrap')).toBe('wrap');
+    expect(style('[data-hw-mark-read]', 'padding-inline')).toBe('var(--hw-space-2)'); expect(style('[data-hw-mark-read]', 'font-size')).toBe('inherit'); expect(style('[data-hw-mark-read]', 'margin-inline-start')).toBe('calc(-1 * var(--hw-space-2) - 1px)'); expect(style('#second', 'margin-inline-start')).toBeUndefined(); expect(style('.hw-notification-actions', 'flex-wrap')).toBe('wrap');
     expect(style('[data-hw-mark-read]', 'min-block-size', TOUCH)).toBe('2.75rem'); expect(own).toMatch(/\[data-hw-dismiss\]::after \{ content: ''; position: absolute; inset: -3px; \}/);
   });
   it('[NOTIFICATION-07] uses logical properties and no raw colour', () => {

@@ -12,6 +12,39 @@ beforeEach(() => {
 });
 afterEach(() => { vi.restoreAllMocks(); resetTextWarnings(); document.body.replaceChildren(); });
 
+describe('a dialog inside a dialog', () => {
+  // The top layer with the last one in front, the events that the browser sends in a later task, and the element that gets the
+  // focus back: not one that lies outside the dialog in front or in a closed one.
+  let layer: HTMLDialogElement[]; let events: Array<() => void>; let heard: string[]; let inner: HTMLDialogElement; let innermost: HTMLDialogElement;
+  const canTakeFocus = (element: Element) => (layer.at(-1)?.contains(element) ?? true) && !element.closest('dialog:not([open])');
+  const send = () => { for (const event of events.splice(0)) event(); };
+  beforeEach(() => {
+    layer = []; events = []; heard = []; const before = new WeakMap<Element, HTMLElement>(); const { showModal } = HTMLDialogElement.prototype; const { matches } = Element.prototype;
+    HTMLDialogElement.prototype.showModal = function () { before.set(this, document.activeElement as HTMLElement); showModal.call(this); layer.push(this); };
+    HTMLDialogElement.prototype.close = function () {
+      if (!this.open) return; this.open = false; layer.splice(layer.indexOf(this), 1); events.push(() => this.dispatchEvent(new Event('close')));
+      const target = before.get(this)!; if (canTakeFocus(target)) target.focus(); else (document.activeElement as HTMLElement).blur();
+    };
+    vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) { return selector === ':modal' ? layer.includes(this as HTMLDialogElement) : matches.call(this, selector); });
+    dialog.insertAdjacentHTML('beforeend', '<dialog id="inner" aria-labelledby="inner-title"><button id="inner-close">Close</button><h2 id="inner-title">Inner</h2><dialog id="innermost"><button id="ok">OK</button></dialog></dialog>'); inner = part('inner') as HTMLDialogElement; innermost = part('innermost') as HTMLDialogElement;
+    for (const one of [dialog, inner, innermost]) one.addEventListener('close', () => heard.push(one.id || 'outer'));
+  });
+  it('[DIALOG-LAYER] comes back in front when the one around it opens after it, because the effects of a child run first', () => {
+    openWithFocus(inner, 'title'); openWithFocus(dialog, part('field')); expect(layer).toEqual([dialog, inner]); expect(document.activeElement).toBe(part('inner-title')); expect(autofocus()).toEqual([]);
+    // It has been open all the time, so nobody hears of a closing until there is one.
+    send(); expect(heard).toEqual([]); inner.close(); send(); expect(heard).toEqual(['inner']); expect(document.activeElement).toBe(part('field')); dialog.close(); send(); expect(heard).toEqual(['inner', 'outer']); expect(document.activeElement).toBe(part('opener'));
+  });
+  it('[DIALOG-LAYER] keeps the order of several, and the closing of one of them is heard', () => {
+    for (const one of [innermost, inner, dialog]) openWithFocus(one); expect(layer).toEqual([dialog, inner, innermost]); send(); expect(heard).toEqual([]);
+    for (const [one, focused] of [[innermost, 'ok'], [inner, 'inner-close'], [dialog, 'close']] as const) { expect(document.activeElement).toBe(part(focused)); one.close(); } expect(document.activeElement).toBe(part('opener')); send(); heard = [];
+    // The event of the innermost one passes the one around it, which waits for an event of its own.
+    for (const one of [innermost, inner]) openWithFocus(one); innermost.close(); openWithFocus(dialog); expect(layer).toEqual([dialog, inner]); send(); expect(heard).toEqual(['innermost']);
+  });
+  it('[DIALOG-LAYER] touches no dialog that is closed or that the application has opened itself', () => {
+    inner.showModal(); openWithFocus(dialog); expect(layer).toEqual([inner, dialog]); dialog.close(); inner.close(); openWithFocus(inner); inner.close(); openWithFocus(dialog); expect(layer).toEqual([dialog]); expect(inner.open).toBe(false);
+  });
+});
+
 describe('openWithFocus', () => {
   it('[DIALOG-FOCUS] goes straight to the target, so the close button never has the focus', async () => {
     const seen: string[][] = []; vi.spyOn(dialog, 'showModal').mockImplementation(() => { seen.push(autofocus()); dialog.open = true; part('field').focus(); });

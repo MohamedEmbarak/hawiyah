@@ -96,7 +96,7 @@ for(const lang of ['en','ar'] as const)
     expect(ring.visible).toBe(true);expect(ring.style).not.toBe('none');expect(ring.width).toBeGreaterThanOrEqual(2);
   });
 
-const consent=(tag:string,attributes='')=>`<${tag} class="hw-cookie-consent" ${attributes} aria-labelledby="cookies-title"><h2 id="cookies-title">Cookies</h2><p>Choose optional cookies.</p><div class="hw-button-group"><button type="button" class="hw-button" data-variant="primary">Accept</button><button type="button" class="hw-button" data-variant="secondary">Reject</button><button type="button" class="hw-button" data-variant="ghost">Preferences</button></div></${tag}>`;
+const consent=(tag:string,attributes='')=>`<${tag} class="hw-cookie-consent" ${attributes} aria-labelledby="cookies-title"><h2 id="cookies-title">Cookies</h2><p>Choose optional cookies.</p><div class="hw-button-group"><button type="button" class="hw-button" data-variant="primary">Accept</button><button type="button" class="hw-button" data-variant="primary">Reject</button><button type="button" class="hw-button" data-variant="secondary">Preferences</button></div></${tag}>`;
 for(const lang of ['en','ar'] as const)
   test(`[CONSENT-03] below 40rem the three consent buttons are a stacked full-width grid (${lang})`,async({page})=>{
     await page.setViewportSize({width:390,height:800});
