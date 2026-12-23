@@ -1,11 +1,11 @@
 import { defineComponent, h, mergeProps, onBeforeUnmount, onMounted, onUpdated, ref, useId } from "vue";
 import type { PropType } from "vue";
 import type { ToastMessage } from "@hawiyah/core";
-import { getToastDuration, observeToastRegion } from "@hawiyah/core/internal";
+import { getToastDuration, getToastIcon, observeToastRegion } from "@hawiyah/core/internal";
 import type { ToastRegionObserver } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { Icon } from "./icon.js";
-import { listener, listens, rootLabel, textOf } from "./shared.js";
+import { listener, listens, ownText, rootLabel, textOf } from "./shared.js";
 
 export type { ToastAction, ToastMessage } from "@hawiyah/core";
 
@@ -16,6 +16,9 @@ export const ToastRegion = defineComponent({
     label: String,
     getDismissLabel: [String, Function] as PropType<string | ((message: ToastMessage) => string)>,
     variant: String as PropType<'default' | 'inline' | 'banner'>,
+    /** A word for the tone, such as "Error:", which a screen reader hears before the message. Give it when the titles and messages do not say it
+     * themselves. */
+    getToneLabel: Function as PropType<(tone: NonNullable<ToastMessage['tone']>) => string>,
     /** Where the messages stand in the window: `top-end` without it. `inline` leaves them in the flow of the page, as the variant `inline` does. A page with a header that stays at the top sets `--hw-toast-header-offset`. */
     position: String as PropType<'inline' | 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end'>,
     /** Milliseconds after which a message leaves by itself, 5000 or more. A message can have a time of its own. Without one it stays, and so does
@@ -46,16 +49,17 @@ export const ToastRegion = defineComponent({
     });
     onUpdated(() => observer?.sync());
     onBeforeUnmount(() => observer?.destroy());
-    const render = (urgent: boolean, banner: boolean) => props.messages
+    const render = (urgent: boolean) => props.messages
       .filter(message => Boolean(message.urgent) === urgent)
       .map(message => {
+        const tone = message.tone ?? 'info', icon = getToastIcon(message), word = ownText('ToastRegion', 'getToneLabel', props.getToneLabel)?.(tone);
         const action = message.action && (message.action.href != null || listens(props.onAction)) ? message.action : undefined;
         // Two messages can have the same action, so each action is described by its message.
         const contentId = action && `${attrs.id ?? generated}-${encodeURIComponent(message.id)}`;
         const actionProps = {'data-hw-toast-action': '', 'aria-describedby': contentId};
-        return h('article', {key: message.id, class: 'hw-toast', 'data-hw-toast': message.id, 'data-tone': message.tone ?? 'info'}, [
-        banner && h('span', {class: 'hw-toast-icon', 'aria-hidden': 'true'}),
-        h('div', {class: 'hw-toast-content', id: contentId, 'aria-atomic': 'true'}, [message.title && h('strong', message.title), h('p', message.message)]),
+        return h('article', {key: message.id, class: 'hw-toast', 'data-hw-toast': message.id, 'data-tone': tone}, [
+        icon && h(Icon, {name: icon, class: 'hw-toast-icon'}),
+        h('div', {class: 'hw-toast-content', id: contentId, 'aria-atomic': 'true'}, [word && h('span', {class: 'hw-sr-only'}, `${word} `), message.title && h('strong', message.title), h('p', message.message)]),
         action && h('div', {class: 'hw-toast-actions'}, [action.href != null
           ? h('a', {class: 'hw-link', href: action.href, ...actionProps}, action.label)
           : h(Button, {type: 'button', variant: 'outline', size: 'sm', ...actionProps, onClick: (event: MouseEvent) => { observer?.prepareFocus(event.currentTarget as HTMLElement); emit('action', message.id); }}, () => action.label)]),
@@ -67,8 +71,8 @@ export const ToastRegion = defineComponent({
     return () => {
       const variant = props.variant ?? attrs['data-variant'];
       return h('section', mergeProps(attrs, {ref: region, class: 'hw-toast-region', tabindex: attrs.tabindex ?? -1, 'aria-label': rootLabel('ToastRegion', props.label, attrs), 'data-variant': variant, 'data-position': props.position ?? attrs['data-position']}), [
-        h('div', {role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'false', 'aria-relevant': 'additions text', 'data-hw-live': 'assertive'}, render(true, variant === 'banner')),
-        h('div', {role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false', 'aria-relevant': 'additions text', 'data-hw-live': 'polite'}, render(false, variant === 'banner')),
+        h('div', {role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'false', 'aria-relevant': 'additions text', 'data-hw-live': 'assertive'}, render(true)),
+        h('div', {role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false', 'aria-relevant': 'additions text', 'data-hw-live': 'polite'}, render(false)),
       ]);
     };
   },

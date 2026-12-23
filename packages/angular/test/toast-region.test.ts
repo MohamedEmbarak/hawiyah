@@ -63,3 +63,22 @@ it('[TOAST-ACTION-02] when the application takes the message away after its acti
   undo.focus(); undo.click(); update({}); expect(document.activeElement).toBe(undo);
   update({ messages: [saved, sent] }); expect(document.activeElement).toBe(root.querySelector('[data-hw-toast="sent"] [data-hw-dismiss]'));
 });
+
+const tones = ['info', 'success', 'warning', 'danger', 'neutral'] as const;
+const icons = ['information-circle', 'checkmark-circle-02', 'alert-02', 'cancel-circle', 'minus-sign-circle'];
+
+it('[TOAST-ICON-01] every variant shows the icon of the tone; a message names another one or none', () => {
+  const messages: HwToastMessage[] = [...tones.map(tone => ({ id: tone, message: tone, tone })), { id: 'plain', message: 'Without a tone' }, { id: 'own', message: 'Own icon', tone: 'success', icon: 'lock-password' }, { id: 'none', message: 'None', icon: false }];
+  for (const variant of [undefined, 'inline', 'banner']) {
+    const { root } = page(`<hw-toast-region ${texts} [variant]="variant" [messages]="messages" />`, { variant, messages });
+    const toasts = [...root.querySelectorAll('.hw-toast')]; expect(toasts.map(toast => toast.firstElementChild!.getAttribute('data-icon'))).toEqual([...icons, 'information-circle', 'lock-password', null]);
+    const first = toasts[0]!.firstElementChild!; expect([...first.classList].sort()).toEqual(['hw-icon', 'hw-toast-icon']); expect(first.getAttribute('aria-hidden')).toBe('true'); expect(toasts.at(-1)!.querySelector('.hw-toast-icon')).toBeNull();
+    // What is not given is not written.
+    expect(root.querySelector('.hw-toast-region')!.getAttribute('data-variant')).toBe(variant ?? null);
+  }
+});
+
+it('[TOAST-ICON-02] a word for the tone is heard before the message, and nothing asks for it', () => {
+  const { root } = page(`<hw-toast-region ${texts} [messages]="messages" [getToneLabel]="word" />`, { messages: [failed, { id: 'plain', message: 'Saved' }] as HwToastMessage[], word: (tone: string) => `${tone}:` });
+  expect([...root.querySelectorAll('.hw-toast-content')].map(content => content.innerHTML.replace(/<!--.*?-->/g, ''))).toEqual(['<span class="hw-sr-only">danger: </span><strong>Payment failed</strong><p>Try again.</p>', '<span class="hw-sr-only">info: </span><p>Saved</p>']);
+});

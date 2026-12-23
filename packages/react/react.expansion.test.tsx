@@ -183,7 +183,7 @@ it('sorts a native data table stably and exposes direction on headers', async ()
 });
 it('keeps toasts caller owned, with only urgent messages in the assertive region', async () => {
   const dismiss = vi.fn(); await render(<ToastRegion label="Notifications" getDismissLabel={message => `Dismiss ${message.id}`} messages={[{ id: 'saved', message: 'Saved', tone: 'success' }, { id: 'urgent', message: 'Connection lost', urgent: true }]} onDismiss={dismiss} />);
-  expect(container.querySelector('[role=status]')?.textContent).toContain('Saved'); expect(container.querySelector('[role=alert]')?.textContent).toContain('Connection lost'); await click(container.querySelector('button')!); expect(dismiss).toHaveBeenCalledWith('saved'); expect(container.querySelectorAll('.hw-toast')).toHaveLength(2);
+  expect(container.querySelector('[role=status]')?.textContent).toContain('Saved'); expect(container.querySelector('[role=alert]')?.textContent).toContain('Connection lost'); await click(container.querySelector('[data-hw-toast="saved"] button')!); expect(dismiss).toHaveBeenCalledWith('saved'); expect(container.querySelectorAll('.hw-toast')).toHaveLength(2);
 });
 it('reports configurable consent and feedback without implied persistence or network requests', async () => {
   const consent = vi.fn(); const feedback = vi.fn(); await render(<><CookieConsent title="Optional cookies" description="Choose a preference" acceptLabel="Accept optional cookies" rejectLabel="Reject optional cookies" onConsent={consent} /><Feedback label="Was this helpful?" yesLabel="Yes" noLabel="No" commentLabel="Tell us more (optional)" submitLabel="Send feedback" successMessage="Thank you for your feedback." onFeedback={feedback} /></>);

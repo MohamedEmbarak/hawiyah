@@ -79,3 +79,20 @@ it('[TOAST-ACTION-02] when the application takes the message away after its acti
   undo.focus(); await act(() => undo.click()); expect(document.activeElement).toBe(undo);
   await render(region([saved, sent])); expect(document.activeElement).toBe(container.querySelector('[data-hw-toast="sent"] [data-hw-dismiss]'));
 });
+
+const tones = ['info', 'success', 'warning', 'danger', 'neutral'] as const;
+const icons = ['information-circle', 'checkmark-circle-02', 'alert-02', 'cancel-circle', 'minus-sign-circle'];
+
+it('[TOAST-ICON-01] every variant shows the icon of the tone; a message names another one or none', async () => {
+  for (const variant of [undefined, 'inline', 'banner'] as const) {
+    const { container } = await mount(<ToastRegion {...texts} variant={variant} messages={[...tones.map(tone => ({ id: tone, message: tone, tone })), { id: 'plain', message: 'Without a tone' }, { id: 'own', message: 'Own icon', tone: 'success', icon: 'lock-password' }, { id: 'none', message: 'None', icon: false }]} />);
+    const toasts = [...container.querySelectorAll('.hw-toast')]; expect(toasts.map(toast => toast.firstElementChild!.getAttribute('data-icon'))).toEqual([...icons, 'information-circle', 'lock-password', null]);
+    expect(toasts[0]!.firstElementChild!.outerHTML).toBe('<span class="hw-icon hw-toast-icon" data-icon="information-circle" aria-hidden="true"></span>'); expect(toasts.at(-1)!.querySelector('.hw-toast-icon')).toBeNull();
+  }
+  expect(warn).not.toHaveBeenCalled();
+});
+
+it('[TOAST-ICON-02] a word for the tone is heard before the message, and nothing asks for it', async () => {
+  const { container } = await mount(<ToastRegion {...texts} messages={[failed, { id: 'plain', message: 'Saved' }]} getToneLabel={tone => `${tone}:`} />);
+  expect([...container.querySelectorAll('.hw-toast-content')].map(content => content.innerHTML)).toEqual(['<span class="hw-sr-only">danger: </span><strong>Payment failed</strong><p>Try again.</p>', '<span class="hw-sr-only">info: </span><p>Saved</p>']); expect(warn).not.toHaveBeenCalled();
+});

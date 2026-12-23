@@ -117,6 +117,12 @@ for (const [name, theme] of Object.entries(source.themes)) {
       const same = steps.filter(key => color[key].toLowerCase() === color[key.slice(0, -6)].toLowerCase());
       assert.deepEqual(same, name === 'hawiyah' ? ['link-hover'] : mode === 'light' ? ['danger-hover'] : []);
     });
+    test(`${name} ${mode}: the icon of a tone meets 3:1 on a raised surface`, () => {
+      for (const tone of ['info', 'success', 'warning', 'danger', 'text-muted']) {
+        const measured = Math.min(...['canvas', 'surface'].map(surface => ratio(color[tone], color['surface-raised'], color[surface])));
+        assert.ok(measured >= 3, `${tone}/surface-raised: ${measured.toFixed(2)}:1`);
+      }
+    });
     test(`${name} ${mode}: control and focus boundaries meet 3:1`, () => {
       for (const foreground of ['border-strong', 'focus', 'carousel-dot-border', 'rating-outline', 'rating-fill', 'search-clear']) {
         for (const background of ['canvas', 'surface', ...(foreground === 'carousel-dot-border' ? ['carousel-dot', 'carousel-dot-hover'] : [])]) {

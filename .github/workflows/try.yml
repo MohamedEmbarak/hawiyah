@@ -38,7 +38,7 @@ jobs:
       - run: tar xzf built.tgz
       - name: Run
         run: |
-          pnpm exec vitest run --reporter=default packages/angular/test/toast-region.test.ts packages/angular/test/outputs.test.ts tests/toast-banner-parity.test.ts packages/vanilla/test/hook-types.test.ts packages/styles/test/shared-rules.test.ts packages/styles/test/sheet-order.test.ts packages/angular/test/notification-list.test.ts packages/angular/test/text-contract.test.ts packages/angular/test/hydration.test.ts packages/react/react.expansion.test.tsx packages/react/react.expansion.ssr.test.tsx packages/react/react.feedback-content.test.tsx packages/vue/test/expansion.test.ts packages/vue/test/feedback-status-parity.test.ts packages/vanilla/test/controls.test.ts packages/vanilla/test/feedback-content-parity.test.ts 2>&1 | tee try.log
+          pnpm exec vitest run --reporter=default packages/angular/test tests/toast-banner-parity.test.ts packages/styles/test packages/vanilla/test/toast-region.test.ts packages/react/react.feedback-content.test.tsx packages/react/react.expansion.test.tsx 2>&1 | tee try.log
       - name: Report
         if: always()
         run: node .github/try-report.mjs unit-1

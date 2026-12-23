@@ -60,7 +60,8 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
   // A status and an alert are read as a whole unless they say otherwise, and a new message would repeat the older ones.
   for (const live of grouped.length ? grouped : [root]) if (!live.hasAttribute('aria-atomic')) live.setAttribute('aria-atomic', 'false');
   if (grouped.length) {
-    if (!originalRole || originalRole === 'alert' || originalRole === 'status') root.setAttribute('role', 'region');
+    // A section with a name is a region by itself.
+    if (root.localName === 'section') { if (originalRole === 'alert' || originalRole === 'status') root.removeAttribute('role'); } else if (!originalRole || originalRole === 'alert' || originalRole === 'status') root.setAttribute('role', 'region');
     if (originalLive !== 'off') root.removeAttribute('aria-live');
   } else {
     if (!originalRole) root.setAttribute('role', 'status');

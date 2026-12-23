@@ -1,10 +1,10 @@
-// toast-region: the messages in the flow of the page, one of every tone. "Request archived" is the recipe for an action: its
+// toast-region: the messages in the flow of the page, one of every tone with its icon. "Request archived" is the recipe for an action: its
 // button "Undo" reports the id of the message, and the application brings the request back and takes the message away. The
 // action of the second message is a link. Every message can be dismissed except the one that says so. The log of the
 // section says what the region reported.
 import { Component, signal } from '@angular/core';
 import { HwToastRegionComponent } from '@hawiyah/angular';
-import type { ToastMessage } from '@hawiyah/core';
+import { toneIcons, type ToastMessage } from '@hawiyah/core';
 import { ToastRegion } from '@hawiyah/react';
 import { createToastRegion } from '@hawiyah/vanilla';
 import { ToastRegion as VueToastRegion } from '@hawiyah/vue';
@@ -33,7 +33,7 @@ const fixture: FixtureCase = {
     const action = ({ action: given }: ToastMessage) => !given ? '' : `<div class="hw-toast-actions">${given.href === undefined ? `<button type="button" class="hw-button" data-variant="outline" data-size="sm" data-hw-toast-action>${given.label}</button>` : `<a class="hw-link" href="${given.href}" data-hw-toast-action>${given.label}</a>`}</div>`;
     const dismiss = ({ dismissible }: ToastMessage) => dismissible === false ? '' : '<button type="button" class="hw-button hw-toast-dismiss" data-variant="ghost" data-size="md" data-hw-dismiss><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button>';
     const toast = (message: ToastMessage) =>
-      `<article class="hw-toast" data-hw-toast="${message.id}" data-tone="${message.tone ?? 'info'}"><div class="hw-toast-content">${message.title ? `<strong>${message.title}</strong>` : ''}<p>${message.message}</p></div>${action(message)}${dismiss(message)}</article>`;
+      `<article class="hw-toast" data-hw-toast="${message.id}" data-tone="${message.tone ?? 'info'}"><span class="hw-icon hw-toast-icon" data-icon="${toneIcons[message.tone ?? 'info']}" aria-hidden="true"></span><div class="hw-toast-content">${message.title ? `<strong>${message.title}</strong>` : ''}<p>${message.message}</p></div>${action(message)}${dismiss(message)}</article>`;
     const group = (live: string, messages: ToastMessage[]) => `<div data-hw-live="${live}">${messages.map(toast).join('')}</div>`;
     html(root, `<section class="hw-toast-region" data-variant="inline">${group('assertive', text.messages.filter(({ urgent }) => urgent))}${group('polite', text.messages.filter(({ urgent }) => !urgent))}</section>`);
     const region = root.querySelector<HTMLElement>('.hw-toast-region')!;

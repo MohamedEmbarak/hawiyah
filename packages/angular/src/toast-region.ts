@@ -1,6 +1,6 @@
 import { afterEveryRender, Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import type { ToastAction, ToastMessage } from '@hawiyah/core';
-import { getToastDuration, observeToastRegion } from '@hawiyah/core/internal';
+import { getToastDuration, getToastIcon, observeToastRegion } from '@hawiyah/core/internal';
 import type { ToastRegionObserver } from '@hawiyah/core/internal';
 import { HwIconComponent } from './icon';
 import { injectId } from './ids';
@@ -9,14 +9,14 @@ import { HwTexts } from './text';
 
 export type HwToastAction = ToastAction;
 export type HwToastMessage = ToastMessage;
-@Component({selector: 'hw-toast-region', standalone: true, imports: [HwIconComponent], template: `
+@Component({selector: 'hw-toast-region', exportAs: 'hwToastRegion', standalone: true, imports: [HwIconComponent], template: `
   <section class="hw-toast-region" tabindex="-1" [attr.data-variant]="variant || null" [attr.data-position]="position || null" [attr.aria-label]="texts.need('label', label)">
     @for (group of groups; track group) {
       <div [attr.role]="group === 'polite' ? 'status' : 'alert'" [attr.aria-live]="group" [attr.data-hw-live]="group" aria-atomic="false" aria-relevant="additions text">
         @for (toast of group === 'polite' ? polite : urgent; track toast.id) {
           <article class="hw-toast" [attr.data-hw-toast]="toast.id" [attr.data-tone]="toast.tone || 'info'">
-            @if (variant === 'banner') {<span class="hw-toast-icon" aria-hidden="true"></span>}
-            <div class="hw-toast-content" [attr.id]="actionOf(toast) ? contentId(toast) : null" aria-atomic="true">@if (toast.title) {<strong>{{toast.title}}</strong>}<p>{{toast.message}}</p></div>
+            @if (iconOf(toast); as icon) {<hw-icon class="hw-toast-icon" [name]="icon" />}
+            <div class="hw-toast-content" [attr.id]="actionOf(toast) ? contentId(toast) : null" aria-atomic="true">@if (texts.own('getToneLabel', getToneLabel, [toast.tone || 'info']); as word) {<span class="hw-sr-only">{{word}} </span>}@if (toast.title) {<strong>{{toast.title}}</strong>}<p>{{toast.message}}</p></div>
             @if (actionOf(toast); as action) {
               <div class="hw-toast-actions">@if (action.href != null) {<a class="hw-link" [attr.href]="action.href" data-hw-toast-action [attr.aria-describedby]="contentId(toast)">{{action.label}}</a>} @else {<button type="button" class="hw-button" data-variant="outline" data-size="sm" data-hw-toast-action [attr.aria-describedby]="contentId(toast)" (click)="requestAction(toast, $event)">{{action.label}}</button>}</div>
             }
@@ -36,6 +36,9 @@ export class HwToastRegionComponent {
   @Input() messages: readonly HwToastMessage[] = [];
   /** Accessible name of a toast's dismiss button. Required when (dismissed) is handled and a message is dismissible. */
   @Input() getDismissLabel?: string | ((message: HwToastMessage) => string);
+  /** A word for the tone, such as "Error:", which a screen reader hears before the message. Give it when the titles and messages do not say it
+   * themselves. */
+  @Input() getToneLabel?: (tone: NonNullable<HwToastMessage['tone']>) => string;
   /** Milliseconds after which a message leaves by itself, 5000 or more. A message can have a time of its own. Without one it stays, and so does
    * every message that is urgent, that has the tone `danger` or an action, or that cannot be dismissed. The time stops while the reader is
    * at the messages or away from the page. */
@@ -60,6 +63,7 @@ export class HwToastRegionComponent {
     // Every render: the application may take a message away only after its server has answered.
     afterEveryRender(() => this.observer?.sync());
   }
+  protected readonly iconOf = getToastIcon;
   protected get polite() { return this.messages.filter(message => !message.urgent); }
   protected get urgent() { return this.messages.filter(message => message.urgent); }
   protected actionOf({ action }: HwToastMessage): HwToastAction | null { return action && (action.href != null || this.hasActionListener()) ? action : null; }

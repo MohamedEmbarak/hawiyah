@@ -1,12 +1,12 @@
 'use client';
 import { useId, useLayoutEffect, useRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { getToastDuration, observeToastRegion } from '@hawiyah/core/internal';
+import { getToastDuration, getToastIcon, observeToastRegion } from '@hawiyah/core/internal';
 import type { ToastRegionObserver } from '@hawiyah/core/internal';
 import type { ToastMessage as ToastMessageOf } from '@hawiyah/core';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
-import { assignRef, cx, rootLabel, text } from './shared.js';
+import { assignRef, cx, ownText, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 
 export type { ToastAction } from '@hawiyah/core';
@@ -24,10 +24,13 @@ interface ToastRegionBaseProps extends ComponentPropsWithRef<'section'> {
   /** The action of a message was pressed. An action without `href` is a button that is rendered only with this handler. When the application
    * takes the message away in response, the focus goes on to the next one. */
   onAction?: (id: string) => void;
+  /** A word for the tone, such as "Error:", which a screen reader hears before the message. Give it when the titles and messages do not say it
+   * themselves. */
+  getToneLabel?: (tone: NonNullable<ToastMessage['tone']>) => string;
 }
 /** `getDismissLabel` names a toast's dismiss button and is required with `onDismiss`. In a string `{title}` is the text of the title, or of the message without one. */
 export type ToastRegionProps = ToastRegionBaseProps & RootName & { onDismiss?: (id: string) => void; getDismissLabel?: string | ((message: ToastMessage) => string) };
-export function ToastRegion({ messages, onDismiss, onExpire, onAction, duration, label, getDismissLabel, variant, position, className, ref, ...props }: ToastRegionProps) {
+export function ToastRegion({ messages, onDismiss, onExpire, onAction, duration, getToneLabel, label, getDismissLabel, variant, position, className, ref, ...props }: ToastRegionProps) {
   const name = rootLabel('ToastRegion', props, label); const dismissLabel = onDismiss ? text('ToastRegion', 'getDismissLabel', getDismissLabel, 'onDismiss is given') : undefined;
   const generated = useId();
   const region = useRef<HTMLElement | null>(null);
@@ -47,13 +50,15 @@ export function ToastRegion({ messages, onDismiss, onExpire, onAction, duration,
   }, []);
   // Every render: the application may take a message away only after its server has answered.
   useLayoutEffect(() => { observer.current?.sync(); });
+  const toneLabel = ownText('ToastRegion', 'getToneLabel', getToneLabel);
   const render = (message: ToastMessage) => {
+    const tone = message.tone ?? 'info', icon = getToastIcon(message), word = toneLabel?.(tone);
     const action = message.action && (message.action.href != null || onAction) ? message.action : undefined;
     // Two messages can have the same action, so each action is described by its message.
     const contentId = action && `${props.id ?? generated}-${encodeURIComponent(message.id)}`;
-    return <article key={message.id} className="hw-toast" data-hw-toast={message.id} data-tone={message.tone ?? 'info'}>
-    {presentation === 'banner' && <span className="hw-toast-icon" aria-hidden="true" />}
-    <div className="hw-toast-content" id={contentId} aria-atomic="true">{message.title && <strong>{message.title}</strong>}<p>{message.message}</p></div>
+    return <article key={message.id} className="hw-toast" data-hw-toast={message.id} data-tone={tone}>
+    {icon && <Icon name={icon} className="hw-toast-icon" />}
+    <div className="hw-toast-content" id={contentId} aria-atomic="true">{word && <span className="hw-sr-only">{word} </span>}{message.title && <strong>{message.title}</strong>}<p>{message.message}</p></div>
     {action && <div className="hw-toast-actions">{action.href != null
       ? <a className="hw-link" href={action.href} data-hw-toast-action="" aria-describedby={contentId}>{action.label}</a>
       : <Button type="button" variant="outline" size="sm" data-hw-toast-action="" aria-describedby={contentId} onClick={event => { observer.current?.prepareFocus(event.currentTarget); onAction?.(message.id); }}>{action.label}</Button>}</div>}

@@ -117,4 +117,54 @@ for (const adapter of ADAPTERS) {
     expect(await reported(page, adapter)).toEqual([{ action: 'archived' }]);
     await expect(toasts(page, adapter).getByRole('button', { name: 'Dismiss: Request sent', exact: true })).toBeFocused();
   });
+
+  for (const lang of ['en', 'ar'] as const)
+    test(`toast-region ${adapter} [TOAST-ICON-05] ${lang}: the icon and the dismiss button stand on the first line of every tone, in the three variants`, async ({ page }) => {
+      await openCase(page, 'toast-region', { adapters: [adapter], lang, viewport: NARROW });
+      for (const variant of ['default', 'inline', 'banner']) {
+        await place(page, adapter, { 'data-variant': variant, 'data-position': 'inline' }); await settled(page, adapter);
+        const rows = await toasts(page, adapter).evaluateAll((nodes) => nodes.map((node) => {
+          const rtl = getComputedStyle(node).direction === 'rtl', frame = node.getBoundingClientRect(), style = getComputedStyle(node);
+          const part = (selector: string) => { const { left, right, top, bottom, width, height } = node.querySelector(selector)?.getBoundingClientRect() ?? frame; return { start: rtl ? frame.right - right : left - frame.left, end: rtl ? left - frame.left : frame.right - right, middle: (top + bottom) / 2 - frame.top, bottom: frame.bottom - bottom, width, height }; };
+          const text = document.createRange(); text.selectNodeContents(node.querySelector('.hw-toast-content > :first-child')!); const line = text.getClientRects()[0]!;
+          const icon = node.querySelector('.hw-toast-icon')!, glyph = getComputedStyle(icon);
+          return { tone: (node as HTMLElement).dataset.tone, icon: part('.hw-toast-icon'), words: part('.hw-toast-content'), dismiss: node.querySelector('[data-hw-dismiss]') ? part('[data-hw-dismiss]') : null, line: (line.top + line.bottom) / 2 - frame.top, middle: frame.height / 2, borders: [style.borderTopWidth, style.borderBottomWidth, style.borderLeftWidth, style.borderRightWidth], drawn: glyph.maskImage !== 'none', color: glyph.backgroundColor };
+        }));
+        expect(rows.map(({ tone }) => tone).sort(), variant).toEqual(['danger', 'info', 'neutral', 'success', 'warning']);
+        // Every tone has a colour of its own, and its icon is drawn at 20 px beside the words.
+        expect(new Set(rows.map(({ color }) => color)).size, variant).toBe(5); expect(rows.every(({ drawn }) => drawn), variant).toBe(true);
+        for (const { tone, icon, words, dismiss, line, middle, borders } of rows) {
+          const name = `${variant} ${tone}`, banner = variant === 'banner';
+          expect([icon.width, icon.height], name).toEqual([20, 20]); expect(words.start - icon.start, name).toBeCloseTo(32, 0); expect(icon.start, name).toBeCloseTo(banner ? 24 : 17, 0);
+          if (!banner) { expect(Math.abs(icon.middle - line), name).toBeLessThanOrEqual(1.5); expect(borders, name).toEqual(['1px', '1px', '1px', '1px']); }
+          if (dismiss) { expect([dismiss.width, dismiss.height], name).toEqual([40, 40]); expect(Math.abs(dismiss.middle - (banner ? icon.middle : line)), name).toBeLessThanOrEqual(1.5); expect(dismiss.end, name).toBeCloseTo(banner ? 24 : 7, 0); }
+          else expect(words.end, name).toBeCloseTo(banner ? 24 : 17, 0);
+          expect(middle, name).toBeGreaterThan(0);
+        }
+      }
+    });
+
+  test(`toast-region ${adapter} [TOAST-ICON-06] forced colours draw the icon, the frame and the close button`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' }); await openCase(page, 'toast-region', { adapters: [adapter] });
+    for (const variant of ['inline', 'banner']) {
+      await place(page, adapter, { 'data-variant': variant, 'data-position': 'inline' });
+      const [paper, icon, close, edge] = await toasts(page, adapter).first().evaluate((node) => [getComputedStyle(node).backgroundColor, getComputedStyle(node.querySelector('.hw-toast-icon')!).backgroundColor, getComputedStyle(node.querySelector('[data-hw-dismiss] .hw-icon')!).backgroundColor, getComputedStyle(node).borderTopColor]);
+      for (const drawn of [icon, close, edge]) { expect(drawn, variant).not.toBe(paper); expect(drawn, variant).not.toBe('rgba(0, 0, 0, 0)'); }
+    }
+  });
+
+  test(`toast-region ${adapter} [LOOK-N1] in dark a banner covers the page, so nothing shows through its text`, async ({ page }) => {
+    await openCase(page, 'toast-region-fixed', { adapters: [adapter], mode: 'dark', viewport: WIDE }); await place(page, adapter, { 'data-variant': 'banner' });
+    expect(await toasts(page, adapter).evaluateAll((nodes) => nodes.map((node) => /^rgb\(/.test(getComputedStyle(node).backgroundColor)))).toEqual([true, true, true, true]);
+  });
 }
+
+test('toast-region vanilla [TOAST-ICON-07] markup of an earlier version, without an icon and with a banner icon that has no name, keeps its place', async ({ page }) => {
+  await openCase(page, 'toast-region', { adapters: ['vanilla'] });
+  const measure = (selector: string) => region(page, 'vanilla').evaluate((node, name) => [...node.querySelectorAll<HTMLElement>('.hw-toast')].map((toast) => { const own = toast.querySelector(name)!.getBoundingClientRect(); return [Math.round(own.left - toast.getBoundingClientRect().left), Math.round(own.width)]; }), selector);
+  await region(page, 'vanilla').evaluate((node) => { for (const icon of node.querySelectorAll('.hw-toast-icon')) icon.remove(); });
+  for (const [left] of await measure('.hw-toast-content')) expect(left).toBe(17);
+  await region(page, 'vanilla').evaluate((node) => { node.dataset.variant = 'banner'; for (const toast of node.querySelectorAll('.hw-toast')) toast.insertAdjacentHTML('afterbegin', '<span class="hw-toast-icon" aria-hidden="true"></span>'); });
+  expect(await measure('.hw-toast-icon')).toEqual(Array(5).fill([24, 20])); for (const [left] of await measure('.hw-toast-content')) expect(left).toBe(56);
+  const masks = await region(page, 'vanilla').locator('.hw-toast-icon').evaluateAll((icons) => icons.map((icon) => getComputedStyle(icon).maskImage)); expect(new Set(masks).size).toBe(5); expect(masks).not.toContain('none');
+});

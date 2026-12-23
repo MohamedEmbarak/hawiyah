@@ -156,7 +156,7 @@ it('vanilla retains mixed live buckets, protects pinned messages, skips disabled
   document.body.append(root);
   const original = root.outerHTML, callback = vi.fn();
   const controller = createToastRegion(root, {variant: 'banner', position: 'inline', onDismiss: callback});
-  expect(root.getAttribute('role')).toBe('region'); expect(root.getAttribute('aria-label')).toBe('الإشعارات'); expect(root.hasAttribute('aria-live')).toBe(false);
+  expect(root.hasAttribute('role')).toBe(false); expect(root.getAttribute('aria-label')).toBe('الإشعارات'); expect(root.hasAttribute('aria-live')).toBe(false);
   expect(root.querySelector('[role="alert"]')?.getAttribute('aria-live')).toBe('assertive');
   const first = root.querySelector<HTMLButtonElement>('#one button')!, last = root.querySelector<HTMLButtonElement>('[data-hw-toast="last"] button')!;
   expect(first.getAttribute('aria-label')).toBe('إغلاق الإشعار: الأول');

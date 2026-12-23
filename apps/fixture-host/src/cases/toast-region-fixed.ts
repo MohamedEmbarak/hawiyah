@@ -4,7 +4,7 @@
 // cover that of another: it opens this case with one adapter at a time.
 import { Component, signal } from '@angular/core';
 import { HwToastRegionComponent } from '@hawiyah/angular';
-import type { ToastMessage } from '@hawiyah/core';
+import { toneIcons, type ToastMessage } from '@hawiyah/core';
 import { ToastRegion } from '@hawiyah/react';
 import { createToastRegion } from '@hawiyah/vanilla';
 import { ToastRegion as VueToastRegion } from '@hawiyah/vue';
@@ -32,7 +32,7 @@ const fixture: FixtureCase = {
     const text = texts(t);
     page(root, text);
     const toast = ({ id, title, message, tone }: ToastMessage) =>
-      `<article class="hw-toast" data-hw-toast="${id}" data-tone="${tone}"><div class="hw-toast-content"><strong>${title}</strong><p>${message}</p></div><button type="button" class="hw-button hw-toast-dismiss" data-variant="ghost" data-size="md" data-hw-dismiss><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button></article>`;
+      `<article class="hw-toast" data-hw-toast="${id}" data-tone="${tone}"><span class="hw-icon hw-toast-icon" data-icon="${toneIcons[tone!]}" aria-hidden="true"></span><div class="hw-toast-content"><strong>${title}</strong><p>${message}</p></div><button type="button" class="hw-button hw-toast-dismiss" data-variant="ghost" data-size="md" data-hw-dismiss><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button></article>`;
     const group = (live: string, messages: ToastMessage[]) => `<div data-hw-live="${live}">${messages.map(toast).join('')}</div>`;
     html(root, `<section class="hw-toast-region">${group('assertive', text.messages.filter(({ urgent }) => urgent))}${group('polite', text.messages.filter(({ urgent }) => !urgent))}</section>`);
     const region = createToastRegion(root.querySelector<HTMLElement>('.hw-toast-region')!, { label: text.label, getDismissLabel: text.getDismissLabel });

@@ -1,4 +1,5 @@
-import type { toneIcons } from './tone-icons.js';
+import type { IconName } from './icons.js';
+import { toneIcons } from './tone-icons.js';
 
 /** The one thing that a message lets the reader do, such as "Undo": a link when it has `href`, otherwise a button that is
  * rendered only while the application handles the action. */
@@ -10,8 +11,10 @@ export interface ToastMessage<Content = string> {
   id: string;
   title?: Content;
   message: Content;
-  /** Default `info`. */
+  /** Default `info`. The icon and its colour show it; say it in the title or the message as well ("Payment failed"). */
   tone?: keyof typeof toneIcons;
+  /** A packaged icon in place of that of the tone; it keeps the colour. `false` leaves the icon out. */
+  icon?: IconName | false;
   /** Announced at once, in the middle of what a screen reader is saying. */
   urgent?: boolean;
   /** `false` leaves the dismiss button out. */
@@ -21,4 +24,9 @@ export interface ToastMessage<Content = string> {
   action?: ToastAction;
   /** Milliseconds after which the message leaves by itself, in place of the `duration` of the region. `null` keeps it. */
   duration?: number | null;
+}
+
+/** The icon of a message: its own, else that of its tone. `null` when it has none. */
+export function getToastIcon({ icon, tone = 'info' }: Pick<ToastMessage<unknown>, 'icon' | 'tone'>): IconName | null {
+  return icon === false ? null : icon || toneIcons[tone];
 }
