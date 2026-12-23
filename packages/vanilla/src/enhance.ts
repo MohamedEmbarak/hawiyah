@@ -25,13 +25,16 @@ export interface EnhanceOptions extends HawiyahSettings {
 const registry = new WeakMap<Element, { name: string; controller: Controller; references: number }>();
 /** The elements whose controller could not start. */
 const refused = new WeakSet<Element>();
+/** What a group of choices answers for. Any other control inside it, such as a text field for another answer, is not its own. */
+const choices: Record<string, string> = { 'checkbox-group': 'input[type="checkbox"]', 'radio-group': 'input[type="radio"]' };
 /** What enhance() adds to native controls, one line for each helper. */
 const controls: [selector: string, observe: (control: never, ownValidity: string) => { destroy(): void } | undefined][] = [
   ['.hw-input, .hw-textarea, .hw-select', (control: FieldValueElement) => observeFieldValue(control)],
   ['.hw-checkbox, .hw-radio, .hw-switch', (control: HTMLInputElement) => observeReadonlyChoice(control)],
   ['.hw-input, .hw-textarea, .hw-select, .hw-checkbox, .hw-radio, .hw-switch, .hw-slider', (control: HTMLElement, ownValidity: string) => {
-    const owner = control.closest(ownValidity);
-    return owner && !refused.has(owner) ? undefined : markFailedSubmission(control);
+    for (let owner = control.closest<HTMLElement>(ownValidity); owner; owner = owner.parentElement?.closest<HTMLElement>(ownValidity) ?? null)
+      if (!refused.has(owner) && control.matches(choices[owner.dataset.hw!] ?? '*')) return;
+    return markFailedSubmission(control);
   }],
 ];
 
