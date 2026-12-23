@@ -26,7 +26,7 @@ template: `<p>You can <a hwLink href="/requests/status">check the status of your
 
 ### Neutral and standalone
 
-The `neutral` variant uses the neutral link colours and removes the underline at rest, for a link that stands among other text, such as a list of related pages. The `standalone` variant removes the underline for a link that stands alone on its line, where its position already marks it as a link. The `subtle` variant has the same neutral colours and no underline at rest, but a hovered `subtle` link takes the primary text colour, where a hovered `neutral` link takes the neutral hover colour. `default` is the underlined link of the first example.
+The `neutral` variant uses the neutral link colours and removes the underline at rest, for a link that stands among other text, such as a list of related pages. The `standalone` variant removes the underline for a link that stands alone on its line, where its position already marks it as a link. `default` is the underlined link of the first example.
 
 ```html live example=variants
 <div class="hw-stack">
@@ -125,14 +125,11 @@ Table: Attributes of the hw-link element
 | Option | Type | Required | Default |
 | --- | --- | --- | --- |
 | `class` | `'hw-link'` | `true` | — |
-| `aria-current` | `boolean` | `false` | — |
-| `data-variant` | `'neutral' \| 'standalone' \| 'subtle'` | `false` | — |
+| `aria-current` | `'page'` | `false` | — |
+| `data-variant` | `'default' \| 'neutral' \| 'standalone' \| 'link'` | `false` | — |
 | `aria-disabled` | `'true'` | `false` | — |
 | `target` | `'_blank'` | `false` | — |
 | `data-hw-external-icon` | `'none'` | `false` | — |
-
-> [!NOTE]
-> These classes and attributes are read from the published stylesheet and are outside the stable contract of 0.3.0.
 
 Link has no JavaScript controller. The markup is the API: write a native `a` element with the class `hw-link` and its `href`; every other native attribute stays on the anchor. `data-variant` is optional, and without it the link is the default underlined link. `aria-current` marks the link to the current page. `aria-disabled="true"` styles the link as disabled and does not make it inert, so write the disabled form as described above, without `href`. `target` set to `_blank` shows the stylesheet arrow, and `data-hw-external-icon="none"` removes it; write the rel attribute with noopener and noreferrer yourself. A link that holds a packaged icon is laid out by the stylesheet as an inline row.
 
@@ -144,7 +141,7 @@ Table: Props of Link
 | --- | --- | --- | --- |
 | `external` | `boolean` | `false` | — |
 | `disabled` | `boolean` | `false` | `false` |
-| `variant` | `'default' \| 'subtle' \| 'neutral' \| 'standalone'` | `false` | — |
+| `variant` | `'default' \| 'neutral' \| 'standalone'` | `false` | — |
 | `data-variant` | `string` | `false` | — |
 
 Link renders a native `a` element and accepts its native props, including `href`, `target`, `rel`, `onClick` and `className`. `external` writes the target attribute as _blank and adds noopener and noreferrer to the rel that the application passes. `disabled`, or an `aria-disabled` of `true`, removes `href`, writes `role="link"` and a tab index of -1, and cancels the click and auxiliary click before `onClick` and `onAuxClick` run; an enabled link keeps its handlers. `variant` writes `data-variant`; `data-variant` is still accepted for a value that the application defines, and `variant` wins when both are given. The link has no prop for the current page: write `aria-current="page"`.
@@ -158,7 +155,7 @@ Table: Props, events and slots of Link
 | `href` | prop | `string` | `false` | — |
 | `disabled` | prop | `boolean` | `false` | `false` |
 | `external` | prop | `boolean` | `false` | `false` |
-| `variant` | prop | `'default' \| 'subtle' \| 'neutral' \| 'standalone'` | `false` | — |
+| `variant` | prop | `'default' \| 'neutral' \| 'standalone'` | `false` | — |
 | `default` | slot | — | `false` | — |
 
 Link renders a native `a` element, and the attributes and listeners that are not props reach it. The default slot holds the link text. `external` writes the target attribute as _blank and adds noopener and noreferrer to the rel attribute that the application writes. `disabled`, or an `aria-disabled` attribute of `true`, removes `href`, writes `role="link"` and a tabindex of -1, and cancels activation before the listeners of the application. The table lists the default slot because the published build reads it; the declaration types no slot. Write `aria-current="page"` for the current page.
@@ -169,7 +166,7 @@ Table: Inputs, outputs and content of a[hwLink]
 
 | Name | Kind | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `variant` | input | `'default' \| 'subtle' \| 'neutral' \| 'standalone'` | `false` | — |
+| `variant` | input | `'default' \| 'neutral' \| 'standalone'` | `false` | — |
 | `current` | input | `boolean` | `false` | `false` |
 | `disabled` | input | `boolean` | `false` | `false` |
 | `external` | input | `boolean` | `false` | `false` |
@@ -184,7 +181,7 @@ A link is a native anchor, so the browser provides its role, its place in the ta
 - Every link has a visible focus outline of 2px, including a link that holds an icon.
 - A disabled link is not a native disabled control. The disabled form has no `href`, so it is not a tab stop, and it keeps `role="link"` and `aria-disabled="true"` so that assistive technology reports it as unavailable. State in the text why it is unavailable, where that helps.
 - `aria-current="page"` marks the link to the current page. Do not set it on more than one link of a set of links.
-- The stylesheet gives a visited default link its own colour. A visited `neutral` or `subtle` link keeps its resting colour, so do not rely on the visited colour to tell the reader which of those links they have followed. In forced-colours mode the stylesheet uses the system link colours.
+- The stylesheet gives a visited default link its own colour. A visited `neutral` link keeps its resting colour, so do not rely on the visited colour to tell the reader which of those links they have followed. In forced-colours mode the stylesheet uses the system link colours.
 
 ## RTL and localisation
 

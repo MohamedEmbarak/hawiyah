@@ -179,7 +179,7 @@ function translateStatic() {
   switcher.setAttribute('lang', state.ui === 'ar' ? 'en' : 'ar');
   switcher.setAttribute('aria-label', T.switchLangLabel);
   $('#ui-lang-text').textContent = T.switchLang;
-  $('#version').textContent = T.version(catalog?.version ?? '0.3.0');
+  $('#version').textContent = T.version(catalog?.version ?? '0.4.0');
   $<HTMLAnchorElement>('#theme-chip').href = docHref('docs/guides/theming.md', state.ui);
   $('#theme-chip').setAttribute('aria-label', T.themeLabel);
   $('#theme-chip').title = T.themeLabel;

@@ -184,7 +184,7 @@ function remove(id: string) {
 
 ```ts live example=dismissal framework=angular
 import { Component, signal } from '@angular/core';
-import { HwToastRegionComponent, type HwToast } from '@hawiyah/angular';
+import { HwToastRegionComponent, type HwToastMessage } from '@hawiyah/angular';
 
 @Component({
   selector: 'app-example',
@@ -200,12 +200,12 @@ import { HwToastRegionComponent, type HwToast } from '@hawiyah/angular';
   `,
 })
 export class ExampleComponent {
-  readonly messages = signal<HwToast[]>([
+  readonly messages = signal<HwToastMessage[]>([
     { id: 'saved', title: 'Draft saved', message: 'Your changes to the request were saved.', tone: 'success' },
     { id: 'documents', title: 'Documents needed', message: 'Attach the supporting documents before you submit.', tone: 'warning' },
   ]);
 
-  readonly dismissLabel = (message: HwToast): string => `Dismiss ${message.title}`;
+  readonly dismissLabel = (message: HwToastMessage): string => `Dismiss ${message.title}`;
 
   remove(id: string): void {
     this.messages.update((current) => current.filter((message) => message.id !== id));
@@ -273,10 +273,10 @@ Table: Options of createToastRegion
 | `variant` | `'default' \| 'inline' \| 'banner'` | `false` | — |
 | `position` | `'inline' \| 'top-start' \| 'top-end' \| 'bottom-start' \| 'bottom-end'` | `false` | — |
 | `label` | `string` | `false` | — |
-| `getDismissLabel` | `(toast: HTMLElement) => string` | `false` | — |
+| `getDismissLabel` | `string \| ((toast: HTMLElement) => string)` | `false` | — |
 | `onDismiss` | `(id: string) => void` | `false` | — |
 
-`createToastRegion(root, options)` enhances a region that the application wrote; `enhance()` creates it for an element with `data-hw="toast-region"`. The controller returns `dismiss(target)`, which takes the id of a message or its element, and `destroy()`. The markup is the API: a `section` with the class `hw-toast-region`, a live region of polite messages and a live region of urgent messages, and in each an `article` with the class `hw-toast`, `data-hw-toast` set to the id of the message and `data-tone` set to its tone. The message is a `div` with the class `hw-toast-content` that holds an optional `strong` title and a paragraph. A dismiss button has the classes `hw-button` and `hw-toast-dismiss` and the attribute `data-hw-dismiss`, and the attribute `data-hw-dismissible` on the article, with the value false, keeps the message from being dismissed. `variant` and `position` are written as `data-variant` and `data-position` on the region, and the banner variant has a `span` with the class `hw-toast-icon` before the content. `label` is the accessible name of the region; it is required unless the markup is already named with `aria-label` or `aria-labelledby`, and the controller writes it only when the region has no name. `getDismissLabel` receives the message element and returns the name of its dismiss button, and it is required while a message can be dismissed and the button has no name of its own. The controller hides the dismissed message, dispatches an `hw:change` event whose detail holds the id of the dismissed message, calls `onDismiss` with the id and then, only if the dismissed message held focus, moves focus to a neighbouring action or to the region. The static blocks of this page that only display messages need no controller; a region needs `data-hw="toast-region"` only for dismissal and the check of its name.
+`createToastRegion(root, options)` enhances a region that the application wrote; `enhance()` creates it for an element with `data-hw="toast-region"`. The controller returns `dismiss(target)`, which takes the id of a message or its element, and `destroy()`. The markup is the API: a `section` with the class `hw-toast-region`, a live region of polite messages and a live region of urgent messages, and in each an `article` with the class `hw-toast`, `data-hw-toast` set to the id of the message and `data-tone` set to its tone. The message is a `div` with the class `hw-toast-content` that holds an optional `strong` title and a paragraph. A dismiss button has the classes `hw-button` and `hw-toast-dismiss` and the attribute `data-hw-dismiss`, and the attribute `data-hw-dismissible` on the article, with the value false, keeps the message from being dismissed. `variant` and `position` are written as `data-variant` and `data-position` on the region, and the banner variant has a `span` with the class `hw-toast-icon` before the content. `label` is the accessible name of the region; it is required unless the markup is already named with `aria-label` or `aria-labelledby`, and the controller writes it only when the region has no name. `getDismissLabel` is a function that receives the message element and returns the name of its dismiss button, or a string in which `{title}` stands for the title of the message, and it is required while a message can be dismissed and the button has no name of its own. The controller hides the dismissed message, dispatches an `hw:change` event with `{ dismiss }`, the id of the dismissed message, in its detail, calls `onDismiss` with the id and then, only if the dismissed message held focus, moves focus to a neighbouring action or to the region. The static blocks of this page that only display messages need no controller; a region needs `data-hw="toast-region"` only for dismissal and the check of its name.
 
 ### React
 
@@ -291,9 +291,9 @@ Table: Props of ToastRegion
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `string` | `false` | — |
 | `onDismiss` | `(id: string) => void` | `false` | — |
-| `getDismissLabel` | `(message: ToastMessage) => string` | `false` | — |
+| `getDismissLabel` | `string \| ((message: ToastMessage) => string)` | `false` | — |
 
-Each `ToastMessage` has a required `id` and `message`, an optional `title`, a `tone` of `neutral`, `info`, `success`, `warning` or `danger`, `urgent` and `dismissible`. The `message` is renderable content that renders in a paragraph, and a message without a `tone` is `info`. The region needs a name from `label`, `aria-label` or `aria-labelledby`. Dismiss buttons appear only when `onDismiss` is given, and then `getDismissLabel` is required. A message with `dismissible` set to `false` has no button. `onDismiss` receives the id; the region does not remove the message, so remove it from `messages` in the handler. The region moves focus after the application accepts the removal, and it respects a message that the application keeps or a focus that the application moves.
+Each `ToastMessage` has a required `id` and `message`, an optional `title`, a `tone` of `neutral`, `info`, `success`, `warning` or `danger`, `urgent` and `dismissible`. The `message` is renderable content that renders in a paragraph, and a message without a `tone` is `info`. The region needs a name from `label`, `aria-label` or `aria-labelledby`. Dismiss buttons appear only when `onDismiss` is given, and then they need a name from `getDismissLabel`: a function that receives the message, or a string in which `{title}` stands for its title. Give it here, or once for all components with `HawiyahProvider`. A message with `dismissible` set to `false` has no button. `onDismiss` receives the id; the region does not remove the message, so remove it from `messages` in the handler. The region moves focus after the application accepts the removal, and it respects a message that the application keeps or a focus that the application moves.
 
 ### Vue
 
@@ -303,13 +303,13 @@ Table: Props, events and slots of ToastRegion
 | --- | --- | --- | --- | --- |
 | `messages` | prop | `readonly ToastMessage[]` | `true` | — |
 | `label` | prop | `string` | `false` | — |
-| `getDismissLabel` | prop | `(message: ToastMessage) => string` | `false` | — |
+| `getDismissLabel` | prop | `string \| ((message: ToastMessage) => string)` | `false` | — |
 | `variant` | prop | `'default' \| 'inline' \| 'banner'` | `false` | — |
 | `position` | prop | `'inline' \| 'top-start' \| 'top-end' \| 'bottom-start' \| 'bottom-end'` | `false` | — |
 | `onDismiss` | prop | `ToastDismissHandler \| ToastDismissHandler[]` | `false` | — |
 | `onDismissOnce` | prop | `ToastDismissHandler \| ToastDismissHandler[]` | `false` | — |
 
-The fields of a message are an `id` and a `message`, which are required, and an optional `title`, `tone`, `urgent` and `dismissible`. The region needs a name from `label`. A dismiss button appears when the application listens for dismissal with a v-on listener, and then `getDismissLabel` is required; a message with `dismissible` set to `false` has no button. The listener receives the id of the message, and the application removes the message from `messages`. The table lists `onDismiss` and `onDismissOnce` as props because the published declaration types the listeners that way. A listener of the once kind shows the buttons until its first call and then removes them, unless `onDismiss` also listens. The component declares no slots.
+The fields of a message are an `id` and a `message`, which are required, and an optional `title`, `tone`, `urgent` and `dismissible`. The region needs a name from `label`. A dismiss button appears when the application listens for dismissal with a v-on listener, and then it needs a name from `getDismissLabel`: a function that receives the message, or a string in which `{title}` stands for its title. Give the name here, or once for all components with `HawiyahProvider`; a message with `dismissible` set to `false` has no button. The listener receives the id of the message, and the application removes the message from `messages`. The table lists `onDismiss` and `onDismissOnce` as props because the published declaration types the listeners that way. A listener of the once kind shows the buttons until its first call and then removes them, unless `onDismiss` also listens. The component declares no slots.
 
 ### Angular
 
@@ -320,11 +320,11 @@ Table: Inputs, outputs and content of hw-toast-region
 | `variant` | input | `'default' \| 'inline' \| 'banner'` | `false` | `'default'` |
 | `position` | input | `'inline' \| 'top-start' \| 'top-end' \| 'bottom-start' \| 'bottom-end'` | `false` | — |
 | `label` | input | `string` | `true` | — |
-| `messages` | input | `readonly HwToast[]` | `false` | `[]` |
-| `getDismissLabel` | input | `(message: HwToast) => string` | `false` | — |
+| `messages` | input | `readonly HwToastMessage[]` | `false` | `[]` |
+| `getDismissLabel` | input | `string \| ((message: HwToastMessage) => string)` | `false` | — |
 | `dismissed` | output | `string` | `false` | — |
 
-`HwToastRegionComponent` applies to `hw-toast-region`. `label` names the region and is required. Each `HwToast` in `messages` has an `id` and a `message`, and optionally a `title`, a `tone`, `urgent` and `dismissible`. A message without a `tone` is `info`. Binding `(dismissed)` enables the dismiss buttons, and `dismissed` emits the id of the dismissed message; remove that message from `messages` in the handler. `getDismissLabel` names each button and is required while a message can be dismissed. A message with `dismissible` set to `false` has no button. The component renders no content projection.
+`HwToastRegionComponent` applies to `hw-toast-region`. `label` names the region and is required. Each `HwToastMessage` in `messages` has an `id` and a `message`, and optionally a `title`, a `tone`, `urgent` and `dismissible`. A message without a `tone` is `info`. Binding `(dismissed)` enables the dismiss buttons, and `dismissed` emits the id of the dismissed message; remove that message from `messages` in the handler. `getDismissLabel` names each button while a message can be dismissed: it is a function that receives the message, or a string in which `{title}` stands for its title. Give it here, or once for all components with `provideHawiyah`. A message with `dismissible` set to `false` has no button. The component renders no content projection.
 
 ## Accessibility
 

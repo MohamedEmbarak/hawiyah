@@ -109,11 +109,11 @@ Table: Attributes of the hw-textarea element
 | `class` | `'hw-textarea'` | `true` | — |
 | `aria-invalid` | `'true'` | `false` | — |
 | `readonly` | `boolean` | `false` | — |
-| `data-size` | `'lg' \| 'sm'` | `false` | — |
-| `data-variant` | `'filled'` | `false` | — |
+| `data-size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `data-variant` | `'outline' \| 'filled'` | `false` | — |
 | `data-hw-filled` | `'true'` | `false` | — |
 
-Textarea has no JavaScript controller. The markup is the API: write a native `textarea` element with the class `hw-textarea` inside an element with the class `hw-field`, a `label` with the class `hw-label` whose `for` names the textarea, and, where needed, a paragraph with the class `hw-hint` or `hw-error` after it. Associate the paragraph with the textarea through `aria-describedby`; no script does it. For an invalid field write `aria-invalid="true"` on the textarea together with the visible `hw-error` message. `data-size` with `sm` or `lg` changes the height, and `data-variant="filled"` selects the filled appearance; without them the field is outline and medium. `readonly` is the native attribute. `data-hw-filled` is a state attribute that `enhance()` of the vanilla package sets to `true` or `false` on a hand-written field according to whether the textarea holds a value; write no value yourself.
+Textarea has no JavaScript controller. The markup is the API: write a native `textarea` element with the class `hw-textarea` inside an element with the class `hw-field`, a `label` with the class `hw-label` whose `for` names the textarea, and, where needed, a paragraph with the class `hw-hint` or `hw-error` after it. Associate the paragraph with the textarea through `aria-describedby`; no script does it. For an invalid field write `aria-invalid="true"` on the textarea together with the visible `hw-error` message. `data-size` changes the height, and `data-variant="filled"` selects the filled appearance; without them the field is outline and medium. `readonly` is the native attribute. `data-hw-filled` is a state attribute that `enhance()` of the vanilla package sets to `true` or `false` on a hand-written field according to whether the textarea holds a value; write no value yourself.
 
 ### React
 
@@ -124,8 +124,10 @@ Table: Props of Textarea
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
 
-Textarea also accepts the props of a native textarea element, including `name`, `value`, `defaultValue`, `onChange`, `required`, `disabled`, `readOnly`, `rows` and `ref`; they reach the textarea, and the ref reaches the textarea, not its label. Use `value` with `onChange` for a controlled field, or `defaultValue` for an uncontrolled one. The label, the hint and the error are renderable React content. The hint and the error render as paragraphs after the textarea and are associated with it, and a non-empty `error` sets `aria-invalid`. A required field with a visible label shows one marker; do not write an asterisk into `label`. When none of `label`, `hint` and `error` is given, Textarea renders the textarea alone and needs an accessible name from `aria-label` or `aria-labelledby`, or from a surrounding `Field`. Textarea has no size or variant prop: write `data-size` or `data-variant` as a native attribute, and they reach the textarea.
+Textarea also accepts the props of a native textarea element, including `name`, `value`, `defaultValue`, `onChange`, `required`, `disabled`, `readOnly`, `rows` and `ref`; they reach the textarea, and the ref reaches the textarea, not its label. Use `value` with `onChange` for a controlled field, or `defaultValue` for an uncontrolled one. The label, the hint and the error are renderable React content. The hint and the error render as paragraphs after the textarea and are associated with it, and a non-empty `error` sets `aria-invalid`. A required field with a visible label shows one marker; do not write an asterisk into `label`. When none of `label`, `hint` and `error` is given, Textarea renders the textarea alone and needs an accessible name from `aria-label` or `aria-labelledby`, or from a surrounding `Field`. `size` changes the height and `variant` the appearance; they default to `md` and `outline`.
 
 ### Vue
 
@@ -133,7 +135,6 @@ Table: Props, events and slots of Textarea
 
 | Name | Kind | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `options` | prop | `readonly Option[]` | `false` | — |
 | `modelValue` | prop | `string` | `false` | — |
 | `defaultValue` | prop | `string` | `false` | — |
 | `placeholder` | prop | `string` | `false` | — |
@@ -141,10 +142,11 @@ Table: Props, events and slots of Textarea
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
-| `default` | slot | — | `false` | — |
 
-`v-model` binds the string value, and `defaultValue` sets the initial value of an uncontrolled field. `label`, `hint` and `error` are strings; the hint and the error render as paragraphs after the textarea and are associated with it, and a non-empty `error` sets `aria-invalid`. `required` shows one marker after the label and sets the native attribute. The other attributes, such as `name`, `disabled` and `readonly`, and the listeners reach the native textarea. The component exposes `element` and `focus()` through a template ref. Textarea has no size or variant prop: write `data-size` or `data-variant` as a native attribute, and they reach the textarea. The table lists the `options` prop because the published declaration of Textarea contains it, and the `default` slot because the published build reads it; the declaration types no slot. Both are read only for a select that shares the factory of the component, so a textarea uses neither.
+`v-model` binds the string value, and `defaultValue` sets the initial value of an uncontrolled field. `label`, `hint` and `error` are strings; the hint and the error render as paragraphs after the textarea and are associated with it, and a non-empty `error` sets `aria-invalid`. `required` shows one marker after the label and sets the native attribute. The other attributes, such as `name`, `disabled` and `readonly`, and the listeners reach the native textarea. The component exposes `element` and `focus()` through a template ref. `size` changes the height and `variant` the appearance; they default to `md` and `outline`. Textarea has no slot.
 
 ### Angular
 
@@ -163,25 +165,25 @@ Table: Inputs, outputs and content of hw-textarea
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
-| `visualVariant` | input | `'outline' \| 'filled'` | `false` | `'outline'` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | input | `'outline' \| 'filled'` | `false` | — |
 | `rows` | input | `number \| null` | `false` | `null` |
 | `placeholder` | input | `string` | `false` | `''` |
 | `maxLength` | input | `number \| null` | `false` | `null` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-`HwTextareaComponent` (`hw-textarea`) renders the field, the label, the native textarea, the hint and the error. Bind `[(value)]` for a two-way string value; the component also works as a form control through its value accessor. `size` and `visualVariant` style the native textarea. `required`, `disabled` and `readOnly` are boolean inputs, so `[required]="true"` and a bare `required` attribute both set it. `rows` is optional and its default is `null`, which writes no attribute, so the height comes from the stylesheet; write `[rows]="4"` for a fixed number of lines. `maxLength` forwards the native constraint. A field needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-textarea`, or the label of a surrounding `hw-field`; these attributes are forwarded to the textarea and removed from the host. `controlId` sets the id of the textarea; the application's id wins, then the id of a surrounding `hw-field`, then a generated one.
+`HwTextareaComponent` (`hw-textarea`) renders the field, the label, the native textarea, the hint and the error. Bind `[(value)]` for a two-way string value; the component also works as a form control through its value accessor. `size` and `variant`, by default `md` and `outline`, style the native textarea. `required`, `disabled` and `readOnly` are boolean inputs, so `[required]="true"` and a bare `required` attribute both set it. `rows` is optional and its default is `null`, which writes no attribute, so the height comes from the stylesheet; write `[rows]="4"` for a fixed number of lines. `maxLength` forwards the native constraint. A field needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-textarea`, or the label of a surrounding `hw-field`; these attributes are forwarded to the textarea and removed from the host. `controlId` sets the id of the textarea; the application's id wins, then the id of a surrounding `hw-field`, then a generated one.
 
 ## Accessibility
 
 Textarea is a native textarea element, so the browser provides its role, its focus behaviour, its text editing and its keyboard handling. The label is a native `label` element whose `for` names the textarea, so the label text is the accessible name and a click on it focuses the field. The hint and the error are associated with the textarea as its description.
 
-- `aria-invalid="true"` is set when the application passes a non-empty `error` or passes `aria-invalid`, or when a surrounding `Field` or `hw-field` has an error. Textarea does not mark itself after a failed submission.
+- `aria-invalid="true"` is set when the application passes a non-empty `error` or passes `aria-invalid`, or when a surrounding `Field` or `hw-field` has an error. A failed submission sets it as well, until the value is valid or the form is reset; in HTML, `enhance()` does this.
 - When the browser blocks a submission because a required field is empty, the browser focuses the field and shows its own message.
 - The required marker is hidden from assistive technology; the native `required` attribute carries the requirement.
 - A read-only field keeps its submitted value where HTML permits it, and stays in the tab order.

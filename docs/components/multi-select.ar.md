@@ -3,9 +3,9 @@ source:
   summary: 4949377cce05
   example: ed9b99477fac
   variants-and-states: a2dbb5f30f77
-  api: 96da018eca6c
+  api: 2bece1cb7910
   accessibility: 05fced9260a7
-  rtl-and-localisation: 8e63b3ef867f
+  rtl-and-localisation: 7e878cc10f92
   platforms-code-reference: f61e8426b9a2
 ---
 # اختيار متعدد
@@ -330,7 +330,7 @@ export class ExampleComponent {
 | `getResultsMessage` | `(count: number) => string` | `false` | — |
 | `getSelectedMessage` | `(count: number) => string` | `false` | — |
 
-تهيّئ الدالة `createMultiSelect(root, options)` عنصر `fieldset` بالصنف `hw-multi-select`، وتفعل الدالة `enhance()` ذلك للعنصر الذي يحمل `data-hw="multi-select"`. والترميز هو الواجهة البرمجية: اكتب عنصر إدخال للبحث يحمل `data-hw-multiselect-search`، واكتب داخل عنصر `div` بالصنف `hw-multi-select-options` عنصر `label` بالصنف `hw-choice` يحمل `data-hw-option` لكل خيار، وفيه مربع اختيار أصلي بالصنف `hw-checkbox` مع `name` و`value` الخاصين به. ويسمّي عنصر `legend` المجموعة، ولعنصر إدخال التصفية عنصر `label` ظاهر خاص به. و`getResultsMessage` نص مطلوب، يُمرَّر خيارًا أو في الخاصية `data-hw-results-message`، ويحلّ فيه الرمز النائب {count} محل عدد الخيارات المعروضة؛ وينشئ المتحكم منطقة الحالة غير المقاطِعة إذا لم تُكتب، ولا يكتب العدد إلا بعد أن يصفّي القارئ. و`getSelectedMessage` اختيارية، وتملأ العنصر الذي يحمل `data-hw-selected-status`، انطلاقًا من الخاصية `data-hw-selected-message`. ويمكن تمرير `required` و`requiredMessage` خيارين؛ ويقرأ الجذر أيضًا `data-hw-required` و`data-hw-readonly`. وتتلقى `onValueChange` مصفوفة القيم المحدَّدة، ويُرسَل الحدث `hw:change` على الجذر بالتغيير نفسه. ويحتوي الكائن المُرجَع على `value` و`destroy`. وليس لترميز vanilla في الإصدار 0.3.0 رسالة للقائمة الفارغة، وتحمل مربعات الاختيار نفسها `name` حقل النموذج.
+تهيّئ الدالة `createMultiSelect(root, options)` عنصر `fieldset` بالصنف `hw-multi-select`، وتفعل الدالة `enhance()` ذلك للعنصر الذي يحمل `data-hw="multi-select"`. والترميز هو الواجهة البرمجية: اكتب عنصر إدخال للبحث يحمل `data-hw-multiselect-search`، واكتب داخل عنصر `div` بالصنف `hw-multi-select-options` عنصر `label` بالصنف `hw-choice` يحمل `data-hw-option` لكل خيار، وفيه مربع اختيار أصلي بالصنف `hw-checkbox` مع `name` و`value` الخاصين به. ويسمّي عنصر `legend` المجموعة، ولعنصر إدخال التصفية عنصر `label` ظاهر خاص به. و`getResultsMessage` نص مطلوب، يُمرَّر خيارًا أو في الخاصية `data-hw-results-message`، ويحلّ فيه الرمز النائب {count} محل عدد الخيارات المعروضة؛ وينشئ المتحكم منطقة الحالة غير المقاطِعة إذا لم تُكتب، ولا يكتب العدد إلا بعد أن يصفّي القارئ. و`getSelectedMessage` اختيارية، وتملأ العنصر الذي يحمل `data-hw-selected-status`، انطلاقًا من الخاصية `data-hw-selected-message`. ويمكن تمرير `required` و`requiredMessage` خيارين؛ ويقرأ الجذر أيضًا `data-hw-required` و`data-hw-readonly`. وتتلقى `onValueChange` مصفوفة القيم المحدَّدة، ويُرسَل الحدث `hw:change` على الجذر بالتغيير نفسه. ويحتوي الكائن المُرجَع على `value` و`destroy`. وليس لترميز vanilla رسالة للقائمة الفارغة، وتحمل مربعات الاختيار نفسها `name` حقل النموذج.
 
 ### React
 
@@ -380,7 +380,7 @@ export class ExampleComponent {
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
-| `update:modelValue` | event | `(value: readonly string[]) => void` | `false` | — |
+| `update:modelValue` | event | `(value: string[]) => void` | `false` | — |
 
 يربط `v-model` مصفوفة القيم المحدَّدة، وتضبط الخاصية `defaultValue` التحديد الأولي لمجموعة غير متحكَّم فيها. والخصائص `options` و`searchLabel` و`emptyMessage` و`getResultsMessage` مطلوبة. وتُعرض `emptyMessage` نصًّا إرشاديًا بين الخيارات عندما لا يطابق أي خيار، وتملأ `getResultsMessage` منطقة حالة غير مقاطِعة تبقى فارغة حتى يصفّي القارئ. وتعرض `getSelectedMessage` فقرة الحالة الظاهرة. والخاصيتان `disabled` و`readonly` منطقيتان: تبقى مربعات الاختيار المخصّصة للقراءة فقط قابلة للتركيز، وتحمل `aria-disabled="true"`. وتحتاج `required` إلى `requiredMessage`؛ واشرح الحد الأدنى للتحديد في `hint`. وتصل الخصائص الأخرى، مثل `name`، إلى المكوّن، وتُكتب `name` على عناصر إدخال مخفية متكرّرة للقيم المحدَّدة. ولا يسرد الجدول أي منفذ لأن الإصدار المنشور لا يقرأ أي منفذ.
 
@@ -402,7 +402,7 @@ export class ExampleComponent {
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
 | `disabled` | input | `boolean` | `false` | `false` |
-| `value` | input | `string[]` | `false` | `[]` |
+| `value` | input | `readonly string[]` | `false` | `[]` |
 | `readOnly` | input | `boolean` | `false` | `false` |
 | `options` | input | `readonly Option[]` | `false` | `[]` |
 | `searchLabel` | input | `string` | `true` | — |
@@ -441,6 +441,7 @@ export class ExampleComponent {
 ليس في الاختيار المتعدد نص مدمج: يكتب التطبيق عنصر `legend` وتسمية حقل التصفية والنص النائب و`emptyMessage` و`getResultsMessage` و`getSelectedMessage` و`requiredMessage` بلغة الصفحة. وتتبع المجموعة اتجاه الصفحة، وتستخدم الأنماط المضمّنة في الحزم خصائص CSS المنطقية.
 
 - يتجاهل البحث حالة الأحرف وعلامات التشكيل العربية وصور الألف، فيطابق الاستعلام المكتوب دونها؛ ولا تتغيّر التسميات ولا القيم المُرسَلة.
+- يعامل البحث أيضًا ة معاملة ه وى معاملة ي، ويقبل الخيار كلمات بحث إضافية تطابقها التصفية ولا تعرضها القائمة أبدًا: `keywords` على الخيار في React وVue وAngular، و`data-hw-keywords` على عنصر `label` الذي يحمل `data-hw-option` في الترميز، تفصل بينها مسافات أو فواصل لاتينية أو عربية.
 - قيمة الخيار `value` قيمة مخصّصة للمعالجة الآلية ولا تُترجم، أما `label` فهو النص الذي يراه القارئ ويبحث فيه.
 - اكتب رسائل العدد بلغة الصفحة، وضع العدد في الموضع الذي تقتضيه قواعد اللغة، ومن ذلك الرمز النائب {count} في خصائص vanilla.
 

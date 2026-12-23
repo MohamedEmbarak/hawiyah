@@ -3,7 +3,7 @@ source:
   summary: ea08fd33e2b9
   example: e2597af8506b
   variants-and-states: 200a712af4a2
-  api: c0eb882e083c
+  api: bcf2ea1d01b4
   accessibility: a234e56cc862
   rtl-and-localisation: b30e6801be81
   platforms-code-reference: c474cd7bba2b
@@ -143,12 +143,9 @@ template: `<hw-app-shell mainId="form-content" skipLabel="الانتقال إل�
 | الخيار | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- |
 | `class` | `'hw-app-shell'` | `true` | — |
-| `data-side` | `'end'` | `false` | — |
+| `data-side` | `'start' \| 'end'` | `false` | — |
 
-> [!NOTE]
-> تُقرأ هذه الأصناف والخصائص من ورقة الأنماط المنشورة، وهي خارج الواجهة المستقرة للإصدار 0.3.0.
-
-الهيكل ترميز معه متحكم صغير لرابط التخطي. اكتب عنصر `div` بالصنف `hw-app-shell` تكون عناصره الأبناء بهذا الترتيب: رابط التخطي، وعنصر `div` اختياري بالصنف `hw-app-shell-header`، وعنصر `aside` اختياري بالصنف `hw-app-shell-sidebar`، وعنصر `main` بالصنف `hw-app-shell-main`، وعنصر `div` اختياري بالصنف `hw-app-shell-footer`. وامنح عنصر `main` الخاصية `id` والخاصية `tabindex` بالقيمة سالب واحد ليتمكّن من تلقّي التركيز، واجعل رابط التخطي يشير إلى قيمة `id` هذه. ورابط التخطي عنصر `a` بالصنف `hw-skip-link` وبالخاصية `data-hw="skip-link"`، وتربطه الدالة `enhance()`. وتربط الدالة `createSkipLink(link)` رابطًا واحدًا مباشرة: فهي تأخذ عنصر `a`، وليس لها خيارات، وتُرجع `activate()` و`destroy()`. وتُطلق خطأً إذا لم يكن العنصر عنصر `a`؛ وتربط عنصر `a` الذي ليس له نص ولا `aria-label`، ويُكتب عندئذ تحذير مرة واحدة في بيئة التطوير. والترويسة والتذييل عنصرا `div`، فيأتي معلَم الترويسة العامة (banner) ومعلَم معلومات المحتوى (contentinfo) من العناصر التي يضعها التطبيق فيهما. وتنقل الخاصية `data-side="end"` الشريط الجانبي إلى جهة نهاية القراءة، ودونها يقع الشريط الجانبي في جهة بدء القراءة.
+الهيكل ترميز معه متحكم صغير لرابط التخطي. اكتب عنصر `div` بالصنف `hw-app-shell` تكون عناصره الأبناء بهذا الترتيب: رابط التخطي، وعنصر `div` اختياري بالصنف `hw-app-shell-header`، وعنصر `aside` اختياري بالصنف `hw-app-shell-sidebar`، وعنصر `main` بالصنف `hw-app-shell-main`، وعنصر `div` اختياري بالصنف `hw-app-shell-footer`. وامنح عنصر `main` الخاصية `id` والخاصية `tabindex` بالقيمة سالب واحد ليتمكّن من تلقّي التركيز، واجعل رابط التخطي يشير إلى قيمة `id` هذه. ورابط التخطي عنصر `a` بالصنف `hw-skip-link` وبالخاصية `data-hw="skip-link"`، وتربطه الدالة `enhance()`. وتربط الدالة `createSkipLink(link)` رابطًا واحدًا مباشرة: فهي تأخذ عنصر `a`، وليس لها خيارات، وتُرجع `activate()` و`destroy()`. وتُطلق خطأً إذا لم يكن العنصر عنصر `a`. ويعرض الرابط الذي ليس له نص ولا `aria-label` نص رابط التخطي المُمرَّر إلى `enhance()`؛ ودونها يبقى فارغًا، ويُكتب تحذير مرة واحدة في بيئة التطوير. والترويسة والتذييل عنصرا `div`، فيأتي معلَم الترويسة العامة (banner) ومعلَم معلومات المحتوى (contentinfo) من العناصر التي يضعها التطبيق فيهما. وتنقل الخاصية `data-side="end"` الشريط الجانبي إلى جهة نهاية القراءة، ودونها يقع الشريط الجانبي في جهة بدء القراءة.
 
 ### React
 
@@ -160,9 +157,9 @@ template: `<hw-app-shell mainId="form-content" skipLabel="الانتقال إل�
 | `sidebar` | `ReactNode` | `false` | — |
 | `footer` | `ReactNode` | `false` | — |
 | `mainId` | `string` | `false` | — |
-| `skipLabel` | `string` | `true` | — |
+| `skipLabel` | `string` | `false` | — |
 
-الخاصية `skipLabel` مطلوبة، وهي نص رابط التخطي. ووجهة رابط التخطي هي المنطقة الرئيسية، وقيمة `id` لها هي `mainId`؛ ودون `mainId` يولّد المكوّن معرّفًا. وتُعرض الخصائص `header` و`sidebar` و`footer` في عنصر `div` بالصنف `hw-app-shell-header`، وعنصر `aside` بالصنف `hw-app-shell-sidebar`، وعنصر `div` بالصنف `hw-app-shell-footer`، ولا يُعرض كل منها إلا عند تمرير الخاصية. وتُعرض العناصر الأبناء في عنصر `main`. وليس للمكوّن خاصية للجهة، ويمرّر الخصائص الأخرى إلى العنصر الجذر، فتصل إليه خاصية HTML `data-side="end"` المكتوبة على `AppShell`.
+الخاصية `skipLabel` هي نص رابط التخطي، الذي يُعرض دائمًا. واكتبها هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. ووجهة رابط التخطي هي المنطقة الرئيسية، وقيمة `id` لها هي `mainId`؛ ودون `mainId` يولّد المكوّن معرّفًا. وتُعرض الخصائص `header` و`sidebar` و`footer` في عنصر `div` بالصنف `hw-app-shell-header`، وعنصر `aside` بالصنف `hw-app-shell-sidebar`، وعنصر `div` بالصنف `hw-app-shell-footer`، ولا يُعرض كل منها إلا عند تمرير الخاصية. وتُعرض العناصر الأبناء في عنصر `main`. وليس للمكوّن خاصية للجهة، ويمرّر الخصائص الأخرى إلى العنصر الجذر، فتصل إليه خاصية HTML `data-side="end"` المكتوبة على `AppShell`.
 
 ### Vue
 
@@ -171,7 +168,7 @@ template: `<hw-app-shell mainId="form-content" skipLabel="الانتقال إل�
 | الاسم | الفئة | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- | --- |
 | `mainId` | prop | `string` | `false` | — |
-| `skipLabel` | prop | `string` | `true` | — |
+| `skipLabel` | prop | `string` | `false` | — |
 | `as` | prop | `string` | `false` | `'div'` |
 | `gap` | prop | `LayoutProps['gap']` | `false` | — |
 | `padding` | prop | `LayoutProps['padding']` | `false` | — |
@@ -180,9 +177,9 @@ template: `<hw-app-shell mainId="form-content" skipLabel="الانتقال إل�
 | `wrap` | prop | `boolean` | `false` | — |
 | `columns` | prop | `LayoutProps['columns']` | `false` | — |
 | `minItemWidth` | prop | `string` | `false` | — |
-| `side` | prop | `'start' \| 'end'` | `false` | `'start'` |
+| `side` | prop | `'start' \| 'end'` | `false` | — |
 | `sidebarWidth` | prop | `string` | `false` | — |
-| `collapseAt` | prop | `'md' \| 'sm' \| 'lg'` | `false` | `'md'` |
+| `collapseAt` | prop | `'md' \| 'sm' \| 'lg'` | `false` | — |
 | `maxWidth` | prop | `string` | `false` | — |
 | `ratio` | prop | `number` | `false` | — |
 | `header` | slot | — | `false` | — |
@@ -190,7 +187,7 @@ template: `<hw-app-shell mainId="form-content" skipLabel="الانتقال إل�
 | `default` | slot | — | `false` | — |
 | `footer` | slot | — | `false` | — |
 
-الخاصية `skipLabel` مطلوبة، وهي نص رابط التخطي، والخاصية `mainId` هي قيمة `id` للمنطقة الرئيسية التي يشير إليها؛ ودون `mainId` يولّد المكوّن معرّفًا. وتُعرض المنافذ `header` و`sidebar` و`footer` في عنصر `div` بالصنف `hw-app-shell-header`، وعنصر `aside` بالصنف `hw-app-shell-sidebar`، وعنصر `div` بالصنف `hw-app-shell-footer`، ولا يُعرض كل منها إلا عند توفير المنفذ؛ ويُعرض المنفذ الافتراضي في عنصر `main`. وتُكتب الخاصية `side` في `data-side` على العنصر الجذر، وتضبط الخاصية `as` وسم هذا العنصر، وهو `div` افتراضيًا. وتُكتب خصائص التخطيط خصائصَ CSS مخصّصة للتخطيط على العنصر الجذر، لكن ورقة أنماط الهيكل لا تقرأ منها إلا `sidebarWidth`؛ فلا أثر فيه لـ`gap` و`columns` و`minItemWidth` و`maxWidth` و`ratio`. وتُكتب الخاصية `collapseAt` في `data-collapse-at`، ولا تقرؤها أي قاعدة من قواعد الهيكل: فيصبح الشريط الجانبي عمودًا عند العرض الثابت 64rem.
+الخاصية `skipLabel` هي نص رابط التخطي، الذي يُعرض دائمًا. واكتبها هنا، أو مرة واحدة لكل المكوّنات في `createHawiyah` أو في `HawiyahProvider`. والخاصية `mainId` هي قيمة `id` للمنطقة الرئيسية التي يشير إليها؛ ودون `mainId` يولّد المكوّن معرّفًا. وتُعرض المنافذ `header` و`sidebar` و`footer` في عنصر `div` بالصنف `hw-app-shell-header`، وعنصر `aside` بالصنف `hw-app-shell-sidebar`، وعنصر `div` بالصنف `hw-app-shell-footer`، ولا يُعرض كل منها إلا عند توفير المنفذ؛ ويُعرض المنفذ الافتراضي في عنصر `main`. وتُكتب الخاصية `side` في `data-side` على العنصر الجذر، وتضبط الخاصية `as` وسم هذا العنصر، وهو `div` افتراضيًا. وتُكتب خصائص التخطيط خصائصَ CSS مخصّصة للتخطيط على العنصر الجذر، لكن ورقة أنماط الهيكل لا تقرأ منها إلا `sidebarWidth`؛ فلا أثر فيه لـ`gap` و`columns` و`minItemWidth` و`maxWidth` و`ratio`. وليس لـ`side` ولا لـ`collapseAt` قيمة افتراضية. وتُكتب الخاصية `collapseAt` في `data-collapse-at`، ولا تقرؤها أي قاعدة من قواعد الهيكل: فيصبح الشريط الجانبي عمودًا عند العرض الثابت 64rem.
 
 ### Angular
 
@@ -209,14 +206,14 @@ template: `<hw-app-shell mainId="form-content" skipLabel="الانتقال إل�
 | `sidebarWidth` | input | `string` | `false` | — |
 | `ratio` | input | `number` | `false` | — |
 | `mainId` | input | `string` | `false` | `'main-content'` |
-| `skipLabel` | input | `string` | `true` | — |
+| `skipLabel` | input | `string` | `false` | `''` |
 | `side` | input | `'start' \| 'end'` | `false` | `'start'` |
 | `[hwShellHeader]` | content | — | `false` | — |
 | `[hwShellSidebar]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
 | `[hwShellFooter]` | content | — | `false` | — |
 
-يُطبَّق `HwAppShellComponent` على `hw-app-shell`، ويحمل عنصره المضيف الصنف `hw-app-shell`. والمُدخل `skipLabel` مطلوب، وهو نص رابط التخطي، والمُدخل `mainId` هو قيمة `id` للمنطقة الرئيسية التي يشير إليها، وقيمته الافتراضية `'main-content'`. ويملأ المحتوى الذي يحمل `hwShellHeader` و`hwShellSidebar` و`hwShellFooter` الترويسة والشريط الجانبي والتذييل، ويملأ كل محتوى آخر عنصر `main`. وتُعرض المناطق الثلاث دائمًا، لأن Angular لا يستطيع أن يعرف هل أُسقِط فيها محتوى؛ وتخفي ورقة الأنماط المنطقة الفارغة، فإذا حُذفت إحداها بقيت المنطقة الرئيسية بالعرض الكامل. ويُكتب المُدخل `side` في `data-side` على العنصر المضيف، وتُكتب `sidebarWidth` ومُدخلات التخطيط الأخرى خصائصَ CSS مخصّصة للتخطيط عليه.
+يُطبَّق `HwAppShellComponent` على `hw-app-shell`، ويحمل عنصره المضيف الصنف `hw-app-shell`. والمُدخل `skipLabel` هو نص رابط التخطي، الذي يُعرض دائمًا. واكتبه هنا، أو مرة واحدة لكل المكوّنات في `provideHawiyah`. والمُدخل `mainId` هو قيمة `id` للمنطقة الرئيسية التي يشير إليها، وقيمته الافتراضية `'main-content'`. ويملأ المحتوى الذي يحمل `hwShellHeader` و`hwShellSidebar` و`hwShellFooter` الترويسة والشريط الجانبي والتذييل، ويملأ كل محتوى آخر عنصر `main`. وتُعرض المناطق الثلاث دائمًا، لأن Angular لا يستطيع أن يعرف هل أُسقِط فيها محتوى؛ وتخفي ورقة الأنماط المنطقة الفارغة، فإذا حُذفت إحداها بقيت المنطقة الرئيسية بالعرض الكامل. ويُكتب المُدخل `side` في `data-side` على العنصر المضيف، وتُكتب `sidebarWidth` ومُدخلات التخطيط الأخرى خصائصَ CSS مخصّصة للتخطيط عليه.
 
 ## إمكانية الوصول
 

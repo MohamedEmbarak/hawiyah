@@ -1,9 +1,9 @@
 ---
 source:
   summary: a2e8cf8e5755
-  example: 9333da3b8e2e
-  variants-and-states: 8bf9b93586c3
-  api: ccc60f9540f8
+  example: c1dd6845300f
+  variants-and-states: 15ce3dd82563
+  api: ae451223e024
   accessibility: 26536fefd08d
   rtl-and-localisation: 14dc154c5a09
   platforms-code-reference: c38574c795ad
@@ -20,7 +20,7 @@ source:
 <div class="hw-portal-layout">
   <header class="hw-portal-header" data-hw="portal-header">
     <a class="hw-skip-link" href="#main-content">الانتقال إلى المحتوى الرئيسي</a>
-    <a class="hw-link hw-portal-brand" href="/">بوابة المثال</a>
+    <a class="hw-portal-brand" href="/">بوابة المثال</a>
     <button class="hw-button hw-portal-menu-toggle" type="button" data-hw-portal-toggle><span class="hw-icon" data-icon="menu-01" aria-hidden="true"></span>القائمة</button>
     <nav aria-label="التنقل الرئيسي" data-hw-portal-navigation>
       <ul><li><a class="hw-link" href="/requests" aria-current="page">الطلبات</a></li><li><a class="hw-link" href="/documents">المستندات</a></li></ul>
@@ -73,16 +73,20 @@ source:
   skip-label="الانتقال إلى المحتوى الرئيسي"
   menu-label="القائمة"
   navigation-label="التنقل الرئيسي"
-  :links="[
-    { label: 'الطلبات', href: '/requests', current: true },
-    { label: 'المستندات', href: '/documents' },
-  ]"
+  :header-props="{
+    links: [
+      { label: 'الطلبات', href: '/requests', current: true },
+      { label: 'المستندات', href: '/documents' },
+    ],
+  }"
   footer-label="روابط التذييل"
-  :footer-links="[
-    { label: 'سياسة الخصوصية', href: '/privacy' },
-    { label: 'شروط الاستخدام', href: '/terms' },
-  ]"
-  :footer-props="{ externalLabel: 'يُفتح في نافذة جديدة' }"
+  :footer-props="{
+    externalLabel: 'يُفتح في نافذة جديدة',
+    links: [
+      { label: 'سياسة الخصوصية', href: '/privacy' },
+      { label: 'شروط الاستخدام', href: '/terms' },
+    ],
+  }"
 >
   <h1>الطلبات</h1>
   <p>تظهر هنا الطلبات التي قدّمتها وحالة كل منها.</p>
@@ -96,16 +100,20 @@ template: `<hw-portal-layout
   skipLabel="الانتقال إلى المحتوى الرئيسي"
   menuLabel="القائمة"
   navigationLabel="التنقل الرئيسي"
-  [links]="[
-    { label: 'الطلبات', href: '/requests', current: true },
-    { label: 'المستندات', href: '/documents' },
-  ]"
+  [headerProps]="{
+    links: [
+      { label: 'الطلبات', href: '/requests', current: true },
+      { label: 'المستندات', href: '/documents' },
+    ],
+  }"
   footerLabel="روابط التذييل"
-  [footerLinks]="[
-    { label: 'سياسة الخصوصية', href: '/privacy' },
-    { label: 'شروط الاستخدام', href: '/terms' },
-  ]"
-  externalLabel="يُفتح في نافذة جديدة"
+  [footerProps]="{
+    externalLabel: 'يُفتح في نافذة جديدة',
+    links: [
+      { label: 'سياسة الخصوصية', href: '/privacy' },
+      { label: 'شروط الاستخدام', href: '/terms' },
+    ],
+  }"
 >
   <h1>الطلبات</h1>
   <p>تظهر هنا الطلبات التي قدّمتها وحالة كل منها.</p>
@@ -122,7 +130,7 @@ template: `<hw-portal-layout
 <div class="hw-portal-layout">
   <header class="hw-portal-header" data-hw="portal-header">
     <a class="hw-skip-link" href="#secondary-content">الانتقال إلى المحتوى الرئيسي</a>
-    <a class="hw-link hw-portal-brand" href="/">بوابة المثال</a>
+    <a class="hw-portal-brand" href="/">بوابة المثال</a>
     <button class="hw-button hw-portal-menu-toggle" type="button" data-hw-portal-toggle><span class="hw-icon" data-icon="menu-01" aria-hidden="true"></span>القائمة</button>
     <nav aria-label="التنقل الرئيسي" data-hw-portal-navigation>
       <ul><li><a class="hw-link" href="/requests" aria-current="page">الطلبات</a></li><li><a class="hw-link" href="/documents">المستندات</a></li></ul>
@@ -179,10 +187,12 @@ template: `<hw-portal-layout
   skip-label="الانتقال إلى المحتوى الرئيسي"
   menu-label="القائمة"
   navigation-label="التنقل الرئيسي"
-  :links="[
-    { label: 'الطلبات', href: '/requests', current: true },
-    { label: 'المستندات', href: '/documents' },
-  ]"
+  :header-props="{
+    links: [
+      { label: 'الطلبات', href: '/requests', current: true },
+      { label: 'المستندات', href: '/documents' },
+    ],
+  }"
   :secondary-navigation="[
     { label: 'جميع الطلبات', href: '/requests', current: true },
     { label: 'المسودات', href: '/requests/drafts' },
@@ -207,10 +217,12 @@ template: `<hw-portal-layout
   skipLabel="الانتقال إلى المحتوى الرئيسي"
   menuLabel="القائمة"
   navigationLabel="التنقل الرئيسي"
-  [links]="[
-    { label: 'الطلبات', href: '/requests', current: true },
-    { label: 'المستندات', href: '/documents' },
-  ]"
+  [headerProps]="{
+    links: [
+      { label: 'الطلبات', href: '/requests', current: true },
+      { label: 'المستندات', href: '/documents' },
+    ],
+  }"
   [secondaryNavigation]="[
     { label: 'جميع الطلبات', href: '/requests', current: true },
     { label: 'المسودات', href: '/requests/drafts' },
@@ -221,7 +233,7 @@ template: `<hw-portal-layout
     { label: 'الطلبات', current: true },
   ]"
   breadcrumbLabel="مسار التنقل"
-  externalLabel="يُفتح في نافذة جديدة"
+  [footerProps]="{ externalLabel: 'يُفتح في نافذة جديدة' }"
 >
   <h1>الطلبات</h1>
   <p>تظهر هنا الطلبات التي قدّمتها وحالة كل منها.</p>
@@ -238,9 +250,6 @@ template: `<hw-portal-layout
 | --- | --- | --- | --- |
 | `class` | `'hw-portal-layout' \| 'hw-portal-layout-main'` | `true` | — |
 
-> [!NOTE]
-> تُقرأ هذه الأصناف والخصائص من ورقة الأنماط المنشورة، وهي خارج الواجهة المستقرة للإصدار 0.3.0.
-
 ليس لهيكل البوابة متحكم خاص به في JavaScript، فالترميز هو واجهته البرمجية: اكتب عنصر `div` بالصنف `hw-portal-layout` يحتوي بهذا الترتيب على عنصر `header` بالصنف `hw-portal-header`، وعنصر `nav` اختياري بالصنف `hw-secondary-nav`، وعنصر `main` بالصنفين `hw-portal-layout-main` و`hw-container`، وعنصر `footer` بالصنف `hw-portal-footer`. ويحمل عنصر `main` قيمة `id` التي يذكرها رابط التخطي، والخاصية `tabindex` بالقيمة -1، ليتمكّن رابط التخطي من نقل التركيز إليه. ويقع مسار التنقل الاختياري، وهو عنصر `nav` بالصنف `hw-breadcrumb`، أولًا داخل عنصر `main`. واكتب على الترويسة الخاصية `data-hw="portal-header"` لتربط الدالة `enhance()` من `@hawiyah/vanilla` قائمة الأجهزة المحمولة؛ ويحمل زر القائمة `data-hw-portal-toggle`، ويحمل التنقل `data-hw-portal-navigation`. وتحتوي الترويسة، بترتيب القراءة، على رابط التخطي بالصنف `hw-skip-link`، ورابط العلامة بالصنف `hw-portal-brand`، وزر القائمة بالصنفين `hw-button` و`hw-portal-menu-toggle`، والتنقل. ويبقى التنقل ظاهرًا حتى تعمل الدالة `enhance()`، فلا تكتب `hidden` ولا `data-open="false"` في الترميز الأولي. ويتبع التذييل ترميز صفحة [تذييل المنصة](portal-footer.md).
 
 ### React
@@ -251,19 +260,19 @@ template: `<hw-portal-layout
 | --- | --- | --- | --- |
 | `brand` | `ReactNode` | `true` | — |
 | `brandLabel` | `string` | `false` | — |
-| `headerProps` | `Omit<PortalHeaderBaseProps, 'brand' \| 'brandLabel' \| 'navigationLabel' \| 'menuLabel'>` | `false` | — |
+| `headerProps` | `PortalLayoutHeaderProps` | `false` | — |
 | `mainId` | `string` | `false` | — |
-| `skipLabel` | `string` | `true` | — |
-| `menuLabel` | `string` | `true` | — |
+| `skipLabel` | `string` | `false` | — |
+| `menuLabel` | `string` | `false` | — |
 | `navigationLabel` | `string` | `true` | — |
-| `footerProps` | `PortalFooterContentProps & { links?: undefined } \| PortalFooterContentProps` | `true` | — |
+| `footerProps` | `PortalLayoutFooterProps & { links?: undefined } \| PortalLayoutFooterProps` | `false` | — |
 | `footerLabel` | `string` | `false` | — |
-| `secondaryNavigation` | `readonly PortalNavItem[]` | `false` | — |
+| `secondaryNavigation` | `readonly SecondaryNavItem[]` | `false` | — |
 | `secondaryLabel` | `string` | `false` | — |
 | `breadcrumbs` | `readonly BreadcrumbItem[]` | `false` | — |
 | `breadcrumbLabel` | `string` | `false` | — |
 
-الخاصية `brand` مطلوبة، وتُمرَّر إلى الترويسة وإلى التذييل كليهما؛ وهي نص أو صورة أو كلاهما، والخاصية `brandLabel` هي الاسم الميسّر للعلامة التي لا تحتوي إلا على صورة. والخصائص `skipLabel` و`menuLabel` و`navigationLabel` مطلوبة في كل استخدام. والخاصية `mainId` هي معرّف الحاوية الرئيسية، الذي يذكره رابط التخطي؛ ودونها يولّد الهيكل معرّفًا. وتحمل الخاصية `headerProps` بقية خصائص `PortalHeader` التي لا يضبطها الهيكل بنفسه، مثل روابطها، وعنوان رابط العلامة، وإجراءاتها، وإشعارها، وحالة فتح قائمتها. وتحمل الخاصية `footerProps` محتوى التذييل بأسماء خصائص [تذييل المنصة](portal-footer.md)؛ والحقل `externalLabel` فيها مطلوب، والخاصية `footerLabel` مطلوبة مع `footerProps.links`، وتُمرَّر إلى التذييل تسميةً لمنطقة التنقل فيه. وتعرض الخاصية `secondaryNavigation` تنقلًا ثانويًا وتحتاج إلى `secondaryLabel`، وتعرض الخاصية `breadcrumbs` مسار تنقل وتحتاج إلى `breadcrumbLabel`. وتُعرض العناصر الأبناء في الحاوية الرئيسية بعد مسار التنقل. ولا يضبط الهيكل `lang` ولا `dir`: مرّرهما خاصيتَي HTML على الهيكل، كما في أي عنصر، أو اضبطهما على عنصر سلف. وتصل خصائص HTML الأخرى إلى عنصر `div` الجذر.
+الخاصية `brand` مطلوبة، وتُمرَّر إلى الترويسة وإلى التذييل كليهما؛ وهي نص أو صورة أو كلاهما، والخاصية `brandLabel` هي الاسم الميسّر للعلامة التي لا تحتوي إلا على صورة. والخاصية `navigationLabel` مطلوبة. وتلزم في كل استخدام `skipLabel` و`menuLabel`، والخاصية `externalLabel` من [تذييل المنصة](portal-footer.md) داخل `footerProps`: فاكتبها هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. والخاصية `mainId` هي معرّف الحاوية الرئيسية، الذي يذكره رابط التخطي؛ ودونها يولّد الهيكل معرّفًا. وتحمل الخاصية `headerProps` بقية خصائص `PortalHeader` التي لا يضبطها الهيكل بنفسه، مثل روابطها، وعنوان رابط العلامة، وإجراءاتها، وإشعارها، وحالة فتح قائمتها. وتحمل الخاصية `footerProps` محتوى التذييل بأسماء خصائص [تذييل المنصة](portal-footer.md)؛ والخاصية `footerLabel` مطلوبة مع `footerProps.links`، وتُمرَّر إلى التذييل تسميةً لمنطقة التنقل فيه. وتعرض الخاصية `secondaryNavigation` تنقلًا ثانويًا وتحتاج إلى `secondaryLabel`، وتعرض الخاصية `breadcrumbs` مسار تنقل وتحتاج إلى `breadcrumbLabel`. وتُعرض العناصر الأبناء في الحاوية الرئيسية بعد مسار التنقل. ولا يضبط الهيكل `lang` ولا `dir`: مرّرهما خاصيتَي HTML على الهيكل، كما في أي عنصر، أو اضبطهما على عنصر سلف. وتصل خصائص HTML الأخرى إلى عنصر `div` الجذر.
 
 ### Vue
 
@@ -273,28 +282,27 @@ template: `<hw-portal-layout
 | --- | --- | --- | --- | --- |
 | `brand` | prop | `string` | `false` | — |
 | `brandLabel` | prop | `string` | `false` | — |
-| `homeHref` | prop | `string` | `false` | `'/'` |
-| `links` | prop | `readonly PortalLink[]` | `false` | — |
-| `secondaryNavigation` | prop | `readonly PortalLink[]` | `false` | — |
-| `footerLinks` | prop | `readonly PortalLink[]` | `false` | — |
+| `secondaryNavigation` | prop | `readonly SecondaryNavItem[]` | `false` | — |
 | `breadcrumbs` | prop | `readonly BreadcrumbItem[]` | `false` | — |
-| `copyright` | prop | `string` | `false` | — |
 | `mainId` | prop | `string` | `false` | — |
 | `dir` | prop | `'rtl' \| 'ltr' \| 'auto'` | `false` | — |
-| `skipLabel` | prop | `string` | `true` | — |
-| `menuLabel` | prop | `string` | `true` | — |
+| `skipLabel` | prop | `string` | `false` | — |
+| `menuLabel` | prop | `string` | `false` | — |
 | `navigationLabel` | prop | `string` | `true` | — |
 | `secondaryLabel` | prop | `string` | `false` | — |
 | `breadcrumbLabel` | prop | `string` | `false` | — |
 | `footerLabel` | prop | `string` | `false` | — |
-| `footerProps` | prop | `Record<string, unknown> & { externalLabel?: string; legalLinksLabel?: string; supportLabel?: string }` | `false` | — |
+| `footerProps` | prop | `PortalLayoutFooterProps` | `false` | — |
 | `brand` | slot | — | `false` | — |
 | `notice` | slot | — | `false` | — |
 | `actions` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
 | `footer` | slot | — | `false` | — |
+| `headerProps` | prop | `PortalLayoutHeaderProps` | `false` | — |
+| `support` | slot | — | `false` | — |
+| `partners` | slot | — | `false` | — |
 
-الخصائص `skipLabel` و`menuLabel` و`navigationLabel` مطلوبة. والخاصية `brand` نص تعرضه الترويسة والتذييل كلاهما، ويُعرض محتوى المنفذ `brand` قبل هذا النص في كليهما؛ وتسمّي الخاصية `brandLabel` العلامة التي لا تحتوي إلا على صورة. والخاصية `homeHref` هي عنوان رابط العلامة، وقيمتها الافتراضية `'/'`. والخاصية `links` هي التنقل الرئيسي، وتحتاج `secondaryNavigation` إلى `secondaryLabel`، وتحتاج `breadcrumbs` إلى `breadcrumbLabel`، وتحتاج `footerLinks` إلى `footerLabel`؛ والقيمة الافتراضية لكل من هذه المصفوفات مصفوفة فارغة. والخاصية `copyright` هي سطر النص في التذييل. وتحمل الخاصية `footerProps` خصائص التذييل الأخرى، والنص الذي يضيفه التذييل إلى روابطه الخارجية مطلوب فيها. والخاصية `mainId` هي معرّف الحاوية الرئيسية، ودونها يولّد الهيكل معرّفًا. وتُكتب الخاصية `dir` في خاصية HTML `dir` على العنصر الجذر؛ أما `lang` فليست خاصية للمكوّن، وتصل إلى العنصر الجذر مع خصائص HTML الأخرى. ويُعرض المنفذ `notice` فوق العلامة، والمنفذ `actions` بعد التنقل. والمنفذ الافتراضي هو محتوى الصفحة، ويضيف المنفذ `footer` محتوى إلى التذييل. ويسرد الجدول المنافذ الخمسة لأن الإصدار المنشور يقرؤها؛ ولا يعرّف التصريح نوع أي منها.
+الخاصية `navigationLabel` مطلوبة. وتلزم `skipLabel` و`menuLabel` والحقل `externalLabel` من `footerProps` في كل استخدام: فاكتبها هنا، أو مرة واحدة لكل المكوّنات في `createHawiyah` أو في `HawiyahProvider`. والخاصية `brand` نص تعرضه الترويسة والتذييل كلاهما، ويُعرض محتوى المنفذ `brand` قبل هذا النص في كليهما؛ وتسمّي الخاصية `brandLabel` العلامة التي لا تحتوي إلا على صورة. وتحمل الخاصية `headerProps` خصائص [ترويسة المنصة](portal-header.md) التي لا يضبطها الهيكل بنفسه: `links`، وهي التنقل الرئيسي، و`homeHref`، وهي عنوان رابط العلامة، و`navigationId` و`open` و`defaultOpen` و`headingLevel`. وتحمل الخاصية `footerProps` خصائص [تذييل المنصة](portal-footer.md)، مثل `links` و`groups` و`legalLinks` و`copyright`؛ وتحتاج `links` فيها إلى `footerLabel`. وتحتاج `secondaryNavigation` إلى `secondaryLabel`، وتحتاج `breadcrumbs` إلى `breadcrumbLabel`. والخاصية `mainId` هي معرّف الحاوية الرئيسية، ودونها يولّد الهيكل معرّفًا. وتُكتب الخاصية `dir` في خاصية HTML `dir` على العنصر الجذر؛ أما `lang` فليست خاصية للمكوّن، وتصل إلى العنصر الجذر مع خصائص HTML الأخرى. ويُعرض المنفذ `notice` فوق العلامة، والمنفذ `actions` بعد التنقل. والمنفذ الافتراضي هو محتوى الصفحة. ويملأ المنفذ `support` قسم الدعم في التذييل، ويسمّيه الحقل `supportLabel` من `footerProps`، ويُعرض المنفذ `partners` في أسفل التذييل، ويضيف المنفذ `footer` محتوى آخر إليه. ويسرد الجدول المنافذ السبعة لأن الإصدار المنشور يقرؤها؛ ولا يعرّف التصريح نوع أي منها.
 
 ### Angular
 
@@ -304,30 +312,28 @@ template: `<hw-portal-layout
 | --- | --- | --- | --- | --- |
 | `brand` | input | `string` | `false` | `''` |
 | `brandLabel` | input | `string` | `false` | `''` |
-| `homeHref` | input | `string` | `false` | `'/'` |
 | `dir` | input | `'rtl' \| 'ltr'` | `false` | — |
 | `mainId` | input | `string` | `false` | — |
-| `links` | input | `readonly HwPortalNavItem[]` | `false` | `[]` |
-| `navigationId` | input | `string` | `false` | — |
-| `secondaryNavigation` | input | `readonly HwLinkItem[]` | `false` | `[]` |
-| `footerLinks` | input | `readonly HwPortalFooterLink[]` | `false` | `[]` |
+| `secondaryNavigation` | input | `readonly HwSecondaryNavItem[]` | `false` | `[]` |
 | `breadcrumbs` | input | `readonly HwBreadcrumbItem[]` | `false` | `[]` |
-| `copyright` | input | `string` | `false` | `''` |
-| `skipLabel` | input | `string` | `true` | — |
-| `menuLabel` | input | `string` | `true` | — |
+| `skipLabel` | input | `string` | `false` | `''` |
+| `menuLabel` | input | `string` | `false` | `''` |
 | `navigationLabel` | input | `string` | `true` | — |
 | `secondaryLabel` | input | `string` | `false` | `''` |
 | `breadcrumbLabel` | input | `string` | `false` | `''` |
 | `footerLabel` | input | `string` | `false` | `''` |
-| `externalLabel` | input | `string` | `true` | — |
 | `[hwPortalNotice]` | content | — | `false` | — |
 | `[hwBrand]` | content | — | `false` | — |
 | `[hwPortalActions]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
 | `[hwFooterBrand]` | content | — | `false` | — |
 | `[hwPortalFooter]` | content | — | `false` | — |
+| `headerProps` | input | `HwPortalLayoutHeaderProps` | `false` | `{}` |
+| `footerProps` | input | `HwPortalLayoutFooterProps` | `false` | `{}` |
+| `[hwFooterSupport]` | content | — | `false` | — |
+| `[hwFooterPartners]` | content | — | `false` | — |
 
-يُطبَّق `HwPortalLayoutComponent` على `hw-portal-layout`، ويعرض عنصر `div` الخاص بالهيكل داخل العنصر المضيف. والمُدخلات `skipLabel` و`menuLabel` و`navigationLabel` و`externalLabel` نصوص مطلوبة، والمُدخل `externalLabel` هو النص الذي يضيفه التذييل إلى روابطه الخارجية. والمُدخل `brand` نص تعرضه الترويسة والتذييل كلاهما؛ ويُعرض المحتوى الذي يحمل `hwBrand` قبله في الترويسة، والمحتوى الذي يحمل `hwFooterBrand` قبله في التذييل، ويسمّي المُدخل `brandLabel` العلامة التي لا تحتوي إلا على صورة. والمُدخل `links` هو التنقل الرئيسي، ويحتاج `secondaryNavigation` إلى `secondaryLabel`، ويحتاج `breadcrumbs` إلى `breadcrumbLabel`، ويحتاج `footerLinks` إلى `footerLabel`. والمُدخل `copyright` هو سطر النص في التذييل. والمُدخل `homeHref` هو عنوان رابط العلامة. ويُكتب المُدخل `dir` في الخاصية `dir` للهيكل. ويُولَّد `mainId` و`navigationId` من مصدر واحد للمعرّفات في كل تطبيق؛ فمرّر معرّفات صريحة وثابتة عندما تُسلسَل جذور Angular كلٌّ على حدة. ويُعرض المحتوى الذي يحمل `hwPortalNotice` فوق العلامة، والمحتوى الذي يحمل `hwPortalActions` بعد التنقل. والمحتوى الآخر هو محتوى الصفحة في الحاوية الرئيسية، ويُضاف المحتوى الذي يحمل `hwPortalFooter` إلى التذييل.
+يُطبَّق `HwPortalLayoutComponent` على `hw-portal-layout`، ويعرض عنصر `div` الخاص بالهيكل داخل العنصر المضيف. والمُدخل `navigationLabel` مطلوب. ويلزم `skipLabel` و`menuLabel` والحقل `externalLabel` من `footerProps`، وهو النص الذي يضيفه التذييل إلى روابطه الخارجية، في كل استخدام: فاكتبها هنا، أو مرة واحدة لكل المكوّنات في `provideHawiyah`. والمُدخل `brand` نص تعرضه الترويسة والتذييل كلاهما؛ ويُعرض المحتوى الذي يحمل `hwBrand` قبله في الترويسة، والمحتوى الذي يحمل `hwFooterBrand` قبله في التذييل، ويسمّي المُدخل `brandLabel` العلامة التي لا تحتوي إلا على صورة. ويحمل المُدخل `headerProps` مُدخلات [ترويسة المنصة](portal-header.md): `links`، وهو التنقل الرئيسي، و`homeHref`، وهو عنوان رابط العلامة، و`navigationId` و`headingLevel`. ويحمل المُدخل `footerProps` مُدخلات [تذييل المنصة](portal-footer.md)، مثل `links` و`groups` و`legalLinks` و`copyright`؛ ويحتاج `links` فيه إلى `footerLabel`. ويحتاج `secondaryNavigation` إلى `secondaryLabel`، ويحتاج `breadcrumbs` إلى `breadcrumbLabel`. ويُكتب المُدخل `dir` في الخاصية `dir` للهيكل. ويُولَّد `mainId` و`navigationId` الخاص بالترويسة من مصدر واحد للمعرّفات في كل تطبيق؛ فمرّر معرّفات صريحة وثابتة عندما تُسلسَل جذور Angular كلٌّ على حدة. ويُعرض المحتوى الذي يحمل `hwPortalNotice` فوق العلامة، والمحتوى الذي يحمل `hwPortalActions` بعد التنقل. والمحتوى الآخر هو محتوى الصفحة في الحاوية الرئيسية، ويملأ المحتوى الذي يحمل `hwFooterSupport` قسم الدعم في التذييل، ويسمّيه الحقل `supportLabel` من `footerProps`، ويُعرض المحتوى الذي يحمل `hwFooterPartners` في أسفل التذييل، ويُضاف إليه المحتوى الذي يحمل `hwPortalFooter`. والتطبيق الذي يربط حالة فتح القائمة يركّب [ترويسة المنصة](portal-header.md) بنفسه.
 
 ## إمكانية الوصول
 

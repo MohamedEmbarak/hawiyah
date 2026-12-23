@@ -171,9 +171,6 @@ Table: Attributes of the hw-avatar-group element
 | --- | --- | --- | --- |
 | `class` | `'hw-avatar-group'` | `true` | — |
 
-> [!NOTE]
-> These classes and attributes are read from the published stylesheet and are outside the stable contract of 0.3.0.
-
 AvatarGroup has no JavaScript controller. The markup is the API: write an element with the class `hw-avatar-group`, `role="group"` and an `aria-label` that names the group, and write the avatars as its children (see [Avatar](avatar.md) for their markup). The application writes the overflow marker itself, as a further element with the class `hw-avatar`, `role="img"`, an `aria-label` that says how many people are hidden, and the count as its text. The vanilla package applies no script to the markup.
 
 ### React
@@ -186,10 +183,10 @@ Table: Props of AvatarGroup
 | `aria-labelledby` | `string` | `false` | — |
 | `items` | `readonly AvatarProps[]` | `true` | — |
 | `max` | `number` | `false` | `5` |
-| `getOverflowLabel` | `(count: number) => string` | `true` | — |
+| `getOverflowLabel` | `string \| ((count: number) => string)` | `false` | — |
 | `label` | `string` | `false` | — |
 
-`items` lists the avatars; each item takes the props of Avatar, and `name` is required in each. The group shows the first `max` items, and `max` is rounded down. When items remain, it adds a marker whose text is the plus sign and the number of hidden items, and whose accessible name is the result of `getOverflowLabel` called with that number. `label` is the accessible name of the group and is required unless `aria-label` or `aria-labelledby` is passed. The other props of a native `div` reach the group element.
+`items` lists the avatars; each item takes the props of Avatar, and `name` is required in each. The group shows the first `max` items, and `max` is rounded down. When items remain, it adds a marker whose text is the plus sign and the number of hidden items, and whose accessible name is `getOverflowLabel`: a string with the placeholder {count}, or a function that receives that number. Give it here or once for all components with `HawiyahProvider`. `label` is the accessible name of the group and is required unless `aria-label` or `aria-labelledby` is passed. The other props of a native `div` reach the group element.
 
 ### Vue
 
@@ -200,9 +197,9 @@ Table: Props, events and slots of AvatarGroup
 | `items` | prop | `readonly AvatarItem[]` | `true` | — |
 | `max` | prop | `number` | `false` | `5` |
 | `label` | prop | `string` | `false` | — |
-| `getOverflowLabel` | prop | `(count: number) => string` | `true` | — |
+| `getOverflowLabel` | prop | `string \| ((count: number) => string)` | `false` | — |
 
-`items` lists the avatars; each item has a required `name` and the optional `src`, `initials`, `size` and `variant` of Avatar. The group shows the first `max` items, and `max` is rounded down. When items remain, it adds a marker whose text is the plus sign and the number of hidden items, and whose accessible name is the result of `getOverflowLabel` called with that number. `label` is the accessible name of the group and is required unless `aria-label` or `aria-labelledby` is passed as an attribute. AvatarGroup reads no slot and emits no event.
+`items` lists the avatars; each item has a required `name` and the optional `src`, `initials`, `size` and `variant` of Avatar. The group shows the first `max` items, and `max` is rounded down. When items remain, it adds a marker whose text is the plus sign and the number of hidden items, and whose accessible name is `getOverflowLabel`: a string with the placeholder {count}, or a function that receives that number. Give it here or once for all components with `createHawiyah` or `HawiyahProvider`. `label` is the accessible name of the group and is required unless `aria-label` or `aria-labelledby` is passed as an attribute. AvatarGroup reads no slot and emits no event.
 
 ### Angular
 
@@ -213,9 +210,9 @@ Table: Inputs, outputs and content of hw-avatar-group
 | `label` | input | `string` | `false` | `''` |
 | `items` | input | `readonly HwAvatarItem[]` | `false` | `[]` |
 | `max` | input | `number` | `false` | `5` |
-| `getOverflowLabel` | input | `(count: number) => string` | `true` | — |
+| `getOverflowLabel` | input | `string \| ((count: number) => string)` | `false` | — |
 
-`HwAvatarGroupComponent` applies to `hw-avatar-group`; the host element is the group and carries the class `hw-avatar-group`. `items` lists the avatars; each item is an `HwAvatarItem` with a required `name` and the optional `src`, `initials`, `size` and `variant` of `hw-avatar`. The group shows the first `max` items. When items remain, it adds a marker whose text is the plus sign and the number of hidden items, and whose accessible name is the result of `getOverflowLabel` called with that number. `label` is written as the `aria-label` of the host and is required unless the host carries `aria-label` or `aria-labelledby` itself.
+`HwAvatarGroupComponent` applies to `hw-avatar-group`; the host element is the group and carries the class `hw-avatar-group`. `items` lists the avatars; each item is an `HwAvatarItem` with a required `name` and the optional `src`, `initials`, `size` and `variant` of `hw-avatar`. The group shows the first `max` items. When items remain, it adds a marker whose text is the plus sign and the number of hidden items, and whose accessible name is `getOverflowLabel`: a string with the placeholder {count}, or a function that receives that number. Give it here or once for all components with `provideHawiyah`. `label` is written as the `aria-label` of the host and is required unless the host carries `aria-label` or `aria-labelledby` itself.
 
 ## Accessibility
 

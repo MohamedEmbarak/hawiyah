@@ -2,8 +2,8 @@
 source:
   summary: fa402f6e5c26
   example: b3f4e725f388
-  variants-and-states: aae499fb25d0
-  api: 27af517d4805
+  variants-and-states: d9df56254e15
+  api: 5cacc096cbb4
   accessibility: 95c2f6a6aee3
   rtl-and-localisation: 956b9ceab8ad
   platforms-code-reference: f74d0e9546b2
@@ -108,7 +108,7 @@ template: `<hw-cookie-consent
   policyHref="/cookie-policy"
   policyLabel="الاطلاع على سياسة ملفات تعريف الارتباط"
   preferencesLabel="إدارة التفضيلات"
-  (preferences)="null"
+  (preferencesRequested)="null"
 />`
 ```
 
@@ -123,9 +123,8 @@ template: `<hw-cookie-consent
 | `open` | `boolean` | `false` | — |
 | `onOpenChange` | `(open: boolean) => void` | `false` | — |
 | `onConsent` | `(choice: 'accepted' \| 'rejected') => void` | `false` | — |
-| `storageKey` | `string` | `false` | — |
 
-تضيف الدالة `createCookieConsent(root, options)` السلوك إلى منطقة كتبها التطبيق؛ وتنشئها الدالة `enhance()` لكل عنصر يحمل `data-hw="cookie-consent"`. والترميز هو الواجهة البرمجية: عنصر `section` بالصنف `hw-cookie-consent` يسمّيه عنصر `h2` الخاص به عبر `aria-labelledby`، وفقرة فيها الوصف، ورابط اختياري بالصنف `hw-link`، وعنصر `div` بالصنف `hw-button-group` يحتوي على الأزرار. ويبلّغ الزر الذي تُضبط فيه الخاصية `data-hw-consent` على `accepted` أو `rejected` عن ذلك الاختيار؛ فاكتب على زر الرفض `data-variant="secondary"`، ليحتفظ إجراء القبول بالإبراز الأساسي. ولا يحتاج زر التفضيلات إلى أي خاصية يقرؤها المتحكم، لأن التطبيق يربط به معالجه الخاص. والمنطقة مفتوحة ما لم تكن قيمة `open` هي `false`، ويضبط المتحكم الخاصية `hidden` ما دامت مغلقة. وتفتح `setOpen(open)` المنطقة أو تغلقها، وتبلّغ `choose(choice)` عن اختيار كما يفعل النقر على زر، وتقرأ `open` الحالة، وتزيل `destroy()` المستمعات. ويُرسل الاختيار الحدث `hw:change` وفي تفاصيله الاختيار تحت المفتاح consent، ويستدعي `onConsent`، ثم يُغلق المنطقة، فيُرسَل الحدث `hw:change` مع `open` وتُستدعى `onOpenChange`. وحفظ الاختيار لا يعمل إلا عند طلبه: عند كتابة `storageKey` يخزّن المتحكم الاختيار في التخزين المحلي للمتصفح تحت ذلك المفتاح، وتبدأ المنطقة مغلقة إذا كان مفتاحها يحمل اختيارًا من قبل. وعندما يمنع المتصفح التخزين، تبقى المنطقة قابلة للاستخدام، ويُبلَّغ عن الاختيار مع ذلك.
+تضيف الدالة `createCookieConsent(root, options)` السلوك إلى منطقة كتبها التطبيق؛ وتنشئها الدالة `enhance()` لكل عنصر يحمل `data-hw="cookie-consent"`. والترميز هو الواجهة البرمجية: عنصر `section` بالصنف `hw-cookie-consent` يسمّيه عنصر `h2` الخاص به عبر `aria-labelledby`، وفقرة فيها الوصف، ورابط اختياري بالصنف `hw-link`، وعنصر `div` بالصنف `hw-button-group` يحتوي على الأزرار. ويبلّغ الزر الذي تُضبط فيه الخاصية `data-hw-consent` على `accepted` أو `rejected` عن ذلك الاختيار؛ فاكتب على زر الرفض `data-variant="secondary"`، ليحتفظ إجراء القبول بالإبراز الأساسي. ولا يحتاج زر التفضيلات إلى أي خاصية يقرؤها المتحكم، لأن التطبيق يربط به معالجه الخاص. والمنطقة مفتوحة ما لم تكن قيمة `open` هي `false`، ويضبط المتحكم الخاصية `hidden` ما دامت مغلقة. وتفتح `setOpen(open)` المنطقة أو تغلقها، وتبلّغ `choose(choice)` عن اختيار كما يفعل النقر على زر، وتقرأ `open` الحالة، وتزيل `destroy()` المستمعات. ويُرسل الاختيار الحدث `hw:change` وفي تفاصيله الاختيار تحت المفتاح consent، ويستدعي `onConsent`، ثم يُغلق المنطقة، فيُرسَل الحدث `hw:change` مع `open` وتُستدعى `onOpenChange`. ولا يخزّن المتحكم شيئًا: يحفظ التطبيق الاختيار، ويمرّر `open` بالقيمة `false` ما دام لديه اختيار محفوظ.
 
 ### React
 
@@ -146,8 +145,9 @@ template: `<hw-cookie-consent
 | `policyLabel` | `string` | `false` | — |
 | `onPreferences` | `() => void` | `false` | — |
 | `preferencesLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-تُعرض الخاصية `title` في عنصر عنوان من المستوى الثاني يسمّي المنطقة، وتُعرض الخاصية `description` في فقرة؛ وكلتاهما مطلوبة، وكذلك `acceptLabel` و`rejectLabel`. ويستدعي إجراءا القبول والرفض `onConsent` بالاختيار، ويُغلقان المنطقة. والمنطقة مفتوحة افتراضيًا؛ استخدم `open` مع `onOpenChange` للتحكم فيها، أو `defaultOpen` لضبط الحالة الأولية. وتعرض الخاصية `policyHref` رابط السياسة بعد الوصف، وتكون `policyLabel` عندئذ مطلوبة. وتعرض الخاصية `onPreferences` الزر الأخير الشفاف، الذي لا يفعل إلا استدعاء المعالج، وتكون `preferencesLabel` عندئذ مطلوبة. وتُعرض `children` بعد رابط السياسة. وتحمل المنطقة الخاصية `hidden` ما دامت مغلقة. ولا يخزّن المكوّن شيئًا، ولا يشغّل أي برنامج نصي؛ فحفظ الاختيار وتفعيل ملفات تعريف الارتباط والتركيز بعد الإغلاق من مسؤولية التطبيق.
+تُعرض الخاصية `title` في عنصر عنوان يسمّي المنطقة، من المستوى الثاني ما لم تضبط `headingLevel` مستوى آخر من 1 إلى 6، وتُعرض الخاصية `description` في فقرة؛ وكلتاهما مطلوبة، وكذلك `acceptLabel` و`rejectLabel`. ويستدعي إجراءا القبول والرفض `onConsent` بالاختيار، ويُغلقان المنطقة. والمنطقة مفتوحة افتراضيًا؛ استخدم `open` مع `onOpenChange` للتحكم فيها، أو `defaultOpen` لضبط الحالة الأولية. وتعرض الخاصية `policyHref` رابط السياسة بعد الوصف، وتكون `policyLabel` عندئذ مطلوبة. وتعرض الخاصية `onPreferences` الزر الأخير الشفاف، الذي لا يفعل إلا استدعاء المعالج، وتكون `preferencesLabel` عندئذ مطلوبة. وتُعرض `children` بعد رابط السياسة. وتحمل المنطقة الخاصية `hidden` ما دامت مغلقة. ولا يخزّن المكوّن شيئًا، ولا يشغّل أي برنامج نصي؛ فحفظ الاختيار وتفعيل ملفات تعريف الارتباط والتركيز بعد الإغلاق من مسؤولية التطبيق.
 
 ### Vue
 
@@ -169,8 +169,9 @@ template: `<hw-cookie-consent
 | `consent` | event | `(choice: 'accepted' \| 'rejected') => void` | `false` | — |
 | `preferences` | event | `() => void` | `false` | — |
 | `default` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-الخصائص `title` و`description` و`acceptLabel` و`rejectLabel` سلاسل نصية مطلوبة. ويُرسل إجراءا القبول والرفض الحدث `consent` بالقيمة `'accepted'` أو `'rejected'`، ويُغلقان المنطقة. اربط حالة الفتح بالتوجيه v-model على `open`، أو استخدم `defaultOpen` لمنطقة غير متحكَّم فيها تبدأ مفتوحة. وتعرض الخاصية `policyHref` رابط السياسة بعد الوصف، وتكون `policyLabel` عندئذ مطلوبة. ويعرض الحدث `preferences` الزر الأخير الشفاف ما دام له مستمع مربوط، وتكون `preferencesLabel` عندئذ مطلوبة. ويُعرض المنفذ الافتراضي بعد رابط السياسة. وتحمل المنطقة الخاصية `hidden` ما دامت مغلقة؛ ولا يخزّن المكوّن شيئًا، والتركيز بعد الإغلاق من مسؤولية التطبيق. ويسرد الجدول المنفذ الذي يقرؤه الإصدار المنشور؛ ولا يعرّف التصريح نوع أي منفذ.
+الخصائص `title` و`description` و`acceptLabel` و`rejectLabel` سلاسل نصية مطلوبة، وتضبط `headingLevel` مستوى العنوان من 1 إلى 6. ويُرسل إجراءا القبول والرفض الحدث `consent` بالقيمة `'accepted'` أو `'rejected'`، ويُغلقان المنطقة. اربط حالة الفتح بالتوجيه v-model على `open`، أو استخدم `defaultOpen` لمنطقة غير متحكَّم فيها تبدأ مفتوحة. وتعرض الخاصية `policyHref` رابط السياسة بعد الوصف، وتكون `policyLabel` عندئذ مطلوبة. ويعرض الحدث `preferences` الزر الأخير الشفاف ما دام له مستمع مربوط، وتكون `preferencesLabel` عندئذ مطلوبة. ويُعرض المنفذ الافتراضي بعد رابط السياسة. وتحمل المنطقة الخاصية `hidden` ما دامت مغلقة؛ ولا يخزّن المكوّن شيئًا، والتركيز بعد الإغلاق من مسؤولية التطبيق. ويسرد الجدول المنفذ الذي يقرؤه الإصدار المنشور؛ ولا يعرّف التصريح نوع أي منفذ.
 
 ### Angular
 
@@ -189,10 +190,11 @@ template: `<hw-cookie-consent
 | `open` | input | `boolean` | `false` | `true` |
 | `openChange` | output | `boolean` | `false` | — |
 | `consent` | output | `'accepted' \| 'rejected'` | `false` | — |
-| `preferences` | output | `void` | `false` | — |
 | `*` | content | — | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
+| `preferencesRequested` | output | `void` | `false` | — |
 
-يُطبَّق `HwCookieConsentComponent` على `hw-cookie-consent`، والعنصر المضيف هو المنطقة: يحمل `role="region"`، ويحمل الخاصية `hidden` ما دامت المنطقة مغلقة. والمُدخلات `title` و`description` و`acceptLabel` و`rejectLabel` مطلوبة. اربط `[(open)]` ربطًا ثنائي الاتجاه بحالة الفتح. ويُرسل إجراءا القبول والرفض المُخرج `consent` بالقيمة `'accepted'` أو `'rejected'` مرة واحدة، ويُغلقان المنطقة، ويُرسلان المُخرج `openChange` بالقيمة `false`؛ ولا يُرسَل شيء عندما يغيّر التطبيق `open`. ويعرض المُدخل `policyHref` رابط السياسة بعد الوصف، ويكون `policyLabel` عندئذ مطلوبًا. ويعرض ربط `(preferences)` الزر الأخير الشفاف، ويكون `preferencesLabel` عندئذ مطلوبًا. ويُعرض المحتوى المُسقَط بعد رابط السياسة. وتحلّ الخاصية `aria-label` أو `aria-labelledby` التي يكتبها التطبيق على العنصر المضيف محلّ الإشارة إلى عنصر العنوان.
+يُطبَّق `HwCookieConsentComponent` على `hw-cookie-consent`، والعنصر المضيف هو المنطقة: يحمل `role="region"`، ويحمل الخاصية `hidden` ما دامت المنطقة مغلقة. والمُدخلات `title` و`description` و`acceptLabel` و`rejectLabel` مطلوبة، ويضبط `headingLevel` مستوى العنوان من 1 إلى 6. اربط `[(open)]` ربطًا ثنائي الاتجاه بحالة الفتح. ويُرسل إجراءا القبول والرفض المُخرج `consent` بالقيمة `'accepted'` أو `'rejected'` مرة واحدة، ويُغلقان المنطقة، ويُرسلان المُخرج `openChange` بالقيمة `false`؛ ولا يُرسَل شيء عندما يغيّر التطبيق `open`. ويعرض المُدخل `policyHref` رابط السياسة بعد الوصف، ويكون `policyLabel` عندئذ مطلوبًا. ويعرض ربط `(preferencesRequested)` الزر الأخير الشفاف، الذي لا يفعل إلا إرسال ذلك المُخرج، ويكون `preferencesLabel` عندئذ مطلوبًا. ويُعرض المحتوى المُسقَط بعد رابط السياسة. وتحلّ الخاصية `aria-label` أو `aria-labelledby` التي يكتبها التطبيق على العنصر المضيف محلّ الإشارة إلى عنصر العنوان.
 
 ## إمكانية الوصول
 

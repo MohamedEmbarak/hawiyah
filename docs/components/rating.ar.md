@@ -3,9 +3,9 @@ source:
   summary: 31923b07c108
   example: 3e6d83683eee
   variants-and-states: c9d3a17a0373
-  api: 67725b93e2b9
+  api: 08991ec6f590
   accessibility: 73b09af8acda
-  rtl-and-localisation: e19cd79782f3
+  rtl-and-localisation: 541823753f24
   platforms-code-reference: 140f499484e1
 ---
 # تقييم
@@ -124,16 +124,16 @@ template: `<hw-rating label="قيّم هذه الخدمة" name="error-rating" [
 | `form` | `string` | `false` | — |
 | `required` | `boolean` | `false` | — |
 | `readOnly` | `boolean` | `false` | — |
-| `getRatingLabel` | `(value: number, max: number) => string` | `true` | — |
+| `getRatingLabel` | `string \| ((value: number, max: number) => string)` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 | `RatingDisplay value` | `number` | `false` | `0` |
 | `RatingDisplay max` | `number` | `false` | `5` |
 | `RatingDisplay showValue` | `boolean` | `false` | `true` |
-| `RatingDisplay getValueLabel` | `(value: number, max: number) => string` | `true` | — |
+| `RatingDisplay getValueLabel` | `string \| ((value: number, max: number) => string)` | `true` | — |
 
-يقبل Rating خصائص عنصر `fieldset` الأصلي إلى جانب الخصائص الواردة في الجدول. مرّر `value` مع `onValueChange` لتقييم متحكَّم فيه، أو `defaultValue` لتقييم غير متحكَّم فيه؛ والقيمة عدد صحيح، ويُقرَّب الكسر إلى العدد الصحيح الأدنى. والخاصية `getRatingLabel` مطلوبة، وتُرجع الاسم الميسّر الكامل لكل زر اختيار من قيمته ومن `max`. وتُبقي الخاصية `readOnly` أزرار الاختيار قابلة للتركيز، وتضبط عليها `aria-disabled`، وتمنع المؤشر ومفاتيح التحديد. و`RatingDisplay` مكوّن مستقل: الخاصية `getValueLabel` فيه مطلوبة وتُرجع البديل النصي الكامل، وتُخفي الخاصية `showValue` بالقيمة `false` الدرجة الظاهرة وحدها، وليس له `label`.
+يقبل Rating خصائص عنصر `fieldset` الأصلي إلى جانب الخصائص الواردة في الجدول. مرّر `value` مع `onValueChange` لتقييم متحكَّم فيه، أو `defaultValue` لتقييم غير متحكَّم فيه؛ والقيمة عدد صحيح، ويُقرَّب الكسر إلى العدد الصحيح الأدنى. و`getRatingLabel` هو الاسم الميسّر الكامل لكل زر اختيار: سلسلة نصية فيها الرمزان النائبان {value} و{max}، أو دالة تتلقّى القيمتين. فاكتبه هنا أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. وتُبقي الخاصية `readOnly` أزرار الاختيار قابلة للتركيز، وتضبط عليها `aria-disabled`، وتمنع المؤشر ومفاتيح التحديد. و`RatingDisplay` مكوّن مستقل: الخاصية `getValueLabel` فيه مطلوبة وتُرجع البديل النصي الكامل، وتُخفي الخاصية `showValue` بالقيمة `false` الدرجة الظاهرة وحدها، وليس له `label`.
 
 ### Vue
 
@@ -143,12 +143,10 @@ template: `<hw-rating label="قيّم هذه الخدمة" name="error-rating" [
 | --- | --- | --- | --- | --- |
 | `defaultValue` | prop | `number` | `false` | `0` |
 | `max` | prop | `number` | `false` | `5` |
-| `getRatingLabel` | prop | `(value: number, max: number) => string` | `true` | — |
+| `getRatingLabel` | prop | `string \| ((value: number, max: number) => string)` | `false` | — |
 | `modelValue` | prop | `number` | `false` | — |
-| `min` | prop | `number` | `false` | `0` |
-| `step` | prop | `number` | `false` | `1` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
@@ -157,9 +155,9 @@ template: `<hw-rating label="قيّم هذه الخدمة" name="error-rating" [
 | `RatingDisplay value` | prop | `number` | `false` | `0` |
 | `RatingDisplay max` | prop | `number` | `false` | `5` |
 | `RatingDisplay showValue` | prop | `boolean` | `false` | `true` |
-| `RatingDisplay getValueLabel` | prop | `(value: number, max: number) => string` | `false` | — |
+| `RatingDisplay getValueLabel` | prop | `string \| ((value: number, max: number) => string)` | `false` | — |
 
-يربط `v-model` العدد الصحيح، وتضبط الخاصية `defaultValue` القيمة الأولية لتقييم غير متحكَّم فيه. ويطبّق الإصدار المنشور من Rating القيمة `0` على `defaultValue` والقيمة `5` على `max`؛ والخاصيتان `min` و`step` مصرَّح بهما، ولكن الإصدار لا يقرؤهما. والخاصية `getRatingLabel` مطلوبة، وتُرجع الاسم الميسّر الكامل لكل زر اختيار. وتُبقي الخاصية `readonly` أزرار الاختيار قابلة للتركيز، وتضبط عليها `aria-disabled`، وتمنع المؤشر ومفاتيح التحديد؛ وتعطّل الخاصية `disabled` المجموعة. وتُكتب خصائص HTML الأخرى، مثل `name` و`form`، على عنصر `fieldset`. و`RatingDisplay` مكوّن مستقل: تُقرأ خاصيته `getValueLabel` عندما لا يحمل العنصر `aria-label` ولا `aria-labelledby`، وتُخفي الخاصية `showValue` بالقيمة `false` الدرجة الظاهرة وحدها. ولا يعرّف التصريح المنشور نوع أي منفذ، ولا يقرأ الإصدار المنشور أي منفذ.
+يربط `v-model` العدد الصحيح، وتضبط الخاصية `defaultValue` القيمة الأولية لتقييم غير متحكَّم فيه. وقيمة `defaultValue` هي `0` وقيمة `max` هي `5` ما لم تُمرَّرا. و`getRatingLabel` هو الاسم الميسّر الكامل لكل زر اختيار: سلسلة نصية فيها الرمزان النائبان {value} و{max}، أو دالة تتلقّى القيمتين. فاكتبه هنا أو مرة واحدة لكل المكوّنات في `createHawiyah` أو في `HawiyahProvider`. وتُبقي الخاصية `readonly` أزرار الاختيار قابلة للتركيز، وتضبط عليها `aria-disabled`، وتمنع المؤشر ومفاتيح التحديد؛ وتعطّل الخاصية `disabled` المجموعة. وتُكتب خصائص HTML الأخرى، مثل `name` و`form`، على عنصر `fieldset`. و`RatingDisplay` مكوّن مستقل: تُقرأ خاصيته `getValueLabel` عندما لا يحمل العنصر `aria-label` ولا `aria-labelledby`، وتُخفي الخاصية `showValue` بالقيمة `false` الدرجة الظاهرة وحدها. ولا يعرّف التصريح المنشور نوع أي منفذ، ولا يقرأ الإصدار المنشور أي منفذ.
 
 ### Angular
 
@@ -178,20 +176,20 @@ template: `<hw-rating label="قيّم هذه الخدمة" name="error-rating" [
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `number` | `false` | `0` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `max` | input | `number` | `false` | `5` |
-| `getRatingLabel` | input | `(value: number, max: number) => string` | `true` | — |
+| `getRatingLabel` | input | `string \| ((value: number, max: number) => string)` | `false` | — |
 | `valueChange` | output | `number` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 | `hw-rating-display value` | input | `number` | `false` | `0` |
 | `hw-rating-display max` | input | `number` | `false` | `5` |
 | `hw-rating-display showValue` | input | `boolean` | `false` | `true` |
-| `hw-rating-display getValueLabel` | input | `(value: number, max: number) => string` | `true` | — |
+| `hw-rating-display getValueLabel` | input | `string \| ((value: number, max: number) => string)` | `true` | — |
 
-يعرض `HwRatingComponent` (`hw-rating`) مجموعة أزرار الاختيار وعنوانها والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالعدد الصحيح؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به. والمُدخل `getRatingLabel` مطلوب، ويُرجع الاسم الميسّر الكامل لكل زر اختيار. ويُبقي المُدخل `readOnly` أزرار الاختيار قابلة للتركيز ويمنع التغيير، دون تعطيل المجموعة. و`HwRatingDisplayComponent` (`hw-rating-display`) مكوّن مستقل: المُدخل `getValueLabel` فيه مطلوب ويُرجع البديل النصي الكامل، ويُخفي المُدخل `showValue` بالقيمة `false` الدرجة الظاهرة وحدها.
+يعرض `HwRatingComponent` (`hw-rating`) مجموعة أزرار الاختيار وعنوانها والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالعدد الصحيح؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به. والمُدخل `getRatingLabel` هو الاسم الميسّر الكامل لكل زر اختيار: سلسلة نصية فيها الرمزان النائبان {value} و{max}، أو دالة تتلقّى القيمتين. فاكتبه هنا أو مرة واحدة لكل المكوّنات في `provideHawiyah`. ويُبقي المُدخل `readOnly` أزرار الاختيار قابلة للتركيز ويمنع التغيير، دون تعطيل المجموعة. و`HwRatingDisplayComponent` (`hw-rating-display`) مكوّن مستقل: المُدخل `getValueLabel` فيه مطلوب ويُرجع البديل النصي الكامل، ويُخفي المُدخل `showValue` بالقيمة `false` الدرجة الظاهرة وحدها.
 
 ## إمكانية الوصول
 
@@ -216,7 +214,7 @@ template: `<hw-rating label="قيّم هذه الخدمة" name="error-rating" [
 
 - لا تعكس ترتيب العناصر للنص المكتوب من اليمين إلى اليسار؛ فالاتجاه الموروث هو الذي يضعها في مواضعها.
 - قيم أزرار الاختيار أرقام لاتينية؛ واكتب أرقام الأسماء الميسّرة بنظام الأرقام المستخدم في الصفحة.
-- تُرجع `getRatingLabel` و`getValueLabel` النص كاملًا، فيتحكم التطبيق في ترتيب القيمة والحد الأقصى في كل لغة.
+- يعطي `getRatingLabel` و`getValueLabel` النص كاملًا، فيتحكم التطبيق في ترتيب القيمة والحد الأقصى في كل لغة.
 - يأخذ Rating حدًّا أقصى من 1 إلى 20، وتُحصر القيمة بين 0 والحد الأقصى؛ وتصبح القيمة غير المنتهية 0.
 
 ## مرجع كود المنصات

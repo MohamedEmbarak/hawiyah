@@ -3,8 +3,8 @@ source:
   summary: f14f81fc3c44
   example: 2772c73459d0
   variants-and-states: 8abfa8d281e7
-  api: 1b3628564601
-  accessibility: 850e18eb042f
+  api: bd7d3a9f1317
+  accessibility: e91eda009d24
   rtl-and-localisation: 4cca3331732c
   platforms-code-reference: 4b9ed1b741b9
 ---
@@ -99,13 +99,13 @@ template: `<hw-file-dropzone label="وثيقة إثبات الهوية" dropLabe
 | الخيار | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- |
 | `maxSize` | `number` | `false` | — |
-| `onValueChange` | `(files: File[]) => void` | `false` | — |
+| `onFilesChange` | `(files: File[]) => void` | `false` | — |
 | `onReject` | `(files: File[]) => void` | `false` | — |
-| `getSelectedMessage` | `(files: readonly File[]) => string` | `false` | — |
-| `getRejectedMessage` | `(rejected: readonly File[]) => string` | `false` | — |
+| `getSelectedMessage` | `string \| ((files: readonly File[]) => string)` | `false` | — |
+| `getRejectedMessage` | `string \| ((rejected: readonly File[]) => string)` | `false` | — |
 | `unsupportedDropMessage` | `string` | `false` | — |
 
-تنشئ `createFileDropzone(root, options)` متحكمًا لجذر بالصنفين `hw-field` و`hw-file-dropzone` يحتوي على عنصر إدخال ملفات أصلي يحمل الخاصية `data-hw-file-input`. ويتألف الترميز من عنصر `label` تشير خاصيته `for` إلى عنصر الإدخال، وفقرة تعليمات تصفه، وعنصر الإدخال، وفقرة حالة اختيارية تحمل الخاصية `data-hw-file-status`، ثم النص الإرشادي والخطأ بعدها. وتبقى `accept` و`multiple` و`disabled` خصائص أصلية لعنصر الإدخال، ويُرجع المتحكم `value`، وهي كائنات File المحدَّدة، و`destroy`. ولا تنشر الخيارات قيمًا افتراضية في الإصدار 0.3.0. ويمكن أيضًا كتابة `maxSize`، بالبايت، في الخاصية `data-hw-max-size` على الجذر. وتُرفض رفضًا كاملًا الدفعةُ التي فيها ملف من نوع آخر، أو ملف يتجاوز حدّ الحجم، أو أكثر من ملف في عنصر إدخال دون `multiple`: فيُفرَّغ عنصر الإدخال، وتُستدعى `onReject` مرة واحدة مع الملفات، ويُكتب الرفض في فقرة خطأ تحمل الخاصية `role="alert"`. وتوفّر `getRejectedMessage` هذا النص، وهي لازمة عند ضبط `accept` أو `maxSize`؛ وتحمله خاصية القالب `data-hw-rejected-message`. وتُكتب `getSelectedMessage` و`unsupportedDropMessage` في العنصر الذي يحمل `data-hw-file-status` عندما يكون موجودًا. ولا تُستدعى `onValueChange` إلا عندما تتغيّر الملفات المحفوظة.
+تنشئ `createFileDropzone(root, options)` متحكمًا لجذر بالصنفين `hw-field` و`hw-file-dropzone` يحتوي على عنصر إدخال ملفات أصلي يحمل الخاصية `data-hw-file-input`. ويتألف الترميز من عنصر `label` تشير خاصيته `for` إلى عنصر الإدخال، وفقرة تعليمات تصفه، وعنصر الإدخال، وفقرة حالة اختيارية تحمل الخاصية `data-hw-file-status`، ثم النص الإرشادي والخطأ بعدها. وتبقى `accept` و`multiple` و`disabled` خصائص أصلية لعنصر الإدخال، ويُرجع المتحكم `files`، وهي كائنات File المحدَّدة، و`focus()` و`destroy()`. وليس للخيارات قيم افتراضية. ويمكن أيضًا كتابة `maxSize`، بالبايت، في الخاصية `data-hw-max-size` على الجذر. وتُرفض رفضًا كاملًا الدفعةُ التي فيها ملف من نوع آخر، أو ملف يتجاوز حدّ الحجم، أو أكثر من ملف في عنصر إدخال دون `multiple`: فيُفرَّغ عنصر الإدخال، وتُستدعى `onReject` مرة واحدة مع الملفات، ويُكتب الرفض في فقرة خطأ تحمل الخاصية `role="alert"`. وتوفّر `getRejectedMessage` هذا النص، وهي لازمة عند ضبط `accept` أو `maxSize`؛ وتحمله الخاصية `data-hw-rejected-message`، ويمكن تمريره إلى `enhance()` مرة واحدة لكل المكوّنات. وفي السلسلة النصية يكون {count} عدد الملفات. وتُكتب `getSelectedMessage` و`unsupportedDropMessage` في العنصر الذي يحمل `data-hw-file-status` عندما يكون موجودًا. ولا تُستدعى `onFilesChange` إلا عندما تتغيّر الملفات المحفوظة.
 
 ### React
 
@@ -115,8 +115,8 @@ template: `<hw-file-dropzone label="وثيقة إثبات الهوية" dropLabe
 | --- | --- | --- | --- |
 | `onFilesChange` | `(files: File[]) => void` | `false` | — |
 | `onReject` | `(files: File[]) => void` | `false` | — |
-| `dropLabel` | `ReactNode` | `true` | — |
-| `getSelectedMessage` | `(files: readonly File[]) => string` | `false` | — |
+| `dropLabel` | `ReactNode` | `false` | — |
+| `getSelectedMessage` | `string \| ((files: readonly File[]) => string)` | `false` | — |
 | `children` | `ReactNode` | `false` | — |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
@@ -125,9 +125,9 @@ template: `<hw-file-dropzone label="وثيقة إثبات الهوية" dropLabe
 | `label` | `ReactNode` | `false` | — |
 | `accept` | `string` | `false` | — |
 | `maxSize` | `number` | `false` | — |
-| `getRejectedMessage` | `(rejected: readonly File[]) => string` | `false` | — |
+| `getRejectedMessage` | `string \| ((rejected: readonly File[]) => string)` | `false` | — |
 
-لا تُستدعى `onFilesChange` إلا عندما تتغيّر قائمة الملفات، وتُستدعى `onReject` مرة واحدة للدفعة المرفوضة. وتسمّي الخاصية `label` عنصر الإدخال، والخاصية المطلوبة `dropLabel` هي التعليمات الظاهرة التي تصفه ولا تسمّيه أبدًا. ويقبل FileDropzone خصائص عنصر الإدخال الأصلي، وتصل `name` و`multiple` و`disabled` إلى عنصر الإدخال؛ ولا تصل `readOnly` إليه خاصيةَ HTML، لكنها تُبقي عنصر الإدخال متاحًا وقابلًا للتركيز، وتضع عليه `aria-disabled="true"`، وتمنع فتح نافذة الاختيار والإفلات؛ وتضبط `accept` و`maxSize` (بالبايت) القيود، والخاصية `getRejectedMessage` مطلوبة عند ضبط أيٍّ منهما. وعند تمرير `getSelectedMessage` تُعرض فقرة حالة ظاهرة بعد عنصر الإدخال. وتُعرض `children` بعد فقرة الحالة، مثل `FileUploadList`، لأن منطقة الإفلات لا تعرض قائمة ملفات. وتحلّ `error` محلّ رسالة الرفض، وليس لها دور. وتستبدل كل دفعة التحديد السابق، وليس للمكوّن قيم افتراضية لخصائصه.
+لا تُستدعى `onFilesChange` إلا عندما تتغيّر قائمة الملفات، وتُستدعى `onReject` مرة واحدة للدفعة المرفوضة. وتسمّي الخاصية `label` عنصر الإدخال، والخاصية `dropLabel` هي التعليمات الظاهرة التي تصفه ولا تسمّيه أبدًا. واكتب `dropLabel` هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. ويقبل FileDropzone خصائص عنصر الإدخال الأصلي، وتصل `name` و`multiple` و`disabled` إلى عنصر الإدخال؛ ولا تصل `readOnly` إليه خاصيةَ HTML، لكنها تُبقي عنصر الإدخال متاحًا وقابلًا للتركيز، وتضع عليه `aria-disabled="true"`، وتمنع فتح نافذة الاختيار والإفلات؛ وتضبط `accept` و`maxSize` (بالبايت) القيود، وتلزم `getRejectedMessage` عند ضبط أيٍّ منهما، هنا أو في `HawiyahProvider`. وفي السلسلة النصية يكون {count} عدد الملفات. وعند تمرير `getSelectedMessage` تُعرض فقرة حالة ظاهرة بعد عنصر الإدخال. وتُعرض `children` بعد فقرة الحالة، مثل `FileUploadList`، لأن منطقة الإفلات لا تعرض قائمة ملفات. وتحلّ `error` محلّ رسالة الرفض، وليس لها دور. وتستبدل كل دفعة التحديد السابق، وليس للمكوّن قيم افتراضية لخصائصه.
 
 ### Vue
 
@@ -135,14 +135,14 @@ template: `<hw-file-dropzone label="وثيقة إثبات الهوية" dropLabe
 
 | الاسم | الفئة | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- | --- |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
 | `accept` | prop | `string` | `false` | — |
 | `multiple` | prop | `boolean` | `false` | `false` |
 | `maxSize` | prop | `number` | `false` | — |
-| `dropLabel` | prop | `string` | `true` | — |
-| `getSelectedMessage` | prop | `(files: readonly File[]) => string` | `false` | — |
-| `getRejectedMessage` | prop | `(rejected: readonly File[]) => string` | `false` | — |
+| `dropLabel` | prop | `string` | `false` | — |
+| `getSelectedMessage` | prop | `string \| ((files: readonly File[]) => string)` | `false` | — |
+| `getRejectedMessage` | prop | `string \| ((rejected: readonly File[]) => string)` | `false` | — |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
@@ -151,7 +151,7 @@ template: `<hw-file-dropzone label="وثيقة إثبات الهوية" dropLabe
 | `reject` | event | `(files: File[]) => void` | `false` | — |
 | `default` | slot | — | `false` | — |
 
-لا يُرسل المكوّن الحدث `update:files` إلا عندما تتغيّر قائمة الملفات، ويتلقّى الحدث `reject` الملفات المرفوضة. وتسمّي الخاصية `label` عنصر الإدخال، والخاصية المطلوبة `dropLabel` هي التعليمات الظاهرة التي تصفه ولا تسمّيه أبدًا؛ ولا تُعرض فقرة التعليمات دونها. وتصل خاصيتا HTML `name` و`form` إلى عنصر الإدخال الأصلي، وتضبط `accept` و`multiple` و`disabled` و`required` الخصائص المقابلة لها في عنصر الإدخال؛ والقيمة الافتراضية لـ`multiple` هي `false`. ولا تصل `readonly` إلى عنصر الإدخال في صورة `readonly`: فهي تضع `aria-disabled="true"` على عنصر الإدخال و`data-hw-readonly` على الجذر، وتمنع النقر والمفتاحين Enter وSpace. والقيمة `maxSize` بالبايت، والخاصية `getRejectedMessage` مطلوبة عند ضبط `accept` أو `maxSize`. وتعرض `getSelectedMessage` فقرة حالة بعد عنصر الإدخال. ويُعرض المنفذ الافتراضي بعد فقرة الحالة؛ فضع فيه `FileUploadList`. وتحلّ `error` محلّ رسالة الرفض، وليس لها دور. ولا يُرسل المكوّن عند إعادة التعيين الحدث `update:files` بقائمة فارغة إلا إذا كانت هناك ملفات محدَّدة.
+لا يُرسل المكوّن الحدث `update:files` إلا عندما تتغيّر قائمة الملفات، ويتلقّى الحدث `reject` الملفات المرفوضة. وتسمّي الخاصية `label` عنصر الإدخال، والخاصية `dropLabel` هي التعليمات الظاهرة التي تصفه ولا تسمّيه أبدًا؛ ولا تُعرض فقرة التعليمات دونها. واكتب `dropLabel` هنا، أو مرة واحدة لكل المكوّنات في `createHawiyah` أو في `HawiyahProvider`. وتصل خاصيتا HTML `name` و`form` إلى عنصر الإدخال الأصلي، وتضبط `accept` و`multiple` و`disabled` و`required` الخصائص المقابلة لها في عنصر الإدخال؛ والقيمة الافتراضية لـ`multiple` هي `false`. ولا تصل `readonly` إلى عنصر الإدخال في صورة `readonly`: فهي تضع `aria-disabled="true"` على عنصر الإدخال و`data-hw-readonly` على الجذر، وتمنع النقر والمفتاحين Enter وSpace. والقيمة `maxSize` بالبايت، وتلزم `getRejectedMessage` عند ضبط `accept` أو `maxSize`، هنا أو في المزوّد. وفي السلسلة النصية يكون {count} عدد الملفات. وتعرض `getSelectedMessage` فقرة حالة بعد عنصر الإدخال. ويُعرض المنفذ الافتراضي بعد فقرة الحالة؛ فضع فيه `FileUploadList`. وتحلّ `error` محلّ رسالة الرفض، وليس لها دور. ولا يُرسل المكوّن عند إعادة التعيين الحدث `update:files` بقائمة فارغة إلا إذا كانت هناك ملفات محدَّدة.
 
 ### Angular
 
@@ -161,36 +161,36 @@ template: `<hw-file-dropzone label="وثيقة إثبات الهوية" dropLabe
 | --- | --- | --- | --- | --- |
 | `controlId` | input | `string \| null \| undefined` | `false` | — |
 | `label` | input | `string` | `false` | `''` |
-| `name` | input | `string` | `false` | `''` |
 | `hint` | input | `string` | `false` | `''` |
 | `error` | input | `string` | `false` | `''` |
 | `aria-label` | input | `string \| null` | `false` | `null` |
 | `aria-labelledby` | input | `string \| null` | `false` | `null` |
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `aria-invalid` | input | `boolean` | `false` | `false` |
-| `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
-| `value` | input | `File[]` | `false` | `[]` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
+| `name` | input | `string` | `false` | `''` |
+| `form` | input | `string \| null` | `false` | `null` |
+| `value` | input | `readonly File[]` | `false` | `[]` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `accept` | input | `string` | `false` | `''` |
 | `multiple` | input | `boolean` | `false` | `false` |
-| `dropLabel` | input | `string` | `true` | — |
-| `getSelectedMessage` | input | `(files: readonly File[]) => string` | `false` | — |
+| `dropLabel` | input | `string` | `false` | `''` |
+| `getSelectedMessage` | input | `string \| ((files: readonly File[]) => string)` | `false` | — |
 | `maxSize` | input | `number` | `false` | — |
 | `capture` | input | `'user' \| 'environment' \| ''` | `false` | `''` |
-| `getRejectedMessage` | input | `(rejected: readonly File[]) => string` | `false` | — |
+| `getRejectedMessage` | input | `string \| ((rejected: readonly File[]) => string)` | `false` | — |
 | `valueChange` | output | `File[]` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
-| `rejected` | output | `readonly File[]` | `false` | — |
+| `rejected` | output | `File[]` | `false` | — |
 | `*` | content | — | `false` | — |
 
-يعرض `HwFileDropzoneComponent` (`hw-file-dropzone`) جذرًا واحدًا فيه التسمية والتعليمات وعنصر الإدخال الأصلي وفقرة الحالة والمحتوى المُسقَط والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بمصفوفة من كائنات File، ويُرسلها المُخرج `valueChange`؛ ويُرسل المُخرج `rejected` الملفات المرفوضة مرة واحدة. والمُدخل `label` مطلوب ما لم تسمِّ `aria-label` أو `aria-labelledby` أو عنصر `hw-field` محيط عنصرَ الإدخال، والمُدخل `dropLabel` مطلوب. والقيمة الافتراضية لـ`accept` سلسلة نصية فارغة، ولـ`multiple` هي `false`، ولـ`capture` سلسلة نصية فارغة، ولـ`readOnly` و`disabled` هي `false`. والقيمة `maxSize` بالبايت، والمُدخل `getRejectedMessage` مطلوب عند ضبط `accept` أو `maxSize`. وعند ربط `getSelectedMessage` تُعرض فقرة حالة ظاهرة واحدة بعد عنصر الإدخال؛ ودونه لا يُعرض أي عنصر حالة. ويُعرض المحتوى المُسقَط في `*` بعد فقرة الحالة، مثل `hw-file-upload-list`. وتُفرّغ إعادة التعيين الأصلية التحديد وتزيل الرفض.
+يعرض `HwFileDropzoneComponent` (`hw-file-dropzone`) جذرًا واحدًا فيه التسمية والتعليمات وعنصر الإدخال الأصلي وفقرة الحالة والمحتوى المُسقَط والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بمصفوفة من كائنات File، ويُرسلها المُخرج `valueChange`؛ ويُرسل المُخرج `rejected` الملفات المرفوضة مرة واحدة. والمُدخل `label` مطلوب ما لم تسمِّ `aria-label` أو `aria-labelledby` أو عنصر `hw-field` محيط عنصرَ الإدخال. والمُدخل `dropLabel` هو التعليمات الظاهرة: اكتبه هنا، أو مرة واحدة لكل المكوّنات في `provideHawiyah`. والقيمة الافتراضية لـ`accept` سلسلة نصية فارغة، ولـ`multiple` هي `false`، ولـ`capture` سلسلة نصية فارغة. والقيمة `maxSize` بالبايت، ويلزم المُدخل `getRejectedMessage` عند ضبط `accept` أو `maxSize`، هنا أو في `provideHawiyah`. وفي السلسلة النصية يكون {count} عدد الملفات. وعند ربط `getSelectedMessage` تُعرض فقرة حالة ظاهرة واحدة بعد عنصر الإدخال؛ ودونه لا يُعرض أي عنصر حالة. ويُعرض المحتوى المُسقَط في `*` بعد فقرة الحالة، مثل `hw-file-upload-list`. وتُفرّغ إعادة التعيين الأصلية التحديد وتزيل الرفض.
 
 ## إمكانية الوصول
 
-عنصر الإدخال عنصر إدخال ملفات أصلي، فيوفّر المتصفح دوره وسلوك التركيز عليه ونافذة الاختيار؛ ويفتح المفتاح Enter أو Space نافذة الاختيار عندما يكون التركيز على عنصر الإدخال. وتسمّي التسمية عنصر الإدخال، وتصفه التعليمات عبر `aria-describedby`، مع النص الإرشادي والخطأ. ويُكتب الرفض في فقرة خطأ واحدة تحمل الخاصية `role="alert"`، ويحمل عنصر الإدخال `aria-invalid` إلى أن تُقبل دفعة تالية أو يُعاد التعيين. ولا يضبط الرفض صلاحية مخصّصة لعنصر الإدخال، ولا يمنع الإرسال، فيبقى الخادم مسؤولًا عن التحقق.
+عنصر الإدخال عنصر إدخال ملفات أصلي، فيوفّر المتصفح دوره وسلوك التركيز عليه ونافذة الاختيار؛ ويفتح المفتاح Enter أو Space نافذة الاختيار عندما يكون التركيز على عنصر الإدخال. وتسمّي التسمية عنصر الإدخال، وتصفه التعليمات عبر `aria-describedby`، مع النص الإرشادي والخطأ. ويُكتب الرفض في فقرة خطأ واحدة تحمل الخاصية `role="alert"`، ويحمل عنصر الإدخال `aria-invalid` إلى أن تُقبل دفعة تالية أو يُعاد التعيين. ويحمل عنصر الإدخال `aria-invalid` أيضًا بعد إرسال رفضه المتصفح بسبب هذا الحقل، إلى أن يصبح الحقل صالحًا أو يُعاد تعيين النموذج. ولا يضبط الرفض صلاحية مخصّصة لعنصر الإدخال، ولا يمنع الإرسال، فيبقى الخادم مسؤولًا عن التحقق.
 
 لا تُلغى إلا عمليات السحب التي تحمل ملفات؛ وفوق منطقة إفلات معطَّلة أو مخصّصة للقراءة فقط لا يسمح تأثير الإفلات بأي عملية، ولا يغيّر الإفلات شيئًا. وتحمل منطقة الإفلات التي يجري السحب فوقها الخاصية `data-state="dragging"`. وتُبقي منطقة الإفلات المخصّصة للقراءة فقط عنصر الإدخال متاحًا وقابلًا للتركيز، وتضع عليه `aria-disabled="true"`، وتمنع فتح نافذة الاختيار والإفلات، وتُبقي الملفات المختارة في النموذج؛ واستخدم `disabled` لاستبعاد الملفات.
 

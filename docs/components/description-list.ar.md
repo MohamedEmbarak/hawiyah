@@ -3,7 +3,7 @@ source:
   summary: 4fc60d15ceb6
   example: 5136c2693280
   variants-and-states: 5e79a473374f
-  api: 72669185d5fb
+  api: c8c443c0c520
   accessibility: 274257dd5cd1
   rtl-and-localisation: 660f9902b0f6
   platforms-code-reference: aaea23f2ee50
@@ -155,12 +155,9 @@ template: `<hw-description-list
 | الخيار | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- |
 | `class` | `'hw-description-list'` | `true` | — |
-| `data-variant` | `'compact' \| 'horizontal'` | `false` | — |
+| `data-variant` | `'stacked' \| 'horizontal' \| 'compact'` | `false` | — |
 
-> [!NOTE]
-> تُقرأ هذه الأصناف والخصائص من ورقة الأنماط المنشورة، وهي خارج الواجهة المستقرة للإصدار 0.3.0.
-
-ليس للقائمة الوصفية متحكم في JavaScript، فالترميز هو واجهتها البرمجية: اكتب عنصر `dl` بالصنف `hw-description-list`، ولكل زوج عنصر `div` يحتوي على عنصر `dt` واحد وعنصر `dd` واحد. والخاصية `data-variant` اختيارية: تضع القيمة `horizontal` المصطلح والوصف جنبًا إلى جنب، وتقلّل القيمة `compact` المسافات. ولا يكتب ملف README لحزمة vanilla الخاصية `data-variant="horizontal"` إلا لهذا التخطيط؛ ودون الخاصية تكون القائمة متراصّة، يقع فيها كل وصف تحت مصطلحه.
+ليس للقائمة الوصفية متحكم في JavaScript، فالترميز هو واجهتها البرمجية: اكتب عنصر `dl` بالصنف `hw-description-list`، ولكل زوج عنصر `div` يحتوي على عنصر `dt` واحد وعنصر `dd` واحد. والخاصية `data-variant` اختيارية: تضع القيمة `horizontal` المصطلح والوصف جنبًا إلى جنب، وتقلّل القيمة `compact` المسافات. ودون الخاصية، وكذلك مع القيمة `stacked`، يقع كل وصف تحت مصطلحه.
 
 ### React
 
@@ -181,9 +178,9 @@ template: `<hw-description-list
 | --- | --- | --- | --- | --- |
 | `items` | prop | `readonly DescriptionItem[]` | `true` | — |
 | `variant` | prop | `'stacked' \| 'horizontal' \| 'compact'` | `false` | — |
-| `item:<index>` | slot | — | `false` | — |
+| `item` | slot | — | `false` | — |
 
-الخاصية `items` مطلوبة. ولكل بند الحقل `term` سلسلةً نصية، والحقل `description` الذي يقبل أي محتوى قابل للعرض. وتكتب الخاصية `variant` الخاصية `data-variant` عند تمريرها، ولا تنسّق ورقة الأنماط إلا القيمتين `horizontal` و`compact`، فالقيمة `stacked` هي تخطيط القائمة التي لا تحمل الخاصية. ويحلّ المنفذ `item:<index>` محلّ وصف البند في ذلك الموضع، ويتلقّى ذلك البند.
+الخاصية `items` مطلوبة. ولكل بند الحقل `term` سلسلةً نصية، والحقل `description` الذي يقبل أي محتوى قابل للعرض. وتكتب الخاصية `variant` الخاصية `data-variant` عند تمريرها، ولا تنسّق ورقة الأنماط إلا القيمتين `horizontal` و`compact`، فالقيمة `stacked` هي تخطيط القائمة التي لا تحمل الخاصية. ويتلقّى المنفذ `item` الكائن `{ item, index }`، ويعرض وصف كل بند في موضعه، رابطًا أو شارةً مثلًا.
 
 ### Angular
 
@@ -191,11 +188,12 @@ template: `<hw-description-list
 
 | الاسم | الفئة | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- | --- |
-| `items` | input | `readonly HwDescription[]` | `false` | `[]` |
+| `items` | input | `readonly HwDescriptionItem[]` | `false` | `[]` |
+| `itemTemplate` | input | `TemplateRef<{ $implicit: HwDescriptionItem; index: number }>` | `false` | — |
 | `variant` | input | `'stacked' \| 'horizontal' \| 'compact'` | `false` | — |
 | `*` | content | — | `false` | — |
 
-يُطبَّق `HwDescriptionListComponent` على `hw-description-list`، الذي يحيط بعنصر `dl` ويُعرض كتلةً. ولكل بند من النوع `HwDescription` الحقلان `term` و`description`، وكلاهما سلسلة نصية. ويكتب المُدخل `variant` الخاصية `data-variant` عند تمريره، ولا تنسّق ورقة الأنماط إلا القيمتين `horizontal` و`compact`، فالقيمة `stacked` هي تخطيط القائمة التي لا تحمل الخاصية. ويوضع المحتوى الذي يُسقطه التطبيق بعد البنود، ويقترحه ملف README لحزمة Angular لعناصر `dt` و`dd` أصلية ذات محتوى أغنى.
+يُطبَّق `HwDescriptionListComponent` على `hw-description-list`، الذي يحيط بعنصر `dl` ويُعرض كتلةً. ولكل بند من النوع `HwDescriptionItem` الحقلان `term` و`description`، وكلاهما سلسلة نصية. ويكتب المُدخل `variant` الخاصية `data-variant` عند تمريره، ولا تنسّق ورقة الأنماط إلا القيمتين `horizontal` و`compact`، فالقيمة `stacked` هي تخطيط القائمة التي لا تحمل الخاصية. ويأخذ المُدخل `itemTemplate` قالبًا يعرض وصف كل بند في موضعه، رابطًا أو شارةً مثلًا؛ وفي سياقه البند قيمةً ضمنية، و`index`. ويوضع المحتوى الذي يُسقطه التطبيق بعد البنود.
 
 ## إمكانية الوصول
 

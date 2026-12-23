@@ -102,13 +102,14 @@ Table: Attributes of the hw-icon-button and hw-icon-background elements
 | --- | --- | --- | --- |
 | `class` | `'hw-icon-button' \| 'hw-icon-background'` | `true` | — |
 | `data-shape` | `'square' \| 'circle'` | `false` | — |
-| `data-size` | `'xs' \| 'xl' \| 'lg' \| 'sm'` | `false` | — |
+| `data-size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `false` | — |
 | `aria-pressed` | `'true'` | `false` | — |
 | `data-icon-only` | `boolean` | `false` | — |
 | `aria-disabled` | `'true'` | `false` | — |
 | `data-variant` | `'featured'` | `false` | — |
-| `data-tone` | `'error' \| 'info' \| 'neutral' \| 'success' \| 'warning'` | `false` | — |
-| `data-style` | `'dark' \| 'outline'` | `false` | — |
+| `data-tone` | `'primary' \| 'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'brand' \| 'error'` | `false` | — |
+| `data-style` | `'light' \| 'outline' \| 'dark'` | `false` | — |
+| `aria-busy` | `'true'` | `false` | — |
 
 IconButton has no JavaScript controller. The markup is the API: write a native `button` element with the classes `hw-button` and `hw-icon-button`, its `type`, an `aria-label` that names the action, and, inside it, the packaged icon as a `span` with the class `hw-icon` and `aria-hidden="true"`. `data-variant` and `data-size` follow Button for the button itself, and `data-shape` is read by the stylesheet on the two classes. The table lists the attributes that the stylesheet selects on the two classes: `data-shape` takes `square` or `circle`, `aria-pressed="true"` marks a toggle in its pressed state, and `aria-disabled="true"` styles a disabled appearance without disabling the element, so write the native `disabled` attribute for a disabled button. `data-icon-only` marks a button that holds an icon only. `hw-icon-background` is a separate, non-interactive class for an icon on a round or square background; the table lists `data-size`, `data-variant="featured"`, `data-tone` and `data-style` with the values that the stylesheet selects on the two classes.
 
@@ -157,8 +158,8 @@ Table: Inputs, outputs and content of hw-icon-button
 | `disabled` | input | `boolean` | `false` | `false` |
 | `loading` | input | `boolean` | `false` | `false` |
 | `pressed` | input | `boolean \| null` | `false` | `null` |
-| `variant` | input | `string` | `false` | `'ghost'` |
-| `size` | input | `string` | `false` | `'md'` |
+| `variant` | input | `'primary' \| 'default' \| 'secondary' \| 'outline' \| 'outline-white' \| 'light' \| 'danger' \| 'ghost' \| 'soft' \| 'link'` | `false` | `'ghost'` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
 | `shape` | input | `'square' \| 'circle'` | `false` | `'square'` |
 | `form` | input | `string \| null` | `false` | — |
 | `name` | input | `string` | `false` | `''` |

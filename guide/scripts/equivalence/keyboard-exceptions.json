@@ -176,7 +176,7 @@
   {
     "component": "portal-header",
     "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of PortalHeader documents the native links and buttons of the header, its group headings and Escape, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
-    "reference": "@hawiyah/angular README.md: \"Optional top-level `groups` contain a label and child links; one press on another group heading opens it and closes the open one.\"",
+    "reference": "@hawiyah/angular README.md: \"Optional top-level `groups` contain a label (a heading, `headingLevel` 2) and child links; one press on another group heading opens it and closes the open one.\"",
     "approvedBy": "lead"
   },
   {
@@ -195,6 +195,60 @@
     "component": "feedback",
     "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of Feedback documents the native choice, comment and send controls, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
     "reference": "@hawiyah/angular README.md: \"No focus is moved: the new controls follow the answers in the tab order.\"",
+    "approvedBy": "lead"
+  },
+  {
+    "component": "date-fields",
+    "reason": "The keyboard table of DateFields documents the native focus order of its three inputs, as the installed packages describe it. tests/host/date-fields.spec.ts covers it in the browser; its outcomes are not verified by the guide's checks.",
+    "reference": "@hawiyah/angular README.md: \"Tab and Shift+Tab move through day, month and year; focus never moves to the next input by itself.\"",
+    "approvedBy": "lead"
+  },
+  {
+    "component": "identifier-field",
+    "reason": "The keyboard table of IdentifierField documents the one focus stop of a native text input, as the installed packages describe it; its outcomes are not verified by the guide's checks.",
+    "reference": "@hawiyah/angular README.md: \"The keys are those of a native text input.\"",
+    "approvedBy": "lead"
+  },
+  {
+    "component": "radio-group",
+    "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of RadioGroup documents the native radio inputs of the group, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
+    "reference": "@hawiyah/react README.md: \"One choice from a visible list, as native radios in a fieldset.\"",
+    "approvedBy": "lead"
+  },
+  {
+    "component": "checkbox-group",
+    "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of CheckboxGroup documents the native checkboxes of the group, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
+    "reference": "@hawiyah/vanilla README.md: \"The native inputs hold the state.\"",
+    "approvedBy": "lead"
+  },
+  {
+    "component": "error-summary",
+    "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of ErrorSummary documents the links to the fields, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
+    "reference": "@hawiyah/vanilla README.md: \"A link opens the closed `details` around its field, scrolls the field into view with its label and focuses the control, or the checked radio of a group.\"",
+    "approvedBy": "lead"
+  },
+  {
+    "component": "summary-list",
+    "reason": "The keyboard table of SummaryList documents the native links and buttons of its rows, as the installed packages describe them. tests/host/summary-list.spec.ts covers them in the browser; their outcomes are not verified by the guide's checks.",
+    "reference": "@hawiyah/vanilla README.md: \"The links and buttons are native elements and keep their keys.\"",
+    "approvedBy": "lead"
+  },
+  {
+    "component": "step-progress",
+    "reason": "The keyboard table of StepProgress states that the progress is no tab stop, as the installed packages describe it; its outcomes are not verified by the guide's checks.",
+    "reference": "@hawiyah/vanilla README.md: \"It holds no interactive element, so it takes no focus, and it dispatches no event.\"",
+    "approvedBy": "lead"
+  },
+  {
+    "component": "filter-panel",
+    "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of FilterPanel documents the native buttons, summaries and fields of the panel and the buttons of the chips, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
+    "reference": "@hawiyah/vanilla README.md: \"Native buttons, fields, select, file input, progress, and details/summary accordions work without this package.\"",
+    "approvedBy": "lead"
+  },
+  {
+    "component": "results-view",
+    "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of ResultsView documents its native selects and buttons, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
+    "reference": "@hawiyah/vanilla README.md: \"Native buttons, fields, select, file input, progress, and details/summary accordions work without this package.\"",
     "approvedBy": "lead"
   }
 ]

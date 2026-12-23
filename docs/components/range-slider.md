@@ -271,7 +271,7 @@ Table: Options of createRangeSlider
 | `onValueChange` | `(value: [number, number]) => void` | `false` | — |
 | `locale` | `string` | `false` | — |
 | `formatValue` | `(value: number) => string` | `false` | — |
-| `getRangeLabel` | `(lower: number, upper: number) => string` | `false` | — |
+| `getRangeLabel` | `string \| ((lower: number, upper: number) => string)` | `false` | — |
 
 `createRangeSlider(root, options)` enhances a `fieldset` with the class `hw-range-slider`; `enhance()` does so for `data-hw="range-slider"`. The markup is the API: write two native range inputs with the class `hw-slider`, the first with `data-hw-lower` and the second with `data-hw-upper`, each inside a `label` with the class `hw-label` that carries its visible text, under a `legend`. `min` and `max` are read from the inputs unless given as options. The controller keeps the lower value at or below the upper value, writes the limit of one thumb into the `max` or `min` of the other, and clamps the values to the range. An element with `data-hw-range-output` receives the range text, which `getRangeLabel` produces or the attribute `data-hw-range-label` supplies, in which the placeholders {lower} and {upper} stand for the two numbers; the text is required when that element is present. `formatValue` gives each thumb its `aria-valuetext` and formats the numbers of the range text, and `locale` formats those numbers when `formatValue` is not given; the attribute `data-hw-locale` also sets it. `data-hw-readonly="true"` on the root, or `aria-readonly="true"`, makes the group read only. `onValueChange` receives the pair of values, and the same change is dispatched as `hw:change` on the root. The returned object has `value` and `destroy`.
 
@@ -296,12 +296,12 @@ Table: Props of RangeSlider
 | `readOnly` | `boolean` | `false` | — |
 | `required` | `boolean` | `false` | — |
 | `formatValue` | `(value: number) => string` | `false` | — |
-| `getRangeLabel` | `(lower: number, upper: number) => string` | `false` | — |
+| `getRangeLabel` | `string \| ((lower: number, upper: number) => string)` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 
-`lowerLabel` and `upperLabel` are required and are the visible labels of the two thumbs; the optional `label` is the legend of the group. `value` with `onValueChange` makes the group controlled, and `defaultValue` leaves it uncontrolled; both are pairs of numbers, and without either the pair is the lowest and the highest value. `min` and `max` bound both thumbs, and the thumbs cannot cross. `name` submits both values under the same name, in the order lower and upper, while `lowerName` and `upperName` give each value its own name; `form` attaches both inputs to a form elsewhere. `required` shows the marker in the legend only, because HTML does not allow `required` on a range input. `formatValue` gives each thumb its `aria-valuetext`, and without it no thumb has one. `getRangeLabel` renders an output with the whole visible text of the range; no separator is written. `readOnly` keeps the thumbs focusable and submitted.
+`lowerLabel` and `upperLabel` are required and are the visible labels of the two thumbs; the optional `label` is the legend of the group. `value` with `onValueChange` makes the group controlled, and `defaultValue` leaves it uncontrolled; both are pairs of numbers, and without either the pair is the lowest and the highest value. `min` and `max` bound both thumbs, and the thumbs cannot cross. `name` submits both values under the same name, in the order lower and upper, while `lowerName` and `upperName` give each value its own name; `form` attaches both inputs to a form elsewhere. `required` shows the marker in the legend only, because HTML does not allow `required` on a range input. `formatValue` gives each thumb its `aria-valuetext`, and without it no thumb has one. `getRangeLabel` renders an output with the whole visible text of the range, from a string with the placeholders {lower} and {upper} or from a function; no separator is written. `readOnly` keeps the thumbs focusable and submitted.
 
 ### Vue
 
@@ -313,7 +313,7 @@ Table: Props, events and slots of RangeSlider
 | `defaultValue` | prop | `readonly [number, number]` | `false` | — |
 | `lowerLabel` | prop | `string` | `true` | — |
 | `upperLabel` | prop | `string` | `true` | — |
-| `getRangeLabel` | prop | `(lower: number, upper: number) => string` | `false` | — |
+| `getRangeLabel` | prop | `string \| ((lower: number, upper: number) => string)` | `false` | — |
 | `name` | prop | `string` | `false` | — |
 | `lowerName` | prop | `string` | `false` | — |
 | `upperName` | prop | `string` | `false` | — |
@@ -321,16 +321,16 @@ Table: Props, events and slots of RangeSlider
 | `min` | prop | `number` | `false` | `0` |
 | `max` | prop | `number` | `false` | `100` |
 | `step` | prop | `number` | `false` | `1` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `formatValue` | prop | `(value: number) => string` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
-| `update:modelValue` | event | `(value: readonly [number, number]) => void` | `false` | — |
+| `update:modelValue` | event | `(value: [number, number]) => void` | `false` | — |
 
-`v-model` binds the pair of values, and `defaultValue` has no default: without it the pair is the lowest and the highest value. `lowerLabel` and `upperLabel` are required visible labels, and `label` is the legend of the group. `name` submits both values, and `lowerName` and `upperName` override it for one thumb; `form` reaches both inputs. `formatValue` gives each thumb its `aria-valuetext`, and `getRangeLabel` renders an output after the two labels; there is no output without it, and no separator is written. `disabled` and `readonly` are booleans. `required` shows the marker in the legend only. The table lists no slot because the published build reads none.
+`v-model` binds the pair of values, and `defaultValue` has no default: without it the pair is the lowest and the highest value. `lowerLabel` and `upperLabel` are required visible labels, and `label` is the legend of the group. `name` submits both values, and `lowerName` and `upperName` override it for one thumb; `form` reaches both inputs. `formatValue` gives each thumb its `aria-valuetext`, and `getRangeLabel`, a string with the placeholders {lower} and {upper} or a function, renders an output after the two labels; there is no output without it, and no separator is written. `disabled` and `readonly` are booleans. `required` shows the marker in the legend only. The table lists no slot because the published build reads none.
 
 ### Angular
 
@@ -349,9 +349,9 @@ Table: Inputs, outputs and content of hw-range-slider
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
-| `value` | input | `[number, number]` | `false` | `[0, 100]` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
+| `value` | input | `readonly [number, number]` | `false` | `[0, 100]` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `min` | input | `number` | `false` | `0` |
 | `max` | input | `number` | `false` | `100` |
 | `step` | input | `number` | `false` | `1` |
@@ -360,12 +360,12 @@ Table: Inputs, outputs and content of hw-range-slider
 | `lowerName` | input | `string` | `false` | `''` |
 | `upperName` | input | `string` | `false` | `''` |
 | `formatValue` | input | `(value: number) => string` | `false` | — |
-| `getRangeLabel` | input | `(lower: number, upper: number) => string` | `false` | — |
+| `getRangeLabel` | input | `string \| ((lower: number, upper: number) => string)` | `false` | — |
 | `valueChange` | output | `[number, number]` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-`HwRangeSliderComponent` (`hw-range-slider`) renders the fieldset, the legend, the two labelled range inputs, the optional output, the hint and the error, and it works as a form control through its value accessor with a pair of numbers as its value; a null write restores the lowest and the highest value. `lowerLabel` and `upperLabel` are required visible labels. `lowerName` and `upperName` give each thumb its own name; without them `name` submits the two values in the order lower and upper. `formatValue` and `getRangeLabel` are function inputs and are bound to fields of the component class; `getRangeLabel` renders the output with the whole range text, and without it no output is rendered. `valueChange` emits the new pair. `focused` and `blurred` fire when focus enters and leaves the fieldset; moving between the two thumbs emits nothing. Crossing thumbs stop at the other value.
+`HwRangeSliderComponent` (`hw-range-slider`) renders the fieldset, the legend, the two labelled range inputs, the optional output, the hint and the error, and it works as a form control through its value accessor with a pair of numbers as its value; a null write restores the lowest and the highest value. `lowerLabel` and `upperLabel` are required visible labels. `lowerName` and `upperName` give each thumb its own name; without them `name` submits the two values in the order lower and upper. `formatValue` is a function bound to a field of the component class, and `getRangeLabel` is such a function or a string with the placeholders {lower} and {upper}; `getRangeLabel` renders the output with the whole range text, and without it no output is rendered. `valueChange` emits the new pair. `focused` and `blurred` fire when focus enters and leaves the fieldset; moving between the two thumbs emits nothing. Crossing thumbs stop at the other value.
 
 ## Accessibility
 

@@ -3,7 +3,7 @@ source:
   summary: 62b212dfb46d
   example: f85ae3194ebc
   variants-and-states: 310d39b9c7b0
-  api: 495abc438d8a
+  api: 590b1446b10b
   accessibility: 2aaecd3d436c
   rtl-and-localisation: d6c623976aaf
   platforms-code-reference: 7349273cd621
@@ -189,7 +189,7 @@ template: `<hw-feedback
 | `onFeedback` | `(value: FeedbackValue) => void` | `false` | — |
 | `successMessage` | `string` | `false` | — |
 
-تهيّئ الدالة `createFeedback(root, options)` الترميز المكتوب: مجموعة فيها زرّان يحملان `data-hw-value` بقيمتَي الإجابتين نعم ولا، وخطوة تعليق اختيارية تحمل `data-hw-feedback-comment` وتضمّ عنصر `textarea` وزرًا يحمل `data-hw-feedback-submit`، وعنصر إدخال مخفي اختياري يحمل `data-hw-feedback-value`، وعنصر حالة يحمل `data-hw-feedback-status`. والسؤال وخيارا الإجابة وتسمية التعليق ونص الإرسال ترميز مكتوب، فلا يكون خيارًا نصيًا إلا `successMessage`؛ وهو مطلوب، ويمكن كتابته خاصيةً على الجذر. والخيار `value` من النوع `FeedbackValue`، وهو كائن فيه `helpful` (`true` أو `false` أو `null`) و`comment` (سلسلة نصية)؛ ودونه يقرأ المتحكم الحالة المكتوبة في الترميز. ويُرجع المتحكم `value` و`select(helpful)` و`setComment(comment)` و`submit()` و`destroy()`. ويتلقّى `onValueChange` القيمة كلما تغيّرت الإجابة أو التعليق، ويتلقّاها `onFeedback` عندما يرسل القارئ. وتبقى خطوة التعليق مخفية إلى أن توجد إجابة، ويعرض عنصر الحالة `successMessage` بعد الإرسال. وعندما لا تكون في الترميز خطوة تعليق، يُبلغ خيار الإجابة عن الإجابة فورًا. ويُرسل المتحكم الحدث `hw:change` على الجذر، وفي تفاصيله `value` عند التغيير، والقيمة المرسَلة تحت المفتاح feedback عند الإرسال. وفي الترميز تضبط الخاصية `data-choice-variant` على الجذر شكل خيارَي الإجابة الذي تعرفه ورقة الأنماط: `icon` أو `icon-text`.
+تهيّئ الدالة `createFeedback(root, options)` الترميز المكتوب: مجموعة فيها زرّان يحملان `data-hw-value` بقيمتَي الإجابتين نعم ولا، وخطوة تعليق اختيارية تحمل `data-hw-feedback-comment` وتضمّ عنصر `textarea` وزرًا يحمل `data-hw-feedback-submit`، وعنصر إدخال مخفي اختياري يحمل `data-hw-feedback-value`، وعنصر حالة يحمل `data-hw-feedback-status`. والسؤال وخيارا الإجابة وتسمية التعليق ونص الإرسال ترميز مكتوب، فلا يكون خيارًا نصيًا إلا `successMessage`؛ وهو مطلوب، ويمكن كتابته خاصيةً على الجذر. والخيار `value` من النوع `FeedbackValue`، وهو كائن فيه `helpful` (`true` أو `false` أو `null`) و`comment` (سلسلة نصية)؛ ودونه يقرأ المتحكم الحالة المكتوبة في الترميز. ويُرجع المتحكم `value` و`select(helpful)` و`setComment(comment)` و`setReasons(reasons)` و`submit()` و`focus()` و`destroy()`. ويتلقّى `onValueChange` القيمة كلما تغيّرت الإجابة أو التعليق، ويتلقّاها `onFeedback` عندما يرسل القارئ. وتبقى خطوة التعليق مخفية إلى أن توجد إجابة، ويعرض عنصر الحالة `successMessage` بعد الإرسال. وعندما لا تكون في الترميز خطوة تعليق، يُبلغ خيار الإجابة عن الإجابة فورًا. ويُرسل المتحكم الحدث `hw:change` على الجذر، وفي تفاصيله `value` عند التغيير، والقيمة المرسَلة تحت المفتاح feedback عند الإرسال. وفي الترميز تضبط الخاصية `data-choice-variant` على الجذر شكل خيارَي الإجابة الذي تعرفه ورقة الأنماط: `icon` أو `icon-text`.
 
 ### React
 
@@ -201,18 +201,21 @@ template: `<hw-feedback
 | `defaultValue` | `FeedbackValue` | `false` | — |
 | `onValueChange` | `(value: FeedbackValue) => void` | `false` | — |
 | `onFeedback` | `(value: FeedbackValue) => void` | `false` | — |
-| `yesLabel` | `string` | `true` | — |
-| `noLabel` | `string` | `true` | — |
-| `commentLabel` | `string` | `true` | — |
-| `submitLabel` | `string` | `true` | — |
+| `yesLabel` | `string` | `false` | — |
+| `noLabel` | `string` | `false` | — |
+| `commentLabel` | `string` | `false` | — |
+| `submitLabel` | `string` | `false` | — |
 | `successMessage` | `ReactNode` | `true` | — |
 | `disabled` | `boolean` | `false` | — |
 | `choiceVariant` | `'text' \| 'icon' \| 'icon-text'` | `false` | `'text'` |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
+| `yesReasons` | `readonly Option[]` | `false` | — |
+| `noReasons` | `readonly Option[]` | `false` | — |
+| `reasonsLabel` | `string` | `false` | — |
 
-استخدم `value` مع `onValueChange` لمجموعة متحكَّم فيها، أو `defaultValue` لمجموعة غير متحكَّم فيها؛ والقيمة الافتراضية قيمة فيها `helpful` بالقيمة `null` وتعليق فارغ، ولا يستطيع الجدول عرضها قيمةً حرفية. وتُستدعى `onValueChange` عندما تتغيّر الإجابة أو التعليق، ولا تُستدعى أبدًا للإجابة المضغوطة من قبل، وتُستدعى `onFeedback` مع القيمة عندما يضغط القارئ زر الإرسال. والخصائص `yesLabel` و`noLabel` و`commentLabel` و`submitLabel` و`successMessage` مطلوبة. والخاصية `label` هي السؤال الظاهر، وتسمّي المجموعة؛ وعند كتابة `aria-label` أو `aria-labelledby` تحلّ هذه الأسماء محلّ الإشارة إلى السؤال. وتعطّل الخاصية `disabled` خيارَي الإجابة وحقل التعليق وزر الإرسال. ولا يشارك المكوّن في إرسال النموذج، ولا يحمل اسم حقل.
+استخدم `value` مع `onValueChange` لمجموعة متحكَّم فيها، أو `defaultValue` لمجموعة غير متحكَّم فيها؛ والقيمة الافتراضية قيمة فيها `helpful` بالقيمة `null` وتعليق فارغ، ولا يستطيع الجدول عرضها قيمةً حرفية. وتُستدعى `onValueChange` عندما تتغيّر الإجابة أو التعليق، ولا تُستدعى أبدًا للإجابة المضغوطة من قبل، وتُستدعى `onFeedback` مع القيمة عندما يضغط القارئ زر الإرسال. واكتب `successMessage` هنا، واكتب `yesLabel` و`noLabel` و`commentLabel` و`submitLabel` هنا أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. و`yesReasons` و`noReasons` قائمتا أسباب يستطيع القارئ تحديدها بعد تلك الإجابة، تحت العنوان `reasonsLabel`؛ وعند تمرير إحداهما تحمل القيمة أيضًا `reasons`، وهي قيم الأسباب المحدَّدة. والخاصية `label` هي السؤال الظاهر، وتسمّي المجموعة؛ وعند كتابة `aria-label` أو `aria-labelledby` تحلّ هذه الأسماء محلّ الإشارة إلى السؤال. وتعطّل الخاصية `disabled` خيارَي الإجابة وحقل التعليق وزر الإرسال. ولا يشارك المكوّن في إرسال النموذج، ولا يحمل اسم حقل.
 
 ### Vue
 
@@ -224,17 +227,20 @@ template: `<hw-feedback
 | `label` | prop | `string` | `false` | — |
 | `modelValue` | prop | `FeedbackValue` | `false` | — |
 | `defaultValue` | prop | `FeedbackValue` | `false` | — |
-| `yesLabel` | prop | `string` | `true` | — |
-| `noLabel` | prop | `string` | `true` | — |
-| `commentLabel` | prop | `string` | `true` | — |
-| `submitLabel` | prop | `string` | `true` | — |
+| `yesLabel` | prop | `string` | `false` | — |
+| `noLabel` | prop | `string` | `false` | — |
+| `commentLabel` | prop | `string` | `false` | — |
+| `submitLabel` | prop | `string` | `false` | — |
 | `successMessage` | prop | `string` | `true` | — |
 | `disabled` | prop | `boolean` | `false` | `false` |
 | `update:modelValue` | event | `(value: FeedbackValue) => void` | `false` | — |
 | `feedback` | event | `(value: FeedbackValue) => void` | `false` | — |
 | `default` | slot | — | `false` | — |
+| `yesReasons` | prop | `readonly Option[]` | `false` | — |
+| `noReasons` | prop | `readonly Option[]` | `false` | — |
+| `reasonsLabel` | prop | `string` | `false` | — |
 
-يربط `v-model` قيمة من النوع `FeedbackValue`، وهي كائن فيه `helpful` و`comment`. وتضبط الخاصية `defaultValue` القيمة الأولية لمجموعة غير متحكَّم فيها، وقيمتها الافتراضية قيمة فيها `helpful` بالقيمة `null` وتعليق فارغ. ويحمل الحدث `feedback` القيمة عندما يرسل القارئ؛ ويُفرغ أي تغيير لاحق في الإجابة أو التعليق رسالة التأكيد. والخاصية `label` هي السؤال الظاهر، وهو فقرة تسمّي المجموعة. والخصائص `yesLabel` و`noLabel` و`commentLabel` و`submitLabel` و`successMessage` مطلوبة. ويضيف المنفذ الافتراضي محتوى بعد عنصر الحالة. وتعطّل الخاصية `disabled` كل عناصر التحكم.
+يربط `v-model` قيمة من النوع `FeedbackValue`، وهي كائن فيه `helpful` و`comment`. وتضبط الخاصية `defaultValue` القيمة الأولية لمجموعة غير متحكَّم فيها، وقيمتها الافتراضية قيمة فيها `helpful` بالقيمة `null` وتعليق فارغ. ويحمل الحدث `feedback` القيمة عندما يرسل القارئ؛ ويُفرغ أي تغيير لاحق في الإجابة أو التعليق رسالة التأكيد. والخاصية `label` هي السؤال الظاهر، وهو فقرة تسمّي المجموعة. واكتب `successMessage` هنا، واكتب `yesLabel` و`noLabel` و`commentLabel` و`submitLabel` هنا أو مرة واحدة لكل المكوّنات في `createHawiyah` أو في `HawiyahProvider`. و`yesReasons` و`noReasons` قائمتا أسباب يستطيع القارئ تحديدها بعد تلك الإجابة، تحت العنوان `reasonsLabel`؛ وعند تمرير إحداهما تحمل القيمة أيضًا `reasons`، وهي قيم الأسباب المحدَّدة. ويضيف المنفذ الافتراضي محتوى بعد عنصر الحالة. وتعطّل الخاصية `disabled` كل عناصر التحكم.
 
 ### Angular
 
@@ -247,18 +253,21 @@ template: `<hw-feedback
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `label` | input | `string` | `false` | `''` |
 | `choiceVariant` | input | `'text' \| 'icon' \| 'icon-text'` | `false` | `'text'` |
-| `yesLabel` | input | `string` | `true` | — |
-| `noLabel` | input | `string` | `true` | — |
-| `commentLabel` | input | `string` | `true` | — |
-| `submitLabel` | input | `string` | `true` | — |
+| `yesLabel` | input | `string` | `false` | `''` |
+| `noLabel` | input | `string` | `false` | `''` |
+| `commentLabel` | input | `string` | `false` | `''` |
+| `submitLabel` | input | `string` | `false` | `''` |
 | `successMessage` | input | `string` | `true` | — |
 | `value` | input | `HwFeedbackValue` | `false` | `{ helpful: null, comment: '' }` |
 | `disabled` | input | `boolean` | `false` | `false` |
 | `valueChange` | output | `FeedbackValue` | `false` | — |
 | `feedback` | output | `FeedbackValue` | `false` | — |
 | `*` | content | — | `false` | — |
+| `yesReasons` | input | `readonly Option[]` | `false` | `[]` |
+| `noReasons` | input | `readonly Option[]` | `false` | `[]` |
+| `reasonsLabel` | input | `string` | `false` | `''` |
 
-يُطبَّق `HwFeedbackComponent` على `hw-feedback`. اربط `[(value)]` ربطًا ثنائي الاتجاه بقيمة من النوع `HwFeedbackValue`، وهي كائن فيه `helpful` و`comment`؛ ويُرسَل المُخرج `valueChange` مرة واحدة لكل تغيير في الإجابة أو التعليق، ولا يُرسَل مرة أخرى للإجابة المضغوطة من قبل. ويُرسل المُخرج `feedback` القيمة عندما يرسل القارئ، ويعرض عنصر الحالة `successMessage` إلى أن تتغيّر الإجابة أو التعليق. وتحتاج المجموعة إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-feedback`، وتحلّ هذه الأسماء حينئذٍ محلّ الإشارة إلى السؤال. والمُدخلات `yesLabel` و`noLabel` و`commentLabel` و`submitLabel` و`successMessage` مطلوبة. ويوضع المحتوى المُسقَط بعد عنصر الحالة. والمُدخل `disabled` منطقي، فيضبطه `[disabled]="true"` وتضبطه كتابة الخاصية `disabled` دون قيمة.
+يُطبَّق `HwFeedbackComponent` على `hw-feedback`. اربط `[(value)]` ربطًا ثنائي الاتجاه بقيمة من النوع `HwFeedbackValue`، وهي كائن فيه `helpful` و`comment`؛ ويُرسَل المُخرج `valueChange` مرة واحدة لكل تغيير في الإجابة أو التعليق، ولا يُرسَل مرة أخرى للإجابة المضغوطة من قبل. ويُرسل المُخرج `feedback` القيمة عندما يرسل القارئ، ويعرض عنصر الحالة `successMessage` إلى أن تتغيّر الإجابة أو التعليق. وتحتاج المجموعة إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-feedback`، وتحلّ هذه الأسماء حينئذٍ محلّ الإشارة إلى السؤال. واكتب `successMessage` هنا، واكتب `yesLabel` و`noLabel` و`commentLabel` و`submitLabel` هنا أو مرة واحدة لكل المكوّنات في `provideHawiyah`. و`yesReasons` و`noReasons` قائمتا أسباب يستطيع القارئ تحديدها بعد تلك الإجابة، تحت العنوان `reasonsLabel`؛ وعند تمرير إحداهما تحمل القيمة أيضًا `reasons`، وهي قيم الأسباب المحدَّدة. ويوضع المحتوى المُسقَط بعد عنصر الحالة. والمُدخل `disabled` منطقي، فيضبطه `[disabled]="true"` وتضبطه كتابة الخاصية `disabled` دون قيمة.
 
 ## إمكانية الوصول
 

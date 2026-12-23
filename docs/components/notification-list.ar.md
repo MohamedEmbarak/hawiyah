@@ -2,9 +2,9 @@
 source:
   summary: 76fc24f9ce73
   example: 8080793a7785
-  variants-and-states: 1c45c8cf7bc4
-  api: 74960172afb2
-  accessibility: 7360bf4bcd17
+  variants-and-states: 3d0ec46cc2c8
+  api: 5410e2ec2698
+  accessibility: 67b6bc3bf66d
   rtl-and-localisation: c53f5c4b9c0e
   platforms-code-reference: 4ad03ac7c6a7
 ---
@@ -184,7 +184,7 @@ import { HwNotificationListComponent } from '@hawiyah/angular';
     [items]="items"
     [getMarkReadLabel]="markReadLabel"
     [getDismissLabel]="dismissLabel"
-    (read)="onRead($event)"
+    (markedRead)="onRead($event)"
     (dismissed)="onDismissed($event)"
   />`,
 })
@@ -244,16 +244,17 @@ template: `<hw-notification-list label="الإشعارات" unreadLabel="جدي�
 | --- | --- | --- | --- |
 | `items` | `readonly NotificationItem[]` | `true` | — |
 | `emptyMessage` | `ReactNode` | `true` | — |
-| `unreadLabel` | `string` | `true` | — |
+| `unreadLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
 | `onRead` | `(id: string) => void` | `false` | — |
-| `getMarkReadLabel` | `(item: NotificationItem) => string` | `false` | — |
+| `getMarkReadLabel` | `string \| ((item: NotificationItem) => string)` | `false` | — |
 | `onDismiss` | `(id: string) => void` | `false` | — |
-| `getDismissLabel` | `(item: NotificationItem) => string` | `false` | — |
+| `getDismissLabel` | `string \| ((item: NotificationItem) => string)` | `false` | — |
 
-الخاصية `items` مطلوبة، ولكل `NotificationItem` الحقلان المطلوبان `id` و`title`، والحقول الاختيارية `description` و`href` و`dateTime` و`dateLabel` و`read`. ويبقى البند غير مقروء إلى أن تكون قيمة `read` هي `true`. والخاصية `unreadLabel` مطلوبة: وهي النص الظاهر للشارة التي يعرضها البند غير المقروء. والخاصية `emptyMessage` مطلوبة: وتُعرض فقرةً بدلًا من القائمة. ويأتي العنوان من `label`؛ وتحلّ `aria-label` أو `aria-labelledby` المكتوبة على المكوّن محلّه، ولا تعرض `label` عندئذ عنوانًا إلا عند تمريرها. والحقل `dateLabel` هو التاريخ الظاهر، والحقل `dateTime` قيمته المخصّصة للمعالجة الآلية؛ ولا يعرض البند الذي ليس فيه `dateLabel` أي تاريخ. ويُعرض `description` في فقرة، فيجب أن يكون محتوى نصيًا ضمن السطر (phrasing content). وتتلقّى `onRead` و`onDismiss` معرّف البند. وتضيف `onRead` زرًا نصيًا إلى كل بند غير مقروء، نصه السلسلة النصية التي تُرجعها `getMarkReadLabel` للبند، وتضيف `onDismiss` زر أيقونة إلى كل بند، يسمّيه السلسلة النصية التي تُرجعها `getDismissLabel` للبند؛ وتكون الدالة المقابلة مطلوبة عند تمرير معالجها. وبعد الإجراء ينتقل التركيز إلى عنصر التحكم نفسه في البند التالي، وإلا ففي البند السابق، وإلا فإلى القسم. والقائمة حالةٌ يملكها التطبيق: فلا يزيل المكوّن شيئًا.
+الخاصية `items` مطلوبة، ولكل `NotificationItem` الحقلان المطلوبان `id` و`title`، والحقول الاختيارية `description` و`href` و`dateTime` و`dateLabel` و`read`. ويبقى البند غير مقروء إلى أن تكون قيمة `read` هي `true`. والخاصية `unreadLabel` هي النص الظاهر للشارة التي يعرضها البند غير المقروء. والخاصية `emptyMessage` مطلوبة: وتُعرض فقرةً بدلًا من القائمة. ويأتي العنوان من `label`؛ وتحلّ `aria-label` أو `aria-labelledby` المكتوبة على المكوّن محلّه، ولا تعرض `label` عندئذ عنوانًا إلا عند تمريرها. والحقل `dateLabel` هو التاريخ الظاهر، والحقل `dateTime` قيمته المخصّصة للمعالجة الآلية؛ ولا يعرض البند الذي ليس فيه `dateLabel` أي تاريخ. ويُعرض `description` في فقرة، فيجب أن يكون محتوى نصيًا ضمن السطر (phrasing content). وتتلقّى `onRead` و`onDismiss` معرّف البند. وتضيف `onRead` زرًا نصيًا إلى كل بند غير مقروء، يأتي نصه من `getMarkReadLabel`، وتضيف `onDismiss` زر أيقونة إلى كل بند تسمّيه `getDismissLabel`؛ ويلزم النص المقابل عند تمرير المعالج. وكل من `getMarkReadLabel` و`getDismissLabel` دالة تتلقّى البند، أو سلسلة نصية يمثّل فيها `{title}` عنوانه؛ فاكتبهما مع `unreadLabel` هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. وتضبط `headingLevel` مستوى عنوان القائمة من 1 إلى 6؛ وتقع عناوين البنود تحته بمستوى واحد. وبعد الإجراء ينتقل التركيز إلى عنصر التحكم نفسه في البند التالي، وإلا ففي البند السابق، وإلا فإلى القسم. والقائمة حالةٌ يملكها التطبيق: فلا يزيل المكوّن شيئًا.
 
 ### Vue
 
@@ -264,14 +265,15 @@ template: `<hw-notification-list label="الإشعارات" unreadLabel="جدي�
 | `items` | prop | `readonly NotificationItem[]` | `true` | — |
 | `label` | prop | `string` | `false` | — |
 | `emptyMessage` | prop | `string` | `true` | — |
-| `unreadLabel` | prop | `string` | `true` | — |
-| `getMarkReadLabel` | prop | `(item: NotificationItem) => string` | `false` | — |
-| `getDismissLabel` | prop | `(item: NotificationItem) => string` | `false` | — |
+| `unreadLabel` | prop | `string` | `false` | — |
+| `getMarkReadLabel` | prop | `string \| ((item: NotificationItem) => string)` | `false` | — |
+| `getDismissLabel` | prop | `string \| ((item: NotificationItem) => string)` | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 | `onRead` | prop | `((id: string) => void) \| ((id: string) => void)[]` | `false` | — |
 | `onDismiss` | prop | `((id: string) => void) \| ((id: string) => void)[]` | `false` | — |
-| `<id>` | slot | — | `false` | — |
+| `item` | slot | — | `false` | — |
 
-الخاصية `items` مطلوبة، ولكل `NotificationItem` الحقلان المطلوبان `id` و`title`، والحقول الاختيارية `description` و`href` و`dateTime` و`dateLabel` و`read`. ويبقى البند غير مقروء إلى أن تكون قيمة `read` هي `true`. والخاصيتان `unreadLabel` و`emptyMessage` مطلوبتان، كما في المحوّلات الأخرى: الأولى هي النص الظاهر لشارة البند غير المقروء، والثانية تُعرض بدلًا من القائمة. وتعرض الخاصية `label` العنوان الظاهر؛ ولا تغيّر `aria-label` أو `aria-labelledby` المكتوبة على المكوّن إلا اسم القسم. ويضيف المستمع `onRead` زرًا نصيًا إلى كل بند غير مقروء، نصه السلسلة النصية التي تُرجعها `getMarkReadLabel` للبند، ويضيف المستمع `onDismiss` زر أيقونة إلى كل بند، يسمّيه السلسلة النصية التي تُرجعها `getDismissLabel` للبند؛ وتكون الدالة المقابلة مطلوبة عند ربط مستمعها. ويتلقّى المستمعان معرّف البند. ويضيف المنفذ المسمّى بقيمة `id` لأحد البنود محتواه إلى ذلك البند. وبعد الإجراء ينتقل التركيز إلى عنصر التحكم نفسه في البند التالي، وإلا ففي البند السابق، وإلا فإلى القسم، الذي يحمل الخاصية `tabindex` بالقيمة `-1` ما دام مستمع مربوطًا. والقائمة حالةٌ يملكها التطبيق: فلا يزيل المكوّن شيئًا. ويسرد الجدول المنفذ بالصيغة `<id>` لأن اسمه يُحسب من البنود؛ ولا يعرّف التصريح نوع أي منفذ.
+الخاصية `items` مطلوبة، ولكل `NotificationItem` الحقلان المطلوبان `id` و`title`، والحقول الاختيارية `description` و`href` و`dateTime` و`dateLabel` و`read`. ويبقى البند غير مقروء إلى أن تكون قيمة `read` هي `true`. والخاصية `emptyMessage` مطلوبة، وتُعرض بدلًا من القائمة الفارغة، والخاصية `unreadLabel` هي النص الظاهر لشارة البند غير المقروء. وتعرض الخاصية `label` العنوان الظاهر؛ ولا تغيّر `aria-label` أو `aria-labelledby` المكتوبة على المكوّن إلا اسم القسم. ويضيف المستمع `onRead` زرًا نصيًا إلى كل بند غير مقروء، يأتي نصه من `getMarkReadLabel`، ويضيف المستمع `onDismiss` زر أيقونة إلى كل بند تسمّيه `getDismissLabel`؛ ويلزم النص المقابل عند ربط المستمع. وكل من `getMarkReadLabel` و`getDismissLabel` دالة تتلقّى البند، أو سلسلة نصية يمثّل فيها `{title}` عنوانه؛ فاكتبهما مع `unreadLabel` هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. وتضبط `headingLevel` مستوى عنوان القائمة من 1 إلى 6؛ وتقع عناوين البنود تحته بمستوى واحد. ويتلقّى المستمعان معرّف البند. ويتلقّى المنفذ `item` الكائن `{ item, index }`، ويضيف محتواه إلى كل بند، بعد وصفه وتاريخه وقبل أزراره. وبعد الإجراء ينتقل التركيز إلى عنصر التحكم نفسه في البند التالي، وإلا ففي البند السابق، وإلا فإلى القسم، الذي يحمل الخاصية `tabindex` بالقيمة `-1` ما دام مستمع مربوطًا. والقائمة حالةٌ يملكها التطبيق: فلا يزيل المكوّن شيئًا. ويسرد الجدول المنفذ الذي يقرؤه الإصدار المنشور؛ ولا يعرّف التصريح نوع أي منفذ.
 
 ### Angular
 
@@ -283,26 +285,28 @@ template: `<hw-notification-list label="الإشعارات" unreadLabel="جدي�
 | `aria-labelledby` | input | `string \| null` | `false` | `null` |
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `label` | input | `string` | `false` | `''` |
-| `items` | input | `readonly HwNotification[]` | `false` | `[]` |
+| `items` | input | `readonly HwNotificationItem[]` | `false` | `[]` |
 | `emptyMessage` | input | `string` | `true` | — |
-| `unreadLabel` | input | `string` | `true` | — |
-| `getDismissLabel` | input | `(item: HwNotification) => string` | `false` | — |
-| `getMarkReadLabel` | input | `(item: HwNotification) => string` | `false` | — |
+| `unreadLabel` | input | `string` | `false` | `''` |
+| `getDismissLabel` | input | `string \| ((item: HwNotificationItem) => string)` | `false` | — |
+| `getMarkReadLabel` | input | `string \| ((item: HwNotificationItem) => string)` | `false` | — |
+| `itemTemplate` | input | `TemplateRef<{ $implicit: HwNotificationItem; index: number }>` | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 | `dismissed` | output | `string` | `false` | — |
-| `read` | output | `string` | `false` | — |
+| `markedRead` | output | `string` | `false` | — |
 
-يُطبَّق `HwNotificationListComponent` على `hw-notification-list`. والمُدخل `items` قائمة من `HwNotification` لكل منها الحقلان المطلوبان `id` و`title`، والحقول الاختيارية `description` و`href` و`dateTime` و`dateLabel` و`read`. والمُدخلان `unreadLabel` و`emptyMessage` مطلوبان. ويعرض المُدخل `label` العنوان الظاهر الذي يسمّي القسم؛ وتسمّي `aria-label` أو `aria-labelledby` المكتوبة على `hw-notification-list` القسمَ بدلًا منه، ولا تحتاج إلى عنوان. ويُرسل المُخرج `read` معرّف البند من زر نصي في كل بند غير مقروء، نصه السلسلة النصية التي تُرجعها `getMarkReadLabel` للبند، ويُرسل المُخرج `dismissed` المعرّف من زر أيقونة يسمّيه `getDismissLabel`. ولا يُعرض كل زر إلا ما دام مستمع مربوطًا بمُخرجه، وتكون الدالة المقابلة مطلوبة عندئذ. وبعد الإجراء ينتقل التركيز إلى عنصر التحكم نفسه في البند التالي، وإلا ففي البند السابق، وإلا فإلى القسم، الذي يحمل الخاصية `tabindex` بالقيمة `-1` ما دام مستمع مربوطًا. والقائمة حالةٌ يملكها التطبيق: فلا يزيل المكوّن شيئًا.
+يُطبَّق `HwNotificationListComponent` على `hw-notification-list`. والمُدخل `items` قائمة من `HwNotificationItem` لكل منها الحقلان المطلوبان `id` و`title`، والحقول الاختيارية `description` و`href` و`dateTime` و`dateLabel` و`read`. والمُدخل `emptyMessage` مطلوب، والمُدخل `unreadLabel` هو النص الظاهر لشارة البند غير المقروء. ويعرض المُدخل `label` العنوان الظاهر الذي يسمّي القسم؛ وتسمّي `aria-label` أو `aria-labelledby` المكتوبة على `hw-notification-list` القسمَ بدلًا منه، ولا تحتاج إلى عنوان. ويُرسل المُخرج `markedRead` معرّف البند من زر نصي في كل بند غير مقروء، يأتي نصه من `getMarkReadLabel`، ويُرسل المُخرج `dismissed` المعرّف من زر أيقونة يسمّيه `getDismissLabel`. ولا يُعرض كل زر إلا ما دام مستمع مربوطًا بمُخرجه، ويلزم النص المقابل عندئذ. وكل من `getMarkReadLabel` و`getDismissLabel` دالة تتلقّى البند، أو سلسلة نصية يمثّل فيها `{title}` عنوانه؛ فاكتبهما مع `unreadLabel` هنا، أو مرة واحدة لكل المكوّنات عبر `provideHawiyah`. ويضبط `headingLevel` مستوى عنوان القائمة من 1 إلى 6؛ وتقع عناوين البنود تحته بمستوى واحد. ويأخذ المُدخل `itemTemplate` قالبًا يضيف محتوى إلى كل بند، بعد وصفه وتاريخه وقبل أزراره؛ وفي سياقه البند قيمةً ضمنية، و`index`. وبعد الإجراء ينتقل التركيز إلى عنصر التحكم نفسه في البند التالي، وإلا ففي البند السابق، وإلا فإلى القسم، الذي يحمل الخاصية `tabindex` بالقيمة `-1` ما دام مستمع مربوطًا. والقائمة حالةٌ يملكها التطبيق: فلا يزيل المكوّن شيئًا.
 
 ## إمكانية الوصول
 
-تعرض قائمة الإشعارات عنصر `section` يسمّيه عنصر العنوان الظاهر من المستوى الثاني، وقائمة بنود تكون عناوينها عناصر عناوين من المستوى الثالث. وليس المكوّن منطقة حيّة: فلا يعلن إشعارًا يُضاف بعد تحميل الصفحة. وأعلن الرسالة العاجلة بتنبيه أو برسالة حالة من التطبيق، أو بالمكوّن ToastRegion.
+تعرض قائمة الإشعارات عنصر `section` يسمّيه عنصر العنوان الظاهر، وقائمة بنود تكون عناوينها عناصر عناوين تحته بمستوى واحد. وعنوان القائمة من المستوى الثاني ما لم تضبط `headingLevel` مستوى آخر. وليس المكوّن منطقة حيّة: فلا يعلن إشعارًا يُضاف بعد تحميل الصفحة. وأعلن الرسالة العاجلة بتنبيه أو برسالة حالة من التطبيق، أو بالمكوّن ToastRegion.
 
 - يُسمّى القسم بالعنوان الذي تعرضه `label`، عبر `aria-labelledby`؛ وعند كتابة `aria-label` أو `aria-labelledby` على المكوّن يُستخدم ذلك الاسم، ولا يلزم عنوان. واجعل للاسم مصدرًا واحدًا.
 - يعرض البند غير المقروء شارة ظاهرة فيها نص `unreadLabel`، فلا تعتمد الحالة على اللون. وتطبّق الخاصية `data-state` على البند أنماطه، وليس لها نص خاص بها.
 - العنوان الذي له وجهة رابط بالصنف `hw-link`؛ وهو دون وجهة نص عادي. والتاريخ عنصر `time` أصلي، ولا يُعرض إلا عند تمرير `dateLabel`.
 - لكل زر تعيين كمقروء النص الظاهر الذي تُرجعه `getMarkReadLabel`، وكل زر إزالة زر أيقونة يسمّيه `getDismissLabel`. اكتب أسماء تتضمّن عنوان البند، مثل «إزالة: استلام الدفعة»، لأن قائمة أزرار يكون نص كل منها «إزالة» لا تتيح للقارئ أي وسيلة للتمييز بينها.
 - بعد الإجراء ينتقل التركيز إلى عنصر التحكم نفسه في البند التالي، وإلا ففي البند السابق، وإلا فإلى القسم، فلا يبقى القارئ على عنصر تحكم أُزيل. ويحمل القسم الخاصية `tabindex` بالقيمة `-1` ما دام إجراء مربوطًا، ليستطيع تلقّي التركيز عندما تصبح القائمة فارغة.
-- ضع القسم تحت عنوان من المستوى الأول في الصفحة، لأن عنوانه من المستوى الثاني.
+- اضبط `headingLevel` على المستوى الذي يلي عنوان الصفحة الذي يقع القسم تحته؛ ودونها ضع القسم تحت عنوان من المستوى الأول.
 
 ## الاتجاه والتوطين
 

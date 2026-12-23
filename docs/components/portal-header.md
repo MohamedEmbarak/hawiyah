@@ -162,7 +162,7 @@ Table: Options of createPortalHeader
 | `navigationLabel` | `string` | `false` | — |
 | `brandLabel` | `string` | `false` | — |
 
-`createPortalHeader(header, options)` enhances a `header` element with `data-hw="portal-header"`, which `enhance()` does for every such element, and returns a controller with `open`, `show()`, `close(restoreFocus)` and `destroy()`. The reading and tab order of the header is the skip link, the notice, the brand, the menu toggle, the navigation and the actions. Mark the menu toggle with `data-hw-portal-toggle`, the navigation with `data-hw-portal-navigation` and each group with `data-hw-portal-branch` on a native `details` element. Do not write `hidden` or `data-open="false"` in the initial markup. The header prints no text of its own. A name comes from the markup first, then from an attribute of the header, and the option of the same name wins. `menuLabel` names the toggle when it has no text or `aria-label`, `navigationLabel` names the navigation when it has no `aria-label` or `aria-labelledby`, and `brandLabel` is the `aria-label` of the brand when the brand is artwork alone; the controller then also writes `role="img"` on a brand that is not a link. A name that is missing is not written, and the controller warns once in development. `onOpenChange` receives each change of the disclosure. A skip link with the class `hw-skip-link` inside the header is bound as a packaged fragment link.
+`createPortalHeader(header, options)` enhances a `header` element with `data-hw="portal-header"`, which `enhance()` does for every such element, and returns a controller with `open`, `show()`, `close(restoreFocus)` and `destroy()`. The reading and tab order of the header is the skip link, the notice, the brand, the menu toggle, the navigation and the actions. Mark the menu toggle with `data-hw-portal-toggle`, the navigation with `data-hw-portal-navigation` and each group with `data-hw-portal-branch` on a native `details` element. Do not write `hidden` or `data-open="false"` in the initial markup. The header prints no text of its own. A name comes from the markup first, then from an attribute of the header, and the option of the same name wins. `enhance()` can give `menuLabel` once for all components. `menuLabel` names the toggle when it has no text or `aria-label`, `navigationLabel` names the navigation when it has no `aria-label` or `aria-labelledby`, and `brandLabel` is the `aria-label` of the brand when the brand is artwork alone; the controller then also writes `role="img"` on a brand that is not a link. A name that is missing is not written, and the controller warns once in development. `onOpenChange` receives each change of the disclosure. A skip link with the class `hw-skip-link` inside the header is bound as a packaged fragment link.
 
 ### React
 
@@ -175,7 +175,7 @@ Table: Props of PortalHeader
 | `brandLabel` | `string` | `false` | — |
 | `links` | `readonly PortalNavItem[]` | `false` | — |
 | `navigationLabel` | `string` | `true` | — |
-| `menuLabel` | `string` | `true` | — |
+| `menuLabel` | `string` | `false` | — |
 | `navigationId` | `string` | `false` | — |
 | `actions` | `ReactNode` | `false` | — |
 | `notice` | `ReactNode` | `false` | — |
@@ -184,8 +184,9 @@ Table: Props of PortalHeader
 | `onOpenChange` | `(open: boolean) => void` | `false` | — |
 | `mainId` | `string` | `false` | — |
 | `skipLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-`brand` is required and can be text, artwork or both. `homeHref` makes the brand a link; an empty string renders the brand as a `div`, with `role="img"` when `brandLabel` is given, and `brandLabel` is the accessible name of an artwork-only brand. Each `PortalNavItem` has a `label`, an `href`, an optional `current` and optional `groups`; a group has an optional `label` and its `links`. `navigationLabel` and `menuLabel` are required and name the navigation and the menu button; the menu button and the navigation render only when `links` has entries. Use `open` with `onOpenChange` for a controlled disclosure and `defaultOpen` for an uncontrolled one; close it after a client-side route change with `open`. `notice` renders in a container before the brand, and `actions` render in a container after the navigation; each container exists only when its prop is given. `mainId` adds a skip link to the element with that id and requires `skipLabel`. `navigationId` sets the id of the navigation, and its generated default makes the Default an em dash.
+`brand` is required and can be text, artwork or both. `homeHref` makes the brand a link; an empty string renders the brand as a `div`, with `role="img"` when `brandLabel` is given, and `brandLabel` is the accessible name of an artwork-only brand. Each `PortalNavItem` has a `label`, an `href`, an optional `current` and optional `groups`; a group has an optional `label` and its `links`. `navigationLabel` is required and names the navigation. `menuLabel` names the menu button: give it here, or once for all components with `HawiyahProvider`. The menu button and the navigation render only when `links` has entries. Use `open` with `onOpenChange` for a controlled disclosure and `defaultOpen` for an uncontrolled one; close it after a client-side route change with `open`. `notice` renders in a container before the brand, and `actions` render in a container after the navigation; each container exists only when its prop is given. `mainId` adds a skip link to the element with that id and needs `skipLabel`, here or in `HawiyahProvider`. `headingLevel` sets the level of the headings in the panel of a group, from 1 to 6, and is 2 where it is not given. `navigationId` sets the id of the navigation, and its generated default makes the Default an em dash.
 
 ### Vue
 
@@ -196,9 +197,9 @@ Table: Props, events and slots of PortalHeader
 | `brand` | prop | `string` | `false` | — |
 | `brandLabel` | prop | `string` | `false` | — |
 | `homeHref` | prop | `string` | `false` | `'/'` |
-| `links` | prop | `readonly PortalLink[]` | `false` | — |
+| `links` | prop | `readonly PortalNavItem[]` | `false` | — |
 | `navigationLabel` | prop | `string` | `true` | — |
-| `menuLabel` | prop | `string` | `true` | — |
+| `menuLabel` | prop | `string` | `false` | — |
 | `navigationId` | prop | `string` | `false` | — |
 | `mainId` | prop | `string` | `false` | — |
 | `skipLabel` | prop | `string` | `false` | — |
@@ -209,8 +210,9 @@ Table: Props, events and slots of PortalHeader
 | `brand` | slot | — | `false` | — |
 | `actions` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-The `brand` prop is text, and the `brand` slot holds artwork; `brandLabel` names an artwork-only brand, and an empty `homeHref` renders the brand as a `div`. Each `PortalLink` has a `label`, an `href`, an optional `current` and optional `groups`. `navigationLabel` and `menuLabel` are required. The `open` prop with the `update:open` event binds the disclosure below 48rem, and `defaultOpen` sets the initial state; the toggle, Escape, a press outside, focus leaving the header and the activation of a link each report a change once. The `notice` slot renders between the skip link and the brand, and the `actions` slot after the navigation; each container exists only when its slot is given. `mainId` adds a skip link and requires `skipLabel`. The table lists the four slots because the published build reads them; the declaration types none.
+The `brand` prop is text, and the `brand` slot holds artwork; `brandLabel` names an artwork-only brand, and an empty `homeHref` renders the brand as a `div`. Each `PortalNavItem` has a `label`, an `href`, an optional `current` and optional `groups`. `navigationLabel` is required. `menuLabel` names the menu button: give it here, or once for all components with `createHawiyah` or `HawiyahProvider`. The `open` prop with the `update:open` event binds the disclosure below 48rem, and `defaultOpen` sets the initial state; the toggle, Escape, a press outside, focus leaving the header and the activation of a link each report a change once. The `notice` slot renders between the skip link and the brand, and the `actions` slot after the navigation; each container exists only when its slot is given. `mainId` adds a skip link and needs `skipLabel`, here or in the provider. `headingLevel` sets the level of the headings in the panel of a group, from 1 to 6. The table lists the four slots because the published build reads them; the declaration types none.
 
 ### Angular
 
@@ -223,7 +225,7 @@ Table: Inputs, outputs and content of hw-portal-header
 | `homeHref` | input | `string` | `false` | `'/'` |
 | `mainId` | input | `string` | `false` | `''` |
 | `skipLabel` | input | `string` | `false` | `''` |
-| `menuLabel` | input | `string` | `true` | — |
+| `menuLabel` | input | `string` | `false` | `''` |
 | `navigationLabel` | input | `string` | `true` | — |
 | `navigationId` | input | `string` | `false` | — |
 | `links` | input | `readonly HwPortalNavItem[]` | `false` | `[]` |
@@ -232,8 +234,9 @@ Table: Inputs, outputs and content of hw-portal-header
 | `[hwPortalNotice]` | content | — | `false` | — |
 | `[hwBrand]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-`HwPortalHeaderComponent` (`hw-portal-header`) takes the brand as the `brand` text or as artwork projected with `hwBrand`; no brand text is printed unless `brand` is given, and `brandLabel` names artwork through `aria-label`. An empty `homeHref` renders the brand as a `div`, with `role="img"` while `brandLabel` is given. `menuLabel` and `navigationLabel` are required. `links` takes `HwPortalNavItem` entries, each with a `label`, an `href`, an optional `current` and optional `groups`. `[(open)]` is the disclosure of the navigation below 48rem: `openChange` fires once per change made by the reader and not when the application changes `open`, and `close()` closes the navigation and the open group. Content marked `hwPortalNotice` renders as the notice, and other projected content renders as the actions after the navigation. The skip link renders only when `mainId` is set, and then it needs `skipLabel`. Provide a unique `navigationId` where a page holds several headers.
+`HwPortalHeaderComponent` (`hw-portal-header`) takes the brand as the `brand` text or as artwork projected with `hwBrand`; no brand text is printed unless `brand` is given, and `brandLabel` names artwork through `aria-label`. An empty `homeHref` renders the brand as a `div`, with `role="img"` while `brandLabel` is given. `navigationLabel` is required. `menuLabel` names the menu button: give it here, or once for all components with `provideHawiyah`. `links` takes `HwPortalNavItem` entries, each with a `label`, an `href`, an optional `current` and optional `groups`. `[(open)]` is the disclosure of the navigation below 48rem: `openChange` fires once per change made by the reader and not when the application changes `open`, and `close()` closes the navigation and the open group. Content marked `hwPortalNotice` renders as the notice, and other projected content renders as the actions after the navigation. The skip link renders only when `mainId` is set, and then it needs `skipLabel`, here or in `provideHawiyah`. `headingLevel` sets the level of the headings in the panel of a group, from 1 to 6. Provide a unique `navigationId` where a page holds several headers.
 
 ## Accessibility
 

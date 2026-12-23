@@ -166,6 +166,8 @@ Table: Attributes of the hw-slider element
 | Option | Type | Required | Default |
 | --- | --- | --- | --- |
 | `class` | `'hw-slider'` | `true` | — |
+| `aria-readonly` | `'true'` | `false` | — |
+| `aria-invalid` | `'true'` | `false` | — |
 
 Slider has no JavaScript controller. The markup is the API: write a native `input` with `type="range"` and the class `hw-slider` inside an element with the class `hw-field`, a `label` with the class `hw-label` whose `for` names the input, and, where needed, a paragraph with the class `hw-hint` or `hw-error` and an `output` element with the class `hw-slider-value`. The native attributes `min`, `max`, `step`, `value`, `name`, `disabled` and `aria-valuetext` set the range and the text that assistive technology announces. The application writes the `output` and keeps its text equal to the value, because no script updates it. A range input always holds a value, so HTML does not allow `required` on it; a visible requirement is written as the required marker inside the label. A read-only slider is written with `aria-readonly="true"`, and the application cancels the value change itself.
 
@@ -198,8 +200,8 @@ Table: Props, events and slots of Slider
 | `min` | prop | `number` | `false` | `0` |
 | `max` | prop | `number` | `false` | `100` |
 | `step` | prop | `number` | `false` | `1` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `formatValue` | prop | `(value: number) => string` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
@@ -226,9 +228,9 @@ Table: Inputs, outputs and content of hw-slider
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `number` | `false` | `0` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `min` | input | `number` | `false` | `0` |
 | `max` | input | `number` | `false` | `100` |
 | `step` | input | `number` | `false` | `1` |
@@ -246,7 +248,7 @@ Slider is a native range input, so the browser provides its role, its focus beha
 
 - `aria-valuetext` is written only when `formatValue` is given. Without it, assistive technology announces the number. Write a formatted value where the number alone does not carry its unit.
 - The `output` of `showValue` repeats the value as text for a reader who does not rely on the position of the thumb; it is not the accessible name.
-- `aria-invalid="true"` is set when the application passes a non-empty `error`.
+- `aria-invalid="true"` is set when the application passes a non-empty `error`, or `aria-invalid` itself.
 - A read-only slider sets `aria-readonly="true"` and stays in the tab order. In React, Vue and Angular it also ignores pointer gestures and the arrow, Home, End, Page Up and Page Down keys; the vanilla markup has no such guard, and the application cancels the change. A disabled slider is neither focusable nor changeable.
 - The required marker is hidden from assistive technology. A range input always has a value, so the requirement is also written in the hint where it matters.
 - The stylesheet gives the range input a focus indicator, and it keeps the native control in forced-colours mode.

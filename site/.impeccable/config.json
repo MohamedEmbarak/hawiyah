@@ -28,7 +28,7 @@
           "public/runtime/styles/riyal.css"
         ],
         "createdAt": "2026-12-03T13:05:58.393Z",
-        "reason": "Claude: HawiyahRiyal is the U+20C1-only glyph font of the published @hawiyah/styles 0.3.0 riyal.css, copied into the generated, gitignored runtime; the guide never restyles hw- elements"
+        "reason": "Claude: HawiyahRiyal is the U+20C1-only glyph font of the published @hawiyah/styles 0.4.0 riyal.css, copied into the generated, gitignored runtime; the guide never restyles hw- elements"
       }
     ]
   }

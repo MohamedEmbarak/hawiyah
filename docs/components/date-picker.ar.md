@@ -3,9 +3,9 @@ source:
   summary: 976f363b7ef1
   example: 4b1034457cfb
   variants-and-states: 27f4521b8490
-  api: 5c8001522842
+  api: 76e7d4f4cce5
   accessibility: 98fd8653be5d
-  rtl-and-localisation: bc7bfb9a0713
+  rtl-and-localisation: 12c6f7e78efd
   platforms-code-reference: b2f53046dce2
 ---
 # اختيار تاريخ
@@ -111,7 +111,7 @@ template: `<hw-date-picker locale="ar" label="تاريخ الزيارة" hint="�
 | --- | --- | --- | --- |
 | `calendar` | `'gregory' \| 'islamic-umalqura'` | `false` | — |
 | `locale` | `string` | `false` | — |
-| `getDayLabel` | `(value: string) => string` | `false` | — |
+| `getDayLabel` | `string \| ((value: string) => string)` | `false` | — |
 | `onValueChange` | `(value: string) => void` | `false` | — |
 | `onCalendarChange` | `(calendar: 'gregory' \| 'islamic-umalqura') => void` | `false` | — |
 | `isDateDisabled` | `(value: string) => boolean` | `false` | — |
@@ -126,8 +126,10 @@ template: `<hw-date-picker locale="ar" label="تاريخ الزيارة" hint="�
 | `nextLabel` | `string` | `false` | — |
 | `unsupportedMessage` | `string` | `false` | — |
 | `rangeLabel` | `string` | `false` | — |
+| `calendarSwitchable` | `boolean` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-تجمع الدالة `createDatePicker(root, options)` عنصر إدخال نصيًا أصليًا يحمل `data-hw-date-input`، وزرًا مشغِّلًا يحمل `data-hw-date-trigger`، وعنصر `dialog` أصليًا يحمل `data-hw-date-dialog` ويضمّ عنصرًا فارغًا يحمل `data-hw-date-calendar`؛ ويملأ المتحكم ذلك العنصر بتقويم، ويكتب قبله مباشرة أداة التبديل بين التقويمين الميلادي والهجري. ويُغلق زرُّ الإغلاق الذي يحمل `data-hw-date-close` مربعَ الحوار. ويجب ألا يحمل العنصر المتداخل نفسه `data-hw="calendar"`. ويقرأ المتحكم من الجذر `calendar` و`locale` وخيارات النص على صورة `data-hw-<name>` بأحرف صغيرة تفصل بينها شرطات، كما يفعل المثال، ويتقدّم الخيار الممرَّر إلى الدالة المُنشئة؛ وتُقرأ `getDayLabel` و`isDateDisabled` و`onValueChange` و`onCalendarChange` من الخيارات وحدها، ويأتي الحدان من `min` و`max` في عنصر الإدخال الأصلي. ويتقدّم الاسم المكتوب في الترميز على خاصية الجذر: فلا تُقرأ `openLabel` إلا إذا لم يكن للزر المشغِّل `aria-label` ولا نص، ولا تُقرأ `calendarLabel` إلا إذا لم يكن لمربع الحوار اسم، ولذلك تسمّي الشيفرة الزر المشغِّل ومربع الحوار مباشرة. وزر الإغلاق هو عنصر `data-hw-date-close` المكتوب في الترميز بنصه الخاص، ولا تأخذ `createDatePicker` خيار نص له. ولا تنشر الخيارات قيمًا افتراضية في الإصدار 0.3.0: فدون `calendar` يكون العرض ميلاديًا. والخيار `locale` مطلوب، وكل خيار نص (`calendarLabel` و`openLabel` و`previousLabel` و`nextLabel` و`calendarSystemLabel` و`gregorianLabel` و`hijriLabel` و`rangeLabel` و`invalidMessage` و`unsupportedMessage`) نص يكتبه التطبيق وليس له قيمة افتراضية؛ ويلزم `unavailableMessage` عند تمرير `isDateDisabled`. ويُرجع المتحكم `show` و`close` و`value` و`calendar` و`select` و`setValue` و`setMonth` و`setCalendar` و`destroy`. وتُبلغ `onValueChange` و`onCalendarChange` عن القيمة الجديدة وتقويم العرض الجديد.
+تجمع الدالة `createDatePicker(root, options)` عنصر إدخال نصيًا أصليًا يحمل `data-hw-date-input`، وزرًا مشغِّلًا يحمل `data-hw-date-trigger`، وعنصر `dialog` أصليًا يحمل `data-hw-date-dialog` ويضمّ عنصرًا فارغًا يحمل `data-hw-date-calendar`؛ ويملأ المتحكم ذلك العنصر بتقويم، ويكتب قبله مباشرة أداة التبديل بين التقويمين الميلادي والهجري. ويُغلق زرُّ الإغلاق الذي يحمل `data-hw-date-close` مربعَ الحوار. ويجب ألا يحمل العنصر المتداخل نفسه `data-hw="calendar"`. ويقرأ المتحكم من الجذر `calendar` و`locale` وخيارات النص على صورة `data-hw-<name>` بأحرف صغيرة تفصل بينها شرطات، كما يفعل المثال، ويتقدّم الخيار الممرَّر إلى الدالة المُنشئة؛ وتُقرأ `isDateDisabled` و`onValueChange` و`onCalendarChange` من الخيارات وحدها، ويأتي الحدان من `min` و`max` في عنصر الإدخال الأصلي. ويتقدّم الاسم المكتوب في الترميز على خاصية الجذر: فلا تُقرأ `openLabel` إلا إذا لم يكن للزر المشغِّل `aria-label` ولا نص، ولا تُقرأ `calendarLabel` إلا إذا لم يكن لمربع الحوار اسم، ولذلك تسمّي الشيفرة الزر المشغِّل ومربع الحوار مباشرة. وزر الإغلاق هو عنصر `data-hw-date-close` المكتوب في الترميز بنصه الخاص، ولا تأخذ `createDatePicker` خيار نص له. ولا تصرّح الخيارات بقيم افتراضية: فدون `calendar` يكون العرض ميلاديًا. ويُخفي `calendarSwitchable` بالقيمة `false`، أو `data-hw-calendar-switchable="false"` على الجذر، أداة التبديل، ولا تلزم عندئذ نصوصها الثلاثة. و`headingLevel` هو مستوى عنوان مربع الحوار المكتوب في الترميز، وهو الثاني دونه، ويقع عنوان الشهر دونه بمستوى واحد. وتحمل السلسلة النصية الممرَّرة إلى `getDayLabel` الموضع {value} للتاريخ بصيغة ISO. والخيار `locale` مطلوب، وكل خيار نص (`calendarLabel` و`openLabel` و`previousLabel` و`nextLabel` و`calendarSystemLabel` و`gregorianLabel` و`hijriLabel` و`rangeLabel` و`invalidMessage` و`unsupportedMessage`) نص يكتبه التطبيق وليس له قيمة افتراضية؛ ويلزم `unavailableMessage` عند تمرير `isDateDisabled`. ويمكن أن تعطي `enhance()` قيمة `locale` و`calendar` وكل النصوص ما عدا `invalidMessage` مرة واحدة لجزء كامل من الصفحة. ويُرجع المتحكم `show` و`close` و`value` و`calendar` و`select` و`setValue` و`setMonth` و`setCalendar` و`focus` و`destroy`. وتُبلغ `onValueChange` و`onCalendarChange` عن القيمة الجديدة وتقويم العرض الجديد.
 
 ### React
 
@@ -140,23 +142,23 @@ template: `<hw-date-picker locale="ar" label="تاريخ الزيارة" hint="�
 | `onValueChange` | `(value: string) => void` | `false` | — |
 | `min` | `string` | `false` | — |
 | `max` | `string` | `false` | — |
-| `locale` | `string` | `true` | — |
+| `locale` | `string` | `false` | — |
 | `calendar` | `'gregory' \| 'islamic-umalqura'` | `false` | — |
-| `defaultCalendar` | `'gregory' \| 'islamic-umalqura'` | `false` | `'gregory'` |
+| `defaultCalendar` | `'gregory' \| 'islamic-umalqura'` | `false` | — |
 | `onCalendarChange` | `(calendar: 'gregory' \| 'islamic-umalqura') => void` | `false` | — |
-| `calendarSystemLabel` | `string` | `true` | — |
-| `gregorianLabel` | `string` | `true` | — |
-| `hijriLabel` | `string` | `true` | — |
-| `rangeLabel` | `string` | `true` | — |
+| `calendarSystemLabel` | `string` | `false` | — |
+| `gregorianLabel` | `string` | `false` | — |
+| `hijriLabel` | `string` | `false` | — |
+| `rangeLabel` | `string` | `false` | — |
 | `weekStartsOn` | `number` | `false` | — |
-| `calendarLabel` | `string` | `true` | — |
-| `openLabel` | `string` | `true` | — |
-| `previousLabel` | `string` | `true` | — |
-| `nextLabel` | `string` | `true` | — |
-| `closeLabel` | `string` | `true` | — |
-| `unsupportedMessage` | `string` | `true` | — |
+| `calendarLabel` | `string` | `false` | — |
+| `openLabel` | `string` | `false` | — |
+| `previousLabel` | `string` | `false` | — |
+| `nextLabel` | `string` | `false` | — |
+| `closeLabel` | `string` | `false` | — |
+| `unsupportedMessage` | `string` | `false` | — |
 | `invalidMessage` | `string` | `true` | — |
-| `getDayLabel` | `(value: string) => string` | `false` | — |
+| `getDayLabel` | `string \| ((value: string) => string)` | `false` | — |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
@@ -164,8 +166,12 @@ template: `<hw-date-picker locale="ar" label="تاريخ الزيارة" hint="�
 | `label` | `ReactNode` | `false` | — |
 | `isDateDisabled` | `(value: string) => boolean` | `false` | — |
 | `unavailableMessage` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
+| `calendarSwitchable` | `boolean` | `false` | `true` |
 
-يحمل اختيار التاريخ سلسلة نصية لتاريخ ميلادي بصيغة ISO. مرّر `value` مع `onValueChange` لاختيار تاريخ متحكَّم فيه، أو `defaultValue` لاختيار غير متحكَّم فيه يبدأ بالسلسلة النصية الفارغة. ويتحكم `calendar` مع `onCalendarChange` في تقويم العرض، وتضبط `defaultCalendar` (القيمة الافتراضية `'gregory'`) التقويم الأولي لتقويم عرض غير متحكَّم فيه. والخصائص `locale` و`calendarSystemLabel` و`gregorianLabel` و`hijriLabel` و`rangeLabel` و`calendarLabel` و`openLabel` و`previousLabel` و`nextLabel` و`closeLabel` و`unsupportedMessage` و`invalidMessage` نصوص مطلوبة. والخصائص `label` و`hint` و`error` محتوى قابل للعرض، وتسمّي `aria-label` أو `aria-labelledby` عنصر الإدخال عندما لا تُمرَّر `label`. وتحلّ `error` غير الفارغة محلّ رسالة التاريخ المكتوب. وترفض `isDateDisabled` تاريخًا، وتحتاج إلى `unavailableMessage`، وهي رسالة التحقق الخاصة بذلك التاريخ؛ وتستبدل `getDayLabel` اسم اليوم الذي تنتجه Intl. وتُمرَّر `weekStartsOn` دون تغيير إلى التقويم المتداخل، الذي يجعل قيمتها الافتراضية `0`، أي الأحد.
+يحمل اختيار التاريخ سلسلة نصية لتاريخ ميلادي بصيغة ISO. مرّر `value` مع `onValueChange` لاختيار تاريخ متحكَّم فيه، أو `defaultValue` لاختيار غير متحكَّم فيه يبدأ بالسلسلة النصية الفارغة. ويتحكم `calendar` مع `onCalendarChange` في تقويم العرض، وتضبط `defaultCalendar` التقويم الأولي لتقويم عرض غير متحكَّم فيه؛ ودونهما يُعرض تقويم `HawiyahProvider`، وإلا فالتقويم الميلادي. والخصائص `locale` و`calendarSystemLabel` و`gregorianLabel` و`hijriLabel` و`rangeLabel` و`calendarLabel` و`openLabel` و`previousLabel` و`nextLabel` و`closeLabel` و`unsupportedMessage` و`invalidMessage` مطلوبة، ويمكن أن يعطيها `HawiyahProvider` كلها ما عدا `invalidMessage`. وعند ضبط `calendarSwitchable` على `false` لا يعرض مربع الحوار أداة التبديل، ولا يحتاج إلى نصوصها الثلاثة. وتضبط `headingLevel` مستوى عنوان مربع الحوار، وهو الثاني دونها، ويقع عنوان الشهر دونه بمستوى واحد. والخصائص `label` و`hint` و`error` محتوى قابل للعرض، وتسمّي `aria-label` أو `aria-labelledby` عنصر الإدخال عندما لا تُمرَّر `label`. وتحلّ `error` غير الفارغة محلّ رسالة التاريخ المكتوب. وترفض `isDateDisabled` تاريخًا، وتحتاج إلى `unavailableMessage`، وهي رسالة التحقق الخاصة بذلك التاريخ؛ وتستبدل `getDayLabel` اسم اليوم الذي تنتجه Intl. وتُمرَّر `weekStartsOn` دون تغيير إلى التقويم المتداخل، الذي يجعل قيمتها الافتراضية `0`، أي الأحد.
 
 ### Vue
 
@@ -176,14 +182,14 @@ template: `<hw-date-picker locale="ar" label="تاريخ الزيارة" hint="�
 | `calendar` | prop | `'gregory' \| 'islamic-umalqura'` | `false` | — |
 | `calendarSwitchable` | prop | `boolean` | `false` | `true` |
 | `label` | prop | `string` | `false` | — |
-| `unsupportedMessage` | prop | `string` | `true` | — |
-| `rangeLabel` | prop | `string` | `true` | — |
-| `calendarSystemLabel` | prop | `string` | `true` | — |
-| `gregorianLabel` | prop | `string` | `true` | — |
-| `hijriLabel` | prop | `string` | `true` | — |
-| `calendarLabel` | prop | `string` | `true` | — |
-| `openLabel` | prop | `string` | `true` | — |
-| `closeLabel` | prop | `string` | `true` | — |
+| `unsupportedMessage` | prop | `string` | `false` | — |
+| `rangeLabel` | prop | `string` | `false` | — |
+| `calendarSystemLabel` | prop | `string` | `false` | — |
+| `gregorianLabel` | prop | `string` | `false` | — |
+| `hijriLabel` | prop | `string` | `false` | — |
+| `calendarLabel` | prop | `string` | `false` | — |
+| `openLabel` | prop | `string` | `false` | — |
+| `closeLabel` | prop | `string` | `false` | — |
 | `invalidMessage` | prop | `string` | `true` | — |
 | `unavailableMessage` | prop | `string` | `false` | — |
 | `placeholder` | prop | `string` | `false` | — |
@@ -192,21 +198,24 @@ template: `<hw-date-picker locale="ar" label="تاريخ الزيارة" hint="�
 | `required` | prop | `boolean` | `false` | — |
 | `modelValue` | prop | `string` | `false` | — |
 | `defaultValue` | prop | `string` | `false` | `''` |
-| `month` | prop | `string` | `false` | — |
 | `min` | prop | `string` | `false` | — |
 | `max` | prop | `string` | `false` | — |
-| `locale` | prop | `string` | `true` | — |
+| `locale` | prop | `string` | `false` | — |
 | `weekStartsOn` | prop | `number` | `false` | `0` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
-| `previousLabel` | prop | `string` | `true` | — |
-| `nextLabel` | prop | `string` | `true` | — |
-| `getDayLabel` | prop | `(value: string) => string` | `false` | — |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
+| `previousLabel` | prop | `string` | `false` | — |
+| `nextLabel` | prop | `string` | `false` | — |
+| `getDayLabel` | prop | `string \| ((value: string) => string)` | `false` | — |
 | `isDateDisabled` | prop | `(value: string) => boolean` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 | `update:calendar` | event | `(value: 'gregory' \| 'islamic-umalqura') => void` | `false` | — |
+| `defaultCalendar` | prop | `'gregory' \| 'islamic-umalqura'` | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | — |
 
-يربط `v-model` سلسلة ISO النصية، وتضبط `defaultValue` القيمة الأولية لاختيار تاريخ غير متحكَّم فيه. وتُربط `calendar` مع الحدث `update:calendar`، وليس لها قيمة افتراضية مصرَّح بها: فدونها يبدأ مربع الحوار بالتقويم الميلادي. وتتحكم `calendarSwitchable` (القيمة الافتراضية `true`) في عرض أداة التبديل في مربع الحوار. والخصائص `locale` و`calendarSystemLabel` و`gregorianLabel` و`hijriLabel` و`rangeLabel` و`calendarLabel` و`openLabel` و`closeLabel` و`previousLabel` و`nextLabel` و`unsupportedMessage` و`invalidMessage` نصوص مطلوبة؛ و`unavailableMessage` مطلوبة عند تمرير `isDateDisabled`. والخصائص `label` و`hint` و`error` و`placeholder` سلاسل نصية، وليس لـ`placeholder` قيمة افتراضية. وتضبط `required` خاصية HTML الأصلية، وتعرض علامة الحقل المطلوب بعد التسمية. والقيمة الافتراضية لـ`disabled` و`readonly` هي `false`. وتعيد إعادة تعيين النموذج القيمة إلى `defaultValue`، وتُغلق مربع الحوار، وتمحو المسودة والرسالة. ولا يسرد الجدول أي منفذ لأن الإصدار المنشور لا يقرأ أي منفذ.
+يربط `v-model` سلسلة ISO النصية، وتضبط `defaultValue` القيمة الأولية لاختيار تاريخ غير متحكَّم فيه. واربط `calendar`، وهو تقويم العرض، عبر `v-model`؛ وتضبط `defaultCalendar` التقويم الأول؛ ودونهما يُعرض تقويم `HawiyahProvider`، وإلا فالتقويم الميلادي. وتتحكم `calendarSwitchable` (القيمة الافتراضية `true`) في عرض أداة التبديل في مربع الحوار، ولا تلزم نصوصها الثلاثة إلا عندئذ. وتضبط `headingLevel` مستوى عنوان مربع الحوار، ويقع عنوان الشهر دونه بمستوى واحد. والخصائص `locale` و`calendarSystemLabel` و`gregorianLabel` و`hijriLabel` و`rangeLabel` و`calendarLabel` و`openLabel` و`closeLabel` و`previousLabel` و`nextLabel` و`unsupportedMessage` و`invalidMessage` مطلوبة، ويمكن أن يعطيها `HawiyahProvider` كلها ما عدا `invalidMessage`؛ و`unavailableMessage` مطلوبة عند تمرير `isDateDisabled`. والخصائص `label` و`hint` و`error` و`placeholder` سلاسل نصية، وليس لـ`placeholder` قيمة افتراضية. وتضبط `required` خاصية HTML الأصلية، وتعرض علامة الحقل المطلوب بعد التسمية. و`disabled` و`readonly` غير مفعّلتين عند غيابهما. وتعيد إعادة تعيين النموذج القيمة إلى `defaultValue`، وتُغلق مربع الحوار، وتمحو المسودة والرسالة. ولا يسرد الجدول أي منفذ لأن الإصدار المنشور لا يقرأ أي منفذ.
 
 ### Angular
 
@@ -225,36 +234,40 @@ template: `<hw-date-picker locale="ar" label="تاريخ الزيارة" hint="�
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `min` | input | `string` | `false` | `''` |
 | `max` | input | `string` | `false` | `''` |
-| `calendar` | input | `'gregory' \| 'islamic-umalqura'` | `false` | `'gregory'` |
+| `calendar` | input | `'gregory' \| 'islamic-umalqura'` | `false` | — |
 | `weekStartsOn` | input | `number` | `false` | `0` |
-| `direction` | input | `'ltr' \| 'rtl'` | `false` | — |
-| `locale` | input | `string` | `true` | — |
-| `calendarLabel` | input | `string` | `true` | — |
-| `openLabel` | input | `string` | `true` | — |
-| `closeLabel` | input | `string` | `true` | — |
-| `previousLabel` | input | `string` | `true` | — |
-| `nextLabel` | input | `string` | `true` | — |
-| `calendarSystemLabel` | input | `string` | `true` | — |
-| `gregorianLabel` | input | `string` | `true` | — |
-| `hijriLabel` | input | `string` | `true` | — |
-| `rangeLabel` | input | `string` | `true` | — |
+| `locale` | input | `string` | `false` | `''` |
+| `calendarLabel` | input | `string` | `false` | `''` |
+| `openLabel` | input | `string` | `false` | `''` |
+| `closeLabel` | input | `string` | `false` | `''` |
+| `previousLabel` | input | `string` | `false` | `''` |
+| `nextLabel` | input | `string` | `false` | `''` |
+| `calendarSystemLabel` | input | `string` | `false` | `''` |
+| `gregorianLabel` | input | `string` | `false` | `''` |
+| `hijriLabel` | input | `string` | `false` | `''` |
+| `rangeLabel` | input | `string` | `false` | `''` |
 | `invalidMessage` | input | `string` | `true` | — |
-| `unsupportedMessage` | input | `string` | `true` | — |
+| `unsupportedMessage` | input | `string` | `false` | `''` |
 | `isDateDisabled` | input | `(value: string) => boolean` | `false` | — |
 | `unavailableMessage` | input | `string` | `false` | `''` |
-| `getDayLabel` | input | `(value: string) => string` | `false` | — |
+| `getDayLabel` | input | `string \| ((value: string) => string)` | `false` | — |
 | `placeholder` | input | `string` | `false` | `''` |
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 | `calendarChange` | output | `'gregory' \| 'islamic-umalqura'` | `false` | — |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | input | `'outline' \| 'filled'` | `false` | — |
+| `dir` | input | `'ltr' \| 'rtl'` | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
+| `calendarSwitchable` | input | `boolean` | `false` | `true` |
 
-يعرض `HwDatePickerComponent` (`hw-date-picker`) التسمية وعنصر الإدخال النصي والزر المشغِّل والنص الإرشادي والخطأ ومربع الحوار. اربط `[(value)]` ربطًا ثنائي الاتجاه بسلسلة ISO النصية، و`[(calendar)]` بتقويم العرض عبر `calendarChange`؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج. والمُدخل `label` مطلوب ما لم تسمِّ `aria-label` أو `aria-labelledby` أو عنصر `hw-field` محيط عنصرَ الإدخال. والمُدخلات `locale` و`calendarLabel` (عنوان مربع الحوار واسم التقويم) و`openLabel` و`closeLabel` و`previousLabel` و`nextLabel` و`calendarSystemLabel` و`gregorianLabel` و`hijriLabel` و`rangeLabel` و`invalidMessage` و`unsupportedMessage` مطلوبة، و`unavailableMessage` مطلوب مع `isDateDisabled`. ولا يُمرَّر `direction` إلا إلى التقويم المتداخل: فيكتبه التقويم في الخاصية `dir` على جذره، ويستخدمه لمفاتيح الأسهم، ولا يتلقاه مربع الحوار ولا ترويسته ولا أداة التبديل. ونص رسالة التاريخ المكتوب هو نفسه رسالة التحقق المخصّصة لعنصر الإدخال، والرسالة الغائبة تمنع الإرسال أيضًا. وما دام `locale` فارغًا يُعرض تاريخ ISO المكتوب كما كُتب، ولا يُعلَن أي تاريخ منسَّق، ويكون التقويم في مربع الحوار فارغًا. والقيمة الافتراضية لـ`calendar` هي `'gregory'`، ولـ`weekStartsOn` هي `0`.
+يعرض `HwDatePickerComponent` (`hw-date-picker`) التسمية وعنصر الإدخال النصي والزر المشغِّل والنص الإرشادي والخطأ ومربع الحوار. اربط `[(value)]` ربطًا ثنائي الاتجاه بسلسلة ISO النصية، و`[(calendar)]` بتقويم العرض عبر `calendarChange`؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج. والمُدخل `label` مطلوب ما لم تسمِّ `aria-label` أو `aria-labelledby` أو عنصر `hw-field` محيط عنصرَ الإدخال. والمُدخلات `locale` و`calendarLabel` (عنوان مربع الحوار واسم التقويم) و`openLabel` و`closeLabel` و`previousLabel` و`nextLabel` و`calendarSystemLabel` و`gregorianLabel` و`hijriLabel` و`rangeLabel` و`invalidMessage` و`unsupportedMessage` مطلوبة، و`unavailableMessage` مطلوب مع `isDateDisabled`؛ ويمكن أن يعطيها `provideHawiyah` كلها ما عدا `invalidMessage`. وعند ضبط `calendarSwitchable` على `false` لا يعرض مربع الحوار أداة التبديل، ولا يحتاج إلى نصوصها الثلاثة. ويضبط `headingLevel` مستوى عنوان مربع الحوار، وهو الثاني افتراضيًا، ويقع عنوان الشهر دونه بمستوى واحد. ولا يُمرَّر `dir` إلا إلى التقويم المتداخل: فيكتبه التقويم في الخاصية `dir` على جذره، ويستخدمه لمفاتيح الأسهم، ولا يتلقاه مربع الحوار ولا ترويسته ولا أداة التبديل. ونص رسالة التاريخ المكتوب هو نفسه رسالة التحقق المخصّصة لعنصر الإدخال، والرسالة الغائبة تمنع الإرسال أيضًا. وما دام `locale` فارغًا يُعرض تاريخ ISO المكتوب كما كُتب، ولا يُعلَن أي تاريخ منسَّق، ويكون التقويم في مربع الحوار فارغًا. ودون `calendar` يُعرض تقويم المزوّد، وإلا فالتقويم الميلادي. والقيمة الافتراضية لـ`weekStartsOn` هي `0`.
 
 ## إمكانية الوصول
 
@@ -279,7 +292,7 @@ template: `<hw-date-picker locale="ar" label="تاريخ الزيارة" hint="�
 
 ## الاتجاه والتوطين
 
-القيمة المكتوبة و`min` و`max` تواريخ ميلادية بصيغة ISO في كل لغة وفي كل تقويم، فيكتب القارئ النص نفسه أيًّا كان التقويم الذي يعرضه مربع الحوار. وتقويم العرض والإعدادات المحلية والاتجاه مستقلة بعضها عن بعض: فلا تضبط `locale` إلا طريقة كتابة Intl للأسماء، ويأخذ التقويم اتجاهه من أقرب خاصية `dir`، أو من `direction` في Angular. وتُعزل تواريخ ISO داخل الرسالة باتجاه من اليسار إلى اليمين كي تبقى مقروءة في النص المكتوب من اليمين إلى اليسار. وليس في المكوّن نص مدمج، فتُكتب كل تسمية وكل رسالة بلغة الصفحة.
+القيمة المكتوبة و`min` و`max` تواريخ ميلادية بصيغة ISO في كل لغة وفي كل تقويم، فيكتب القارئ النص نفسه أيًّا كان التقويم الذي يعرضه مربع الحوار. وتقويم العرض والإعدادات المحلية والاتجاه مستقلة بعضها عن بعض: فلا تضبط `locale` إلا طريقة كتابة Intl للأسماء، ويأخذ التقويم اتجاهه من أقرب خاصية `dir`، أو من `dir` في Angular. وتُعزل تواريخ ISO داخل الرسالة باتجاه من اليسار إلى اليمين كي تبقى مقروءة في النص المكتوب من اليمين إلى اليسار. وليس في المكوّن نص مدمج، فتُكتب كل تسمية وكل رسالة بلغة الصفحة.
 
 يحافظ تبديل تقويم العرض على تاريخ ISO المحدَّد، ويُبقي مربع الحوار مفتوحًا. ويغطي جدول أم القرى المدة من 1924-08-01 إلى 2077-11-16 (من 1343 إلى 1500 هـ)؛ ويبقى التاريخ الميلادي الواقع خارجها في عنصر الإدخال، ويُعلَّم بأنه غير صالح ما دام التقويم الهجري هو المختار، وتشرحه `unsupportedMessage`. ويعرض الحقل في حالة السكون التاريخ منسَّقًا بالتقويم النشط، ويعرض عند التركيز نص ISO للتحرير.
 

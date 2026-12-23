@@ -3,7 +3,7 @@ source:
   summary: ca761135ba7a
   example: 6aa1fb5d3834
   variants-and-states: e7c6a58c0bba
-  api: b5f00d8c4bcd
+  api: 7238f4ac33d2
   accessibility: 41d28ab55b39
   rtl-and-localisation: ede6cb4a508f
   platforms-code-reference: 8f0b8e867cdd
@@ -172,7 +172,7 @@ template: `<hw-portal-header
 | `navigationLabel` | `string` | `false` | — |
 | `brandLabel` | `string` | `false` | — |
 
-تهيّئ الدالة `createPortalHeader(header, options)` عنصر `header` يحمل `data-hw="portal-header"`، وتهيّئ الدالة `enhance()` كل عنصر من هذا النوع، وتُرجع الدالة متحكمًا يتيح `open` و`show()` و`close(restoreFocus)` و`destroy()`. وترتيب القراءة وترتيب التنقل بالمفتاح Tab في الترويسة هو: رابط التخطي، ثم الإشعار، ثم العلامة، ثم زر تبديل القائمة، ثم التنقل، ثم الإجراءات. ميّز زر تبديل القائمة بالخاصية `data-hw-portal-toggle`، والتنقل بالخاصية `data-hw-portal-navigation`، وكل مجموعة بالخاصية `data-hw-portal-branch` على عنصر `details` أصلي. ولا تكتب `hidden` أو `data-open="false"` في الترميز الأولي. ولا تكتب الترويسة أي نص خاص بها. ويُؤخذ الاسم من الترميز أولًا، ثم من خاصية على الترويسة، ويتقدّم عليهما الخيار الذي يحمل الاسم نفسه. ويسمّي الخيار `menuLabel` زر التبديل عندما لا يكون فيه نص ولا `aria-label`، ويسمّي الخيار `navigationLabel` التنقل عندما لا يحمل `aria-label` ولا `aria-labelledby`، والخيار `brandLabel` هو قيمة `aria-label` للعلامة عندما تكون العلامة رسمًا فقط؛ ويكتب المتحكم حينئذٍ أيضًا `role="img"` على العلامة التي ليست رابطًا. ولا يُكتب الاسم الغائب، ويُصدر المتحكم تحذيرًا واحدًا في بيئة التطوير. ويتلقّى الخيار `onOpenChange` كل تغيير في حالة إظهار التنقل وإخفائه. ويُربط رابط التخطي الذي يحمل الصنف `hw-skip-link` داخل الترويسة بوصفه رابطًا إلى جزء من الصفحة، كما تربط الحزم هذه الروابط.
+تهيّئ الدالة `createPortalHeader(header, options)` عنصر `header` يحمل `data-hw="portal-header"`، وتهيّئ الدالة `enhance()` كل عنصر من هذا النوع، وتُرجع الدالة متحكمًا يتيح `open` و`show()` و`close(restoreFocus)` و`destroy()`. وترتيب القراءة وترتيب التنقل بالمفتاح Tab في الترويسة هو: رابط التخطي، ثم الإشعار، ثم العلامة، ثم زر تبديل القائمة، ثم التنقل، ثم الإجراءات. ميّز زر تبديل القائمة بالخاصية `data-hw-portal-toggle`، والتنقل بالخاصية `data-hw-portal-navigation`، وكل مجموعة بالخاصية `data-hw-portal-branch` على عنصر `details` أصلي. ولا تكتب `hidden` أو `data-open="false"` في الترميز الأولي. ولا تكتب الترويسة أي نص خاص بها. ويُؤخذ الاسم من الترميز أولًا، ثم من خاصية على الترويسة، ويتقدّم عليهما الخيار الذي يحمل الاسم نفسه. ويمكن تمرير `menuLabel` إلى `enhance()` مرة واحدة لكل المكوّنات. ويسمّي الخيار `menuLabel` زر التبديل عندما لا يكون فيه نص ولا `aria-label`، ويسمّي الخيار `navigationLabel` التنقل عندما لا يحمل `aria-label` ولا `aria-labelledby`، والخيار `brandLabel` هو قيمة `aria-label` للعلامة عندما تكون العلامة رسمًا فقط؛ ويكتب المتحكم حينئذٍ أيضًا `role="img"` على العلامة التي ليست رابطًا. ولا يُكتب الاسم الغائب، ويُصدر المتحكم تحذيرًا واحدًا في بيئة التطوير. ويتلقّى الخيار `onOpenChange` كل تغيير في حالة إظهار التنقل وإخفائه. ويُربط رابط التخطي الذي يحمل الصنف `hw-skip-link` داخل الترويسة بوصفه رابطًا إلى جزء من الصفحة، كما تربط الحزم هذه الروابط.
 
 ### React
 
@@ -185,7 +185,7 @@ template: `<hw-portal-header
 | `brandLabel` | `string` | `false` | — |
 | `links` | `readonly PortalNavItem[]` | `false` | — |
 | `navigationLabel` | `string` | `true` | — |
-| `menuLabel` | `string` | `true` | — |
+| `menuLabel` | `string` | `false` | — |
 | `navigationId` | `string` | `false` | — |
 | `actions` | `ReactNode` | `false` | — |
 | `notice` | `ReactNode` | `false` | — |
@@ -194,8 +194,9 @@ template: `<hw-portal-header
 | `onOpenChange` | `(open: boolean) => void` | `false` | — |
 | `mainId` | `string` | `false` | — |
 | `skipLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-الخاصية `brand` مطلوبة، ويمكن أن تكون نصًا أو رسمًا أو كليهما. وتجعل الخاصية `homeHref` العلامة رابطًا؛ وتعرض السلسلة النصية الفارغة العلامة عنصر `div`، مع `role="img"` عند كتابة `brandLabel`، والخاصية `brandLabel` هي الاسم الميسّر للعلامة التي هي رسم فقط. ولكل `PortalNavItem` الحقلان `label` و`href`، والحقلان الاختياريان `current` و`groups`؛ ولكل مجموعة الحقل الاختياري `label` وروابطها في `links`. والخاصيتان `navigationLabel` و`menuLabel` مطلوبتان، وتسمّيان التنقل وزر القائمة؛ ولا يُعرض زر القائمة والتنقل إلا عندما تحتوي `links` على بنود. استخدم `open` مع `onOpenChange` لحالة إظهار متحكَّم فيها، و`defaultOpen` لحالة غير متحكَّم فيها؛ وأغلق التنقل بالخاصية `open` بعد تغيير المسار في جهة العميل. وتُعرض `notice` في حاوية قبل العلامة، وتُعرض `actions` في حاوية بعد التنقل؛ ولا توجد كل حاوية إلا عند كتابة خاصيتها. وتضيف الخاصية `mainId` رابط تخطٍّ إلى العنصر الذي يحمل هذا المعرّف، وتتطلب `skipLabel`. وتضبط الخاصية `navigationId` معرّف التنقل، وقيمتها الافتراضية مولَّدة، فيعرض الجدول شرطة طويلة في عمود القيمة الافتراضية.
+الخاصية `brand` مطلوبة، ويمكن أن تكون نصًا أو رسمًا أو كليهما. وتجعل الخاصية `homeHref` العلامة رابطًا؛ وتعرض السلسلة النصية الفارغة العلامة عنصر `div`، مع `role="img"` عند كتابة `brandLabel`، والخاصية `brandLabel` هي الاسم الميسّر للعلامة التي هي رسم فقط. ولكل `PortalNavItem` الحقلان `label` و`href`، والحقلان الاختياريان `current` و`groups`؛ ولكل مجموعة الحقل الاختياري `label` وروابطها في `links`. والخاصية `navigationLabel` مطلوبة، وتسمّي التنقل. وتسمّي `menuLabel` زر القائمة: فاكتبها هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. ولا يُعرض زر القائمة والتنقل إلا عندما تحتوي `links` على بنود. استخدم `open` مع `onOpenChange` لحالة إظهار متحكَّم فيها، و`defaultOpen` لحالة غير متحكَّم فيها؛ وأغلق التنقل بالخاصية `open` بعد تغيير المسار في جهة العميل. وتُعرض `notice` في حاوية قبل العلامة، وتُعرض `actions` في حاوية بعد التنقل؛ ولا توجد كل حاوية إلا عند كتابة خاصيتها. وتضيف الخاصية `mainId` رابط تخطٍّ إلى العنصر الذي يحمل هذا المعرّف، وتحتاج إلى `skipLabel`، هنا أو في `HawiyahProvider`. وتضبط `headingLevel` مستوى العناوين في لوحة المجموعة، من 1 إلى 6، وهو 2 عندما لا تُكتب. وتضبط الخاصية `navigationId` معرّف التنقل، وقيمتها الافتراضية مولَّدة، فيعرض الجدول شرطة طويلة في عمود القيمة الافتراضية.
 
 ### Vue
 
@@ -206,9 +207,9 @@ template: `<hw-portal-header
 | `brand` | prop | `string` | `false` | — |
 | `brandLabel` | prop | `string` | `false` | — |
 | `homeHref` | prop | `string` | `false` | `'/'` |
-| `links` | prop | `readonly PortalLink[]` | `false` | — |
+| `links` | prop | `readonly PortalNavItem[]` | `false` | — |
 | `navigationLabel` | prop | `string` | `true` | — |
-| `menuLabel` | prop | `string` | `true` | — |
+| `menuLabel` | prop | `string` | `false` | — |
 | `navigationId` | prop | `string` | `false` | — |
 | `mainId` | prop | `string` | `false` | — |
 | `skipLabel` | prop | `string` | `false` | — |
@@ -219,8 +220,9 @@ template: `<hw-portal-header
 | `brand` | slot | — | `false` | — |
 | `actions` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-الخاصية `brand` نص، ويحمل المنفذ `brand` الرسم؛ وتسمّي الخاصية `brandLabel` العلامة التي هي رسم فقط، وتعرض القيمة الفارغة للخاصية `homeHref` العلامة عنصر `div`. ولكل `PortalLink` الحقلان `label` و`href`، والحقلان الاختياريان `current` و`groups`. والخاصيتان `navigationLabel` و`menuLabel` مطلوبتان. وتربط الخاصية `open` مع الحدث `update:open` حالة إظهار التنقل عندما يقلّ العرض عن 48rem، وتضبط الخاصية `defaultOpen` الحالة الأولية؛ ويُبلغ كلٌّ من زر التبديل، والمفتاح Escape، والضغط خارج الترويسة، وخروج التركيز منها، وتفعيل رابط، عن التغيير مرة واحدة. ويُعرض المنفذ `notice` بين رابط التخطي والعلامة، ويُعرض المنفذ `actions` بعد التنقل؛ ولا توجد كل حاوية إلا عند كتابة منفذها. وتضيف الخاصية `mainId` رابط تخطٍّ، وتتطلب `skipLabel`. ويسرد الجدول المنافذ الأربعة لأن الإصدار المنشور يقرؤها؛ ولا يعرّف التصريح نوع أي منها.
+الخاصية `brand` نص، ويحمل المنفذ `brand` الرسم؛ وتسمّي الخاصية `brandLabel` العلامة التي هي رسم فقط، وتعرض القيمة الفارغة للخاصية `homeHref` العلامة عنصر `div`. ولكل `PortalNavItem` الحقلان `label` و`href`، والحقلان الاختياريان `current` و`groups`. والخاصية `navigationLabel` مطلوبة. وتسمّي `menuLabel` زر القائمة: فاكتبها هنا، أو مرة واحدة لكل المكوّنات في `createHawiyah` أو في `HawiyahProvider`. وتربط الخاصية `open` مع الحدث `update:open` حالة إظهار التنقل عندما يقلّ العرض عن 48rem، وتضبط الخاصية `defaultOpen` الحالة الأولية؛ ويُبلغ كلٌّ من زر التبديل، والمفتاح Escape، والضغط خارج الترويسة، وخروج التركيز منها، وتفعيل رابط، عن التغيير مرة واحدة. ويُعرض المنفذ `notice` بين رابط التخطي والعلامة، ويُعرض المنفذ `actions` بعد التنقل؛ ولا توجد كل حاوية إلا عند كتابة منفذها. وتضيف الخاصية `mainId` رابط تخطٍّ، وتحتاج إلى `skipLabel`، هنا أو في المزوّد. وتضبط `headingLevel` مستوى العناوين في لوحة المجموعة، من 1 إلى 6. ويسرد الجدول المنافذ الأربعة لأن الإصدار المنشور يقرؤها؛ ولا يعرّف التصريح نوع أي منها.
 
 ### Angular
 
@@ -233,7 +235,7 @@ template: `<hw-portal-header
 | `homeHref` | input | `string` | `false` | `'/'` |
 | `mainId` | input | `string` | `false` | `''` |
 | `skipLabel` | input | `string` | `false` | `''` |
-| `menuLabel` | input | `string` | `true` | — |
+| `menuLabel` | input | `string` | `false` | `''` |
 | `navigationLabel` | input | `string` | `true` | — |
 | `navigationId` | input | `string` | `false` | — |
 | `links` | input | `readonly HwPortalNavItem[]` | `false` | `[]` |
@@ -242,8 +244,9 @@ template: `<hw-portal-header
 | `[hwPortalNotice]` | content | — | `false` | — |
 | `[hwBrand]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-يأخذ `HwPortalHeaderComponent` (`hw-portal-header`) العلامة نصًا في المُدخل `brand`، أو رسمًا مُسقَطًا يحمل `hwBrand`؛ ولا يُكتب نص للعلامة إلا عند كتابة `brand`، ويسمّي المُدخل `brandLabel` الرسم عبر `aria-label`. وتعرض القيمة الفارغة للمُدخل `homeHref` العلامة عنصر `div`، مع `role="img"` ما دام `brandLabel` مكتوبًا. والمُدخلان `menuLabel` و`navigationLabel` مطلوبان. ويأخذ المُدخل `links` بنودًا من النوع `HwPortalNavItem`، لكل منها الحقلان `label` و`href`، والحقلان الاختياريان `current` و`groups`. والربط `[(open)]` هو حالة إظهار التنقل عندما يقلّ العرض عن 48rem: يُرسَل المُخرج `openChange` مرة واحدة لكل تغيير يُحدثه القارئ، ولا يُرسَل عندما يغيّر التطبيق `open`، ويغلق `close()` التنقل والمجموعة المفتوحة. ويُعرض المحتوى الذي يحمل `hwPortalNotice` إشعارًا، ويُعرض المحتوى المُسقَط الآخر إجراءاتٍ بعد التنقل. ولا يُعرض رابط التخطي إلا عند ضبط `mainId`، ويحتاج حينئذٍ إلى `skipLabel`. واكتب قيمة فريدة للمُدخل `navigationId` عندما تضمّ الصفحة عدة ترويسات.
+يأخذ `HwPortalHeaderComponent` (`hw-portal-header`) العلامة نصًا في المُدخل `brand`، أو رسمًا مُسقَطًا يحمل `hwBrand`؛ ولا يُكتب نص للعلامة إلا عند كتابة `brand`، ويسمّي المُدخل `brandLabel` الرسم عبر `aria-label`. وتعرض القيمة الفارغة للمُدخل `homeHref` العلامة عنصر `div`، مع `role="img"` ما دام `brandLabel` مكتوبًا. والمُدخل `navigationLabel` مطلوب. ويسمّي `menuLabel` زر القائمة: فاكتبه هنا، أو مرة واحدة لكل المكوّنات في `provideHawiyah`. ويأخذ المُدخل `links` بنودًا من النوع `HwPortalNavItem`، لكل منها الحقلان `label` و`href`، والحقلان الاختياريان `current` و`groups`. والربط `[(open)]` هو حالة إظهار التنقل عندما يقلّ العرض عن 48rem: يُرسَل المُخرج `openChange` مرة واحدة لكل تغيير يُحدثه القارئ، ولا يُرسَل عندما يغيّر التطبيق `open`، ويغلق `close()` التنقل والمجموعة المفتوحة. ويُعرض المحتوى الذي يحمل `hwPortalNotice` إشعارًا، ويُعرض المحتوى المُسقَط الآخر إجراءاتٍ بعد التنقل. ولا يُعرض رابط التخطي إلا عند ضبط `mainId`، ويحتاج حينئذٍ إلى `skipLabel`، هنا أو في `provideHawiyah`. ويضبط `headingLevel` مستوى العناوين في لوحة المجموعة، من 1 إلى 6. واكتب قيمة فريدة للمُدخل `navigationId` عندما تضمّ الصفحة عدة ترويسات.
 
 ## إمكانية الوصول
 

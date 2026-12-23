@@ -57,7 +57,7 @@ template: `<hw-accordion
 
 ### Open section
 
-A section is open from the start when the application asks for it. React takes `defaultOpen` on an item for an uncontrolled section, and Vue and Angular take `open` on an item as the initial state; the reader can still toggle the section. In plain HTML markup the native `open` attribute on the `details` element does the same.
+A section is open from the start when the application asks for it. React, Vue and Angular take `open` on an item as the initial state; the reader can still toggle the section. In plain HTML markup the native `open` attribute on the `details` element does the same.
 
 ```html live example=open static
 <div class="hw-accordion" data-hw="accordion">
@@ -75,7 +75,7 @@ A section is open from the start when the application asks for it. React takes `
 ```tsx live example=open
 <Accordion
   items={[
-    { value: 'status', title: 'Submission status', content: 'The request has been submitted and is waiting for review.', defaultOpen: true },
+    { value: 'status', title: 'Submission status', content: 'The request has been submitted and is waiting for review.', open: true },
     { value: 'documents', title: 'Attached documents', content: 'Two documents are attached to the request.' },
   ]}
 />
@@ -154,9 +154,9 @@ Table: Options of createAccordion
 
 | Option | Type | Required | Default |
 | --- | --- | --- | --- |
-| `onOpenChange` | `(value: string, open: boolean) => void` | `false` | — |
+| `onExpandedChange` | `(expanded: string[]) => void` | `false` | — |
 
-`createAccordion(root, options)` enhances existing markup, and `enhance()` does the same for an element with `data-hw="accordion"`. Each direct child of the root with the class `hw-accordion-item` is written as a `details` element that holds a `summary` and exactly one content wrapper; the controller throws when an item has no summary or does not have exactly one other child, or when two values repeat. Write `data-hw-value` on each `details` element for a stable value, which otherwise is its zero-based index, and keep the values unique. The controller returns `setOpen(value, open)` and `destroy()`. `onOpenChange` receives the value and the logical state, and the same change is dispatched as the `hw:change` event on the root with `{ value, open }`. A click on a link, button or form control inside the `summary` does not toggle the section. Native markup without the controller works as it is; the controller adds the height animation.
+`createAccordion(root, options)` enhances existing markup, and `enhance()` does the same for an element with `data-hw="accordion"`. Each direct child of the root with the class `hw-accordion-item` is written as a `details` element that holds a `summary` and exactly one content wrapper; the controller throws when an item has no summary or does not have exactly one other child, or when two values repeat. Write `data-hw-value` on each `details` element for a stable value, which otherwise is its zero-based index, and keep the values unique. The controller returns `expanded`, `setExpanded(values)` and `destroy()`: `expanded` holds the values of the open sections, and `setExpanded` opens the sections it names and closes the others. `onExpandedChange` receives the values of all open sections after each change, and the same change is dispatched as the `hw:change` event on the root with `{ expanded }`. A click on a link, button or form control inside the `summary` does not toggle the section. Native markup without the controller works as it is; the controller adds the height animation.
 
 ### React
 
@@ -166,8 +166,11 @@ Table: Props of Accordion
 | --- | --- | --- | --- |
 | `items` | `readonly AccordionItem[]` | `true` | — |
 | `exclusive` | `boolean` | `false` | — |
+| `expanded` | `readonly string[]` | `false` | — |
+| `defaultExpanded` | `readonly string[]` | `false` | — |
+| `onExpandedChange` | `(expanded: string[]) => void` | `false` | — |
 
-`items` lists the sections. An `AccordionItem` has a `value` that keys it, a `title` and a `content`, both renderable React content, and optionally `open`, `defaultOpen` and `onOpenChange`. Use `open` with `onOpenChange` for a controlled section, or `defaultOpen` for an uncontrolled one. When one item is controlled in an exclusive group, the application accepts the close request of the previous item when it accepts the opening of another. `exclusive` makes the sections one group: the component writes one native `name` on them, and once a section is enhanced the helper removes that name and keeps one section open by asking the open peer to close. Other props reach the root element.
+`items` lists the sections. An `AccordionItem` has a `value` that keys it, a `title` and a `content`, both renderable React content, and optionally `open`, which sets the initial state. Use `expanded` with `onExpandedChange` for a controlled accordion, or `defaultExpanded` for an uncontrolled one: each lists the values of the open sections, and `open` on an item is read only when neither is given. In an exclusive group, opening a section reports its value alone, in one call. `exclusive` makes the sections one group: the component writes one native `name` on them, and once a section is enhanced the helper removes that name and keeps one section open by asking the open peer to close. Other props reach the root element.
 
 ### Vue
 
@@ -177,11 +180,13 @@ Table: Props, events and slots of Accordion
 | --- | --- | --- | --- | --- |
 | `items` | prop | `readonly AccordionItem[]` | `true` | — |
 | `exclusive` | prop | `boolean` | `false` | `false` |
-| `toggle` | event | `(value: string, open: boolean) => void` | `false` | — |
 | `content` | slot | — | `false` | — |
 | `title` | slot | — | `false` | — |
+| `expanded` | prop | `readonly string[]` | `false` | — |
+| `defaultExpanded` | prop | `readonly string[]` | `false` | — |
+| `update:expanded` | event | `(value: string[]) => void` | `false` | — |
 
-`items` lists the sections. An `AccordionItem` has a `value`, a string `title`, an optional `content` and an optional `open` that sets the initial state and updates the section when it changes. `toggle` fires once for each logical change by the reader or by an exclusive group, with the value and the new state; the sections toggle without a listener. The scoped slots `title` and `content` receive the item and its index and render rich content; a title slot must contain text, because it names the summary. The table lists the two slots because the published build reads them; the declaration types none.
+`items` lists the sections. An `AccordionItem` has a `value`, a string `title`, an optional `content` and an optional `open` that sets the initial state. Bind `expanded`, the values of the open sections, with `v-model` for a controlled accordion, or use `defaultExpanded` for an uncontrolled one; `open` on an item is read only when neither is given. `update:expanded` fires once for each change by the reader, also when an exclusive group closes another section, and carries the values of all open sections. The scoped slots `title` and `content` receive the item and its index and render rich content; a title slot must contain text, because it names the summary. The table lists the two slots because the published build reads them; the declaration types none.
 
 ### Angular
 
@@ -197,13 +202,14 @@ Table: Inputs, outputs and content of hw-accordion and details[hwAccordionOpen]
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `exclusive` | input | `boolean` | `false` | `false` |
 | `groupName` | input | `string` | `false` | — |
-| `toggled` | output | `{ value: string; open: boolean }` | `false` | — |
 | `*` | content | — | `false` | — |
 | `details[hwAccordionOpen] hwAccordionOpen` | input | `boolean \| undefined` | `false` | — |
 | `details[hwAccordionOpen] hwAccordionGroup` | input | `string \| undefined` | `false` | — |
-| `details[hwAccordionOpen] hwAccordionChange` | output | `boolean` | `false` | — |
+| `expanded` | input | `readonly string[]` | `false` | — |
+| `expandedChange` | output | `string[]` | `false` | — |
+| `details[hwAccordionOpen] hwAccordionOpenChange` | output | `boolean` | `false` | — |
 
-`HwAccordionComponent` (`hw-accordion`) takes `items`, where an `HwAccordionItem` has a `value`, a plain-text `title`, an optional string `content` and an optional `open` for the initial state. `toggled` emits the value and the new state once for each logical change. `titleTemplate` and `contentTemplate` display rich content inside the summary and the content wrapper; a title template must render text, because it names the summary. When `aria-label` or `aria-labelledby` is written on `hw-accordion`, it reaches the root element, which then has `role="group"`; an `aria-describedby` reaches the root element too, but gives it no role. `groupName` is the native `name` of an exclusive group; without it a generated id is used. The directive `HwAccordionMotionDirective` (`details[hwAccordionOpen]`) animates a `details` element that the application writes itself, which needs a `summary` and a direct child with the class `hw-accordion-content`, with `hwAccordionOpen` for its state, `hwAccordionGroup` for an exclusive group and `hwAccordionChange` for the logical change. The `*` row is the content projected into the component.
+`HwAccordionComponent` (`hw-accordion`) takes `items`, where an `HwAccordionItem` has a `value`, a plain-text `title`, an optional string `content` and an optional `open` for the initial state. Bind `[(expanded)]` to the values of the open sections; `expandedChange` emits them once for each change, and `open` on an item is read only until `expanded` is given or a section is toggled. `titleTemplate` and `contentTemplate` display rich content inside the summary and the content wrapper; a title template must render text, because it names the summary. When `aria-label` or `aria-labelledby` is written on `hw-accordion`, it reaches the root element, which then has `role="group"`; an `aria-describedby` reaches the root element too, but gives it no role. `groupName` is the native `name` of an exclusive group; without it a generated id is used. The directive `HwAccordionMotionDirective` (`details[hwAccordionOpen]`) animates a `details` element that the application writes itself, which needs a `summary` and a direct child with the class `hw-accordion-content`, with `hwAccordionOpen` for its state, `hwAccordionGroup` for an exclusive group and `hwAccordionOpenChange` for the logical change. The `*` row is the content projected into the component.
 
 ## Accessibility
 

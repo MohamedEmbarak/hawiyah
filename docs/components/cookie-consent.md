@@ -98,7 +98,7 @@ template: `<hw-cookie-consent
   policyHref="/cookie-policy"
   policyLabel="Read the cookie policy"
   preferencesLabel="Manage preferences"
-  (preferences)="null"
+  (preferencesRequested)="null"
 />`
 ```
 
@@ -113,9 +113,8 @@ Table: Options of createCookieConsent
 | `open` | `boolean` | `false` | — |
 | `onOpenChange` | `(open: boolean) => void` | `false` | — |
 | `onConsent` | `(choice: 'accepted' \| 'rejected') => void` | `false` | — |
-| `storageKey` | `string` | `false` | — |
 
-`createCookieConsent(root, options)` enhances a region that the application wrote; `enhance()` creates it for an element with `data-hw="cookie-consent"`. The markup is the API: a `section` with the class `hw-cookie-consent` named by its `h2` through `aria-labelledby`, a paragraph with the description, an optional link with the class `hw-link` and a `div` with the class `hw-button-group` that holds the buttons. A button with `data-hw-consent` set to `accepted` or `rejected` reports that choice; give the reject button `data-variant="secondary"`, so that the accept action keeps the primary emphasis. A preferences button needs no attribute of the controller, because the application attaches its own handler. The region is open unless `open` is `false`, and the controller sets the `hidden` attribute while it is closed. `setOpen(open)` opens or closes the region, `choose(choice)` reports a choice as a click on a button would, `open` reads the state and `destroy()` removes the listeners. A choice dispatches an `hw:change` event whose detail holds the choice under the key consent, calls `onConsent`, and then closes the region, which dispatches `hw:change` with `open` and calls `onOpenChange`. Persistence is opt-in: with `storageKey` the controller stores the choice in the local storage of the browser under that key, and a region whose key already holds a choice starts closed. When the browser denies storage, the region stays usable and the choice is still reported.
+`createCookieConsent(root, options)` enhances a region that the application wrote; `enhance()` creates it for an element with `data-hw="cookie-consent"`. The markup is the API: a `section` with the class `hw-cookie-consent` named by its `h2` through `aria-labelledby`, a paragraph with the description, an optional link with the class `hw-link` and a `div` with the class `hw-button-group` that holds the buttons. A button with `data-hw-consent` set to `accepted` or `rejected` reports that choice; give the reject button `data-variant="secondary"`, so that the accept action keeps the primary emphasis. A preferences button needs no attribute of the controller, because the application attaches its own handler. The region is open unless `open` is `false`, and the controller sets the `hidden` attribute while it is closed. `setOpen(open)` opens or closes the region, `choose(choice)` reports a choice as a click on a button would, `open` reads the state and `destroy()` removes the listeners. A choice dispatches an `hw:change` event whose detail holds the choice under the key consent, calls `onConsent`, and then closes the region, which dispatches `hw:change` with `open` and calls `onOpenChange`. The controller stores nothing: the application keeps the choice, and passes `open` as `false` while it holds one.
 
 ### React
 
@@ -136,8 +135,9 @@ Table: Props of CookieConsent
 | `policyLabel` | `string` | `false` | — |
 | `onPreferences` | `() => void` | `false` | — |
 | `preferencesLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-`title` renders as the second-level heading that names the region, and `description` renders in a paragraph; both are required, and so are `acceptLabel` and `rejectLabel`. Accept and Reject call `onConsent` with the choice and close the region. The region is open by default; use `open` with `onOpenChange` to control it, or `defaultOpen` to set the initial state. `policyHref` renders a policy link after the description, and `policyLabel` is then required. `onPreferences` renders the last, ghost button, which only calls the handler, and `preferencesLabel` is then required. `children` render after the policy link. The region has the `hidden` attribute while it is closed. The component stores nothing and runs no script; persistence, the activation of cookies and focus after closing belong to the application.
+`title` renders as the heading that names the region, at the second level unless `headingLevel` sets another, from 1 to 6, and `description` renders in a paragraph; both are required, and so are `acceptLabel` and `rejectLabel`. Accept and Reject call `onConsent` with the choice and close the region. The region is open by default; use `open` with `onOpenChange` to control it, or `defaultOpen` to set the initial state. `policyHref` renders a policy link after the description, and `policyLabel` is then required. `onPreferences` renders the last, ghost button, which only calls the handler, and `preferencesLabel` is then required. `children` render after the policy link. The region has the `hidden` attribute while it is closed. The component stores nothing and runs no script; persistence, the activation of cookies and focus after closing belong to the application.
 
 ### Vue
 
@@ -159,8 +159,9 @@ Table: Props, events and slots of CookieConsent
 | `consent` | event | `(choice: 'accepted' \| 'rejected') => void` | `false` | — |
 | `preferences` | event | `() => void` | `false` | — |
 | `default` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-`title`, `description`, `acceptLabel` and `rejectLabel` are required strings. Accept and Reject emit `consent` with `'accepted'` or `'rejected'` and close the region. Bind the open state with v-model on `open`, or use `defaultOpen` for an uncontrolled region that starts open. `policyHref` renders a policy link after the description, and `policyLabel` is then required. The `preferences` event renders the last, ghost button while a listener is bound, and `preferencesLabel` is then required. The default slot renders after the policy link. The region has the `hidden` attribute while it is closed; the component stores nothing, and focus after closing belongs to the application. The table lists the slot the published build reads; the declaration types none.
+`title`, `description`, `acceptLabel` and `rejectLabel` are required strings, and `headingLevel` sets the level of the title, from 1 to 6. Accept and Reject emit `consent` with `'accepted'` or `'rejected'` and close the region. Bind the open state with v-model on `open`, or use `defaultOpen` for an uncontrolled region that starts open. `policyHref` renders a policy link after the description, and `policyLabel` is then required. The `preferences` event renders the last, ghost button while a listener is bound, and `preferencesLabel` is then required. The default slot renders after the policy link. The region has the `hidden` attribute while it is closed; the component stores nothing, and focus after closing belongs to the application. The table lists the slot the published build reads; the declaration types none.
 
 ### Angular
 
@@ -179,10 +180,11 @@ Table: Inputs, outputs and content of hw-cookie-consent
 | `open` | input | `boolean` | `false` | `true` |
 | `openChange` | output | `boolean` | `false` | — |
 | `consent` | output | `'accepted' \| 'rejected'` | `false` | — |
-| `preferences` | output | `void` | `false` | — |
 | `*` | content | — | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
+| `preferencesRequested` | output | `void` | `false` | — |
 
-`HwCookieConsentComponent` applies to `hw-cookie-consent`, and the host element is the region: it carries `role="region"` and the `hidden` attribute while it is closed. `title`, `description`, `acceptLabel` and `rejectLabel` are required. Bind `[(open)]` for the open state. Accept and Reject emit `consent` with `'accepted'` or `'rejected'` once, close the region and emit `openChange` with `false`; a change of `open` that the application makes emits nothing. `policyHref` renders a policy link after the description, and `policyLabel` is then required. Binding `(preferences)` renders the last, ghost button, and `preferencesLabel` is then required. Projected content renders after the policy link. An `aria-label` or `aria-labelledby` that the application writes on the host replaces the reference to the heading.
+`HwCookieConsentComponent` applies to `hw-cookie-consent`, and the host element is the region: it carries `role="region"` and the `hidden` attribute while it is closed. `title`, `description`, `acceptLabel` and `rejectLabel` are required, and `headingLevel` sets the level of the title, from 1 to 6. Bind `[(open)]` for the open state. Accept and Reject emit `consent` with `'accepted'` or `'rejected'` once, close the region and emit `openChange` with `false`; a change of `open` that the application makes emits nothing. `policyHref` renders a policy link after the description, and `policyLabel` is then required. Binding `(preferencesRequested)` renders the last, ghost button, which only emits that output, and `preferencesLabel` is then required. Projected content renders after the policy link. An `aria-label` or `aria-labelledby` that the application writes on the host replaces the reference to the heading.
 
 ## Accessibility
 

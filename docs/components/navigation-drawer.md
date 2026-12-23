@@ -56,7 +56,7 @@ The application supplies the title of the drawer, the name of the navigation lan
     { id: 'profile', label: 'Profile', href: '/service/profile' },
   ]"
 >
-  <template #trigger="{ open }"><Button variant="primary" aria-haspopup="dialog" @click="open">Menu</Button></template>
+  <template #trigger="{ attrs }"><Button variant="primary" v-bind="attrs">Menu</Button></template>
 </NavigationDrawer>
 ```
 
@@ -121,9 +121,11 @@ Table: Props of NavigationDrawer
 | `description` | `ReactNode` | `false` | — |
 | `trigger` | `ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>` | `false` | — |
 | `closeOnBackdrop` | `boolean` | `false` | — |
-| `closeLabel` | `string` | `true` | — |
+| `closeLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
+| `initialFocus` | `RefObject<HTMLElement \| null>` | `false` | — |
 
-`items` is the list: each `NavigationDrawerItem` has an `id`, a `label` and optional `href`, `icon`, `current`, `disabled`, `expanded` and `children`. An item with `href` is a link, an item with `children` is a group, and a disabled item is text. A group renders open when it holds the current page or has `expanded` set to true, and the toggles of the reader stand until that value changes. `navigationLabel` names the navigation landmark and `closeLabel` names the close button; both are required, and so is `title`. Use `open` with `onOpenChange` for a controlled drawer and `defaultOpen` for an uncontrolled one. `trigger` is an element that opens the drawer and receives the attribute `aria-haspopup`. `userContent` renders before the list, and `footer` renders after it, either as content or as a function that receives a context object with a function that closes the drawer. The drawer sits on the logical start side unless `side` is `'end'`. `closeOnBackdrop` closes the drawer on a click outside it.
+`items` is the list: each `NavigationDrawerItem` has an `id`, a `label` and optional `href`, `icon`, `current`, `disabled`, `expanded` and `children`. An item with `href` is a link, an item with `children` is a group, and a disabled item is text. A group renders open when it holds the current page or has `expanded` set to true, and the toggles of the reader stand until that value changes. `navigationLabel` names the navigation landmark and is required, and so is `title`, whose heading takes its level, from 1 to 6, from `headingLevel`. `closeLabel` names the close button; give it here, or once for all components with `HawiyahProvider`. Use `open` with `onOpenChange` for a controlled drawer and `defaultOpen` for an uncontrolled one. `trigger` is an element that opens the drawer and receives the attribute `aria-haspopup`. `userContent` renders before the list, and `footer` renders after it, either as content or as a function that receives a context object with a function that closes the drawer. The drawer sits on the logical start side unless `side` is `'end'`. `closeOnBackdrop` closes the drawer on a click outside it.
 
 ### Vue
 
@@ -134,7 +136,7 @@ Table: Props, events and slots of NavigationDrawer
 | `title` | prop | `string` | `true` | — |
 | `items` | prop | `readonly NavigationDrawerItem[]` | `true` | — |
 | `navigationLabel` | prop | `string` | `true` | — |
-| `closeLabel` | prop | `string` | `true` | — |
+| `closeLabel` | prop | `string` | `false` | — |
 | `open` | prop | `boolean` | `false` | — |
 | `defaultOpen` | prop | `boolean` | `false` | `false` |
 | `closeOnBackdrop` | prop | `boolean` | `false` | `true` |
@@ -144,8 +146,9 @@ Table: Props, events and slots of NavigationDrawer
 | `trigger` | slot | — | `false` | — |
 | `footer` | slot | — | `false` | — |
 | `user` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-The `open` prop with the `update:open` event binds the state of the drawer, and `defaultOpen` sets the initial state of an uncontrolled drawer. `title`, `items`, `navigationLabel` and `closeLabel` are required. The `trigger` slot holds the element that opens the drawer and receives `{ open }`: the element opens the drawer only when it calls `open`, because the slot adds no handler, and the application writes `aria-haspopup` on it as it does in vanilla and Angular. The `user` slot renders before the list, and the `footer` slot renders after it. A link click closes the drawer unless it was prevented, or unless `bindLinkNavigation` of `@hawiyah/core` handed it to the router. `closeOnBackdrop` closes the drawer on a click outside it. The component exposes `show()`, `close()` and the dialog `element`. The table lists the three slots because the published build reads them; the declaration types none.
+The `open` prop with the `update:open` event binds the state of the drawer, and `defaultOpen` sets the initial state of an uncontrolled drawer. `title`, `items` and `navigationLabel` are required. `closeLabel` names the close button; give it here, or once for all components with `HawiyahProvider`. `headingLevel` sets the level of the title, from 1 to 6. The `trigger` slot holds the element that opens the drawer and receives `{ attrs, open }`: bind `attrs` to the element with v-bind, which adds the click handler and `aria-haspopup`. `open` in the slot is the state of the drawer. The `user` slot renders before the list, and the `footer` slot renders after it. A link click closes the drawer unless it was prevented, or unless `bindLinkNavigation` of `@hawiyah/core` handed it to the router. `closeOnBackdrop` closes the drawer on a click outside it. The component exposes `show()`, `close()` and the dialog `element`. The table lists the three slots because the published build reads them; the declaration types none.
 
 ### Angular
 
@@ -157,15 +160,17 @@ Table: Inputs, outputs and content of hw-navigation-drawer
 | `items` | input | `readonly HwNavigationDrawerItem[]` | `false` | `[]` |
 | `titleId` | input | `string` | `false` | — |
 | `navigationLabel` | input | `string` | `true` | — |
-| `closeLabel` | input | `string` | `true` | — |
+| `closeLabel` | input | `string` | `false` | `''` |
 | `side` | input | `'start' \| 'end'` | `false` | `'start'` |
 | `open` | input | `boolean` | `false` | `false` |
 | `closeOnBackdrop` | input | `boolean` | `false` | `true` |
 | `openChange` | output | `boolean` | `false` | — |
 | `[hwNavigationDrawerUser]` | content | — | `false` | — |
 | `[hwNavigationDrawerFooter]` | content | — | `false` | — |
+| `description` | input | `string` | `false` | `''` |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-`HwNavigationDrawerComponent` (`hw-navigation-drawer`) composes the drawer of the library, and its markup is owned by Angular. `title`, `navigationLabel` and `closeLabel` are required. Bind `[(open)]` for the state and use `openChange` for the changes; the component has no trigger of its own, so the application supplies a control that sets `open`, and the component offers `show()` and `close()`. `titleId` sets the id of the title that names the dialog, and its default is generated, so its Default is an em dash. `items` takes `HwNavigationDrawerItem` entries, and a group is open when it holds the current page or has `expanded` set to true. Content marked `hwNavigationDrawerUser` renders before the list, and content marked `hwNavigationDrawerFooter` renders after it. `closeOnBackdrop` closes the drawer on a click outside it.
+`HwNavigationDrawerComponent` (`hw-navigation-drawer`) composes the drawer of the library, and its markup is owned by Angular. `title` and `navigationLabel` are required. `closeLabel` names the close button; give it here, or once for all components with `provideHawiyah`. `headingLevel` sets the level of the title, from 1 to 6, and `description` renders a paragraph that describes the drawer. Bind `[(open)]` for the state and use `openChange` for the changes; the component has no trigger of its own, so the application supplies a control that sets `open`, and the component offers `show()` and `close()`. `titleId` sets the id of the title that names the dialog, and its default is generated, so its Default is an em dash. `items` takes `HwNavigationDrawerItem` entries, and a group is open when it holds the current page or has `expanded` set to true. Content marked `hwNavigationDrawerUser` renders before the list, and content marked `hwNavigationDrawerFooter` renders after it. `closeOnBackdrop` closes the drawer on a click outside it.
 
 ## Accessibility
 

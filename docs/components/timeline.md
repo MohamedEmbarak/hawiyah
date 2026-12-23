@@ -103,8 +103,10 @@ Table: Attributes of the hw-timeline element
 | Option | Type | Required | Default |
 | --- | --- | --- | --- |
 | `class` | `'hw-timeline'` | `true` | — |
+| `data-state` | `'complete' \| 'current' \| 'upcoming'` | `false` | — |
+| `aria-current` | `'step'` | `false` | — |
 
-Timeline has no JavaScript controller. The markup is the API: write an `ol` with the class `hw-timeline` and one `li` with the class `hw-timeline-item` for each item. The item holds a third-level heading with the title, an optional `time` element whose datetime attribute is the machine-readable date and whose text is the visible date, and an optional paragraph with the description. `data-state` takes complete, current or upcoming, and the current item also carries `aria-current="step"`. Name the list with `aria-label` or `aria-labelledby` on the `ol`; the stylesheet styles the direct list items.
+Timeline has no JavaScript controller. The markup is the API: write an `ol` with the class `hw-timeline` and one `li` with the class `hw-timeline-item` for each item. The item holds a heading with the title, one level below the heading above the list, an optional `time` element whose datetime attribute is the machine-readable date and whose text is the visible date, and an optional paragraph with the description. `data-state` takes complete, current or upcoming, and the current item also carries `aria-current="step"`. Name the list with `aria-label` or `aria-labelledby` on the `ol`; the stylesheet styles the direct list items.
 
 ### React
 
@@ -115,9 +117,10 @@ Table: Props of Timeline
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `items` | `readonly TimelineItem[]` | `true` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 | `label` | `string` | `false` | — |
 
-`items` is required. Each `TimelineItem` has a required `id` and `title` and the optional `description`, `dateTime`, `dateLabel` and `status`. `status` is complete, current or upcoming; it is written as `data-state` on the item, and the current item also has `aria-current="step"`. `dateLabel` is the visible date and `dateTime` is its machine-readable value; an item with `dateTime` and without `dateLabel` renders no date. `description` renders in a paragraph, so it must be phrasing content. `label` names the list; without it, write `aria-label` or `aria-labelledby`. `id` keys the items.
+`items` is required. Each `TimelineItem` has a required `id` and `title` and the optional `description`, `dateTime`, `dateLabel` and `status`. `status` is complete, current or upcoming; it is written as `data-state` on the item, and the current item also has `aria-current="step"`. `dateLabel` is the visible date and `dateTime` is its machine-readable value; an item with `dateTime` and without `dateLabel` renders no date. `description` renders in a paragraph, so it must be phrasing content. `label` names the list; without it, write `aria-label` or `aria-labelledby`. `id` keys the items. `headingLevel` sets the level of the item titles, from 1 to 6, and is 3 without the prop.
 
 ### Vue
 
@@ -127,9 +130,10 @@ Table: Props, events and slots of Timeline
 | --- | --- | --- | --- | --- |
 | `items` | prop | `readonly TimelineItem[]` | `true` | — |
 | `label` | prop | `string` | `false` | — |
-| `<id>` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `3` |
+| `item` | slot | — | `false` | — |
 
-`items` is required, and `label` names the list. Each `TimelineItem` has a required `id` and `title` and the optional `description`, `dateTime`, `dateLabel` and `status` of complete, current or upcoming; `status` is written as `data-state`, and the current item has `aria-current="step"`. An item with `dateTime` and without `dateLabel` renders no date. A slot named by the `id` of an item adds its content at the end of that item, after the description; the slot receives the item as its item property. The other attributes reach the `ol` element. The table lists the slot as `<id>` because its name is computed from the items; the declaration types no slot.
+`items` is required, and `label` names the list. Each `TimelineItem` has a required `id` and `title` and the optional `description`, `dateTime`, `dateLabel` and `status` of complete, current or upcoming; `status` is written as `data-state`, and the current item has `aria-current="step"`. An item with `dateTime` and without `dateLabel` renders no date. The `item` slot receives `{ item, index }` and adds its content at the end of each item, after the description. `headingLevel` sets the level of the item titles, from 1 to 6. The other attributes reach the `ol` element. The table lists the slot the published build reads; the declaration types none.
 
 ### Angular
 
@@ -142,12 +146,14 @@ Table: Inputs, outputs and content of hw-timeline
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `label` | input | `string` | `false` | `''` |
 | `items` | input | `readonly HwTimelineItem[]` | `false` | `[]` |
+| `itemTemplate` | input | `TemplateRef<{ $implicit: HwTimelineItem; index: number }>` | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `3` |
 
-`HwTimelineComponent` applies to `hw-timeline`. `items` is a list of `HwTimelineItem` with a required `id` and `title` and the optional `description`, `dateTime`, `dateLabel` and `status`; the `id` keys the items. `status` is written as `data-state`, and the current item has `aria-current="step"`. An item with `dateTime` and without `dateLabel` renders no date. The list is named by `label`, or by `aria-label` or `aria-labelledby` written on `hw-timeline`; `aria-describedby` is forwarded to the list as well.
+`HwTimelineComponent` applies to `hw-timeline`. `items` is a list of `HwTimelineItem` with a required `id` and `title` and the optional `description`, `dateTime`, `dateLabel` and `status`; the `id` keys the items. `status` is written as `data-state`, and the current item has `aria-current="step"`. An item with `dateTime` and without `dateLabel` renders no date. The list is named by `label`, or by `aria-label` or `aria-labelledby` written on `hw-timeline`; `aria-describedby` is forwarded to the list as well. `headingLevel` sets the level of the item titles, from 1 to 6. `itemTemplate` takes a template that adds content at the end of each item, after the description; its context holds the item as the implicit value, and `index`.
 
 ## Accessibility
 
-Timeline renders an ordered list element, so assistive technology reports the number of items and the position of each. The title of each item is a third-level heading, so place a timeline below a second-level heading of the page to keep the heading order.
+Timeline renders an ordered list element, so assistive technology reports the number of items and the position of each. The title of each item is a heading, at the third level unless `headingLevel` sets another; set it to one level below the heading above the timeline, to keep the heading order.
 
 - The list needs a name: `label`, `aria-label` or `aria-labelledby`. The accessible name states what the sequence describes, such as the progress of a request.
 - The current item carries `aria-current="step"`. The states complete and upcoming are written as `data-state` and have no text or ARIA attribute of their own, so state the stage in the title or the description, in words, and do not rely on the marker alone.

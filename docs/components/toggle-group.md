@@ -117,8 +117,10 @@ Table: Options of createToggleGroup
 | `name` | `string` | `false` | — |
 | `value` | `string \| readonly string[]` | `false` | — |
 | `onValueChange` | `(value: string \| string[]) => void` | `false` | — |
+| `required` | `boolean` | `false` | — |
+| `requiredMessage` | `string` | `false` | — |
 
-`createToggleGroup(root, options)` is a controller for a `fieldset` with the class `hw-toggle-group`. In single mode each option is a `label` that holds a native radio input followed by its text, with no class and no span; the empty value is the empty string. With `multiple` each option is a button with the class `hw-button`, `data-variant="secondary"`, `data-size="md"`, `data-hw-value` and `aria-pressed`; the empty value is an empty array, and each pressed value is submitted as a hidden input under the name `name`, or `data-hw-name`. `required` is not enforced in multiple mode. A read-only group is marked `data-hw-readonly="true"`. The controller returns `select`, `value` and `destroy`, and `onValueChange` receives the string, or the array in multiple mode. The options publish no defaults in 0.3.0: `multiple` is off when absent, and the root attribute `data-hw-multiple="true"` turns it on in markup. A native form reset returns the group to its authored selection and calls `onValueChange` once when the selection changed.
+`createToggleGroup(root, options)` is a controller for a `fieldset` with the class `hw-toggle-group`. In single mode each option is a `label` that holds a native radio input followed by its text, with no class and no span; the empty value is the empty string. With `multiple` each option is a button with the class `hw-button`, `data-variant="secondary"`, `data-size="md"`, `data-hw-value` and `aria-pressed`; the empty value is an empty array, and each pressed value is submitted as a hidden input under the name `name`, or `data-hw-name`. A single group takes `required` on its radios. With `multiple`, `required` or `data-hw-required="true"` asks for at least one option, and `requiredMessage` or `data-hw-required-message` is the message of the browser while there is none. A read-only group is marked `data-hw-readonly="true"`. The controller returns `select`, `value`, `focus` and `destroy`, and `onValueChange` receives the string, or the array in multiple mode. The options have no defaults: `multiple` is off when absent, and the root attribute `data-hw-multiple="true"` turns it on in markup. A native form reset returns the group to its authored selection and calls `onValueChange` once when the selection changed.
 
 ### React
 
@@ -135,6 +137,7 @@ Table: Props of ToggleGroup
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 | `required` | `boolean` | `false` | — |
+| `requiredMessage` | `string` | `false` | — |
 | `readOnly` | `boolean` | `false` | — |
 | `variant` | `'segmented' \| 'outline'` | `false` | `'segmented'` |
 | `labelHidden` | `boolean` | `false` | `false` |
@@ -143,7 +146,7 @@ Table: Props of ToggleGroup
 | `defaultValue` | `string \| readonly string[]` | `false` | — |
 | `onValueChange` | `((value: string) => void) \| ((value: string[]) => void)` | `false` | — |
 
-`options` is required and holds objects with `value`, `label` and an optional `disabled`. `label` is the legend and names the group; without it no legend is rendered and a warning is given, unless `aria-label` or `aria-labelledby` names the group. Use `value` with `onValueChange` for a controlled group, or `defaultValue` for an uncontrolled one; the value is a string, or an array of strings with `multiple`, and `onValueChange` receives the same type. `variant` defaults to `'segmented'` and `labelHidden` to `false`; `labelHidden` hides the legend visually and it stays the accessible name, so use it only where the option texts make the purpose visible. `hint` and `error` render as paragraphs after the options and describe the group, and a non-empty `error` marks it `aria-invalid`. `required` applies to single selection: the radios carry `required` and the legend shows the marker. `name` and `form` reach the inputs, and `readOnly` reaches the options.
+`options` is required and holds objects with `value`, `label` and an optional `disabled`. `label` is the legend and names the group; without it no legend is rendered and a warning is given, unless `aria-label` or `aria-labelledby` names the group. Use `value` with `onValueChange` for a controlled group, or `defaultValue` for an uncontrolled one; the value is a string, or an array of strings with `multiple`, and `onValueChange` receives the same type. `variant` defaults to `'segmented'` and `labelHidden` to `false`; `labelHidden` hides the legend visually and it stays the accessible name, so use it only where the option texts make the purpose visible. `hint` and `error` render as paragraphs after the options and describe the group, and a non-empty `error` marks it `aria-invalid`. `required` shows the marker in the legend. In single selection the radios carry `required`; with `multiple` the group needs at least one option, and `requiredMessage` is the message of the browser while there is none. `name` and `form` reach the inputs, and `readOnly` reaches the options.
 
 ### Vue
 
@@ -155,19 +158,20 @@ Table: Props, events and slots of ToggleGroup
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
-| `required` | prop | `boolean` | `false` | `false` |
+| `required` | prop | `boolean` | `false` | — |
+| `requiredMessage` | prop | `string` | `false` | — |
 | `name` | prop | `string` | `false` | — |
 | `form` | prop | `string` | `false` | — |
 | `modelValue` | prop | `string \| readonly string[]` | `false` | — |
 | `defaultValue` | prop | `string \| readonly string[]` | `false` | — |
 | `multiple` | prop | `boolean` | `false` | `false` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `labelHidden` | prop | `boolean` | `false` | `false` |
 | `variant` | prop | `'segmented' \| 'outline'` | `false` | `'segmented'` |
-| `update:modelValue` | event | `(value: string \| readonly string[]) => void` | `false` | — |
+| `update:modelValue` | event | `(value: string \| string[]) => void` | `false` | — |
 
-`options` is required and holds objects with `value`, `label` and an optional `disabled`. `v-model` binds the value, a string or, with `multiple`, an array of strings, and `update:modelValue` is emitted with the new value. `defaultValue` has no default: the empty value is the empty string, or an empty array in multiple mode. `label` is the legend and names the group unless `aria-label` or `aria-labelledby` does; `labelHidden` hides it visually and it stays the accessible name. `variant` defaults to `'segmented'`. `required` applies to single selection, and `multiple`, `disabled` and `readonly` default to `false`; read-only options carry `aria-disabled` and the fieldset `data-hw-readonly`. `name` and `form` reach the radios and the hidden inputs, never the fieldset. `hint` and `error` follow the options. A form reset returns to `defaultValue` and emits `update:modelValue` once, and only when the reset changed the value.
+`options` is required and holds objects with `value`, `label` and an optional `disabled`. `v-model` binds the value, a string or, with `multiple`, an array of strings, and `update:modelValue` is emitted with the new value. `defaultValue` has no default: the empty value is the empty string, or an empty array in multiple mode. `label` is the legend and names the group unless `aria-label` or `aria-labelledby` does; `labelHidden` hides it visually and it stays the accessible name. `variant` defaults to `'segmented'`. `required` shows the marker in the legend. In single selection the radios carry `required`; with `multiple` the group needs at least one option, and `requiredMessage` is the message of the browser while there is none. Read-only options carry `aria-disabled` and the fieldset `data-hw-readonly`. `name` and `form` reach the radios and the hidden inputs, never the fieldset. `hint` and `error` follow the options. A form reset returns to `defaultValue` and emits `update:modelValue` once, and only when the reset changed the value.
 
 ### Angular
 
@@ -186,9 +190,10 @@ Table: Inputs, outputs and content of hw-toggle-group
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
-| `value` | input | `string \| string[]` | `false` | `''` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `requiredMessage` | input | `string` | `false` | `''` |
+| `disabled` | input | `boolean` | `false` | — |
+| `value` | input | `string \| readonly string[]` | `false` | `''` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `labelHidden` | input | `boolean` | `false` | `false` |
 | `options` | input | `readonly Option[]` | `true` | — |
 | `multiple` | input | `boolean` | `false` | `false` |
@@ -197,7 +202,7 @@ Table: Inputs, outputs and content of hw-toggle-group
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-`HwToggleGroupComponent` (`hw-toggle-group`) renders a fieldset with a legend. `[(value)]` binds a string, or a string array with `multiple`, and `valueChange` emits it; the component also works as a form control. `label` is required unless `aria-label` or `aria-labelledby` names the group; without a name no legend is rendered and a warning is reported. `labelHidden` defaults to `false`, `variant` to `'segmented'`, `multiple`, `disabled` and `readOnly` to `false`. `required` applies to single selection: the radios carry `required`, the legend shows the marker, and a failed submission marks the fieldset `aria-invalid` until an option is chosen or the form resets. In multiple mode `required` is not enforced, so use `error` or a hint to state a minimum. The host element generates no box, so the fieldset is the layout item. A reset emits the initial selection once when it changed.
+`HwToggleGroupComponent` (`hw-toggle-group`) renders a fieldset with a legend. `[(value)]` binds a string, or a string array with `multiple`, and `valueChange` emits it; the component also works as a form control. `label` is required unless `aria-label` or `aria-labelledby` names the group; without a name no legend is rendered and a warning is reported. `labelHidden` defaults to `false`, `variant` to `'segmented'`, `multiple`, `disabled` and `readOnly` to `false`. `required` shows the marker in the legend. In single selection the radios carry `required`; with `multiple` the group needs at least one option, and `requiredMessage` is the message of the browser while there is none. A failed submission marks the fieldset `aria-invalid` until an option is chosen or the form resets. The host element generates no box, so the fieldset is the layout item. A reset emits the initial selection once when it changed.
 
 ## Accessibility
 

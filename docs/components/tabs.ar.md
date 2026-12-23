@@ -1,11 +1,11 @@
 ---
 source:
   summary: 6acb07b0e20a
-  example: 0be3dd79b3d6
-  variants-and-states: 1acca979fa1b
-  api: fab220362469
+  example: e155c6ad3e6b
+  variants-and-states: fc8a7e285aee
+  api: 256cc46b3f00
   accessibility: 4deffcc85991
-  rtl-and-localisation: 1d839b846bd4
+  rtl-and-localisation: 57dee854c039
   platforms-code-reference: bb7f35339bcc
 ---
 # تبويبات
@@ -51,9 +51,11 @@ source:
     { value: 'history', label: 'السجل' },
   ]"
 >
-  <template #overview><p>الطلب قيد المراجعة.</p></template>
-  <template #documents><p>أُرفق بالطلب مستندان.</p></template>
-  <template #history><p>قُدّم الطلب وأُسند إلى مراجع.</p></template>
+  <template #panel="{ item }">
+    <p v-if="item.value === 'overview'">الطلب قيد المراجعة.</p>
+    <p v-else-if="item.value === 'documents'">أُرفق بالطلب مستندان.</p>
+    <p v-else-if="item.value === 'history'">قُدّم الطلب وأُسند إلى مراجع.</p>
+  </template>
 </Tabs>
 ```
 
@@ -108,9 +110,11 @@ template: `<hw-tabs label="تفاصيل الطلب" overflow="scroll">
     { value: 'notifications', label: 'الإشعارات' },
   ]"
 >
-  <template #profile><p>الاسم والبريد الإلكتروني ورقم الجوال.</p></template>
-  <template #security><p>كلمة المرور وطرق التحقق.</p></template>
-  <template #notifications><p>الرسائل المتعلقة بالطلبات والمواعيد.</p></template>
+  <template #panel="{ item }">
+    <p v-if="item.value === 'profile'">الاسم والبريد الإلكتروني ورقم الجوال.</p>
+    <p v-else-if="item.value === 'security'">كلمة المرور وطرق التحقق.</p>
+    <p v-else-if="item.value === 'notifications'">الرسائل المتعلقة بالطلبات والمواعيد.</p>
+  </template>
 </Tabs>
 ```
 
@@ -163,9 +167,11 @@ template: `<hw-tabs label="إعدادات الحساب" orientation="vertical" o
     { value: 'receive', label: 'الاستلام' },
   ]"
 >
-  <template #apply><p>عبّئ نموذج الطلب.</p></template>
-  <template #pay><p>ادفع رسوم الخدمة.</p></template>
-  <template #receive><p>استلم المستند عبر البريد الإلكتروني.</p></template>
+  <template #panel="{ item }">
+    <p v-if="item.value === 'apply'">عبّئ نموذج الطلب.</p>
+    <p v-else-if="item.value === 'pay'">ادفع رسوم الخدمة.</p>
+    <p v-else-if="item.value === 'receive'">استلم المستند عبر البريد الإلكتروني.</p>
+  </template>
 </Tabs>
 ```
 
@@ -220,10 +226,12 @@ template: `<hw-tabs label="خطوات الخدمة" activationMode="manual" over
     { value: 'history', label: 'السجل' },
   ]"
 >
-  <template #overview><p>يتاح القرار بعد انتهاء المراجعة.</p></template>
-  <template #decision><p>لم يصدر قرار بعد.</p></template>
-  <template #documents><p>أُرفق بالطلب مستندان.</p></template>
-  <template #history><p>قُدّم الطلب وأُسند إلى مراجع.</p></template>
+  <template #panel="{ item }">
+    <p v-if="item.value === 'overview'">يتاح القرار بعد انتهاء المراجعة.</p>
+    <p v-else-if="item.value === 'decision'">لم يصدر قرار بعد.</p>
+    <p v-else-if="item.value === 'documents'">أُرفق بالطلب مستندان.</p>
+    <p v-else-if="item.value === 'history'">قُدّم الطلب وأُسند إلى مراجع.</p>
+  </template>
 </Tabs>
 ```
 
@@ -250,7 +258,7 @@ template: `<hw-tabs label="تفاصيل الطلب" overflow="scroll">
 | `overflowLabel` | `string` | `false` | — |
 | `onValueChange` | `(value: string) => void` | `false` | — |
 
-تستدعي الدالة `enhance()` من `@hawiyah/vanilla` الدالة `createTabs(root, options)` لكل عنصر يحمل `data-hw="tabs"`؛ واستدعِ `createTabs` مباشرة لتمرير الخيارات. ويحتوي الجذر على عنصر `[role="tablist"]` فيه زر `[role="tab"]` لكل لوحة، ويشير كل تبويب إلى لوحته داخل الجذر عبر `aria-controls`. وقيمة التبويب هي `data-hw-value`، وإلا فمعرّفه. ودون الخيار `value` يكون التبويب المحدَّد أول تبويب يحمل `aria-selected="true"`، وإلا فأول تبويب متاح. وتحلّ خصائص الجذر `data-hw-activation="manual"` و`data-hw-overflow` و`data-hw-overflow-label` محلّ الخيارات المقابلة لها، وتجعل الخاصية `aria-orientation="vertical"` على قائمة التبويبات القائمةَ عمودية. والخيار `overflowLabel` مطلوب ما دام `overflow` يساوي `menu`. ويُرجع المتحكم `{ value, select(value), destroy() }`، ويرسل الحدث `hw:change` مع `detail.value` على الجذر، وتعيد `destroy()` الترميز المكتوب إلى حاله.
+تستدعي الدالة `enhance()` من `@hawiyah/vanilla` الدالة `createTabs(root, options)` لكل عنصر يحمل `data-hw="tabs"`؛ واستدعِ `createTabs` مباشرة لتمرير الخيارات. ويحتوي الجذر على عنصر `[role="tablist"]` فيه زر `[role="tab"]` لكل لوحة، ويشير كل تبويب إلى لوحته داخل الجذر عبر `aria-controls`. وقيمة التبويب هي `data-hw-value`، وإلا فمعرّفه. ودون الخيار `value` يكون التبويب المحدَّد أول تبويب يحمل `aria-selected="true"`، وإلا فأول تبويب متاح. وتحلّ خصائص الجذر `data-hw-activation="manual"` و`data-hw-overflow` و`data-hw-overflow-label` محلّ الخيارات المقابلة لها، وتجعل الخاصية `aria-orientation="vertical"` على قائمة التبويبات القائمةَ عمودية. والخيار `overflowLabel` مطلوب ما دام `overflow` يساوي `menu`، هنا أو عبر `enhance()`. ويُرجع المتحكم `{ value, select(value), focus(), destroy() }`، ويرسل الحدث `hw:change` مع `detail.value` على الجذر، وتعيد `destroy()` الترميز المكتوب إلى حاله.
 
 ### React
 
@@ -270,7 +278,7 @@ template: `<hw-tabs label="تفاصيل الطلب" overflow="scroll">
 | `overflow` | `'menu' \| 'scroll'` | `false` | `'menu'` |
 | `overflowLabel` | `string` | `false` | — |
 
-العنصر `TabItem` هو `{ value, label, content, disabled? }`، و`label` و`content` عقدتا React. ويلزم واحد من `label` و`aria-label` و`aria-labelledby`، وهو يسمّي قائمة التبويبات لا الجذر `div.hw-tabs`. والخاصية `overflowLabel` مطلوبة ما لم تكن `overflow` مساوية `scroll`. مرّر `value` مع `onValueChange` لتحديد متحكَّم فيه، أو `defaultValue` لتحديد غير متحكَّم فيه. ويقبل Tabs أيضًا خصائص عنصر `div`، وتصل إلى الجذر.
+العنصر `TabItem` هو `{ value, label, content, disabled? }`، و`label` و`content` عقدتا React. ويلزم واحد من `label` و`aria-label` و`aria-labelledby`، وهو يسمّي قائمة التبويبات لا الجذر `div.hw-tabs`. والخاصية `overflowLabel` مطلوبة ما لم تكن `overflow` مساوية `scroll`، هنا أو عبر `HawiyahProvider`. مرّر `value` مع `onValueChange` لتحديد متحكَّم فيه، أو `defaultValue` لتحديد غير متحكَّم فيه. ويقبل Tabs أيضًا خصائص عنصر `div`، وتصل إلى الجذر.
 
 ### Vue
 
@@ -287,10 +295,10 @@ template: `<hw-tabs label="تفاصيل الطلب" overflow="scroll">
 | `overflow` | prop | `'menu' \| 'scroll'` | `false` | `'menu'` |
 | `overflowLabel` | prop | `string` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
-| `tab:<value>` | slot | — | `false` | — |
-| `<value>` | slot | — | `false` | — |
+| `tab` | slot | — | `false` | — |
+| `panel` | slot | — | `false` | — |
 
-العنصر `TabItem` هو `{ value, label, content?, disabled? }`، و`label` نص. وتعرض اللوحة المنفذ المسمّى باسم قيمة العنصر، وإلا فالمحتوى `content`؛ ويحلّ منفذ اختياري باسم `tab:<value>` محلّ نص التبويب. ولا تعرّف تصريحات الإصدار 0.3.0 أنواع هذه المنافذ، فيسرد الجدول المنافذ التي يقرؤها الإصدار المنشور دون نوع. ويربط `v-model` القيمة المحدَّدة. وتُسمّى قائمة التبويبات بالخاصية `label`، أو بالخاصية `aria-label` أو `aria-labelledby` التي تصل إلى قائمة التبويبات. والخاصية `overflowLabel` مطلوبة ما دامت `overflow` مساوية `menu`.
+العنصر `TabItem` هو `{ value, label, content?, disabled? }`، و`label` نص. ويعرض المنفذ ذو النطاق `panel` محتوى كل لوحة، ودونه تعرض اللوحة محتوى `content` من عنصرها؛ ويحلّ المنفذ الاختياري ذو النطاق `tab` محلّ نص التبويبات. ويتلقّى كلاهما العنصر وموضعه الذي يبدأ من الصفر، كما تبيّن الأمثلة للمنفذ `panel`. ولا تعرّف التصريحات أنواع هذين المنفذين، فيسردهما الجدول دون نوع. ويربط `v-model` القيمة المحدَّدة. وتُسمّى قائمة التبويبات بالخاصية `label`، أو بالخاصية `aria-label` أو `aria-labelledby` التي تصل إلى قائمة التبويبات. والخاصية `overflowLabel` مطلوبة ما دامت `overflow` مساوية `menu`، هنا أو عبر `HawiyahProvider`.
 
 ### Angular
 
@@ -305,7 +313,7 @@ template: `<hw-tabs label="تفاصيل الطلب" overflow="scroll">
 | `aria-labelledby` | input | `string \| null` | `false` | `null` |
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `orientation` | input | `'horizontal' \| 'vertical'` | `false` | `'horizontal'` |
-| `direction` | input | `'ltr' \| 'rtl'` | `false` | — |
+| `dir` | input | `'ltr' \| 'rtl'` | `false` | — |
 | `activationMode` | input | `'automatic' \| 'manual'` | `false` | `'automatic'` |
 | `overflow` | input | `'menu' \| 'scroll'` | `false` | `'menu'` |
 | `overflowLabel` | input | `string` | `false` | `''` |
@@ -316,7 +324,7 @@ template: `<hw-tabs label="تفاصيل الطلب" overflow="scroll">
 | `hw-tab disabled` | input | `boolean` | `false` | `false` |
 | `hw-tab *` | content | — | `false` | — |
 
-يحتوي `HwTabsComponent` (`hw-tabs`) على مكوّن `HwTabComponent` (`hw-tab`) لكل لوحة؛ والصفوف التي تبدأ بـ`hw-tab` هي مُدخلات `hw-tab` ومحتواه. اربط `[(value)]` ربطًا ثنائي الاتجاه بالتحديد. ويسمّي المُدخل `label` قائمة التبويبات، وهو مطلوب ما لم تُكتب الخاصية `aria-label` أو `aria-labelledby` على `hw-tabs`؛ والمُدخل `overflowLabel` مطلوب ما لم يكن `overflow` مساويًا `scroll`. ودون `id` يولّد المكوّن معرّفًا لتبويباته ولوحاته. ويعرض كل `hw-tab` محتواه المُسقَط في عنصر `section.hw-tab-panel` خاص به، وتمنح ورقة الأنماط العنصر `hw-tab` القيمة `display: contents`، فتحافظ اللوحات على تخطيط المحوّلات الأخرى، ويمكن استكمال تهيئة مجموعة التبويبات في المتصفح بعد العرض على الخادم.
+يحتوي `HwTabsComponent` (`hw-tabs`) على مكوّن `HwTabComponent` (`hw-tab`) لكل لوحة؛ والصفوف التي تبدأ بـ`hw-tab` هي مُدخلات `hw-tab` ومحتواه. اربط `[(value)]` ربطًا ثنائي الاتجاه بالتحديد. ويسمّي المُدخل `label` قائمة التبويبات، وهو مطلوب ما لم تُكتب الخاصية `aria-label` أو `aria-labelledby` على `hw-tabs`؛ والمُدخل `overflowLabel` مطلوب ما لم يكن `overflow` مساويًا `scroll`، هنا أو عبر `provideHawiyah`. ودون `id` يولّد المكوّن معرّفًا لتبويباته ولوحاته. ويعرض كل `hw-tab` محتواه المُسقَط في عنصر `section.hw-tab-panel` خاص به، وتمنح ورقة الأنماط العنصر `hw-tab` القيمة `display: contents`، فتحافظ اللوحات على تخطيط المحوّلات الأخرى، ويمكن استكمال تهيئة مجموعة التبويبات في المتصفح بعد العرض على الخادم.
 
 ## إمكانية الوصول
 
@@ -346,7 +354,7 @@ template: `<hw-tabs label="تفاصيل الطلب" overflow="scroll">
 ليس في التبويبات نص مدمج: يكتب التطبيق اسم قائمة التبويبات ونصوص التبويبات ومحتوى اللوحات و`overflowLabel` بلغة الصفحة. ويرث المكوّن لغة الصفحة واتجاهها، وتستخدم الأنماط المضمّنة في الحزم خصائص CSS المنطقية.
 
 - في القائمة الأفقية تتبع مفاتيح الأسهم الترتيب المرئي للتبويبات: ففي صفحة من اليمين إلى اليسار ينقل السهم الأيسر إلى التبويب التالي والسهم الأيمن إلى التبويب السابق.
-- يقرأ المتحكم في vanilla ومكوّنا React وVue الاتجاه المحسوب لقائمة التبويبات؛ ويقرؤه مكوّن Angular كذلك، ويضبطه مُدخله `direction` صراحة.
+- يقرأ المتحكم في vanilla ومكوّنا React وVue الاتجاه المحسوب لقائمة التبويبات؛ ويقرؤه مكوّن Angular كذلك، ويضبطه مُدخله `dir` صراحة.
 - تستخدم القوائم العمودية السهمين العلوي والسفلي في اتجاهَي القراءة كليهما.
 - قيم التبويبات معرّفات لا نصوص، وتبقى نفسها في كل لغة.
 

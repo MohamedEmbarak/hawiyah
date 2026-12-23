@@ -154,7 +154,7 @@ Field provides no role of its own. The label is a native `label` element whose `
 - A non-empty `error` marks a Hawiyah value control inside the field with `aria-invalid="true"`. A native control is not marked by the field: write `aria-invalid` on it yourself, reading `invalid` from the scope of the slot in Vue and from the template reference in Angular. The field does not mark a control after a failed submission.
 - The required marker is hidden from assistive technology; the native `required` attribute of the control carries the requirement.
 - In React, the error paragraph has no role unless `errorRole` is `alert`, which gives it `role="alert"` so that a message that appears after a submission is announced.
-- A field names one control. Group related controls with a native `fieldset` and `legend`, not with several fields.
+- A field names one control. A question with several options is a [RadioGroup](./radio-group.md) or a [CheckboxGroup](./checkbox-group.md), which has its own legend, hint and error. Group other related controls with a native `fieldset` and `legend`, not with several fields.
 
 ## RTL and localisation
 

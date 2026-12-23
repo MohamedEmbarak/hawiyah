@@ -3,7 +3,7 @@ source:
   summary: c1bd48b5b35a
   example: 878da61f23b2
   variants-and-states: e5c1df9f3788
-  api: 2a6ac6323c36
+  api: a88cda458f2f
   accessibility: 8235e37211a4
   rtl-and-localisation: fe6c504f8b8c
   platforms-code-reference: 22e4f4d14f2e
@@ -112,13 +112,14 @@ template: `<div class="hw-inline">
 | --- | --- | --- | --- |
 | `class` | `'hw-icon-button' \| 'hw-icon-background'` | `true` | — |
 | `data-shape` | `'square' \| 'circle'` | `false` | — |
-| `data-size` | `'xs' \| 'xl' \| 'lg' \| 'sm'` | `false` | — |
+| `data-size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `false` | — |
 | `aria-pressed` | `'true'` | `false` | — |
 | `data-icon-only` | `boolean` | `false` | — |
 | `aria-disabled` | `'true'` | `false` | — |
 | `data-variant` | `'featured'` | `false` | — |
-| `data-tone` | `'error' \| 'info' \| 'neutral' \| 'success' \| 'warning'` | `false` | — |
-| `data-style` | `'dark' \| 'outline'` | `false` | — |
+| `data-tone` | `'primary' \| 'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'brand' \| 'error'` | `false` | — |
+| `data-style` | `'light' \| 'outline' \| 'dark'` | `false` | — |
+| `aria-busy` | `'true'` | `false` | — |
 
 ليس لزر الأيقونة متحكم في JavaScript، فالترميز هو واجهته البرمجية: اكتب عنصر `button` أصليًا بالصنفين `hw-button` و`hw-icon-button`، مع الخاصية `type`، والخاصية `aria-label` التي تسمّي الإجراء، وداخله أيقونة من أيقونات الحزم في عنصر `span` بالصنف `hw-icon` مع الخاصية `aria-hidden="true"`. وتعمل الخاصيتان `data-variant` و`data-size` على الزر نفسه كما تعملان في المكوّن Button، وتقرأ ورقة الأنماط الخاصية `data-shape` على الصنفين. ويسرد الجدول الخصائص التي تستهدفها ورقة الأنماط على الصنفين: تأخذ `data-shape` القيمة `square` أو `circle`، وتدل `aria-pressed="true"` على زر تبديل في حالة الضغط، وتمنح `aria-disabled="true"` مظهر التعطيل دون أن تعطّل العنصر، فاكتب الخاصية الأصلية `disabled` للزر المعطَّل. وتدل الخاصية `data-icon-only` على زر لا يحتوي إلا على أيقونة. والصنف `hw-icon-background` مستقل وغير تفاعلي، وهو لأيقونة على خلفية دائرية أو مربعة؛ ويسرد الجدول `data-size` و`data-variant="featured"` و`data-tone` و`data-style` بالقيم التي تستهدفها ورقة الأنماط على الصنفين.
 
@@ -167,8 +168,8 @@ template: `<div class="hw-inline">
 | `disabled` | input | `boolean` | `false` | `false` |
 | `loading` | input | `boolean` | `false` | `false` |
 | `pressed` | input | `boolean \| null` | `false` | `null` |
-| `variant` | input | `string` | `false` | `'ghost'` |
-| `size` | input | `string` | `false` | `'md'` |
+| `variant` | input | `'primary' \| 'default' \| 'secondary' \| 'outline' \| 'outline-white' \| 'light' \| 'danger' \| 'ghost' \| 'soft' \| 'link'` | `false` | `'ghost'` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
 | `shape` | input | `'square' \| 'circle'` | `false` | `'square'` |
 | `form` | input | `string \| null` | `false` | — |
 | `name` | input | `string` | `false` | `''` |

@@ -3,7 +3,7 @@ source:
   summary: 8dde247fa546
   example: 8efc858751cd
   variants-and-states: 9c77077cdd5d
-  api: b535d6a19844
+  api: 8b668e796531
   accessibility: 476ec508b674
   rtl-and-localisation: 85daae3ee5f0
   platforms-code-reference: 5a7a0e4767e5
@@ -103,9 +103,9 @@ template: `<hw-chip [disabled]="true" removeLabel="إزالة عامل التص�
 | الخيار | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- |
 | `class` | `'hw-chip'` | `true` | — |
-| `data-tone` | `'danger' \| 'info' \| 'success' \| 'warning'` | `false` | — |
-| `data-variant` | `'outline'` | `false` | — |
-| `data-size` | `'lg' \| 'sm'` | `false` | — |
+| `data-tone` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `false` | — |
+| `data-variant` | `'soft' \| 'outline'` | `false` | — |
+| `data-size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
 
 ليس للوسم متحكم في JavaScript، فالترميز هو واجهته البرمجية: اكتب عنصر `span` بالصنف `hw-chip` ونصه. وتضبط الخاصية `data-tone` اللون الدلالي، واللون الدلالي المحايد هو الذي يُكتب دونها: فلا تستهدف ورقة الأنماط `data-tone` إلا بالقيم `success` و`warning` و`danger` و`info`. وتكتب React وVue وAngular الخاصية `data-tone` دائمًا (وقيمتها الافتراضية `neutral`)، فيحمل ناتجها خاصية لا يكتبها ترميز هذه الصفحة. وتضبط الخاصية `data-variant="outline"` المظهر ذا الإطار، وتأخذ الخاصية `data-size` القيمة `sm` أو `lg`. وعنصر الإزالة زر `button` عادي يحمل `type="button"` و`aria-label`، ويحتوي على عنصر `span` بالصنف `hw-icon` والخاصية `data-icon="cancel-01"`، ويوضع داخل الوسم؛ ولا يأخذ الصنف `hw-button`. ويزيل التطبيق الوسم بنفسه. وقبل أن يزيل وسمًا يقع التركيز على زره، يستدعي الدالة `prepareRemovalFocus` من `@hawiyah/core` بأربع وسائط: حاوية الوسوم، وزر الإزالة الذي فُعِّل، وكائن خيارات يضمّ محدِّد الوسم ومحدِّد زر الإزالة فيه، ويضمّ اختياريًا عنصرًا يتلقّى التركيز عندما لا يبقى وسم آخر له زر متاح، وبهذا العنصر ينقل الاستدعاء نفسه التركيز بعد الوسم الأخير. ويشغّل التطبيق الدالة التي يُرجعها الاستدعاء بعد الإزالة. فينتقل التركيز عندئذ إلى زر الإزالة في الوسم التالي، وإلا ففي الوسم السابق. ودون ذلك العنصر يضع التطبيق التركيز بنفسه عند إزالة الوسم الأخير.
 
@@ -118,7 +118,7 @@ template: `<hw-chip [disabled]="true" removeLabel="إزالة عامل التص�
 | `disabled` | `boolean` | `false` | — |
 | `tone` | `'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `false` | `'neutral'` |
 | `variant` | `'soft' \| 'outline'` | `false` | — |
-| `size` | `'sm' \| 'lg'` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
 | `onRemove` | `() => void` | `false` | — |
 | `removeLabel` | `string` | `false` | — |
 
@@ -135,7 +135,7 @@ template: `<hw-chip [disabled]="true" removeLabel="إزالة عامل التص�
 | `removeLabel` | prop | `string` | `false` | — |
 | `tone` | prop | `'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `false` | `'neutral'` |
 | `variant` | prop | `'soft' \| 'outline'` | `false` | — |
-| `size` | prop | `'sm' \| 'lg'` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
 | `onRemove` | prop | `(() => void) \| (() => void)[]` | `false` | — |
 | `default` | slot | — | `false` | — |
 
@@ -149,7 +149,7 @@ template: `<hw-chip [disabled]="true" removeLabel="إزالة عامل التص�
 | --- | --- | --- | --- | --- |
 | `tone` | input | `'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `false` | `'neutral'` |
 | `variant` | input | `'soft' \| 'outline'` | `false` | — |
-| `size` | input | `'sm' \| 'lg'` | `false` | — |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
 | `disabled` | input | `boolean` | `false` | `false` |
 | `removeLabel` | input | `string` | `false` | `''` |
 | `removed` | output | `void` | `false` | — |

@@ -89,13 +89,13 @@ Table: Options of createFileDropzone
 | Option | Type | Required | Default |
 | --- | --- | --- | --- |
 | `maxSize` | `number` | `false` | — |
-| `onValueChange` | `(files: File[]) => void` | `false` | — |
+| `onFilesChange` | `(files: File[]) => void` | `false` | — |
 | `onReject` | `(files: File[]) => void` | `false` | — |
-| `getSelectedMessage` | `(files: readonly File[]) => string` | `false` | — |
-| `getRejectedMessage` | `(rejected: readonly File[]) => string` | `false` | — |
+| `getSelectedMessage` | `string \| ((files: readonly File[]) => string)` | `false` | — |
+| `getRejectedMessage` | `string \| ((rejected: readonly File[]) => string)` | `false` | — |
 | `unsupportedDropMessage` | `string` | `false` | — |
 
-`createFileDropzone(root, options)` is a controller for a root of the class `hw-field` and `hw-file-dropzone` that holds a native file input marked `data-hw-file-input`. The markup is a `label` whose `for` names the input, an instruction paragraph that describes it, the input, an optional status paragraph marked `data-hw-file-status`, and the hint and the error after them. `accept`, `multiple` and `disabled` stay native attributes of the input, and the controller returns `value`, the selected File objects, and `destroy`. The options publish no defaults in 0.3.0. `maxSize`, in bytes, can also be written as `data-hw-max-size` on the root. A batch with any file of another type, over the size limit, or with more than one file on an input without `multiple` is rejected as a whole: the input is emptied, `onReject` is called once with the files and the rejection is written as an error paragraph with `role="alert"`. `getRejectedMessage` supplies that text and is needed when `accept` or `maxSize` is set; the template attribute `data-hw-rejected-message` carries it. `getSelectedMessage` and `unsupportedDropMessage` are written into the element marked `data-hw-file-status` when it exists. `onValueChange` fires only when the files held changed.
+`createFileDropzone(root, options)` is a controller for a root of the class `hw-field` and `hw-file-dropzone` that holds a native file input marked `data-hw-file-input`. The markup is a `label` whose `for` names the input, an instruction paragraph that describes it, the input, an optional status paragraph marked `data-hw-file-status`, and the hint and the error after them. `accept`, `multiple` and `disabled` stay native attributes of the input, and the controller returns `files`, the selected File objects, `focus()` and `destroy()`. The options have no defaults. `maxSize`, in bytes, can also be written as `data-hw-max-size` on the root. A batch with any file of another type, over the size limit, or with more than one file on an input without `multiple` is rejected as a whole: the input is emptied, `onReject` is called once with the files and the rejection is written as an error paragraph with `role="alert"`. `getRejectedMessage` supplies that text and is needed when `accept` or `maxSize` is set; the attribute `data-hw-rejected-message` carries it, and `enhance()` can give it once for all components. In a string, {count} is the number of files. `getSelectedMessage` and `unsupportedDropMessage` are written into the element marked `data-hw-file-status` when it exists. `onFilesChange` is called only when the files held changed.
 
 ### React
 
@@ -105,8 +105,8 @@ Table: Props of FileDropzone
 | --- | --- | --- | --- |
 | `onFilesChange` | `(files: File[]) => void` | `false` | — |
 | `onReject` | `(files: File[]) => void` | `false` | — |
-| `dropLabel` | `ReactNode` | `true` | — |
-| `getSelectedMessage` | `(files: readonly File[]) => string` | `false` | — |
+| `dropLabel` | `ReactNode` | `false` | — |
+| `getSelectedMessage` | `string \| ((files: readonly File[]) => string)` | `false` | — |
 | `children` | `ReactNode` | `false` | — |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
@@ -115,9 +115,9 @@ Table: Props of FileDropzone
 | `label` | `ReactNode` | `false` | — |
 | `accept` | `string` | `false` | — |
 | `maxSize` | `number` | `false` | — |
-| `getRejectedMessage` | `(rejected: readonly File[]) => string` | `false` | — |
+| `getRejectedMessage` | `string \| ((rejected: readonly File[]) => string)` | `false` | — |
 
-`onFilesChange` is called only when the list of files changed, and `onReject` once for a rejected batch. `label` names the input, and the required `dropLabel` is the visible instruction that describes it and never names it. FileDropzone accepts the props of a native input, and `name`, `multiple` and `disabled` reach the input; `readOnly` does not reach it as an attribute, but keeps the input enabled and focusable, marks it `aria-disabled="true"` and blocks the chooser and drops; `accept` and `maxSize` (bytes) set the constraints, and `getRejectedMessage` is required when either is set. `getSelectedMessage`, when given, renders a visible status paragraph after the input. `children` render after the status, for example a `FileUploadList`, because the dropzone renders no file list. `error` replaces the rejection message and has no role. A batch replaces the selection, and the component has no defaults for its own props.
+`onFilesChange` is called only when the list of files changed, and `onReject` once for a rejected batch. `label` names the input, and `dropLabel` is the visible instruction that describes it and never names it. Give `dropLabel` here, or once for all components with `HawiyahProvider`. FileDropzone accepts the props of a native input, and `name`, `multiple` and `disabled` reach the input; `readOnly` does not reach it as an attribute, but keeps the input enabled and focusable, marks it `aria-disabled="true"` and blocks the chooser and drops; `accept` and `maxSize` (bytes) set the constraints, and `getRejectedMessage` is needed when either is set, here or in `HawiyahProvider`. In a string, {count} is the number of files. `getSelectedMessage`, when given, renders a visible status paragraph after the input. `children` render after the status, for example a `FileUploadList`, because the dropzone renders no file list. `error` replaces the rejection message and has no role. A batch replaces the selection, and the component has no defaults for its own props.
 
 ### Vue
 
@@ -125,14 +125,14 @@ Table: Props, events and slots of FileDropzone
 
 | Name | Kind | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
 | `accept` | prop | `string` | `false` | — |
 | `multiple` | prop | `boolean` | `false` | `false` |
 | `maxSize` | prop | `number` | `false` | — |
-| `dropLabel` | prop | `string` | `true` | — |
-| `getSelectedMessage` | prop | `(files: readonly File[]) => string` | `false` | — |
-| `getRejectedMessage` | prop | `(rejected: readonly File[]) => string` | `false` | — |
+| `dropLabel` | prop | `string` | `false` | — |
+| `getSelectedMessage` | prop | `string \| ((files: readonly File[]) => string)` | `false` | — |
+| `getRejectedMessage` | prop | `string \| ((rejected: readonly File[]) => string)` | `false` | — |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
@@ -141,7 +141,7 @@ Table: Props, events and slots of FileDropzone
 | `reject` | event | `(files: File[]) => void` | `false` | — |
 | `default` | slot | — | `false` | — |
 
-`update:files` is emitted only when the list of files changed, and `reject` receives the rejected files. `label` names the input, and the required `dropLabel` is the visible instruction that describes it and never names it; the instruction paragraph is not rendered without it. The attributes `name` and `form` fall through to the native input, and `accept`, `multiple`, `disabled` and `required` set the matching attributes of the input; `multiple` defaults to `false`. `readonly` does not reach the input as `readonly`: it marks the input `aria-disabled="true"` and the root `data-hw-readonly`, and guards the click and the Enter and Space keys. `maxSize` is in bytes and `getRejectedMessage` is required when `accept` or `maxSize` is set. `getSelectedMessage` renders a status paragraph after the input. The default slot is rendered after the status; compose a `FileUploadList` there. `error` replaces the rejection message and has no role. A reset emits `update:files` with an empty list only when files were selected.
+`update:files` is emitted only when the list of files changed, and `reject` receives the rejected files. `label` names the input, and `dropLabel` is the visible instruction that describes it and never names it; the instruction paragraph is not rendered without it. Give `dropLabel` here, or once for all components with `createHawiyah` or `HawiyahProvider`. The attributes `name` and `form` fall through to the native input, and `accept`, `multiple`, `disabled` and `required` set the matching attributes of the input; `multiple` defaults to `false`. `readonly` does not reach the input as `readonly`: it marks the input `aria-disabled="true"` and the root `data-hw-readonly`, and guards the click and the Enter and Space keys. `maxSize` is in bytes, and `getRejectedMessage` is needed when `accept` or `maxSize` is set, here or in the provider. In a string, {count} is the number of files. `getSelectedMessage` renders a status paragraph after the input. The default slot is rendered after the status; compose a `FileUploadList` there. `error` replaces the rejection message and has no role. A reset emits `update:files` with an empty list only when files were selected.
 
 ### Angular
 
@@ -151,36 +151,36 @@ Table: Inputs, outputs and content of hw-file-dropzone
 | --- | --- | --- | --- | --- |
 | `controlId` | input | `string \| null \| undefined` | `false` | — |
 | `label` | input | `string` | `false` | `''` |
-| `name` | input | `string` | `false` | `''` |
 | `hint` | input | `string` | `false` | `''` |
 | `error` | input | `string` | `false` | `''` |
 | `aria-label` | input | `string \| null` | `false` | `null` |
 | `aria-labelledby` | input | `string \| null` | `false` | `null` |
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `aria-invalid` | input | `boolean` | `false` | `false` |
-| `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
-| `value` | input | `File[]` | `false` | `[]` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
+| `name` | input | `string` | `false` | `''` |
+| `form` | input | `string \| null` | `false` | `null` |
+| `value` | input | `readonly File[]` | `false` | `[]` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `accept` | input | `string` | `false` | `''` |
 | `multiple` | input | `boolean` | `false` | `false` |
-| `dropLabel` | input | `string` | `true` | — |
-| `getSelectedMessage` | input | `(files: readonly File[]) => string` | `false` | — |
+| `dropLabel` | input | `string` | `false` | `''` |
+| `getSelectedMessage` | input | `string \| ((files: readonly File[]) => string)` | `false` | — |
 | `maxSize` | input | `number` | `false` | — |
 | `capture` | input | `'user' \| 'environment' \| ''` | `false` | `''` |
-| `getRejectedMessage` | input | `(rejected: readonly File[]) => string` | `false` | — |
+| `getRejectedMessage` | input | `string \| ((rejected: readonly File[]) => string)` | `false` | — |
 | `valueChange` | output | `File[]` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
-| `rejected` | output | `readonly File[]` | `false` | — |
+| `rejected` | output | `File[]` | `false` | — |
 | `*` | content | — | `false` | — |
 
-`HwFileDropzoneComponent` (`hw-file-dropzone`) renders one root with the label, the instruction, the native input, the status, the projected content, the hint and the error. `[(value)]` binds an array of File objects and `valueChange` emits it; `rejected` emits the rejected files once. `label` is required unless `aria-label`, `aria-labelledby` or a surrounding `hw-field` names the input, and `dropLabel` is required. `accept` defaults to the empty string, `multiple` to `false`, `capture` to the empty string, and `readOnly` and `disabled` to `false`. `maxSize` is in bytes, and `getRejectedMessage` is required when `accept` or `maxSize` is set. `getSelectedMessage`, when bound, renders one visible status paragraph after the input; without it no status element is rendered. The content projected into `*` renders after the status, for example `hw-file-upload-list`. A native reset empties the selection and removes a rejection.
+`HwFileDropzoneComponent` (`hw-file-dropzone`) renders one root with the label, the instruction, the native input, the status, the projected content, the hint and the error. `[(value)]` binds an array of File objects and `valueChange` emits it; `rejected` emits the rejected files once. `label` is required unless `aria-label`, `aria-labelledby` or a surrounding `hw-field` names the input. `dropLabel` is the visible instruction: give it here, or once for all components with `provideHawiyah`. `accept` defaults to the empty string, `multiple` to `false` and `capture` to the empty string. `maxSize` is in bytes, and `getRejectedMessage` is needed when `accept` or `maxSize` is set, here or in `provideHawiyah`. In a string, {count} is the number of files. `getSelectedMessage`, when bound, renders one visible status paragraph after the input; without it no status element is rendered. The content projected into `*` renders after the status, for example `hw-file-upload-list`. A native reset empties the selection and removes a rejection.
 
 ## Accessibility
 
-The input is a native file input, so the browser provides its role, its focus behaviour and its chooser; Enter or Space on the focused input opens the chooser. The label names the input and the instruction describes it through `aria-describedby`, together with the hint and the error. A rejection is written into one error paragraph with `role="alert"`, and the input is marked `aria-invalid` until the next accepted batch or a reset. A rejection sets no custom validity and does not block submission, so the server remains responsible for validation.
+The input is a native file input, so the browser provides its role, its focus behaviour and its chooser; Enter or Space on the focused input opens the chooser. The label names the input and the instruction describes it through `aria-describedby`, together with the hint and the error. A rejection is written into one error paragraph with `role="alert"`, and the input is marked `aria-invalid` until the next accepted batch or a reset. After a submission that the browser refused because of this field, the input is marked `aria-invalid` too, until the field is valid or the form is reset. A rejection sets no custom validity and does not block submission, so the server remains responsible for validation.
 
 Only drags that carry files are cancelled; over a disabled or read-only dropzone the drop effect is none and a drop changes nothing. A dropzone being dragged over is marked `data-state="dragging"`. A read-only dropzone keeps the input enabled and focusable, marks it `aria-disabled="true"`, blocks the chooser and drops, and keeps the chosen files in the form; use `disabled` to exclude the files.
 

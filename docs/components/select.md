@@ -337,13 +337,13 @@ Table: Attributes of the hw-select element
 | `class` | `'hw-select'` | `true` | — |
 | `aria-invalid` | `'true'` | `false` | — |
 | `readonly` | `boolean` | `false` | — |
-| `data-size` | `'lg' \| 'sm'` | `false` | — |
-| `data-variant` | `'filled'` | `false` | — |
+| `data-size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `data-variant` | `'outline' \| 'filled'` | `false` | — |
 | `data-hw-filled` | `'true'` | `false` | — |
 | `multiple` | `boolean` | `false` | — |
 | `size` | `'0' \| '1'` | `false` | — |
 
-Select has no JavaScript controller. The markup is the API: write a native `select` element with the class `hw-select` inside an element with the class `hw-field`, a `label` with the class `hw-label` whose `for` names the select, and, where needed, a paragraph with the class `hw-hint` or `hw-error` after the select. Associate the paragraph with the select through `aria-describedby`; no script does it. For an invalid field write `aria-invalid="true"` on the select together with the visible `hw-error` message. `data-size` with `sm` or `lg` changes the height, and `data-variant="filled"` selects the filled appearance; without them the field is outline and medium. `multiple` or a `size` larger than `1` selects the native list box; without `multiple`, a `size` that is absent, `0` or `1` keeps the drop-down chevron. `readonly` is a stylesheet state only: it removes the hover, focus and pressed line, and HTML gives a select no read-only state, so the value can still be changed. `data-hw-filled` is a state attribute that `enhance()` of the vanilla package sets to `true` or `false` on a hand-written field according to whether the select holds a value; write no value yourself.
+Select has no JavaScript controller. The markup is the API: write a native `select` element with the class `hw-select` inside an element with the class `hw-field`, a `label` with the class `hw-label` whose `for` names the select, and, where needed, a paragraph with the class `hw-hint` or `hw-error` after the select. Associate the paragraph with the select through `aria-describedby`; no script does it. For an invalid field write `aria-invalid="true"` on the select together with the visible `hw-error` message. `data-size` changes the height, and `data-variant="filled"` selects the filled appearance; without them the field is outline and medium. `multiple` or a `size` larger than `1` selects the native list box; without `multiple`, a `size` that is absent, `0` or `1` keeps the drop-down chevron. `readonly` is a stylesheet state only: it removes the hover, focus and pressed line, and HTML gives a select no read-only state, so the value can still be changed. `data-hw-filled` is a state attribute that `enhance()` of the vanilla package sets to `true` or `false` on a hand-written field according to whether the select holds a value; write no value yourself.
 
 ### React
 
@@ -356,8 +356,10 @@ Table: Props of Select
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
 
-Select also accepts the props of a native select element, including `name`, `value`, `defaultValue`, `onChange`, `required`, `disabled`, `multiple` and `ref`; they reach the select, and the ref reaches the select, not its label. Use `value` with `onChange` for a controlled select, or `defaultValue` for an uncontrolled one. `options` is a list of entries with a `value`, a `label` and an optional `disabled`; the native `option` and `optgroup` elements may be written as children as well, and they follow the entries. `placeholder` renders an empty first option; none is rendered without `placeholder`, or when a child or an entry of `options` is already an empty option, or with `multiple`. The label, the hint and the error are renderable React content. The hint and the error render as paragraphs after the select and are associated with it, and a non-empty `error` sets `aria-invalid`. A required select with a visible label shows one marker; do not write an asterisk into `label`. Select has no size or variant prop: write `data-size` or `data-variant` as a native attribute, and they reach the select.
+Select also accepts the props of a native select element, including `name`, `value`, `defaultValue`, `onChange`, `required`, `disabled`, `multiple` and `ref`; they reach the select, and the ref reaches the select, not its label. Use `value` with `onChange` for a controlled select, or `defaultValue` for an uncontrolled one. `options` is a list of entries with a `value`, a `label` and an optional `disabled`; the native `option` and `optgroup` elements may be written as children as well, and they follow the entries. `placeholder` renders an empty first option; none is rendered without `placeholder`, or when a child or an entry of `options` is already an empty option, or with `multiple`. The label, the hint and the error are renderable React content. The hint and the error render as paragraphs after the select and are associated with it, and a non-empty `error` sets `aria-invalid`. A required select with a visible label shows one marker; do not write an asterisk into `label`. `size` changes the height and `variant` the appearance; they default to `md` and `outline`.
 
 ### Vue
 
@@ -373,10 +375,12 @@ Table: Props, events and slots of Select
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 | `default` | slot | — | `false` | — |
 
-`v-model` binds the string value, and `defaultValue` sets the initial value of an uncontrolled select; give the initial value with `defaultValue`, not with a selected attribute on a slotted option. `options` is a list of entries with a `value`, a `label` and an optional `disabled`; native `option` and `optgroup` elements in the `default` slot follow them. `placeholder` renders an empty first option; none is rendered when an entry or a slotted option is already empty, or with `multiple`. `label`, `hint` and `error` are strings; the hint and the error render as paragraphs after the select and are associated with it, and a non-empty `error` sets `aria-invalid`. `required` shows one marker after the label and sets the native attribute. The other attributes, such as `name` and `disabled`, and the listeners reach the native select. The `default` slot is read by the published build, and the declaration types no slot. Select has no size or variant prop: write `data-size` or `data-variant` as a native attribute, and they reach the select.
+`v-model` binds the string value, and `defaultValue` sets the initial value of an uncontrolled select; give the initial value with `defaultValue`, not with a selected attribute on a slotted option. `options` is a list of entries with a `value`, a `label` and an optional `disabled`; native `option` and `optgroup` elements in the `default` slot follow them. `placeholder` renders an empty first option; none is rendered when an entry or a slotted option is already empty, or with `multiple`. `label`, `hint` and `error` are strings; the hint and the error render as paragraphs after the select and are associated with it, and a non-empty `error` sets `aria-invalid`. `required` shows one marker after the label and sets the native attribute. The other attributes, such as `name` and `disabled`, and the listeners reach the native select. The `default` slot is read by the published build, and the declaration types no slot. `size` changes the height and `variant` the appearance; they default to `md` and `outline`.
 
 ### Angular
 
@@ -395,10 +399,10 @@ Table: Inputs, outputs and content of hw-select
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
-| `visualVariant` | input | `'outline' \| 'filled'` | `false` | `'outline'` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | input | `'outline' \| 'filled'` | `false` | — |
 | `options` | input | `readonly Option[]` | `false` | `[]` |
 | `placeholder` | input | `string` | `false` | `''` |
 | `valueChange` | output | `string` | `false` | — |
@@ -406,7 +410,7 @@ Table: Inputs, outputs and content of hw-select
 | `blurred` | output | `FocusEvent` | `false` | — |
 | `*` | content | — | `false` | — |
 
-`HwSelectComponent` (`hw-select`) renders the field, the label, the native select, the hint and the error. Bind `[(value)]` for a two-way string value; the component also works as a form control through its value accessor. `options` is a list of entries with a `value`, a `label` and an optional `disabled`; projected `option` and `optgroup` elements follow them, and a bound value selects a projected option also when it is rendered later. `placeholder` renders an empty first option; without it none is rendered, so with a projected empty option leave `placeholder` unset. `size` and `visualVariant` style the native select. `required` and `disabled` are boolean inputs, so `[required]="true"` and a bare `required` attribute both set it. A select needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-select`, or the label of a surrounding `hw-field`; these attributes are forwarded to the select and removed from the host. `multiple` is not supported; use `hw-multi-select`, or a native select with the class `hw-select`. `controlId` sets the id of the select; the application id wins, then the id of a surrounding `hw-field`, then a generated one.
+`HwSelectComponent` (`hw-select`) renders the field, the label, the native select, the hint and the error. Bind `[(value)]` for a two-way string value; the component also works as a form control through its value accessor. `options` is a list of entries with a `value`, a `label` and an optional `disabled`; projected `option` and `optgroup` elements follow them, and a bound value selects a projected option also when it is rendered later. `placeholder` renders an empty first option; without it none is rendered, so with a projected empty option leave `placeholder` unset. `size` and `variant`, by default `md` and `outline`, style the native select. `required` and `disabled` are boolean inputs, so `[required]="true"` and a bare `required` attribute both set it. A select needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-select`, or the label of a surrounding `hw-field`; these attributes are forwarded to the select and removed from the host. `multiple` is not supported; use `hw-multi-select`, or a native select with the class `hw-select`. `controlId` sets the id of the select; the application id wins, then the id of a surrounding `hw-field`, then a generated one.
 
 ## Accessibility
 

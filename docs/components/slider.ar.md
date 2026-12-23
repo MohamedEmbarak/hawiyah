@@ -3,8 +3,8 @@ source:
   summary: 281ea890537e
   example: 40e715a42256
   variants-and-states: 275437d4f8d3
-  api: aeac2b890b14
-  accessibility: a1db46340c14
+  api: 473b31155316
+  accessibility: c18f71d49154
   rtl-and-localisation: 7e40feb1f8e7
   platforms-code-reference: fa0a87867f03
 ---
@@ -176,6 +176,8 @@ template: `<hw-slider label="عدد النسخ" name="copies" [min]="1" [max]="1
 | الخيار | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- |
 | `class` | `'hw-slider'` | `true` | — |
+| `aria-readonly` | `'true'` | `false` | — |
+| `aria-invalid` | `'true'` | `false` | — |
 
 ليس لشريط التمرير متحكم في JavaScript، فالترميز هو واجهته البرمجية: اكتب عنصر `input` أصليًا يحمل `type="range"` والصنف `hw-slider` داخل عنصر بالصنف `hw-field`، وعنصر `label` بالصنف `hw-label` تشير خاصيته `for` إلى عنصر الإدخال، وعند الحاجة فقرةً بالصنف `hw-hint` أو `hw-error` وعنصر `output` بالصنف `hw-slider-value`. وتضبط الخصائص الأصلية `min` و`max` و`step` و`value` و`name` و`disabled` و`aria-valuetext` النطاق والنص الذي تعلنه التقنيات المساعدة. ويكتب التطبيق عنصر `output` ويُبقي نصه مطابقًا للقيمة، لأن أي برنامج نصي لا يحدّثه. ولعنصر إدخال النطاق قيمة دائمًا، فلا تسمح HTML بالخاصية `required` عليه؛ ويُعبَّر عن الحقل المطلوب تعبيرًا ظاهرًا بعلامة الحقل المطلوب داخل التسمية. ويُكتب شريط التمرير المخصّص للقراءة فقط بالخاصية `aria-readonly="true"`، ويلغي التطبيق تغيير القيمة بنفسه.
 
@@ -208,8 +210,8 @@ template: `<hw-slider label="عدد النسخ" name="copies" [min]="1" [max]="1
 | `min` | prop | `number` | `false` | `0` |
 | `max` | prop | `number` | `false` | `100` |
 | `step` | prop | `number` | `false` | `1` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `formatValue` | prop | `(value: number) => string` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
@@ -236,9 +238,9 @@ template: `<hw-slider label="عدد النسخ" name="copies" [min]="1" [max]="1
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `number` | `false` | `0` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `min` | input | `number` | `false` | `0` |
 | `max` | input | `number` | `false` | `100` |
 | `step` | input | `number` | `false` | `1` |
@@ -256,7 +258,7 @@ template: `<hw-slider label="عدد النسخ" name="copies" [min]="1" [max]="1
 
 - لا تُكتب الخاصية `aria-valuetext` إلا عند تمرير `formatValue`. ودونها تعلن التقنيات المساعدة الرقم. فاكتب قيمة منسَّقة عندما لا يحمل الرقم وحده وحدته.
 - يكرّر عنصر `output` الذي تعرضه `showValue` القيمة نصًّا للقارئ الذي لا يعتمد على موضع المقبض؛ وهو ليس الاسم الميسّر.
-- تُضبط الخاصية `aria-invalid="true"` عندما يمرّر التطبيق قيمة غير فارغة لـ`error`.
+- تُضبط الخاصية `aria-invalid="true"` عندما يمرّر التطبيق قيمة غير فارغة لـ`error`، أو يمرّر `aria-invalid` نفسها.
 - يضبط شريط التمرير المخصّص للقراءة فقط الخاصية `aria-readonly="true"`، ويبقى في ترتيب التنقل بالمفتاح Tab. وفي React وVue وAngular يتجاهل أيضًا إيماءات المؤشر ومفاتيح الأسهم والمفاتيح Home وEnd وPage Up وPage Down؛ وليس في ترميز vanilla هذه الحماية، فيلغي التطبيق التغيير. ولا يقبل شريط التمرير المعطَّل التركيز ولا التغيير.
 - علامة الحقل المطلوب مخفية عن التقنيات المساعدة. ولعنصر إدخال النطاق قيمة دائمًا، فيُذكر أيضًا في النص الإرشادي أن الحقل مطلوب عندما يكون لذلك أهمية.
 - تمنح ورقة الأنماط عنصر إدخال النطاق مؤشر تركيز، وتُبقي عنصر التحكم الأصلي في وضع الألوان القسرية.

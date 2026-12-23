@@ -212,7 +212,7 @@ Table: Options of createContentNavigation
 | `label` | `string` | `false` | — |
 | `updateHash` | `boolean` | `false` | — |
 
-ContentNavigation has no stylesheet-only form that tracks the current section: write a `nav` element with the class `hw-content-nav` and `data-hw="content-navigation"`, named by `aria-label`, then lists with the classes `hw-content-nav-list` and `hw-content-nav-sublist` and, for each entry, a link with the class `hw-content-nav-link`, a marker with `hw-content-nav-marker` and a label with `hw-content-nav-label`. An optional heading has the class `hw-content-nav-heading`. A link names its section by an href that holds the fragment of its section, or by `data-hw-section`. The controller sets `aria-current="location"` on the link of the current section. The root reads `data-hw-scroll-root`, the id of the element that scrolls, `data-hw-offset` and `data-hw-update-hash`. The options publish no default in 0.3.0; the published build uses 80 as the offset and the window as the scroll root. `scrollRoot` is the element that scrolls, and a configured root that is not found does not fall back to scrolling the page. `offset` is the distance from the top of the scroll root that counts as the start of a section. `updateHash` writes the resolved address with history.replaceState. `onCurrentChange` receives the identifier of the current section. The returned controller has `current`, `refresh()`, `navigate(id, options)` and `destroy()`; `navigate` returns whether it found a section to scroll to, and `focus` in its options moves focus to the section. The controller also dispatches `hw:change` with `detail.current`.
+ContentNavigation has no stylesheet-only form that tracks the current section: write a `nav` element with the class `hw-content-nav` and `data-hw="content-navigation"`, named by `aria-label`, then lists with the classes `hw-content-nav-list` and `hw-content-nav-sublist` and, for each entry, a link with the class `hw-content-nav-link`, a marker with `hw-content-nav-marker` and a label with `hw-content-nav-label`. An optional heading has the class `hw-content-nav-heading`. A link names its section by an href that holds the fragment of its section, or by `data-hw-section`. The controller sets `aria-current="location"` on the link of the current section. The root reads `data-hw-scroll-root`, the id of the element that scrolls, `data-hw-offset` and `data-hw-update-hash`. The options declare no default; without them the offset is 80 and the window is the scroll root. `scrollRoot` is the element that scrolls, and a configured root that is not found does not fall back to scrolling the page. `offset` is the distance from the top of the scroll root that counts as the start of a section. `updateHash` writes the resolved address with history.replaceState. `onCurrentChange` receives the identifier of the current section. The returned controller has `current`, `refresh()`, `navigate(id, options)` and `destroy()`; `navigate` returns whether it found a section to scroll to, and `focus` in its options moves focus to the section. The controller also dispatches `hw:change` with `detail.current`.
 
 ### React
 
@@ -230,8 +230,9 @@ Table: Props of ContentNavigation
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-`items` is the list of entries; each `ContentNavigationItem` has an `id`, a `label`, an optional `disabled` and optional `children` of the same shape. `label` names the landmark and is printed as its heading, unless `showHeading` is false; an `aria-label` or `aria-labelledby` names the landmark instead, and no heading is printed without `label`. `showHeading` is true by default, `sticky` is false, `scrollRoot` is null, which means the window, `offset` is 80 and `updateHash` is false. `sticky` pins the landmark on wide screens, and `onCurrentChange` receives the identifier of the current section. The ref reaches the `nav` element.
+`items` is the list of entries; each `ContentNavigationItem` has an `id`, a `label`, an optional `disabled` and optional `children` of the same shape. `label` names the landmark and is printed as its heading, unless `showHeading` is false; an `aria-label` or `aria-labelledby` names the landmark instead, and no heading is printed without `label`. `headingLevel` sets the level of the heading, which is 2 without it. `showHeading` is true by default, `sticky` is false, `scrollRoot` is null, which means the window, `offset` is 80 and `updateHash` is false. `sticky` pins the landmark on wide screens, and `onCurrentChange` receives the identifier of the current section. The ref reaches the `nav` element.
 
 ### Vue
 
@@ -246,9 +247,10 @@ Table: Props, events and slots of ContentNavigation
 | `updateHash` | prop | `boolean` | `false` | `false` |
 | `scrollRoot` | prop | `HTMLElement \| null` | `false` | `null` |
 | `offset` | prop | `number` | `false` | `80` |
-| `currentChange` | event | `(id: string) => void` | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
+| `update:current` | event | `(id: string) => void` | `false` | — |
 
-`items`, `label`, `showHeading`, `sticky`, `scrollRoot`, `offset` and `updateHash` behave as in React, with the same defaults. `currentChange` is the event that carries the identifier of the current section. The table lists no slot because the build reads none.
+`items`, `label`, `showHeading`, `headingLevel`, `sticky`, `scrollRoot`, `offset` and `updateHash` behave as in React, with the same defaults. `update:current` is the event that carries the identifier of the current section. The table lists no slot because the build reads none.
 
 ### Angular
 
@@ -260,15 +262,16 @@ Table: Inputs, outputs and content of hw-content-navigation
 | `aria-labelledby` | input | `string \| null` | `false` | `null` |
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `label` | input | `string` | `false` | `''` |
-| `items` | input | `readonly ContentNavigationItem[]` | `true` | — |
+| `items` | input | `readonly HwContentNavigationItem[]` | `true` | — |
 | `updateHash` | input | `boolean` | `false` | `false` |
 | `showHeading` | input | `boolean` | `false` | `true` |
 | `sticky` | input | `boolean` | `false` | `false` |
 | `scrollRoot` | input | `HTMLElement \| null` | `false` | `null` |
 | `offset` | input | `number` | `false` | `80` |
 | `currentChange` | output | `string` | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-`HwContentNavigationComponent` (`hw-content-navigation`) renders the `nav` element. `items`, `showHeading`, `sticky`, `scrollRoot`, `offset` and `updateHash` behave as in React, with the same defaults. `currentChange` emits the identifier of the current section. The landmark needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-content-navigation`.
+`HwContentNavigationComponent` (`hw-content-navigation`) renders the `nav` element. `items`, `showHeading`, `headingLevel`, `sticky`, `scrollRoot`, `offset` and `updateHash` behave as in React, with the same defaults. `currentChange` emits the identifier of the current section. The landmark needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-content-navigation`.
 
 ## Accessibility
 

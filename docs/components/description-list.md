@@ -145,12 +145,9 @@ Table: Attributes of the hw-description-list element
 | Option | Type | Required | Default |
 | --- | --- | --- | --- |
 | `class` | `'hw-description-list'` | `true` | — |
-| `data-variant` | `'compact' \| 'horizontal'` | `false` | — |
+| `data-variant` | `'stacked' \| 'horizontal' \| 'compact'` | `false` | — |
 
-> [!NOTE]
-> These classes and attributes are read from the published stylesheet and are outside the stable contract of 0.3.0.
-
-DescriptionList has no JavaScript controller. The markup is the API: write a `dl` element with the class `hw-description-list` and, for each pair, a `div` that holds one `dt` and one `dd`. The `data-variant` attribute is optional: `horizontal` places the term and the description side by side and `compact` reduces the spacing. The vanilla README writes `data-variant="horizontal"` only for that layout; without the attribute the list is stacked.
+DescriptionList has no JavaScript controller. The markup is the API: write a `dl` element with the class `hw-description-list` and, for each pair, a `div` that holds one `dt` and one `dd`. The `data-variant` attribute is optional: `horizontal` places the term and the description side by side and `compact` reduces the spacing. Without the attribute, and with `stacked`, the description stands under its term.
 
 ### React
 
@@ -171,9 +168,9 @@ Table: Props, events and slots of DescriptionList
 | --- | --- | --- | --- | --- |
 | `items` | prop | `readonly DescriptionItem[]` | `true` | — |
 | `variant` | prop | `'stacked' \| 'horizontal' \| 'compact'` | `false` | — |
-| `item:<index>` | slot | — | `false` | — |
+| `item` | slot | — | `false` | — |
 
-The `items` prop is required. Each item has a `term` as a string and a `description` that can be any renderable content. The `variant` prop writes `data-variant` when it is given, and the stylesheet styles only `horizontal` and `compact`, so `stacked` is the layout of a list without the attribute. The slot `item:<index>` replaces the description of the item at that position and receives that item.
+The `items` prop is required. Each item has a `term` as a string and a `description` that can be any renderable content. The `variant` prop writes `data-variant` when it is given, and the stylesheet styles only `horizontal` and `compact`, so `stacked` is the layout of a list without the attribute. The `item` slot receives `{ item, index }` and displays the description of each item in its place, for example as a link or a badge.
 
 ### Angular
 
@@ -181,11 +178,12 @@ Table: Inputs, outputs and content of hw-description-list
 
 | Name | Kind | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `items` | input | `readonly HwDescription[]` | `false` | `[]` |
+| `items` | input | `readonly HwDescriptionItem[]` | `false` | `[]` |
+| `itemTemplate` | input | `TemplateRef<{ $implicit: HwDescriptionItem; index: number }>` | `false` | — |
 | `variant` | input | `'stacked' \| 'horizontal' \| 'compact'` | `false` | — |
 | `*` | content | — | `false` | — |
 
-`HwDescriptionListComponent` applies to `hw-description-list`, which wraps the `dl` and is a block box. Each item of type `HwDescription` has a `term` and a `description`, both strings. The `variant` input writes `data-variant` when it is given, and the stylesheet styles only `horizontal` and `compact`, so `stacked` is the layout of a list without the attribute. Content that the application projects is placed after the items, and the Angular README suggests it for richer native `dt` and `dd` elements.
+`HwDescriptionListComponent` applies to `hw-description-list`, which wraps the `dl` and is a block box. Each item of type `HwDescriptionItem` has a `term` and a `description`, both strings. The `variant` input writes `data-variant` when it is given, and the stylesheet styles only `horizontal` and `compact`, so `stacked` is the layout of a list without the attribute. `itemTemplate` takes a template that displays the description of each item in its place, for example as a link or a badge; its context holds the item as the implicit value, and `index`. Content that the application projects is placed after the items.
 
 ## Accessibility
 

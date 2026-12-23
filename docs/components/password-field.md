@@ -25,7 +25,7 @@ The field has a visible label, and the toggle is a button named by the applicati
 ```
 
 ```ts live example=basic framework=angular
-template: `<hw-password-field label="Password" name="password" showLabel="Show password" hideLabel="Hide password" />`
+template: `<hw-password-field label="Password" name="password" autocomplete="current-password" showLabel="Show password" hideLabel="Hide password" />`
 ```
 
 ## Variants and states
@@ -97,7 +97,7 @@ Table: Options of createPasswordField
 | `toggleVariant` | `'icon' \| 'text'` | `false` | — |
 | `onVisibleChange` | `(visible: boolean) => void` | `false` | — |
 
-`createPasswordField` enhances an element with the class `hw-password-field` that holds a native input marked `data-hw-password-input` and a button marked `data-hw-password-toggle`; the same enhancement runs for `data-hw="password-field"` through `enhance()`. Write the `label` before `hw-password-control`, which holds only the input and the button, so that the toggle stands at the end of the input. The controller returns `visible`, `toggle()` and `destroy()`. The two names are required. Pass `showLabel` and `hideLabel`; or write the show name as the authored `aria-label` or text of the button, or as `data-hw-show-label`, and the hide name as `data-hw-hide-label`, each on the button or on the root. An option wins over an attribute. `toggleVariant` is also read from `data-hw-toggle-variant`; without either, the controller uses `icon`, and it inserts the icon unless the variant is `text`. `onVisibleChange` receives the new state, and the `hw:change` event carries `{ visible }`. A reset of the form conceals the value and reports `false` once when it was visible.
+`createPasswordField` enhances an element with the class `hw-password-field` that holds a native input marked `data-hw-password-input` and a button marked `data-hw-password-toggle`; the same enhancement runs for `data-hw="password-field"` through `enhance()`. Write the `label` before `hw-password-control`, which holds only the input and the button, so that the toggle stands at the end of the input. The controller returns `visible`, `toggle()`, `focus()` and `destroy()`. The two names are required. Pass `showLabel` and `hideLabel`; or write the show name as the authored `aria-label` or text of the button, or as `data-hw-show-label`, and the hide name as `data-hw-hide-label`, each on the button or on the root. An option wins over an attribute. `toggleVariant` is also read from `data-hw-toggle-variant`; without either, the controller uses `icon`, and it inserts the icon unless the variant is `text`. `onVisibleChange` receives the new state, and the `hw:change` event carries `{ visible }`. A reset of the form conceals the value and reports `false` once when it was visible.
 
 ### React
 
@@ -108,14 +108,16 @@ Table: Props of PasswordField
 | `visible` | `boolean` | `false` | — |
 | `defaultVisible` | `boolean` | `false` | `false` |
 | `onVisibleChange` | `(visible: boolean) => void` | `false` | — |
-| `showLabel` | `string` | `true` | — |
-| `hideLabel` | `string` | `true` | — |
+| `showLabel` | `string` | `false` | — |
+| `hideLabel` | `string` | `false` | — |
 | `toggleVariant` | `'icon' \| 'text'` | `false` | `'icon'` |
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
 
-PasswordField accepts the props of TextField except `type`, such as `name`, `value`, `defaultValue`, `onChange`, `required`, `disabled`, `readOnly` and `autoComplete`; they reach the input. Use `visible` with `onVisibleChange` to control the visibility, or `defaultVisible` for an uncontrolled field. `showLabel` and `hideLabel` are required and are the accessible names of the toggle. The hint and the error render as paragraphs after the control.
+PasswordField accepts the props of TextField except `type`, such as `name`, `value`, `defaultValue`, `onChange`, `required`, `disabled`, `readOnly` and `autoComplete`; they reach the input. Use `visible` with `onVisibleChange` to control the visibility, or `defaultVisible` for an uncontrolled field. `showLabel` and `hideLabel` are the accessible names of the toggle; give both, here or once for all components with `HawiyahProvider`. `size` defaults to `md` and `variant` to `outline`. The hint and the error render as paragraphs after the control.
 
 ### Vue
 
@@ -123,23 +125,25 @@ Table: Props, events and slots of PasswordField
 
 | Name | Kind | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `showLabel` | prop | `string` | `true` | — |
-| `hideLabel` | prop | `string` | `true` | — |
+| `showLabel` | prop | `string` | `false` | — |
+| `hideLabel` | prop | `string` | `false` | — |
 | `toggleVariant` | prop | `'icon' \| 'text'` | `false` | `'icon'` |
 | `visible` | prop | `boolean` | `false` | — |
 | `defaultVisible` | prop | `boolean` | `false` | `false` |
 | `modelValue` | prop | `string` | `false` | — |
 | `defaultValue` | prop | `string` | `false` | `''` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 | `update:visible` | event | `(visible: boolean) => void` | `false` | — |
 
-`v-model` binds the string value and `v-model` with the argument `visible` binds the visibility; `defaultValue` and `defaultVisible` set the initial state of an uncontrolled field. `showLabel` and `hideLabel` are required. The other attributes, such as `name` and `autocomplete`, reach the native input. The published declaration types no slot and the published build reads none.
+`v-model` binds the string value and `v-model` with the argument `visible` binds the visibility; `defaultValue` and `defaultVisible` set the initial state of an uncontrolled field. Give `showLabel` and `hideLabel`, here or once for all components with `createHawiyah` or `HawiyahProvider`. `size` defaults to `md` and `variant` to `outline`. The other attributes, such as `name` and `autocomplete`, reach the native input. The published declaration types no slot and the published build reads none.
 
 ### Angular
 
@@ -158,21 +162,23 @@ Table: Inputs, outputs and content of hw-password-field
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `readOnly` | input | `boolean` | `false` | `false` |
-| `autocomplete` | input | `string` | `false` | `'current-password'` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | input | `'outline' \| 'filled'` | `false` | — |
+| `readOnly` | input | `boolean` | `false` | — |
+| `autocomplete` | input | `string` | `false` | `''` |
 | `placeholder` | input | `string` | `false` | `''` |
 | `toggleVariant` | input | `'icon' \| 'text'` | `false` | `'icon'` |
-| `showLabel` | input | `string` | `true` | — |
-| `hideLabel` | input | `string` | `true` | — |
+| `showLabel` | input | `string` | `false` | `''` |
+| `hideLabel` | input | `string` | `false` | `''` |
 | `visible` | input | `boolean` | `false` | `false` |
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 | `visibleChange` | output | `boolean` | `false` | — |
 
-`HwPasswordFieldComponent` (`hw-password-field`) renders the field, the label, the input, the toggle, the hint and the error. Bind `[(value)]` for the string value and `[(visible)]` for the visibility; a value written by Angular Forms does not change the visibility. `showLabel` and `hideLabel` are required. Without an `autocomplete` input the field writes `autocomplete="current-password"`, so write the standard token for a new password where the reader chooses one. `controlId` sets the id of the input.
+`HwPasswordFieldComponent` (`hw-password-field`) renders the field, the label, the input, the toggle, the hint and the error. Bind `[(value)]` for the string value and `[(visible)]` for the visibility; a value written by Angular Forms does not change the visibility. Give `showLabel` and `hideLabel`, here or once for all components with `provideHawiyah`. `size` defaults to `md` and `variant` to `outline`. The field writes `autocomplete` only when the application gives it, so write the standard token for a current or for a new password. `controlId` sets the id of the input.
 
 ## Accessibility
 

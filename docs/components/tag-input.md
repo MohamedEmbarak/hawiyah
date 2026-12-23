@@ -240,7 +240,7 @@ Table: Options of createTagInput
 | `value` | `readonly string[]` | `false` | — |
 | `name` | `string` | `false` | — |
 | `onValueChange` | `(values: string[]) => void` | `false` | — |
-| `getRemoveLabel` | `(tag: string) => string` | `false` | — |
+| `getRemoveLabel` | `string \| ((tag: string) => string)` | `false` | — |
 | `requiredMessage` | `string` | `false` | — |
 
 `createTagInput(root, options)` enhances an element with the class `hw-tag-input`; `enhance()` does so for `data-hw="tag-input"`. The markup is the API: inside the root write a `ul` with `data-hw-tags`, which the controller fills with the tags, and a native text input with `data-hw-tag-input`; the label and the hint stay outside the root, in the element with the class `hw-field`. `getRemoveLabel` is required text, given as the option or as the attribute `data-hw-remove-label`, in which the placeholder {tag} stands for the tag. `value` sets the initial tags, otherwise the root reads `data-hw-value` as a JSON array of strings; `name` is the form field name, otherwise the root reads `data-hw-name`, otherwise the `name` of the input, which the controller then removes from the input and writes on one hidden input for each tag. `requiredMessage` is required when the input is `required`: the controller removes the native attribute, sets `aria-required` and applies the constraint as custom validity. `onValueChange` receives the array of tags, and the same change is dispatched as `hw:change` on the root. The returned object holds the current tags in `value`, and offers one function to add a tag, one to remove a tag and one to remove the enhancement.
@@ -254,14 +254,14 @@ Table: Props of TagInput
 | `value` | `readonly string[]` | `false` | — |
 | `defaultValue` | `readonly string[]` | `false` | `[]` |
 | `onValueChange` | `(value: string[]) => void` | `false` | — |
-| `getRemoveLabel` | `(tag: string) => string` | `true` | — |
+| `getRemoveLabel` | `string \| ((tag: string) => string)` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 | `required` | `boolean` | `false` | — |
 | `requiredMessage` | `string` | `false` | — |
 
-`getRemoveLabel` is required, because the component contains no words of its own; it returns the accessible name of the remove button of a tag. `value` with `onValueChange` makes the field controlled, and `defaultValue` leaves it uncontrolled; both are arrays of strings. `label`, `hint` and `error` are renderable content. `name` is written on one hidden input for each committed tag, and `form` attaches them to a form elsewhere. `required` needs `requiredMessage`, the requirement is explained in the hint, and it is met only by committed tags: the native attribute is not written on the text input, which carries `aria-required` instead. The other props of a native input, including `placeholder`, `disabled`, `readOnly` and `ref`, reach the text input, and the ref reaches the input, not the tags.
+`getRemoveLabel` is the accessible name of the remove button of a tag, because the component contains no words of its own; it is a string with the placeholder {tag}, or a function that receives the tag. Give it here or once for all components with `HawiyahProvider`, where the placeholder is {label}. `value` with `onValueChange` makes the field controlled, and `defaultValue` leaves it uncontrolled; both are arrays of strings. `label`, `hint` and `error` are renderable content. `name` is written on one hidden input for each committed tag, and `form` attaches them to a form elsewhere. `required` needs `requiredMessage`, the requirement is explained in the hint, and it is met only by committed tags: the native attribute is not written on the text input, which carries `aria-required` instead. The other props of a native input, including `placeholder`, `disabled`, `readOnly` and `ref`, reach the text input, and the ref reaches the input, not the tags.
 
 ### Vue
 
@@ -270,18 +270,18 @@ Table: Props, events and slots of TagInput
 | Name | Kind | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `requiredMessage` | prop | `string` | `false` | — |
-| `getRemoveLabel` | prop | `(tag: string) => string` | `true` | — |
+| `getRemoveLabel` | prop | `string \| ((tag: string) => string)` | `false` | — |
 | `modelValue` | prop | `readonly string[]` | `false` | — |
 | `defaultValue` | prop | `readonly string[]` | `false` | — |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
-| `update:modelValue` | event | `(value: readonly string[]) => void` | `false` | — |
+| `update:modelValue` | event | `(value: string[]) => void` | `false` | — |
 
-`v-model` binds the array of tags, and `defaultValue` sets the initial tags of an uncontrolled field. `getRemoveLabel` is required and returns the accessible name of the remove button of a tag. `required` needs `requiredMessage`; the constraint is met only by committed tags, so explain it in `hint`. `disabled` and `readonly` are booleans, and the remove buttons are disabled while either is set. The other attributes, such as `name` and `placeholder`, reach the component; `name` is written on one hidden input for each tag. The table lists no slot because the published build reads none.
+`v-model` binds the array of tags, and `defaultValue` sets the initial tags of an uncontrolled field. `getRemoveLabel` is the accessible name of the remove button of a tag; it is a string with the placeholder {tag}, or a function that receives the tag. Give it here or once for all components with `createHawiyah` or `HawiyahProvider`, where the placeholder is {label}. `required` needs `requiredMessage`; the constraint is met only by committed tags, so explain it in `hint`. `disabled` and `readonly` are booleans, and the remove buttons are disabled while either is set. The other attributes, such as `name` and `placeholder`, reach the component; `name` is written on one hidden input for each tag. The table lists no slot because the published build reads none.
 
 ### Angular
 
@@ -300,17 +300,17 @@ Table: Inputs, outputs and content of hw-tag-input
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
-| `value` | input | `string[]` | `false` | `[]` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
+| `value` | input | `readonly string[]` | `false` | `[]` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `placeholder` | input | `string` | `false` | `''` |
-| `getRemoveLabel` | input | `(tag: string) => string` | `true` | — |
+| `getRemoveLabel` | input | `string \| ((tag: string) => string)` | `false` | — |
 | `requiredMessage` | input | `string` | `false` | `''` |
 | `valueChange` | output | `string[]` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-`HwTagInputComponent` (`hw-tag-input`) renders the field, the label, the list of tags, the text input, the hint and the error, and it works as a form control through its value accessor with a `string[]` value. `getRemoveLabel` is required and is bound to a field of the component class. `requiredMessage` is required with `required`. `valueChange` emits the new array of tags. `focused` and `blurred` fire on the native focus and blur of the text input. `aria-label` and `aria-labelledby` name the input when `label` is not given. `name` is written on one hidden input for each tag, which sits in the list item of the tag.
+`HwTagInputComponent` (`hw-tag-input`) renders the field, the label, the list of tags, the text input, the hint and the error, and it works as a form control through its value accessor with a `string[]` value. `getRemoveLabel` is the accessible name of the remove button of a tag; it is a string with the placeholder {tag}, or a function bound to a field of the component class. Give it here or once for all components with `provideHawiyah`, where the placeholder is {label}. `requiredMessage` is required with `required`. `valueChange` emits the new array of tags. `focused` and `blurred` fire on the native focus and blur of the text input. `aria-label` and `aria-labelledby` name the input when `label` is not given. `name` is written on one hidden input for each tag, which sits in the list item of the tag.
 
 ## Accessibility
 

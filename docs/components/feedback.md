@@ -179,7 +179,7 @@ Table: Options of createFeedback
 | `onFeedback` | `(value: FeedbackValue) => void` | `false` | — |
 | `successMessage` | `string` | `false` | — |
 
-`createFeedback(root, options)` enhances authored markup: a group with two buttons that carry `data-hw-value` set to the answers yes and no, an optional comment step marked `data-hw-feedback-comment` that holds a textarea and a button marked `data-hw-feedback-submit`, an optional hidden input marked `data-hw-feedback-value`, and a status element marked `data-hw-feedback-status`. The question, the choices, the comment label and the send text are authored markup, so only `successMessage` is a text option; it is required and can be written as an attribute on the root. `value` is a `FeedbackValue`, an object with `helpful` (`true`, `false` or `null`) and `comment` (a string); without it the controller reads the authored state. The controller returns `value`, `select(helpful)`, `setComment(comment)`, `submit()` and `destroy()`. `onValueChange` receives the value whenever the answer or the comment changes, and `onFeedback` receives it when the reader sends. The comment step stays hidden until an answer exists, and the status shows `successMessage` after a send. Without a comment step in the markup, a choice reports at once. The controller dispatches `hw:change` on the root with `value` in its detail for a change and the sent value under the key "feedback" in its detail for a send. In markup, the attribute `data-choice-variant` on the root selects the choice variant that the stylesheet knows: `icon` or `icon-text`.
+`createFeedback(root, options)` enhances authored markup: a group with two buttons that carry `data-hw-value` set to the answers yes and no, an optional comment step marked `data-hw-feedback-comment` that holds a textarea and a button marked `data-hw-feedback-submit`, an optional hidden input marked `data-hw-feedback-value`, and a status element marked `data-hw-feedback-status`. The question, the choices, the comment label and the send text are authored markup, so only `successMessage` is a text option; it is required and can be written as an attribute on the root. `value` is a `FeedbackValue`, an object with `helpful` (`true`, `false` or `null`) and `comment` (a string); without it the controller reads the authored state. The controller returns `value`, `select(helpful)`, `setComment(comment)`, `setReasons(reasons)`, `submit()`, `focus()` and `destroy()`. `onValueChange` receives the value whenever the answer or the comment changes, and `onFeedback` receives it when the reader sends. The comment step stays hidden until an answer exists, and the status shows `successMessage` after a send. Without a comment step in the markup, a choice reports at once. The controller dispatches `hw:change` on the root with `value` in its detail for a change and the sent value under the key "feedback" in its detail for a send. In markup, the attribute `data-choice-variant` on the root selects the choice variant that the stylesheet knows: `icon` or `icon-text`.
 
 ### React
 
@@ -191,18 +191,21 @@ Table: Props of Feedback
 | `defaultValue` | `FeedbackValue` | `false` | — |
 | `onValueChange` | `(value: FeedbackValue) => void` | `false` | — |
 | `onFeedback` | `(value: FeedbackValue) => void` | `false` | — |
-| `yesLabel` | `string` | `true` | — |
-| `noLabel` | `string` | `true` | — |
-| `commentLabel` | `string` | `true` | — |
-| `submitLabel` | `string` | `true` | — |
+| `yesLabel` | `string` | `false` | — |
+| `noLabel` | `string` | `false` | — |
+| `commentLabel` | `string` | `false` | — |
+| `submitLabel` | `string` | `false` | — |
 | `successMessage` | `ReactNode` | `true` | — |
 | `disabled` | `boolean` | `false` | — |
 | `choiceVariant` | `'text' \| 'icon' \| 'icon-text'` | `false` | `'text'` |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
+| `yesReasons` | `readonly Option[]` | `false` | — |
+| `noReasons` | `readonly Option[]` | `false` | — |
+| `reasonsLabel` | `string` | `false` | — |
 
-Use `value` with `onValueChange` for a controlled group, or `defaultValue` for an uncontrolled one; the default is a value with `helpful` set to `null` and an empty comment, which the table cannot show as a literal. `onValueChange` is called when the answer or the comment changes, never for the answer that is already pressed, and `onFeedback` is called with the value when the reader presses the send button. `yesLabel`, `noLabel`, `commentLabel`, `submitLabel` and `successMessage` are required. `label` is the visible question and names the group; when `aria-label` or `aria-labelledby` is given, those names replace the reference to the question. `disabled` disables both choices, the comment field and the send button. The component takes no part in form submission and carries no name.
+Use `value` with `onValueChange` for a controlled group, or `defaultValue` for an uncontrolled one; the default is a value with `helpful` set to `null` and an empty comment, which the table cannot show as a literal. `onValueChange` is called when the answer or the comment changes, never for the answer that is already pressed, and `onFeedback` is called with the value when the reader presses the send button. Give `successMessage` here, and `yesLabel`, `noLabel`, `commentLabel` and `submitLabel` here or once for all components with `HawiyahProvider`. `yesReasons` and `noReasons` are lists of options that the reader can mark after that answer, under the legend `reasonsLabel`; while either is given, the value also carries `reasons`, the marked values. `label` is the visible question and names the group; when `aria-label` or `aria-labelledby` is given, those names replace the reference to the question. `disabled` disables both choices, the comment field and the send button. The component takes no part in form submission and carries no name.
 
 ### Vue
 
@@ -214,17 +217,20 @@ Table: Props, events and slots of Feedback
 | `label` | prop | `string` | `false` | — |
 | `modelValue` | prop | `FeedbackValue` | `false` | — |
 | `defaultValue` | prop | `FeedbackValue` | `false` | — |
-| `yesLabel` | prop | `string` | `true` | — |
-| `noLabel` | prop | `string` | `true` | — |
-| `commentLabel` | prop | `string` | `true` | — |
-| `submitLabel` | prop | `string` | `true` | — |
+| `yesLabel` | prop | `string` | `false` | — |
+| `noLabel` | prop | `string` | `false` | — |
+| `commentLabel` | prop | `string` | `false` | — |
+| `submitLabel` | prop | `string` | `false` | — |
 | `successMessage` | prop | `string` | `true` | — |
 | `disabled` | prop | `boolean` | `false` | `false` |
 | `update:modelValue` | event | `(value: FeedbackValue) => void` | `false` | — |
 | `feedback` | event | `(value: FeedbackValue) => void` | `false` | — |
 | `default` | slot | — | `false` | — |
+| `yesReasons` | prop | `readonly Option[]` | `false` | — |
+| `noReasons` | prop | `readonly Option[]` | `false` | — |
+| `reasonsLabel` | prop | `string` | `false` | — |
 
-`v-model` binds the `FeedbackValue`, an object with `helpful` and `comment`. `defaultValue` sets the initial value of an uncontrolled group, and its default is a value with `helpful` set to `null` and an empty comment. The `feedback` event carries the value when the reader sends; a later change of the answer or the comment empties the acknowledgement. `label` is the visible question, a paragraph that names the group. `yesLabel`, `noLabel`, `commentLabel`, `submitLabel` and `successMessage` are required. The default slot adds content after the status. `disabled` disables every control.
+`v-model` binds the `FeedbackValue`, an object with `helpful` and `comment`. `defaultValue` sets the initial value of an uncontrolled group, and its default is a value with `helpful` set to `null` and an empty comment. The `feedback` event carries the value when the reader sends; a later change of the answer or the comment empties the acknowledgement. `label` is the visible question, a paragraph that names the group. Give `successMessage` here, and `yesLabel`, `noLabel`, `commentLabel` and `submitLabel` here or once for all components with `createHawiyah` or `HawiyahProvider`. `yesReasons` and `noReasons` are lists of options that the reader can mark after that answer, under the legend `reasonsLabel`; while either is given, the value also carries `reasons`, the marked values. The default slot adds content after the status. `disabled` disables every control.
 
 ### Angular
 
@@ -237,18 +243,21 @@ Table: Inputs, outputs and content of hw-feedback
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `label` | input | `string` | `false` | `''` |
 | `choiceVariant` | input | `'text' \| 'icon' \| 'icon-text'` | `false` | `'text'` |
-| `yesLabel` | input | `string` | `true` | — |
-| `noLabel` | input | `string` | `true` | — |
-| `commentLabel` | input | `string` | `true` | — |
-| `submitLabel` | input | `string` | `true` | — |
+| `yesLabel` | input | `string` | `false` | `''` |
+| `noLabel` | input | `string` | `false` | `''` |
+| `commentLabel` | input | `string` | `false` | `''` |
+| `submitLabel` | input | `string` | `false` | `''` |
 | `successMessage` | input | `string` | `true` | — |
 | `value` | input | `HwFeedbackValue` | `false` | `{ helpful: null, comment: '' }` |
 | `disabled` | input | `boolean` | `false` | `false` |
 | `valueChange` | output | `FeedbackValue` | `false` | — |
 | `feedback` | output | `FeedbackValue` | `false` | — |
 | `*` | content | — | `false` | — |
+| `yesReasons` | input | `readonly Option[]` | `false` | `[]` |
+| `noReasons` | input | `readonly Option[]` | `false` | `[]` |
+| `reasonsLabel` | input | `string` | `false` | `''` |
 
-`HwFeedbackComponent` applies to `hw-feedback`. Bind `[(value)]` for the `HwFeedbackValue`, an object with `helpful` and `comment`; `valueChange` fires once for each change of the answer or the comment and never again for the answer that is already pressed. `feedback` emits the value when the reader sends, and the status shows `successMessage` until the answer or the comment changes. The group needs `label`, or `aria-label` or `aria-labelledby` written on `hw-feedback`, which then replace the reference to the question. `yesLabel`, `noLabel`, `commentLabel`, `submitLabel` and `successMessage` are required. Projected content is placed after the status. `disabled` is a boolean input, so `[disabled]="true"` and a bare `disabled` attribute both set it.
+`HwFeedbackComponent` applies to `hw-feedback`. Bind `[(value)]` for the `HwFeedbackValue`, an object with `helpful` and `comment`; `valueChange` fires once for each change of the answer or the comment and never again for the answer that is already pressed. `feedback` emits the value when the reader sends, and the status shows `successMessage` until the answer or the comment changes. The group needs `label`, or `aria-label` or `aria-labelledby` written on `hw-feedback`, which then replace the reference to the question. Give `successMessage` here, and `yesLabel`, `noLabel`, `commentLabel` and `submitLabel` here or once for all components with `provideHawiyah`. `yesReasons` and `noReasons` are lists of options that the reader can mark after that answer, under the legend `reasonsLabel`; while either is given, the value also carries `reasons`, the marked values. Projected content is placed after the status. `disabled` is a boolean input, so `[disabled]="true"` and a bare `disabled` attribute both set it.
 
 ## Accessibility
 

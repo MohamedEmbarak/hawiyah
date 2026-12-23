@@ -1,8 +1,8 @@
 ---
 source:
   summary: 374b5bca1488
-  example: 6e4d0000540a
-  api: 40756ed3b03c
+  example: b5161abe08ab
+  api: acef31c25c25
   accessibility: fbbea369c1c8
   rtl-and-localisation: 0e50276f2182
   platforms-code-reference: eb6491e527ee
@@ -65,7 +65,7 @@ source:
     { id: 'profile', label: 'الملف الشخصي', href: '/service/profile' },
   ]"
 >
-  <template #trigger="{ open }"><Button variant="primary" aria-haspopup="dialog" @click="open">القائمة</Button></template>
+  <template #trigger="{ attrs }"><Button variant="primary" v-bind="attrs">القائمة</Button></template>
 </NavigationDrawer>
 ```
 
@@ -130,9 +130,11 @@ export class BasicExample {
 | `description` | `ReactNode` | `false` | — |
 | `trigger` | `ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>` | `false` | — |
 | `closeOnBackdrop` | `boolean` | `false` | — |
-| `closeLabel` | `string` | `true` | — |
+| `closeLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
+| `initialFocus` | `RefObject<HTMLElement \| null>` | `false` | — |
 
-الخاصية `items` هي القائمة: لكل `NavigationDrawerItem` الحقلان `id` و`label`، والحقول الاختيارية `href` و`icon` و`current` و`disabled` و`expanded` و`children`. والبند الذي يحمل `href` رابط، والبند الذي يحمل `children` مجموعة، والبند المعطَّل نص. وتُعرض المجموعة مفتوحة عندما تضمّ الصفحة الحالية أو عندما تكون قيمة `expanded` فيها `true`، ويبقى ما يفتحه القارئ أو يغلقه من المجموعات على حاله إلى أن تتغيّر هذه القيمة. وتسمّي الخاصية `navigationLabel` معلَم التنقل، وتسمّي الخاصية `closeLabel` زر الإغلاق؛ وكلتاهما مطلوبة، والخاصية `title` مطلوبة أيضًا. استخدم `open` مع `onOpenChange` لدرج متحكَّم فيه، و`defaultOpen` لدرج غير متحكَّم فيه. والخاصية `trigger` عنصر يفتح الدرج، ويتلقّى الخاصية `aria-haspopup`. ويُعرض `userContent` قبل القائمة، ويُعرض `footer` بعدها، إما محتوى وإما دالة تتلقّى كائن سياق فيه دالة تغلق الدرج. ويقع الدرج في جهة البداية المنطقية ما لم تكن قيمة `side` هي `'end'`. وتغلق الخاصية `closeOnBackdrop` الدرج عند النقر خارجه.
+الخاصية `items` هي القائمة: لكل `NavigationDrawerItem` الحقلان `id` و`label`، والحقول الاختيارية `href` و`icon` و`current` و`disabled` و`expanded` و`children`. والبند الذي يحمل `href` رابط، والبند الذي يحمل `children` مجموعة، والبند المعطَّل نص. وتُعرض المجموعة مفتوحة عندما تضمّ الصفحة الحالية أو عندما تكون قيمة `expanded` فيها `true`، ويبقى ما يفتحه القارئ أو يغلقه من المجموعات على حاله إلى أن تتغيّر هذه القيمة. وتسمّي الخاصية `navigationLabel` معلَم التنقل، وهي مطلوبة، والخاصية `title` مطلوبة أيضًا، وتضبط `headingLevel` مستوى عنوانها من 1 إلى 6. وتسمّي الخاصية `closeLabel` زر الإغلاق؛ فاكتبها هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. استخدم `open` مع `onOpenChange` لدرج متحكَّم فيه، و`defaultOpen` لدرج غير متحكَّم فيه. والخاصية `trigger` عنصر يفتح الدرج، ويتلقّى الخاصية `aria-haspopup`. ويُعرض `userContent` قبل القائمة، ويُعرض `footer` بعدها، إما محتوى وإما دالة تتلقّى كائن سياق فيه دالة تغلق الدرج. ويقع الدرج في جهة البداية المنطقية ما لم تكن قيمة `side` هي `'end'`. وتغلق الخاصية `closeOnBackdrop` الدرج عند النقر خارجه.
 
 ### Vue
 
@@ -143,7 +145,7 @@ export class BasicExample {
 | `title` | prop | `string` | `true` | — |
 | `items` | prop | `readonly NavigationDrawerItem[]` | `true` | — |
 | `navigationLabel` | prop | `string` | `true` | — |
-| `closeLabel` | prop | `string` | `true` | — |
+| `closeLabel` | prop | `string` | `false` | — |
 | `open` | prop | `boolean` | `false` | — |
 | `defaultOpen` | prop | `boolean` | `false` | `false` |
 | `closeOnBackdrop` | prop | `boolean` | `false` | `true` |
@@ -153,8 +155,9 @@ export class BasicExample {
 | `trigger` | slot | — | `false` | — |
 | `footer` | slot | — | `false` | — |
 | `user` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-تربط الخاصية `open` مع الحدث `update:open` حالة الدرج، وتضبط الخاصية `defaultOpen` الحالة الأولية لدرج غير متحكَّم فيه. والخصائص `title` و`items` و`navigationLabel` و`closeLabel` مطلوبة. ويحمل المنفذ `trigger` العنصر الذي يفتح الدرج، ويتلقّى `{ open }`: فلا يفتح العنصر الدرج إلا عندما يستدعي `open`، لأن المنفذ لا يضيف أي معالج، ويكتب التطبيق عليه `aria-haspopup` كما يفعل في vanilla وفي Angular. ويُعرض المنفذ `user` قبل القائمة، ويُعرض المنفذ `footer` بعدها. ويغلق النقر على رابط الدرجَ، إلا إذا مُنع النقر، أو إذا سلّمته الدالة `bindLinkNavigation` من `@hawiyah/core` إلى الموجّه. وتغلق الخاصية `closeOnBackdrop` الدرج عند النقر خارجه. ويتيح المكوّن `show()` و`close()` وعنصر الحوار `element`. ويسرد الجدول المنافذ الثلاثة لأن الإصدار المنشور يقرؤها؛ ولا يعرّف التصريح نوع أي منها.
+تربط الخاصية `open` مع الحدث `update:open` حالة الدرج، وتضبط الخاصية `defaultOpen` الحالة الأولية لدرج غير متحكَّم فيه. والخصائص `title` و`items` و`navigationLabel` مطلوبة. وتسمّي `closeLabel` زر الإغلاق؛ فاكتبها هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. وتضبط `headingLevel` مستوى العنوان من 1 إلى 6. ويحمل المنفذ `trigger` العنصر الذي يفتح الدرج، ويتلقّى `{ attrs, open }`: فاربط `attrs` بالعنصر بالتوجيه v-bind، فيضيف معالج النقر والخاصية `aria-haspopup`. والقيمة `open` في المنفذ هي حالة الدرج. ويُعرض المنفذ `user` قبل القائمة، ويُعرض المنفذ `footer` بعدها. ويغلق النقر على رابط الدرجَ، إلا إذا مُنع النقر، أو إذا سلّمته الدالة `bindLinkNavigation` من `@hawiyah/core` إلى الموجّه. وتغلق الخاصية `closeOnBackdrop` الدرج عند النقر خارجه. ويتيح المكوّن `show()` و`close()` وعنصر الحوار `element`. ويسرد الجدول المنافذ الثلاثة لأن الإصدار المنشور يقرؤها؛ ولا يعرّف التصريح نوع أي منها.
 
 ### Angular
 
@@ -166,15 +169,17 @@ export class BasicExample {
 | `items` | input | `readonly HwNavigationDrawerItem[]` | `false` | `[]` |
 | `titleId` | input | `string` | `false` | — |
 | `navigationLabel` | input | `string` | `true` | — |
-| `closeLabel` | input | `string` | `true` | — |
+| `closeLabel` | input | `string` | `false` | `''` |
 | `side` | input | `'start' \| 'end'` | `false` | `'start'` |
 | `open` | input | `boolean` | `false` | `false` |
 | `closeOnBackdrop` | input | `boolean` | `false` | `true` |
 | `openChange` | output | `boolean` | `false` | — |
 | `[hwNavigationDrawerUser]` | content | — | `false` | — |
 | `[hwNavigationDrawerFooter]` | content | — | `false` | — |
+| `description` | input | `string` | `false` | `''` |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-يتألف `HwNavigationDrawerComponent` (`hw-navigation-drawer`) من اللوحة الجانبية في المكتبة، ويملك Angular ترميزه. والمُدخلات `title` و`navigationLabel` و`closeLabel` مطلوبة. اربط `[(open)]` ربطًا ثنائي الاتجاه بالحالة، واستخدم `openChange` للتغييرات؛ وليس للمكوّن عنصر فتح خاص به، فيوفّر التطبيق عنصر تحكم يضبط `open`، ويتيح المكوّن `show()` و`close()`. ويضبط `titleId` معرّف العنوان الذي يسمّي عنصر الحوار، وقيمته الافتراضية مولَّدة، فيعرض الجدول شرطة طويلة في عمود القيمة الافتراضية. ويأخذ المُدخل `items` بنودًا من النوع `HwNavigationDrawerItem`، وتكون المجموعة مفتوحة عندما تضمّ الصفحة الحالية أو عندما تكون قيمة `expanded` فيها `true`. ويُعرض المحتوى الذي يحمل `hwNavigationDrawerUser` قبل القائمة، ويُعرض المحتوى الذي يحمل `hwNavigationDrawerFooter` بعدها. ويغلق المُدخل `closeOnBackdrop` الدرج عند النقر خارجه.
+يتألف `HwNavigationDrawerComponent` (`hw-navigation-drawer`) من اللوحة الجانبية في المكتبة، ويملك Angular ترميزه. والمُدخلان `title` و`navigationLabel` مطلوبان. ويسمّي المُدخل `closeLabel` زر الإغلاق؛ فاكتبه هنا، أو مرة واحدة لكل المكوّنات عبر `provideHawiyah`. ويضبط `headingLevel` مستوى العنوان من 1 إلى 6، ويعرض `description` فقرة تصف الدرج. اربط `[(open)]` ربطًا ثنائي الاتجاه بالحالة، واستخدم `openChange` للتغييرات؛ وليس للمكوّن عنصر فتح خاص به، فيوفّر التطبيق عنصر تحكم يضبط `open`، ويتيح المكوّن `show()` و`close()`. ويضبط `titleId` معرّف العنوان الذي يسمّي عنصر الحوار، وقيمته الافتراضية مولَّدة، فيعرض الجدول شرطة طويلة في عمود القيمة الافتراضية. ويأخذ المُدخل `items` بنودًا من النوع `HwNavigationDrawerItem`، وتكون المجموعة مفتوحة عندما تضمّ الصفحة الحالية أو عندما تكون قيمة `expanded` فيها `true`. ويُعرض المحتوى الذي يحمل `hwNavigationDrawerUser` قبل القائمة، ويُعرض المحتوى الذي يحمل `hwNavigationDrawerFooter` بعدها. ويغلق المُدخل `closeOnBackdrop` الدرج عند النقر خارجه.
 
 ## إمكانية الوصول
 

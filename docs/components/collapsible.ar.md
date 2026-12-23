@@ -2,8 +2,8 @@
 source:
   summary: 14aef62e5aae
   example: 9faaf5d59c78
-  variants-and-states: a39d47d94bb4
-  api: bb1b7e101b3a
+  variants-and-states: f0919642d880
+  api: eeeae81b787c
   accessibility: b311602ad848
   rtl-and-localisation: 8c6fb56de9ef
   platforms-code-reference: 90f824ba0bc5
@@ -45,7 +45,7 @@ template: `<hw-collapsible label="المستندات المطلوبة لهذا �
 
 ### مفتوح
 
-يبدأ القسم القابل للطي مغلقًا. ولبدئه مفتوحًا اضبط الحالة الأولية: الخاصية الأصلية `open` في ترميز vanilla، والخاصية `defaultOpen` في React، والخاصية `defaultValue` في Vue، والمُدخل `open` في Angular.
+يبدأ القسم القابل للطي مغلقًا. ولبدئه مفتوحًا اضبط الحالة الأولية: الخاصية الأصلية `open` في ترميز vanilla، والخاصية `defaultOpen` في React وVue، والمُدخل `open` في Angular.
 
 ```html live example=open differences=collapsible-adapter-markup
 <details class="hw-collapsible" open>
@@ -61,7 +61,7 @@ template: `<hw-collapsible label="المستندات المطلوبة لهذا �
 ```
 
 ```vue live example=open
-<Collapsible label="مدة المعالجة" default-value>
+<Collapsible label="مدة المعالجة" default-open>
   <p>يُراجَع الطلب خلال خمسة أيام عمل من تقديمه.</p>
 </Collapsible>
 ```
@@ -111,9 +111,7 @@ template: `<hw-collapsible label="تفاصيل الدفع" [disabled]="true">
 | --- | --- | --- | --- |
 | `class` | `'hw-collapsible'` | `true` | — |
 | `open` | `boolean` | `false` | — |
-
-> [!NOTE]
-> تُقرأ هذه الأصناف والخصائص من ورقة الأنماط المنشورة، وهي خارج الواجهة المستقرة للإصدار 0.3.0.
+| `aria-disabled` | `'true'` | `false` | — |
 
 ليس للقسم القابل للطي متحكم في JavaScript، فالترميز هو واجهته البرمجية: اكتب عنصر `details` أصليًا بالصنف `hw-collapsible`، وفيه عنصر `summary` ابنًا أول يحمل التسمية، وبعده عنصر `div` واحد فيه المحتوى. والخاصية `open` هي الخاصية المنطقية الأصلية التي تُظهر المحتوى؛ ودونها يكون المحتوى مخفيًا. وترسم ورقة الأنماط علامة الزائد أو الناقص في عنصر `summary`، وحدًّا بين عنصر `summary` والمحتوى. ولمظهر التعطيل اكتب الخاصية `aria-disabled="true"` على عنصر `summary`؛ ولا يوقف عندئذ أي برنامج نصي التبديل، فما زال القسم القابل للطي المعطَّل المكتوب يدويًا يُفتح عند التفعيل.
 
@@ -138,13 +136,13 @@ template: `<hw-collapsible label="تفاصيل الدفع" [disabled]="true">
 | الاسم | الفئة | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- | --- |
 | `label` | prop | `string` | `true` | — |
-| `modelValue` | prop | `boolean` | `false` | — |
-| `defaultValue` | prop | `boolean` | `false` | `false` |
 | `disabled` | prop | `boolean` | `false` | `false` |
-| `update:modelValue` | event | `(value: boolean) => void` | `false` | — |
 | `default` | slot | — | `false` | — |
+| `open` | prop | `boolean` | `false` | — |
+| `defaultOpen` | prop | `boolean` | `false` | `false` |
+| `update:open` | event | `(value: boolean) => void` | `false` | — |
 
-الخاصية `label` هي نص عنصر `summary`، وهي مطلوبة. استخدم `v-model` لحالة منطقية متحكَّم فيها، أو `defaultValue` لحالة غير متحكَّم فيها، وقيمتها `false` ما لم تُضبط؛ ويحمل الحدث `update:modelValue` الحالة الجديدة بعد أن يبدّل القارئ حالة عنصر `summary`. وما دامت `disabled` مضبوطة يحمل عنصر `summary` الخاصية `aria-disabled="true"` ويبقى قابلًا للتركيز، ولا يفعل النقر شيئًا، ويبقى بإمكان التطبيق تغيير القيمة. ويملأ المنفذ الافتراضي عنصر `div` بعد عنصر `summary`. وتصل خصائص HTML الأخرى إلى عنصر `details`. ويسرد الجدول المنفذ `default` لأن الإصدار المنشور يقرؤه؛ ولا يعرّف التصريح نوع أي منفذ.
+الخاصية `label` هي نص عنصر `summary`، وهي مطلوبة. اربط `open` عبر `v-model` لحالة منطقية متحكَّم فيها، أو `defaultOpen` لحالة غير متحكَّم فيها، وقيمتها `false` ما لم تُضبط؛ ويحمل الحدث `update:open` الحالة الجديدة بعد أن يبدّل القارئ حالة عنصر `summary`. وما دامت `disabled` مضبوطة يحمل عنصر `summary` الخاصية `aria-disabled="true"` ويبقى قابلًا للتركيز، ولا يفعل النقر شيئًا، ويبقى بإمكان التطبيق تغيير القيمة. ويملأ المنفذ الافتراضي عنصر `div` بعد عنصر `summary`. وتصل خصائص HTML الأخرى إلى عنصر `details`. ويسرد الجدول المنفذ `default` لأن الإصدار المنشور يقرؤه؛ ولا يعرّف التصريح نوع أي منفذ.
 
 ### Angular
 

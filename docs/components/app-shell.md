@@ -133,12 +133,9 @@ Table: Attributes of the hw-app-shell element and options of createSkipLink
 | Option | Type | Required | Default |
 | --- | --- | --- | --- |
 | `class` | `'hw-app-shell'` | `true` | — |
-| `data-side` | `'end'` | `false` | — |
+| `data-side` | `'start' \| 'end'` | `false` | — |
 
-> [!NOTE]
-> These classes and attributes are read from the published stylesheet and are outside the stable contract of 0.3.0.
-
-The shell is markup with a small controller for its skip link. Write a `div` with the class `hw-app-shell` whose children are, in this order, the skip link, an optional `div` with the class `hw-app-shell-header`, an optional `aside` with the class `hw-app-shell-sidebar`, a `main` with the class `hw-app-shell-main`, and an optional `div` with the class `hw-app-shell-footer`. Give `main` an `id` and a `tabindex` of minus one so that it can take focus, and point the skip link at that `id`. The skip link is an `a` with the class `hw-skip-link` and the hook `data-hw="skip-link"`; `enhance()` binds it. `createSkipLink(link)` binds one link directly: it takes the `a` element, has no options, and returns `activate()` and `destroy()`. It throws unless the element is an `a`; an `a` with neither text nor an `aria-label` is bound, and a warning is written once in development. The header and the footer are `div` elements, so the banner and contentinfo landmarks come from the elements that the application places in them. `data-side="end"` moves the sidebar to the reading end; without it the sidebar stands at the reading start.
+The shell is markup with a small controller for its skip link. Write a `div` with the class `hw-app-shell` whose children are, in this order, the skip link, an optional `div` with the class `hw-app-shell-header`, an optional `aside` with the class `hw-app-shell-sidebar`, a `main` with the class `hw-app-shell-main`, and an optional `div` with the class `hw-app-shell-footer`. Give `main` an `id` and a `tabindex` of minus one so that it can take focus, and point the skip link at that `id`. The skip link is an `a` with the class `hw-skip-link` and the hook `data-hw="skip-link"`; `enhance()` binds it. `createSkipLink(link)` binds one link directly: it takes the `a` element, has no options, and returns `activate()` and `destroy()`. It throws unless the element is an `a`. A link with neither text nor an `aria-label` shows the text for skip links that `enhance()` was given; without one it stays empty, and a warning is written once in development. The header and the footer are `div` elements, so the banner and contentinfo landmarks come from the elements that the application places in them. `data-side="end"` moves the sidebar to the reading end; without it the sidebar stands at the reading start.
 
 ### React
 
@@ -150,9 +147,9 @@ Table: Props of AppShell
 | `sidebar` | `ReactNode` | `false` | — |
 | `footer` | `ReactNode` | `false` | — |
 | `mainId` | `string` | `false` | — |
-| `skipLabel` | `string` | `true` | — |
+| `skipLabel` | `string` | `false` | — |
 
-`skipLabel` is required and is the text of the skip link. The skip link targets the main region, whose `id` is `mainId`; without `mainId` the component generates one. `header`, `sidebar` and `footer` render in a `div` with the class `hw-app-shell-header`, an `aside` with the class `hw-app-shell-sidebar` and a `div` with the class `hw-app-shell-footer`, each only when the prop is given. Children render in the `main` element. The component has no side prop, and it passes the other props to the root element, so a `data-side="end"` attribute written on `AppShell` reaches it.
+`skipLabel` is the text of the skip link, which is always rendered. Give it here, or once for all components with `HawiyahProvider`. The skip link targets the main region, whose `id` is `mainId`; without `mainId` the component generates one. `header`, `sidebar` and `footer` render in a `div` with the class `hw-app-shell-header`, an `aside` with the class `hw-app-shell-sidebar` and a `div` with the class `hw-app-shell-footer`, each only when the prop is given. Children render in the `main` element. The component has no side prop, and it passes the other props to the root element, so a `data-side="end"` attribute written on `AppShell` reaches it.
 
 ### Vue
 
@@ -161,7 +158,7 @@ Table: Props, events and slots of AppShell
 | Name | Kind | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `mainId` | prop | `string` | `false` | — |
-| `skipLabel` | prop | `string` | `true` | — |
+| `skipLabel` | prop | `string` | `false` | — |
 | `as` | prop | `string` | `false` | `'div'` |
 | `gap` | prop | `LayoutProps['gap']` | `false` | — |
 | `padding` | prop | `LayoutProps['padding']` | `false` | — |
@@ -170,9 +167,9 @@ Table: Props, events and slots of AppShell
 | `wrap` | prop | `boolean` | `false` | — |
 | `columns` | prop | `LayoutProps['columns']` | `false` | — |
 | `minItemWidth` | prop | `string` | `false` | — |
-| `side` | prop | `'start' \| 'end'` | `false` | `'start'` |
+| `side` | prop | `'start' \| 'end'` | `false` | — |
 | `sidebarWidth` | prop | `string` | `false` | — |
-| `collapseAt` | prop | `'md' \| 'sm' \| 'lg'` | `false` | `'md'` |
+| `collapseAt` | prop | `'md' \| 'sm' \| 'lg'` | `false` | — |
 | `maxWidth` | prop | `string` | `false` | — |
 | `ratio` | prop | `number` | `false` | — |
 | `header` | slot | — | `false` | — |
@@ -180,7 +177,7 @@ Table: Props, events and slots of AppShell
 | `default` | slot | — | `false` | — |
 | `footer` | slot | — | `false` | — |
 
-`skipLabel` is required and is the text of the skip link, and `mainId` is the `id` of the main region that it targets; without `mainId` the component generates one. The `header`, `sidebar` and `footer` slots render in a `div` with the class `hw-app-shell-header`, an `aside` with the class `hw-app-shell-sidebar` and a `div` with the class `hw-app-shell-footer`, each only when the slot is given; the default slot renders in the `main` element. `side` is written as `data-side` on the root element, and `as` sets its tag, which is `div` by default. The layout props are written as layout custom properties on the root element, but the stylesheet of the shell reads only `sidebarWidth`; `gap`, `columns`, `minItemWidth`, `maxWidth` and `ratio` have no effect on it. `collapseAt` is written as `data-collapse-at`, which no rule of the shell reads: the sidebar becomes a column at the fixed width of 64rem.
+`skipLabel` is the text of the skip link, which is always rendered. Give it here, or once for all components with `createHawiyah` or `HawiyahProvider`. `mainId` is the `id` of the main region that the skip link targets; without `mainId` the component generates one. The `header`, `sidebar` and `footer` slots render in a `div` with the class `hw-app-shell-header`, an `aside` with the class `hw-app-shell-sidebar` and a `div` with the class `hw-app-shell-footer`, each only when the slot is given; the default slot renders in the `main` element. `side` is written as `data-side` on the root element, and `as` sets its tag, which is `div` by default. The layout props are written as layout custom properties on the root element, but the stylesheet of the shell reads only `sidebarWidth`; `gap`, `columns`, `minItemWidth`, `maxWidth` and `ratio` have no effect on it. Neither `side` nor `collapseAt` has a default. `collapseAt` is written as `data-collapse-at`, which no rule of the shell reads: the sidebar becomes a column at the fixed width of 64rem.
 
 ### Angular
 
@@ -199,14 +196,14 @@ Table: Inputs, outputs and content of hw-app-shell
 | `sidebarWidth` | input | `string` | `false` | — |
 | `ratio` | input | `number` | `false` | — |
 | `mainId` | input | `string` | `false` | `'main-content'` |
-| `skipLabel` | input | `string` | `true` | — |
+| `skipLabel` | input | `string` | `false` | `''` |
 | `side` | input | `'start' \| 'end'` | `false` | `'start'` |
 | `[hwShellHeader]` | content | — | `false` | — |
 | `[hwShellSidebar]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
 | `[hwShellFooter]` | content | — | `false` | — |
 
-`HwAppShellComponent` applies to `hw-app-shell` and carries the class `hw-app-shell` on its host. `skipLabel` is required and is the text of the skip link, and `mainId` is the `id` of the main region that it targets, `'main-content'` by default. Content marked `hwShellHeader`, `hwShellSidebar` and `hwShellFooter` fills the header, the sidebar and the footer, and all other content fills the `main` element. The three regions are always rendered, because Angular cannot tell whether content was projected; the stylesheet hides an empty region, so omitting one leaves the main region at the full width. `side` is written as `data-side` on the host, and `sidebarWidth` and the other layout inputs are written as layout custom properties on it.
+`HwAppShellComponent` applies to `hw-app-shell` and carries the class `hw-app-shell` on its host. `skipLabel` is the text of the skip link, which is always rendered. Give it here, or once for all components with `provideHawiyah`. `mainId` is the `id` of the main region that the skip link targets, `'main-content'` by default. Content marked `hwShellHeader`, `hwShellSidebar` and `hwShellFooter` fills the header, the sidebar and the footer, and all other content fills the `main` element. The three regions are always rendered, because Angular cannot tell whether content was projected; the stylesheet hides an empty region, so omitting one leaves the main region at the full width. `side` is written as `data-side` on the host, and `sidebarWidth` and the other layout inputs are written as layout custom properties on it.
 
 ## Accessibility
 

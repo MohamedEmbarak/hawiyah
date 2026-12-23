@@ -29,13 +29,6 @@
       "reason": "DataTable renders each body cell from the slot cell-<column key> (slots[`cell-${column.key}`] in dist/content.js of the published build), else from the row value."
     },
     {
-      "id": "carousel",
-      "name": "<id>",
-      "expression": "slide.id",
-      "approvedBy": "lead",
-      "reason": "Carousel renders each slide from the slot named after the slide id (slots[slide.id] in dist/expansion-interactive.js of the published build), else from slide.content."
-    },
-    {
       "id": "description-list",
       "name": "item:<index>",
       "expression": "`item:${index}`",

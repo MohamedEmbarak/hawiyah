@@ -2,9 +2,9 @@
 source:
   summary: cf3e5d0a7271
   example: 76c8d3edfbc5
-  variants-and-states: fbe4f39d0237
-  api: 695f033ea0e0
-  accessibility: a119b35db975
+  variants-and-states: e94d53ce1e6c
+  api: 82000bc23ac1
+  accessibility: 53a5d23f3ddc
   rtl-and-localisation: 73181ff498ef
   platforms-code-reference: 4522a1524c17
 ---
@@ -131,6 +131,29 @@ template: `<hw-text-field label="البريد الإلكتروني" name="email"
 template: `<hw-text-field label="الجهة" name="organisation" autocomplete="organization" value="شركة المثال التجارية" [readOnly]="true" />`
 ```
 
+### الحجم والمظهر
+
+تضبط الخاصية `size` ارتفاع الحقل بإحدى القيم `sm` و`md` و`lg`، وتحدّد الخاصية `variant` المظهر ذا الإطار `outline` أو المظهر المملوء `filled`. واجعل لحقول النموذج الواحد حجمًا واحدًا ومظهرًا واحدًا.
+
+```html live example=filled differences=text-field-adapter-attributes
+<div class="hw-field">
+  <label class="hw-label" for="filled-city" id="filled-city-label">المدينة</label>
+  <input class="hw-input" id="filled-city" name="city" data-size="lg" data-variant="filled">
+</div>
+```
+
+```tsx live example=filled
+<TextField label="المدينة" name="city" size="lg" variant="filled" />
+```
+
+```vue live example=filled
+<TextField label="المدينة" name="city" size="lg" variant="filled" />
+```
+
+```ts live example=filled framework=angular
+template: `<hw-text-field label="المدينة" name="city" size="lg" variant="filled" />`
+```
+
 ## الواجهة البرمجية
 
 ### JavaScript
@@ -141,13 +164,14 @@ template: `<hw-text-field label="الجهة" name="organisation" autocomplete="o
 | --- | --- | --- | --- |
 | `class` | `'hw-input'` | `true` | — |
 | `aria-invalid` | `'true'` | `false` | — |
+| `aria-disabled` | `'true'` | `false` | — |
 | `readonly` | `boolean` | `false` | — |
-| `type` | `'number' \| 'search'` | `false` | — |
+| `type` | `'file' \| 'number' \| 'search'` | `false` | — |
 | `data-size` | `'lg' \| 'sm'` | `false` | — |
 | `data-variant` | `'filled'` | `false` | — |
 | `data-hw-filled` | `'true'` | `false` | — |
 
-ليس للإدخال النصي متحكم في JavaScript، فالترميز هو واجهته البرمجية: اكتب عنصر إدخال أصليًا بالصنف `hw-input` داخل عنصر بالصنف `hw-field`، وعنصر `label` بالصنف `hw-label` تشير خاصيته `for` إلى عنصر الإدخال، وعند الحاجة فقرةً بالصنف `hw-hint` أو `hw-error` بعد عنصر الإدخال. واربط الفقرة بعنصر الإدخال عبر الخاصية `aria-describedby`؛ فلا يربطهما أي برنامج نصي. وللحقل غير الصالح اكتب الخاصية `aria-invalid="true"` على عنصر الإدخال مع رسالة `hw-error` الظاهرة. وتغيّر الخاصية `data-size` ارتفاع الحقل بإحدى القيمتين `sm` و`lg`، وتضبط الخاصية `data-variant="filled"` المظهر المملوء؛ ودونهما يكون الحقل بالمظهر ذي الإطار وبالحجم المتوسط. والخاصية `readonly` هي الخاصية الأصلية. وتستهدف ورقة الأنماط `type="number"` و`type="search"` بمظهر خاص بكل منهما؛ ولا تحتاج الأنواع الأصلية الأخرى إلى أي خاصية من ورقة الأنماط. والخاصية `data-hw-filled` خاصية حالة تضبطها الدالة `enhance()` من حزمة vanilla على `true` أو `false` في الحقل المكتوب يدويًا، بحسب احتواء عنصر الإدخال على قيمة؛ فلا تكتب لها قيمة بنفسك.
+ليس للإدخال النصي متحكم في JavaScript، فالترميز هو واجهته البرمجية: اكتب عنصر إدخال أصليًا بالصنف `hw-input` داخل عنصر بالصنف `hw-field`، وعنصر `label` بالصنف `hw-label` تشير خاصيته `for` إلى عنصر الإدخال، وعند الحاجة فقرةً بالصنف `hw-hint` أو `hw-error` بعد عنصر الإدخال. واربط الفقرة بعنصر الإدخال عبر الخاصية `aria-describedby`؛ فلا يربطهما أي برنامج نصي. وللحقل غير الصالح اكتب الخاصية `aria-invalid="true"` على عنصر الإدخال مع رسالة `hw-error` الظاهرة. وتغيّر الخاصية `data-size` ارتفاع الحقل، وتضبط الخاصية `data-variant="filled"` المظهر المملوء؛ ودونهما يكون الحقل بالمظهر ذي الإطار وبالحجم المتوسط. والخاصية `readonly` هي الخاصية الأصلية. وتستهدف ورقة الأنماط `type="number"` و`type="search"` و`type="file"` بمظهر خاص بكل منها؛ ولا تحتاج الأنواع الأصلية الأخرى إلى أي خاصية من ورقة الأنماط. والخاصية `data-hw-filled` خاصية حالة تضبطها الدالة `enhance()` من حزمة vanilla على `true` أو `false` في الحقل المكتوب يدويًا، بحسب احتواء عنصر الإدخال على قيمة؛ فلا تكتب لها قيمة بنفسك.
 
 ### React
 
@@ -158,8 +182,10 @@ template: `<hw-text-field label="الجهة" name="organisation" autocomplete="o
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
 
-يقبل TextField أيضًا خصائص عنصر الإدخال الأصلي، ومنها `name` و`type` و`value` و`defaultValue` و`onChange` و`required` و`disabled` و`readOnly` و`autoComplete` و`ref`، وتصل إلى عنصر الإدخال؛ فالمرجع يصل إلى عنصر الإدخال لا إلى تسميته. مرّر `value` مع `onChange` لحقل متحكَّم فيه، أو `defaultValue` لحقل غير متحكَّم فيه. والتسمية والنص الإرشادي والخطأ محتوى React قابل للعرض. ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر الإدخال ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. ويعرض الحقل المطلوب ذو التسمية الظاهرة علامة واحدة؛ فلا تكتب نجمة في `label`. وعندما لا تُمرَّر أي من `label` و`hint` و`error`، يعرض TextField عنصر الإدخال وحده، ويحتاج إلى اسم ميسّر من `aria-label` أو `aria-labelledby`، أو من مكوّن `Field` يحيط به. والقيمة سلسلة نصية في كل أنواع الإدخال؛ فعنصر إدخال الأرقام الأصلي يُرجع سلسلة نصية أيضًا، فحوّلها إلى رقم عندما يستخدمها التطبيق، أو استخدم `NumberField` لقيمة رقمية. وليس لـTextField خاصية مكوّن للحجم أو للشكل: اكتب `data-size` أو `data-variant` خاصيةَ HTML أصلية، فتصل إلى عنصر الإدخال.
+يقبل TextField أيضًا خصائص عنصر الإدخال الأصلي، ومنها `name` و`type` و`value` و`defaultValue` و`onChange` و`required` و`disabled` و`readOnly` و`autoComplete` و`ref`، وتصل إلى عنصر الإدخال؛ فالمرجع يصل إلى عنصر الإدخال لا إلى تسميته. مرّر `value` مع `onChange` لحقل متحكَّم فيه، أو `defaultValue` لحقل غير متحكَّم فيه. والتسمية والنص الإرشادي والخطأ محتوى React قابل للعرض. ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر الإدخال ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. ويعرض الحقل المطلوب ذو التسمية الظاهرة علامة واحدة؛ فلا تكتب نجمة في `label`. وعندما لا تُمرَّر أي من `label` و`hint` و`error`، يعرض TextField عنصر الإدخال وحده، ويحتاج إلى اسم ميسّر من `aria-label` أو `aria-labelledby`، أو من مكوّن `Field` يحيط به. والقيمة سلسلة نصية في كل أنواع الإدخال؛ فعنصر إدخال الأرقام الأصلي يُرجع سلسلة نصية أيضًا، فحوّلها إلى رقم عندما يستخدمها التطبيق، أو استخدم `NumberField` لقيمة رقمية. وتغيّر `size` ارتفاع الحقل، وتغيّر `variant` مظهره؛ وقيمتاهما الافتراضيتان `md` و`outline`.
 
 ### Vue
 
@@ -167,7 +193,6 @@ template: `<hw-text-field label="الجهة" name="organisation" autocomplete="o
 
 | الاسم | الفئة | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- | --- |
-| `options` | prop | `readonly Option[]` | `false` | — |
 | `modelValue` | prop | `string` | `false` | — |
 | `defaultValue` | prop | `string` | `false` | — |
 | `placeholder` | prop | `string` | `false` | — |
@@ -175,10 +200,11 @@ template: `<hw-text-field label="الجهة" name="organisation" autocomplete="o
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
-| `default` | slot | — | `false` | — |
 
-يربط `v-model` القيمة النصية، وتضبط الخاصية `defaultValue` القيمة الأولية لحقل غير متحكَّم فيه. والقيمة سلسلة نصية في كل أنواع الإدخال. والخصائص `label` و`hint` و`error` سلاسل نصية؛ ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر الإدخال ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. وتعرض الخاصية `required` علامة واحدة بعد التسمية، وتضبط خاصية HTML الأصلية. وتصل خصائص HTML الأخرى، مثل `name` و`type` و`disabled` و`readonly` و`autocomplete`، والمستمعات إلى عنصر الإدخال الأصلي. ويتيح المكوّن `element` و`focus()` عبر مرجع القالب. وليس لـTextField خاصية مكوّن للحجم أو للشكل: اكتب `data-size` أو `data-variant` خاصيةَ HTML أصلية، فتصل إلى عنصر الإدخال. ويسرد الجدول الخاصية `options` لأن التصريح المنشور لـTextField يتضمّنها، والمنفذ `default` لأن الإصدار المنشور يقرؤه؛ ولا يعرّف التصريح نوع أي منفذ. ولا يُقرأ أيٌّ منهما إلا لقائمة اختيار تشترك مع المكوّن في الدالة المُنشئة نفسها، فلا يستخدم عنصر الإدخال النصي أيًّا منهما.
+يربط `v-model` القيمة النصية، وتضبط الخاصية `defaultValue` القيمة الأولية لحقل غير متحكَّم فيه. والقيمة سلسلة نصية في كل أنواع الإدخال. والخصائص `label` و`hint` و`error` سلاسل نصية؛ ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر الإدخال ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. وتعرض الخاصية `required` علامة واحدة بعد التسمية، وتضبط خاصية HTML الأصلية. وتصل خصائص HTML الأخرى، مثل `name` و`type` و`disabled` و`readonly` و`autocomplete`، والمستمعات إلى عنصر الإدخال الأصلي. ويتيح المكوّن `element` و`focus()` عبر مرجع القالب. وتغيّر `size` ارتفاع الحقل، وتغيّر `variant` مظهره؛ وقيمتاهما الافتراضيتان `md` و`outline`. وليس لـTextField أي منفذ.
 
 ### Angular
 
@@ -197,13 +223,13 @@ template: `<hw-text-field label="الجهة" name="organisation" autocomplete="o
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
-| `visualVariant` | input | `'outline' \| 'filled'` | `false` | `'outline'` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | input | `'outline' \| 'filled'` | `false` | — |
 | `type` | input | `'text' \| 'email' \| 'password' \| 'tel' \| 'url' \| 'search' \| 'date' \| 'datetime-local' \| 'month' \| 'week' \| 'time' \| 'number' \| 'color' \| 'range'` | `false` | `'text'` |
 | `placeholder` | input | `string` | `false` | `''` |
-| `autocomplete` | input | `string` | `false` | `'off'` |
+| `autocomplete` | input | `string` | `false` | `''` |
 | `inputmode` | input | `string` | `false` | `''` |
 | `min` | input | `string \| number \| null` | `false` | `null` |
 | `max` | input | `string \| number \| null` | `false` | `null` |
@@ -211,18 +237,18 @@ template: `<hw-text-field label="الجهة" name="organisation" autocomplete="o
 | `minLength` | input | `number \| null` | `false` | `null` |
 | `maxLength` | input | `number \| null` | `false` | `null` |
 | `pattern` | input | `string \| null` | `false` | `null` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-يعرض `HwTextFieldComponent` (`hw-text-field`) الحقل والتسمية وعنصر الإدخال الأصلي والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالقيمة النصية؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به. ولا يكتب المكوّن قيمة في عنصر الإدخال الأصلي إلا إذا تغيّرت القيمة المربوطة من خارجه ولم يكن عنصر الإدخال يعرضها، فلا يُستبدل أبدًا نصٌّ في أثناء كتابته. ويضبط المُدخلان `size` و`visualVariant` مظهر عنصر الإدخال الأصلي. والمُدخلات `required` و`disabled` و`readOnly` منطقية، فيُضبط المُدخل نفسه بكتابة `[required]="true"` أو بكتابة الخاصية `required` دون قيمة. وتمرّر المُدخلات `min` و`max` و`step` و`minLength` و`maxLength` و`pattern` القيود الأصلية إذا كان نوع الإدخال يدعمها. ويحتاج الحقل إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-text-field`، أو إلى تسمية عنصر `hw-field` يحيط به؛ وتُمرَّر هذه الخصائص إلى عنصر الإدخال وتُزال من العنصر المضيف. ويضبط `controlId` معرّف عنصر الإدخال؛ ويتقدّم معرّف التطبيق، ثم معرّف `hw-field` المحيط، ثم معرّف مولَّد. ودون المُدخل `autocomplete` يكتب الحقل `autocomplete="off"`، فاكتب قيمة قياسية، مثل `name` أو `email`، عندما يطلب الحقل معلومات القارئ نفسه.
+يعرض `HwTextFieldComponent` (`hw-text-field`) الحقل والتسمية وعنصر الإدخال الأصلي والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالقيمة النصية؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به. ولا يكتب المكوّن قيمة في عنصر الإدخال الأصلي إلا إذا تغيّرت القيمة المربوطة من خارجه ولم يكن عنصر الإدخال يعرضها، فلا يُستبدل أبدًا نصٌّ في أثناء كتابته. ويضبط المُدخلان `size` و`variant`، وقيمتاهما الافتراضيتان `md` و`outline`، مظهر عنصر الإدخال الأصلي. والمُدخلات `required` و`disabled` و`readOnly` منطقية، فيُضبط المُدخل نفسه بكتابة `[required]="true"` أو بكتابة الخاصية `required` دون قيمة. وتمرّر المُدخلات `min` و`max` و`step` و`minLength` و`maxLength` و`pattern` القيود الأصلية إذا كان نوع الإدخال يدعمها. ويحتاج الحقل إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-text-field`، أو إلى تسمية عنصر `hw-field` يحيط به؛ وتُمرَّر هذه الخصائص إلى عنصر الإدخال وتُزال من العنصر المضيف. ويضبط `controlId` معرّف عنصر الإدخال؛ ويتقدّم معرّف التطبيق، ثم معرّف `hw-field` المحيط، ثم معرّف مولَّد. ولا يكتب الحقل الخاصية `autocomplete` إلا إذا مرّرها التطبيق، فاكتب قيمة قياسية، مثل `name` أو `email`، عندما يطلب الحقل معلومات القارئ نفسه.
 
 ## إمكانية الوصول
 
 الإدخال النصي عنصر إدخال أصلي، فيوفّر المتصفح دوره وسلوك التركيز عليه وتحرير النص فيه والتعامل مع لوحة المفاتيح. والتسمية عنصر `label` أصلي تشير خاصيته `for` إلى عنصر الإدخال، فيكون نص التسمية هو الاسم الميسّر، وينقل النقر عليها التركيز إلى الحقل. ويرتبط النص الإرشادي والخطأ بعنصر الإدخال وصفًا له.
 
-- تُضبط الخاصية `aria-invalid="true"` عندما يمرّر التطبيق قيمة غير فارغة لـ`error` أو يمرّر `aria-invalid`، أو عندما يكون في `Field` أو `hw-field` المحيط خطأ. ولا يضبط الإدخال النصي هذه الخاصية من تلقاء نفسه بعد إرسال فاشل.
+- تُضبط الخاصية `aria-invalid="true"` عندما يمرّر التطبيق قيمة غير فارغة لـ`error` أو يمرّر `aria-invalid`، أو عندما يكون في `Field` أو `hw-field` المحيط خطأ. ويضبطها الإرسال الفاشل أيضًا إلى أن تصبح القيمة صالحة أو يُعاد تعيين النموذج؛ وتتولّى ذلك في HTML الدالة `enhance()`.
 - تطبّق ورقة الأنماط على الحقل انتقالًا متحرّكًا، وتلغيه عندما يطلب القارئ تقليل الحركة.
 - عندما يمنع المتصفح الإرسال لأن حقلًا مطلوبًا فارغ، ينقل المتصفح التركيز إلى الحقل ويعرض رسالته الخاصة.
 - تُخفى علامة الحقل المطلوب عن التقنيات المساعدة؛ وتعبّر الخاصية الأصلية `required` عن أن الحقل مطلوب.

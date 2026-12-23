@@ -104,4 +104,17 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   'description-list': ['key value', 'details list', 'definition list'],
   stat: ['metric', 'kpi', 'statistic', 'مؤشر أداء'],
   timeline: ['history', 'activity', 'events', 'سجل'],
+
+  'checkbox-group': ['multiple choice', 'check list', 'مربعات اختيار', 'اختيار متعدد'],
+  'confirmation-panel': ['success page', 'thank you page', 'reference number', 'رقم الطلب', 'تم الإرسال'],
+  'date-fields': ['date of birth', 'birthday', 'date input', 'day month year', 'memorable date', 'تاريخ الميلاد'],
+  'error-summary': ['form errors', 'validation summary', 'error list', 'أخطاء النموذج'],
+  'featured-icon': ['icon badge', 'theme icon', 'icon circle', 'أيقونة بخلفية'],
+  'filter-panel': ['filters', 'facets', 'refine', 'تصفية', 'تصفيات', 'فلتر'],
+  icon: ['svg', 'symbol', 'glyph', 'رمز', 'رموز'],
+  'identifier-field': ['national id', 'iqama', 'iban', 'commercial registration', 'masked input', 'input mask', 'الهوية الوطنية', 'رقم الإقامة', 'السجل التجاري', 'الآيبان'],
+  'radio-group': ['radio buttons', 'single choice', 'option group', 'أزرار اختيار', 'اختيار واحد'],
+  'results-view': ['search results', 'listing', 'result list', 'sorting', 'نتائج البحث', 'الترتيب'],
+  'step-progress': ['wizard', 'progress steps', 'step indicator', 'خطوات الطلب', 'معالج'],
+  'summary-list': ['check your answers', 'review', 'description list', 'مراجعة الإجابات', 'ملخص الطلب'],
 };

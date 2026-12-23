@@ -3,7 +3,7 @@ source:
   summary: 5c5fef4e2ed2
   example: a3bea9944321
   variants-and-states: e00f37139831
-  api: 81d92dcfbe49
+  api: 058e9d2606a3
   accessibility: 98c6c6ae1bab
   rtl-and-localisation: bf8b42c04bad
   platforms-code-reference: 799f2a960e90
@@ -95,8 +95,9 @@ template: `<hw-pin-input label="رمز التحقق" name="code" value="1234" er
 | --- | --- | --- | --- |
 | `length` | `number` | `false` | — |
 | `onValueChange` | `(value: string) => void` | `false` | — |
+| `onComplete` | `(value: string) => void` | `false` | — |
 
-تهيّئ الدالة `createPinInput` عنصرًا بالصنف `hw-pin-input` يحتوي على عنصر إدخال أصلي يحمل الخاصية `data-hw-pin-input`؛ وتجري التهيئة نفسها للعنصر الذي يحمل `data-hw="pin-input"` عبر الدالة `enhance()`. والطول هو قيمة `length`، وإلا فقيمة الخاصية `maxlength` التي يكتبها المطوّر، وإلا فهو 6. وما دام المتحكم نشطًا فإنه يزيل الخاصية `maxlength`، ليُوحَّد الرمز الملصق، مثل `123 456`، قبل تطبيق الطول، وتعيدها `destroy()`. ويضبط المتحكم أيضًا نوع الإدخال على النص، ووضع الإدخال على الأرقام، وقيمة الإكمال التلقائي الخاصة بالرمز لمرة واحدة، وقيدًا في الخاصية `pattern` لا يقبل إلا أرقامًا بعدد الطول، فيستبدل القيم التي كتبها المطوّر إلى أن تعيدها `destroy()`، ويترك `required` كما كتبه المطوّر. ويُرجع المتحكم `value` و`destroy()`. ويتلقّى `onValueChange` الرمز بعد توحيده. ويُعلَّم الرمز غير المكتمل بالخاصية `aria-invalid="true"` بعد مغادرة التركيز عنصر الإدخال، إلى أن يصبح عنصر الإدخال فارغًا أو مكتملًا.
+تهيّئ الدالة `createPinInput` عنصرًا بالصنف `hw-pin-input` يحتوي على عنصر إدخال أصلي يحمل الخاصية `data-hw-pin-input`؛ وتجري التهيئة نفسها للعنصر الذي يحمل `data-hw="pin-input"` عبر الدالة `enhance()`. والطول هو قيمة `length`، وإلا فقيمة الخاصية `maxlength` التي يكتبها المطوّر، وإلا فهو 6. وما دام المتحكم نشطًا فإنه يزيل الخاصية `maxlength`، ليُوحَّد الرمز الملصق، مثل `123 456`، قبل تطبيق الطول، وتعيدها `destroy()`. ويضبط المتحكم أيضًا نوع الإدخال على النص، ووضع الإدخال على الأرقام، وقيمة الإكمال التلقائي الخاصة بالرمز لمرة واحدة، وقيدًا في الخاصية `pattern` لا يقبل إلا أرقامًا بعدد الطول، فيستبدل القيم التي كتبها المطوّر إلى أن تعيدها `destroy()`، ويترك `required` كما كتبه المطوّر. ويُرجع المتحكم `value` و`focus()` و`destroy()`. ويتلقّى `onValueChange` الرمز بعد توحيده، ويتلقّاه `onComplete` مرة واحدة عندما يُدخل القارئ الرقم الأخير. ويُعلَّم الرمز غير المكتمل بالخاصية `aria-invalid="true"` بعد مغادرة التركيز عنصر الإدخال، إلى أن يصبح عنصر الإدخال فارغًا أو مكتملًا.
 
 ### React
 
@@ -107,13 +108,14 @@ template: `<hw-pin-input label="رمز التحقق" name="code" value="1234" er
 | `value` | `string` | `false` | — |
 | `defaultValue` | `string` | `false` | `''` |
 | `onValueChange` | `(value: string) => void` | `false` | — |
+| `onComplete` | `(value: string) => void` | `false` | — |
 | `length` | `number` | `false` | `6` |
 | `showSlots` | `boolean` | `false` | `false` |
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 
-يقبل PinInput أيضًا خصائص عنصر الإدخال الأصلي، مثل `name` و`required` و`disabled` و`readOnly` و`ref`. مرّر `value` مع `onValueChange` لحقل متحكَّم فيه، أو `defaultValue` لحقل غير متحكَّم فيه؛ والقيمة سلسلة نصية من الأرقام. ولا يكتب المكوّن الخاصية `maxlength`. وتضيف الخاصية `showSlots` خانات زخرفية مخفية عن التقنيات المساعدة تعرض المحارف المُدخلة؛ ويبقى عنصر الإدخال عنصر تحكم واحدًا.
+يقبل PinInput أيضًا خصائص عنصر الإدخال الأصلي، مثل `name` و`required` و`disabled` و`readOnly` و`ref`. مرّر `value` مع `onValueChange` لحقل متحكَّم فيه، أو `defaultValue` لحقل غير متحكَّم فيه؛ والقيمة سلسلة نصية من الأرقام. ويتلقّى `onComplete` الرمز مرة واحدة عندما يُدخل القارئ الرقم الأخير، بعد `onValueChange`. ولا يكتب المكوّن الخاصية `maxlength`. وتضيف الخاصية `showSlots` خانات زخرفية مخفية عن التقنيات المساعدة تعرض المحارف المُدخلة؛ ويبقى عنصر الإدخال عنصر تحكم واحدًا.
 
 ### Vue
 
@@ -124,8 +126,8 @@ template: `<hw-pin-input label="رمز التحقق" name="code" value="1234" er
 | `length` | prop | `number` | `false` | `6` |
 | `modelValue` | prop | `string` | `false` | — |
 | `defaultValue` | prop | `string` | `false` | `''` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
@@ -133,7 +135,7 @@ template: `<hw-pin-input label="رمز التحقق" name="code" value="1234" er
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 | `complete` | event | `(value: string) => void` | `false` | — |
 
-يربط `v-model` القيمة النصية، وتضبط الخاصية `defaultValue` القيمة الأولية لحقل غير متحكَّم فيه. ويُبلغ الحدث `complete` بالرمز عندما يبلغ عدد أرقامه `length`. وتصل خصائص HTML الأخرى، مثل `name`، إلى عنصر الإدخال الأصلي. ولا يعرّف التصريح المنشور نوع أي منفذ، ولا يقرأ الإصدار المنشور أي منفذ.
+يربط `v-model` القيمة النصية، وتضبط الخاصية `defaultValue` القيمة الأولية لحقل غير متحكَّم فيه. ويُبلغ الحدث `complete` بالرمز مرة واحدة عندما يُدخل القارئ الرقم الأخير. وتصل خصائص HTML الأخرى، مثل `name`، إلى عنصر الإدخال الأصلي. ولا يعرّف التصريح المنشور نوع أي منفذ، ولا يقرأ الإصدار المنشور أي منفذ.
 
 ### Angular
 
@@ -152,15 +154,16 @@ template: `<hw-pin-input label="رمز التحقق" name="code" value="1234" er
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `length` | input | `number` | `false` | `6` |
 | `valueChange` | output | `string` | `false` | — |
+| `completed` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-يعرض `HwPinInputComponent` (`hw-pin-input`) الحقل والتسمية وعنصر الإدخال والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالقيمة النصية؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج. ويضبط `length` عدد الأرقام. ويحتاج الحقل إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-pin-input`. ويضبط `controlId` معرّف عنصر الإدخال.
+يعرض `HwPinInputComponent` (`hw-pin-input`) الحقل والتسمية وعنصر الإدخال والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالقيمة النصية؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج. ويضبط `length` عدد الأرقام، ويُبلغ المُخرج `completed` بالرمز مرة واحدة عندما يُدخل القارئ الرقم الأخير. ويحتاج الحقل إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-pin-input`. ويضبط `controlId` معرّف عنصر الإدخال.
 
 ## إمكانية الوصول
 

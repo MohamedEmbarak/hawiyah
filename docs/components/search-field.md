@@ -34,7 +34,7 @@ template: `<hw-search-field label="Search services" name="query" value="residenc
 
 ### Suggestions
 
-With a list of suggestions the field offers local autocomplete. The suggestions are strings that the application supplies; no request is made, and the submitted value stays free text. `getResultsMessage` receives the number of matches and returns the whole text of the polite announcement.
+With a list of suggestions the field offers local autocomplete. The suggestions are strings that the application supplies; no request is made, and the submitted value stays free text. `getResultsMessage` gives the whole text of the polite announcement: a string with the placeholder {count}, or a function that receives the number of matches.
 
 ```html live example=suggestions static differences=search-field-adapter-markup
 <div class="hw-field hw-search-field" data-hw="search-field" data-hw-suggestions='["Residence permit","Residence renewal","Driving licence","Vehicle registration"]' data-hw-results-message="{count} suggestions">
@@ -148,11 +148,11 @@ Table: Options of createSearchField
 | `clearLabel` | `string` | `false` | — |
 | `suggestions` | `readonly string[]` | `false` | — |
 | `maxSuggestions` | `number` | `false` | — |
-| `getResultsMessage` | `(count: number) => string` | `false` | — |
+| `getResultsMessage` | `string \| ((count: number) => string)` | `false` | — |
 | `onValueChange` | `(value: string) => void` | `false` | — |
 | `onSearch` | `(query: string) => void` | `false` | — |
 
-`createSearchField` enhances an element with the class `hw-search-field` that holds a native `search` input marked `data-hw-search-input` and a clear button marked `data-hw-search-clear` inside `hw-search-control`; the same enhancement runs for `data-hw="search-field"` through `enhance()`. The clear button takes its name from `clearLabel`, or from its own `aria-label` or text before the icon replaces the text. The controller returns `value`, `clear()`, `setValue(value)`, `setSuggestions(items)` and `destroy()`. `clear()` emits native input and change events and one `hw:change` event with `{ value }`; `setValue` synchronises the field without emitting events. The suggestions come from the option `suggestions` or, in markup, from a JSON array of strings in `data-hw-suggestions` on the root; `data-hw-max-suggestions` sets the limit, which is 8 when neither it nor the option is given, and `data-hw-results-message` gives the announcement, with a placeholder for the number of matches. With suggestions the results message is required. `onSearch` receives the trimmed query when Enter is pressed and no suggestion is active. Search submission belongs to the form of the application: use either the submit handler or `onSearch` for one search, not both.
+`createSearchField` enhances an element with the class `hw-search-field` that holds a native `search` input marked `data-hw-search-input` and a clear button marked `data-hw-search-clear` inside `hw-search-control`; the same enhancement runs for `data-hw="search-field"` through `enhance()`. The clear button takes its name from `clearLabel`, or from its own `aria-label` or text before the icon replaces the text. The controller returns `value`, `clear()`, `setValue(value)`, `setSuggestions(items)`, `focus()` and `destroy()`. `clear()` emits native input and change events and one `hw:change` event with `{ value }`, and a submitted query is dispatched as `hw:change` with `{ search }`; `setValue` synchronises the field without emitting events. The suggestions come from the option `suggestions` or, in markup, from a JSON array of strings in `data-hw-suggestions` on the root; `data-hw-max-suggestions` sets the limit, which is 8 when neither it nor the option is given, and `data-hw-results-message` gives the announcement, with a placeholder for the number of matches. With suggestions the results message is required. `onSearch` receives the trimmed query when Enter is pressed and no suggestion is active. Search submission belongs to the form of the application: use either the submit handler or `onSearch` for one search, not both.
 
 ### React
 
@@ -163,20 +163,22 @@ Table: Props of SearchField
 | `value` | `string` | `false` | — |
 | `defaultValue` | `string` | `false` | `''` |
 | `onValueChange` | `(value: string) => void` | `false` | — |
-| `clearLabel` | `string` | `true` | — |
+| `clearLabel` | `string` | `false` | — |
 | `maxSuggestions` | `number` | `false` | `8` |
 | `onSearch` | `(query: string) => void` | `false` | — |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
 | `showSearchButton` | `boolean` | `false` | `false` |
 | `searchLabel` | `string` | `false` | — |
 | `suggestions` | `readonly string[]` | `false` | — |
-| `getResultsMessage` | `(count: number) => string` | `false` | — |
+| `getResultsMessage` | `string \| ((count: number) => string)` | `false` | — |
 
-SearchField also accepts the props of a native input element, such as `name`, `required`, `disabled` and `readOnly`. Use `value` with `onValueChange` for a controlled field, or `defaultValue` for an uncontrolled one. `clearLabel` is required; `searchLabel` is needed when `showSearchButton` is set, and `getResultsMessage` when `suggestions` is given. `onSearch` receives the trimmed query when Enter is pressed and no suggestion is active, and the native form submission stays available. A field needs `label`, `aria-label` or `aria-labelledby`.
+SearchField also accepts the props of a native input element, such as `name`, `required`, `disabled` and `readOnly`. Use `value` with `onValueChange` for a controlled field, or `defaultValue` for an uncontrolled one. The field needs `clearLabel`, `searchLabel` when `showSearchButton` is set, and `getResultsMessage` when `suggestions` is given: write them here or once for all components with `HawiyahProvider`. `getResultsMessage` is a string with the placeholder {count}, or a function. `size` defaults to `md` and `variant` to `outline`. `onSearch` receives the trimmed query when Enter is pressed and no suggestion is active, and the native form submission stays available. A field needs `label`, `aria-label` or `aria-labelledby`.
 
 ### Vue
 
@@ -186,22 +188,24 @@ Table: Props, events and slots of SearchField
 | --- | --- | --- | --- | --- |
 | `modelValue` | prop | `string` | `false` | — |
 | `defaultValue` | prop | `string` | `false` | `''` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
-| `clearLabel` | prop | `string` | `true` | — |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
+| `clearLabel` | prop | `string` | `false` | — |
 | `suggestions` | prop | `readonly string[]` | `false` | — |
 | `maxSuggestions` | prop | `number` | `false` | `8` |
-| `getResultsMessage` | prop | `(count: number) => string` | `false` | — |
+| `getResultsMessage` | prop | `string \| ((count: number) => string)` | `false` | — |
 | `showSearchButton` | prop | `boolean` | `false` | `false` |
 | `searchLabel` | prop | `string` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 | `search` | event | `(value: string) => void` | `false` | — |
 
-`v-model` binds the string value, and `defaultValue` sets the initial query of an uncontrolled field. The `search` event reports the query when Enter is pressed and no suggestion is active; it ignores a key press during composition and a press with Ctrl, Alt, Meta or Shift. `clearLabel` is required, and the other attributes, such as `name`, reach the native input. The published declaration types no slot and the published build reads none.
+`v-model` binds the string value, and `defaultValue` sets the initial query of an uncontrolled field. The `search` event reports the query when Enter is pressed and no suggestion is active; it ignores a key press during composition and a press with Ctrl, Alt, Meta or Shift. The field needs `clearLabel`, `searchLabel` when `showSearchButton` is set, and `getResultsMessage` when `suggestions` is given: write them here or once for all components with `createHawiyah` or `HawiyahProvider`. `getResultsMessage` is a string with the placeholder {count}, or a function. `size` defaults to `md` and `variant` to `outline`. The other attributes, such as `name`, reach the native input. The published declaration types no slot and the published build reads none.
 
 ### Angular
 
@@ -220,30 +224,32 @@ Table: Inputs, outputs and content of hw-search-field
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | input | `'outline' \| 'filled'` | `false` | — |
+| `readOnly` | input | `boolean` | `false` | — |
 | `placeholder` | input | `string` | `false` | `''` |
-| `autocomplete` | input | `string` | `false` | `'off'` |
+| `autocomplete` | input | `string` | `false` | `''` |
 | `autofocus` | input | `boolean` | `false` | `false` |
-| `clearLabel` | input | `string` | `true` | — |
+| `clearLabel` | input | `string` | `false` | `''` |
 | `searchLabel` | input | `string` | `false` | `''` |
 | `suggestions` | input | `readonly string[]` | `false` | — |
 | `maxSuggestions` | input | `number` | `false` | `8` |
-| `getResultsMessage` | input | `(count: number) => string` | `false` | — |
+| `getResultsMessage` | input | `string \| ((count: number) => string)` | `false` | — |
 | `showSearchButton` | input | `boolean` | `false` | `false` |
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 | `searched` | output | `string` | `false` | — |
 
-`HwSearchFieldComponent` (`hw-search-field`) renders the field, the label, the search input, the clear button, the hint and the error. Bind `[(value)]` for the string value; the component also works as a form control. The `searched` output reports the query when Enter is pressed and no suggestion is active, and it ignores a key press during composition and a press with Ctrl, Alt, Meta or Shift. `clearLabel` is required; `searchLabel` is needed when `showSearchButton` is set, and `getResultsMessage` when `suggestions` is given. A field needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-search-field`; these attributes are forwarded to the input. `controlId` sets the id of the input. Without an `autocomplete` input the field writes `autocomplete="off"`.
+`HwSearchFieldComponent` (`hw-search-field`) renders the field, the label, the search input, the clear button, the hint and the error. Bind `[(value)]` for the string value; the component also works as a form control. The `searched` output reports the query when Enter is pressed and no suggestion is active, and it ignores a key press during composition and a press with Ctrl, Alt, Meta or Shift. The field needs `clearLabel`, `searchLabel` when `showSearchButton` is set, and `getResultsMessage` when `suggestions` is given: write them here or once for all components with `provideHawiyah`. `getResultsMessage` is a string with the placeholder {count}, or a function. `size` defaults to `md` and `variant` to `outline`. A field needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-search-field`; these attributes are forwarded to the input. `controlId` sets the id of the input. The field writes `autocomplete` only when the application gives it, or to disable the native autocomplete while there are suggestions.
 
 ## Accessibility
 
 The input is a native input element of type `search`, named by its label, so the browser provides its role, text editing and keyboard handling. The clear button is a native button named by `clearLabel`; it is hidden while the query is empty or the field is read-only, and it does nothing in a disabled field.
 
-With suggestions, only that field receives the combobox roles and the expanded and active-descendant state. Vanilla, React and Vue then also disable the native autocomplete of the browser, and only then; Angular disables it on every field, as its note above says. The list is a listbox named by the label of the field, focus stays on the input, and a separate polite status announces the number of matches through `getResultsMessage`. An empty query or a query without matches never opens an empty list.
+With suggestions, only that field receives the combobox roles and the expanded and active-descendant state. The native autocomplete of the browser is then disabled as well, and only then. The list is a listbox named by the label of the field, focus stays on the input, and a separate polite status announces the number of matches through `getResultsMessage`. An empty query or a query without matches never opens an empty list.
 
 Table: Keyboard interaction of SearchField
 

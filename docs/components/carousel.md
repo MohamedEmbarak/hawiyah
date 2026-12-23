@@ -54,18 +54,19 @@ The region has a name, each slide has a name built from its position, and the tw
   indicators-label="Choose a step"
   empty-label="No steps to show"
   :get-slide-label="(position, total) => `Step ${position} of ${total}`"
-  :wrap="false"
   :slides="[{ id: 'submit' }, { id: 'review' }, { id: 'decision' }]"
 >
-  <template #submit><h3>Submit the request</h3><p>Complete the form and attach the documents that the request asks for.</p></template>
-  <template #review><h3>Review</h3><p>The request is checked, and a message asks for any missing document.</p></template>
-  <template #decision><h3>Decision</h3><p>The decision is sent in a message that quotes the reference number.</p></template>
+  <template #slide="{ item }">
+    <template v-if="item.id === 'submit'"><h3>Submit the request</h3><p>Complete the form and attach the documents that the request asks for.</p></template>
+    <template v-else-if="item.id === 'review'"><h3>Review</h3><p>The request is checked, and a message asks for any missing document.</p></template>
+    <template v-else-if="item.id === 'decision'"><h3>Decision</h3><p>The decision is sent in a message that quotes the reference number.</p></template>
+  </template>
 </Carousel>
 ```
 
 ```ts live example=basic framework=angular
 import { Component } from '@angular/core';
-import { HwCarouselComponent, HwSlide } from '@hawiyah/angular';
+import { HwCarouselComponent, HwCarouselSlide } from '@hawiyah/angular';
 
 @Component({
   selector: 'app-basic-example',
@@ -82,7 +83,7 @@ import { HwCarouselComponent, HwSlide } from '@hawiyah/angular';
 })
 export class BasicExample {
   slideLabel = (position: number, total: number) => `Step ${position} of ${total}`;
-  slides: HwSlide[] = [
+  slides: HwCarouselSlide[] = [
     { title: 'Submit the request', content: 'Complete the form and attach the documents that the request asks for.' },
     { title: 'Review', content: 'The request is checked, and a message asks for any missing document.' },
     { title: 'Decision', content: 'The decision is sent in a message that quotes the reference number.' },
@@ -94,7 +95,7 @@ export class BasicExample {
 
 ### Looping
 
-With looping, the next arrow on the last slide leads to the first slide and the previous arrow on the first slide leads to the last. Without it, the arrow at a bound keeps focus and ignores activation. React, Angular and the JavaScript controller call the option `loop`; Vue calls it `wrap`.
+With looping, the next arrow on the last slide leads to the first slide and the previous arrow on the first slide leads to the last. Without it, the arrow at a bound keeps focus and ignores activation. The option is `loop` in every adapter, and it is off by default.
 
 ```html live example=loop static differences=carousel-adapter-markup
 <section class="hw-carousel" data-hw="carousel" data-hw-loop="true" aria-label="Notices about a document" data-hw-slide-label="Notice {position} of {total}" data-hw-empty-label="No notices to show">
@@ -142,17 +143,19 @@ With looping, the next arrow on the last slide leads to the first slide and the 
   indicators-label="Choose a notice"
   empty-label="No notices to show"
   :get-slide-label="(position, total) => `Notice ${position} of ${total}`"
-  :wrap="true"
+  loop
   :slides="[{ id: 'received' }, { id: 'checked' }]"
 >
-  <template #received><h3>Document received</h3><p>The document is registered on your record.</p></template>
-  <template #checked><h3>Document checked</h3><p>The document is under review.</p></template>
+  <template #slide="{ item }">
+    <template v-if="item.id === 'received'"><h3>Document received</h3><p>The document is registered on your record.</p></template>
+    <template v-else-if="item.id === 'checked'"><h3>Document checked</h3><p>The document is under review.</p></template>
+  </template>
 </Carousel>
 ```
 
 ```ts live example=loop framework=angular
 import { Component } from '@angular/core';
-import { HwCarouselComponent, HwSlide } from '@hawiyah/angular';
+import { HwCarouselComponent, HwCarouselSlide } from '@hawiyah/angular';
 
 @Component({
   selector: 'app-loop-example',
@@ -170,7 +173,7 @@ import { HwCarouselComponent, HwSlide } from '@hawiyah/angular';
 })
 export class LoopExample {
   slideLabel = (position: number, total: number) => `Notice ${position} of ${total}`;
-  slides: HwSlide[] = [
+  slides: HwCarouselSlide[] = [
     { title: 'Document received', content: 'The document is registered on your record.' },
     { title: 'Document checked', content: 'The document is under review.' },
   ];
@@ -222,17 +225,18 @@ Without the indicator group the arrows are the only controls, and the name of th
   empty-label="No guidance to show"
   :get-slide-label="(position, total) => `Page ${position} of ${total}`"
   :show-indicators="false"
-  :wrap="false"
   :slides="[{ id: 'before' }, { id: 'after' }]"
 >
-  <template #before><h3>Before you start</h3><p>Keep your current contact details at hand.</p></template>
-  <template #after><h3>After you save</h3><p>The new details apply to later messages.</p></template>
+  <template #slide="{ item }">
+    <template v-if="item.id === 'before'"><h3>Before you start</h3><p>Keep your current contact details at hand.</p></template>
+    <template v-else-if="item.id === 'after'"><h3>After you save</h3><p>The new details apply to later messages.</p></template>
+  </template>
 </Carousel>
 ```
 
 ```ts live example=no-indicators framework=angular
 import { Component } from '@angular/core';
-import { HwCarouselComponent, HwSlide } from '@hawiyah/angular';
+import { HwCarouselComponent, HwCarouselSlide } from '@hawiyah/angular';
 
 @Component({
   selector: 'app-no-indicators-example',
@@ -249,7 +253,7 @@ import { HwCarouselComponent, HwSlide } from '@hawiyah/angular';
 })
 export class NoIndicatorsExample {
   slideLabel = (position: number, total: number) => `Page ${position} of ${total}`;
-  slides: HwSlide[] = [
+  slides: HwCarouselSlide[] = [
     { title: 'Before you start', content: 'Keep your current contact details at hand.' },
     { title: 'After you save', content: 'The new details apply to later messages.' },
   ];
@@ -266,14 +270,14 @@ Table: Options of createCarousel
 | --- | --- | --- | --- |
 | `index` | `number` | `false` | — |
 | `loop` | `boolean` | `false` | — |
-| `onValueChange` | `(index: number) => void` | `false` | — |
 | `label` | `string` | `false` | — |
-| `getSlideLabel` | `(position: number, total: number) => string` | `false` | — |
+| `getSlideLabel` | `string \| ((position: number, total: number) => string)` | `false` | — |
 | `emptyLabel` | `string` | `false` | — |
 | `carouselDescription` | `string` | `false` | — |
 | `slideDescription` | `string` | `false` | — |
+| `onIndexChange` | `(index: number) => void` | `false` | — |
 
-`createCarousel(root, options)` reads authored markup: the slides carry `data-hw-slide`, the arrows `data-hw-previous` and `data-hw-next`, the indicators `data-hw-carousel-dot` with a zero-based position, the status element `data-hw-carousel-status`, and the track the class `hw-carousel-track`. The controller returns `index`, `select(index)`, `previous()`, `next()` and `destroy()`; `select` floors the value and clamps it, or wraps it with `loop`, and does nothing for the current position. `onValueChange` receives the new zero-based index. `index` sets the initial slide, and `loop` is also read from `data-hw-loop` on the root. `label`, `getSlideLabel` and `emptyLabel` are required text; `carouselDescription` and `slideDescription` are optional. `getSlideLabel` is the one-based function that names each slide and each indicator and is the polite status. In markup the root can carry its text as attributes named after the options, and `data-hw-slide-label` holds the slide name as a template in which {position} and {total} stand for the numbers; the examples write the region name as `aria-label`. Each slide and each indicator without an authored `aria-label` takes the name that `getSlideLabel` returns; an authored `aria-label` is kept. At the first or last slide of a carousel that does not loop, the arrow has `aria-disabled="true"`, keeps focus and ignores activation. Destroy and recreate the controller when the application replaces the slides.
+`createCarousel(root, options)` reads authored markup: the slides carry `data-hw-slide`, the arrows `data-hw-previous` and `data-hw-next`, the indicators `data-hw-carousel-dot` with a zero-based position, the status element `data-hw-carousel-status`, and the track the class `hw-carousel-track`. The controller returns `index`, `select(index)`, `previous()`, `next()` and `destroy()`; `select` floors the value and clamps it, or wraps it with `loop`, and does nothing for the current position. `onIndexChange` receives the new zero-based index. `index` sets the initial slide, and `loop` is also read from `data-hw-loop` on the root. `label`, `getSlideLabel` and `emptyLabel` are required text; `carouselDescription` and `slideDescription` are optional. `getSlideLabel` names each slide and each indicator and is the polite status: it is a function that receives a one-based position and the total, or a string in which {position} and {total} stand for the numbers. In markup the root can carry its text as attributes named after the options, and `data-hw-slide-label` holds that string; the examples write the region name as `aria-label`. Each slide and each indicator without an authored `aria-label` takes the name that `getSlideLabel` returns; an authored `aria-label` is kept. At the first or last slide of a carousel that does not loop, the arrow has `aria-disabled="true"`, keeps focus and ignores activation. Destroy and recreate the controller when the application replaces the slides.
 
 ### React
 
@@ -285,9 +289,9 @@ Table: Props of Carousel
 | `index` | `number` | `false` | — |
 | `defaultIndex` | `number` | `false` | `0` |
 | `onIndexChange` | `(index: number) => void` | `false` | — |
-| `previousLabel` | `string` | `true` | — |
-| `nextLabel` | `string` | `true` | — |
-| `getSlideLabel` | `(position: number, total: number) => string` | `true` | — |
+| `previousLabel` | `string` | `false` | — |
+| `nextLabel` | `string` | `false` | — |
+| `getSlideLabel` | `string \| ((position: number, total: number) => string)` | `false` | — |
 | `loop` | `boolean` | `false` | `false` |
 | `emptyLabel` | `string` | `true` | — |
 | `carouselDescription` | `string` | `false` | — |
@@ -298,7 +302,7 @@ Table: Props of Carousel
 | `showIndicators` | `boolean` | `false` | `true` |
 | `indicatorsLabel` | `string` | `false` | — |
 
-`slides` holds renderable content, one entry for each slide, and every slide stays mounted, so the state of its content is kept. Use `index` with `onIndexChange` for a controlled carousel, or `defaultIndex` for an uncontrolled one; the callback is not called for the current position. `previousLabel`, `nextLabel`, `emptyLabel` and `getSlideLabel` are required, and `getSlideLabel` receives a one-based position and returns the whole name of the slide. The region needs `label`, or `aria-label` or `aria-labelledby`. `indicatorsLabel` is required while `showIndicators` is on. `carouselDescription` and `slideDescription` write `aria-roledescription` only when they are given. `loop` is `false` by default, so at the first or last slide the arrow has `aria-disabled="true"`, keeps focus and ignores activation; both arrows are disabled when there are fewer than two slides.
+`slides` holds renderable content, one entry for each slide, and every slide stays mounted, so the state of its content is kept. Use `index` with `onIndexChange` for a controlled carousel, or `defaultIndex` for an uncontrolled one; the callback is not called for the current position. `previousLabel`, `nextLabel`, `emptyLabel` and `getSlideLabel` are required, and `getSlideLabel` receives a one-based position and returns the whole name of the slide, or is a string in which {position} and {total} stand for the numbers. `HawiyahProvider` can give these texts, except `emptyLabel`, for the whole application. The region needs `label`, or `aria-label` or `aria-labelledby`. `indicatorsLabel` is required while `showIndicators` is on. `carouselDescription` and `slideDescription` write `aria-roledescription` only when they are given. `loop` is `false` by default, so at the first or last slide the arrow has `aria-disabled="true"`, keeps focus and ignores activation; both arrows are disabled when there are fewer than two slides.
 
 ### Vue
 
@@ -308,21 +312,21 @@ Table: Props, events and slots of Carousel
 | --- | --- | --- | --- | --- |
 | `slides` | prop | `readonly CarouselSlide[]` | `true` | — |
 | `label` | prop | `string` | `false` | — |
-| `modelValue` | prop | `number` | `false` | — |
-| `defaultValue` | prop | `number` | `false` | `0` |
-| `previousLabel` | prop | `string` | `true` | — |
-| `nextLabel` | prop | `string` | `true` | — |
+| `previousLabel` | prop | `string` | `false` | — |
+| `nextLabel` | prop | `string` | `false` | — |
 | `showIndicators` | prop | `boolean` | `false` | `true` |
 | `indicatorsLabel` | prop | `string` | `false` | — |
 | `emptyLabel` | prop | `string` | `true` | — |
 | `carouselDescription` | prop | `string` | `false` | — |
 | `slideDescription` | prop | `string` | `false` | — |
-| `getSlideLabel` | prop | `(position: number, total: number) => string` | `true` | — |
-| `wrap` | prop | `boolean` | `false` | `true` |
-| `update:modelValue` | event | `(value: number) => void` | `false` | — |
-| `<id>` | slot | — | `false` | — |
+| `getSlideLabel` | prop | `string \| ((position: number, total: number) => string)` | `false` | — |
+| `index` | prop | `number` | `false` | — |
+| `defaultIndex` | prop | `number` | `false` | `0` |
+| `loop` | prop | `boolean` | `false` | `false` |
+| `update:index` | event | `(value: number) => void` | `false` | — |
+| `slide` | slot | — | `false` | — |
 
-Each entry of `slides` has an `id` and an optional `content`, and a slot named after the `id` fills that slide; the table writes the pattern as `<id>`. `v-model` binds the zero-based position and `defaultValue` sets the initial one. `wrap` has the default `true`, unlike the looping option of the other adapters, so write `:wrap="false"` for a carousel that stops at its bounds, as the Vue blocks of the basic and no-indicators examples do. Without wrapping, the arrow at the first or last slide has `aria-disabled="true"`, keeps focus and ignores activation. `previousLabel`, `nextLabel`, `emptyLabel` and `getSlideLabel` are required, `label` names the region, and `indicatorsLabel` is required while `showIndicators` is on.
+Each entry of `slides` has an `id` and an optional `content`, and the scoped slot `slide` renders every slide: it receives the entry and its zero-based position, as the examples show. Bind `index`, the zero-based position, with `v-model`; `defaultIndex` sets the initial one. `loop` is `false` by default, so the arrow at the first or last slide has `aria-disabled="true"`, keeps focus and ignores activation. `previousLabel`, `nextLabel`, `emptyLabel` and `getSlideLabel` are required, `label` names the region, and `indicatorsLabel` is required while `showIndicators` is on.
 
 ### Angular
 
@@ -334,21 +338,22 @@ Table: Inputs, outputs and content of hw-carousel
 | `aria-labelledby` | input | `string \| null` | `false` | `null` |
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `label` | input | `string` | `false` | `''` |
-| `slides` | input | `readonly HwSlide[]` | `false` | `[]` |
-| `slideTemplate` | input | `TemplateRef<{ $implicit: HwSlide; index: number }>` | `false` | — |
-| `current` | input | `number` | `false` | `0` |
+| `slides` | input | `readonly HwCarouselSlide[]` | `false` | `[]` |
+| `slideTemplate` | input | `TemplateRef<{ $implicit: HwCarouselSlide; index: number }>` | `false` | — |
 | `loop` | input | `boolean` | `false` | `false` |
 | `showIndicators` | input | `boolean` | `false` | `true` |
 | `indicatorsLabel` | input | `string` | `false` | `''` |
-| `previousLabel` | input | `string` | `true` | — |
-| `nextLabel` | input | `string` | `true` | — |
+| `previousLabel` | input | `string` | `false` | `''` |
+| `nextLabel` | input | `string` | `false` | `''` |
 | `emptyLabel` | input | `string` | `true` | — |
 | `carouselDescription` | input | `string` | `false` | `''` |
 | `slideDescription` | input | `string` | `false` | `''` |
-| `getSlideLabel` | input | `(position: number, total: number) => string` | `true` | — |
-| `currentChange` | output | `number` | `false` | — |
+| `getSlideLabel` | input | `string \| ((position: number, total: number) => string)` | `false` | — |
+| `index` | input | `number` | `false` | `0` |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `3` |
+| `indexChange` | output | `number` | `false` | — |
 
-`HwCarouselComponent` applies to `hw-carousel`. Each `HwSlide` has the optional fields `id`, `title`, `content`, `src` and `alt`; without `slideTemplate` the slide renders the image, a third-level heading and a paragraph from them. `slideTemplate` takes a template whose context holds the slide as the implicit value and its position. Bind `[(current)]` for the zero-based position; `currentChange` is not emitted for the current position. The region needs `label`, or `aria-label` or `aria-labelledby` written on `hw-carousel`; `aria-describedby` reaches the region too. `getSlideLabel` is a function input that receives a one-based position and returns the whole name of the slide; the examples define it in the class. `loop` is `false` by default, so the arrow at a bound has `aria-disabled="true"`, keeps focus and ignores activation.
+`HwCarouselComponent` applies to `hw-carousel`. Each `HwCarouselSlide` has the optional fields `id`, `title`, `content`, `src` and `alt`; without `slideTemplate` the slide renders the image, a heading and a paragraph from them; `headingLevel` sets the level of that heading, 3 by default. `slideTemplate` takes a template whose context holds the slide as the implicit value and its position. Bind `[(index)]` for the zero-based position; `indexChange` is not emitted for the current position. The region needs `label`, or `aria-label` or `aria-labelledby` written on `hw-carousel`; `aria-describedby` reaches the region too. `getSlideLabel` is a function that receives a one-based position and returns the whole name of the slide, or a string in which {position} and {total} stand for the numbers; the examples define the function in the class. `loop` is `false` by default, so the arrow at a bound has `aria-disabled="true"`, keeps focus and ignores activation.
 
 ## Accessibility
 

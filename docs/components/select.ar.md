@@ -3,7 +3,7 @@ source:
   summary: 5faa087fb60a
   example: 1b13d16f3346
   variants-and-states: 75a9a99c5377
-  api: 1f2fd031a97f
+  api: 8ccdc3c881cd
   accessibility: 1ff39410381f
   rtl-and-localisation: b257d37bd91b
   platforms-code-reference: f633755c0df5
@@ -347,13 +347,13 @@ template: `<hw-select
 | `class` | `'hw-select'` | `true` | — |
 | `aria-invalid` | `'true'` | `false` | — |
 | `readonly` | `boolean` | `false` | — |
-| `data-size` | `'lg' \| 'sm'` | `false` | — |
-| `data-variant` | `'filled'` | `false` | — |
+| `data-size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `data-variant` | `'outline' \| 'filled'` | `false` | — |
 | `data-hw-filled` | `'true'` | `false` | — |
 | `multiple` | `boolean` | `false` | — |
 | `size` | `'0' \| '1'` | `false` | — |
 
-ليس لقائمة الاختيار متحكم في JavaScript، فالترميز هو واجهتها البرمجية: اكتب عنصر `select` أصليًا بالصنف `hw-select` داخل عنصر بالصنف `hw-field`، وعنصر `label` بالصنف `hw-label` تشير خاصيته `for` إلى عنصر `select`، وعند الحاجة فقرةً بالصنف `hw-hint` أو `hw-error` بعد عنصر `select`. واربط الفقرة بعنصر `select` عبر الخاصية `aria-describedby`؛ فلا يربطهما أي برنامج نصي. وللحقل غير الصالح اكتب الخاصية `aria-invalid="true"` على عنصر `select` مع رسالة `hw-error` الظاهرة. وتغيّر الخاصية `data-size` ارتفاع الحقل بإحدى القيمتين `sm` و`lg`، وتضبط الخاصية `data-variant="filled"` المظهر المملوء؛ ودونهما يكون الحقل بالمظهر ذي الإطار وبالحجم المتوسط. وتعرض الخاصية `multiple`، أو الخاصية `size` بقيمة أكبر من `1`، مربع القائمة الأصلي؛ ودون `multiple` يبقى رمز السهم المنسدل عندما تغيب `size` أو تكون قيمتها `0` أو `1`. والخاصية `readonly` حالة في ورقة الأنماط فقط: فهي تزيل خط المرور بالمؤشر والتركيز والضغط، ولا تمنح HTML عنصر `select` حالة القراءة فقط، فتبقى القيمة قابلة للتغيير. والخاصية `data-hw-filled` خاصية حالة تضبطها الدالة `enhance()` من حزمة vanilla على `true` أو `false` في الحقل المكتوب يدويًا، بحسب احتواء عنصر `select` على قيمة؛ فلا تكتب لها قيمة بنفسك.
+ليس لقائمة الاختيار متحكم في JavaScript، فالترميز هو واجهتها البرمجية: اكتب عنصر `select` أصليًا بالصنف `hw-select` داخل عنصر بالصنف `hw-field`، وعنصر `label` بالصنف `hw-label` تشير خاصيته `for` إلى عنصر `select`، وعند الحاجة فقرةً بالصنف `hw-hint` أو `hw-error` بعد عنصر `select`. واربط الفقرة بعنصر `select` عبر الخاصية `aria-describedby`؛ فلا يربطهما أي برنامج نصي. وللحقل غير الصالح اكتب الخاصية `aria-invalid="true"` على عنصر `select` مع رسالة `hw-error` الظاهرة. وتغيّر الخاصية `data-size` ارتفاع الحقل، وتضبط الخاصية `data-variant="filled"` المظهر المملوء؛ ودونهما يكون الحقل بالمظهر ذي الإطار وبالحجم المتوسط. وتعرض الخاصية `multiple`، أو الخاصية `size` بقيمة أكبر من `1`، مربع القائمة الأصلي؛ ودون `multiple` يبقى رمز السهم المنسدل عندما تغيب `size` أو تكون قيمتها `0` أو `1`. والخاصية `readonly` حالة في ورقة الأنماط فقط: فهي تزيل خط المرور بالمؤشر والتركيز والضغط، ولا تمنح HTML عنصر `select` حالة القراءة فقط، فتبقى القيمة قابلة للتغيير. والخاصية `data-hw-filled` خاصية حالة تضبطها الدالة `enhance()` من حزمة vanilla على `true` أو `false` في الحقل المكتوب يدويًا، بحسب احتواء عنصر `select` على قيمة؛ فلا تكتب لها قيمة بنفسك.
 
 ### React
 
@@ -366,8 +366,10 @@ template: `<hw-select
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
 
-يقبل Select أيضًا خصائص عنصر `select` الأصلي، ومنها `name` و`value` و`defaultValue` و`onChange` و`required` و`disabled` و`multiple` و`ref`، وتصل إلى عنصر `select`؛ فالمرجع يصل إلى عنصر `select` لا إلى تسميته. مرّر `value` مع `onChange` لقائمة اختيار متحكَّم فيها، أو `defaultValue` لقائمة اختيار غير متحكَّم فيها. والخاصية `options` قائمة بنود لكل منها `value` و`label` و`disabled` اختياري؛ ويمكن أيضًا كتابة عنصري `option` و`optgroup` الأصليين عناصرَ فرعية، فتأتي بعد البنود. وتعرض الخاصية `placeholder` خيارًا أول فارغًا؛ ولا يُعرض هذا الخيار دون `placeholder`، أو إذا كان أحد العناصر الفرعية أو أحد بنود `options` خيارًا فارغًا، أو مع `multiple`. والتسمية والنص الإرشادي والخطأ محتوى React قابل للعرض. ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر `select` ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. وتعرض قائمة الاختيار المطلوبة ذات التسمية الظاهرة علامة واحدة؛ فلا تكتب نجمة في `label`. وليس لـSelect خاصية مكوّن للحجم أو للشكل: اكتب `data-size` أو `data-variant` خاصيةَ HTML أصلية، فتصل إلى عنصر `select`.
+يقبل Select أيضًا خصائص عنصر `select` الأصلي، ومنها `name` و`value` و`defaultValue` و`onChange` و`required` و`disabled` و`multiple` و`ref`، وتصل إلى عنصر `select`؛ فالمرجع يصل إلى عنصر `select` لا إلى تسميته. مرّر `value` مع `onChange` لقائمة اختيار متحكَّم فيها، أو `defaultValue` لقائمة اختيار غير متحكَّم فيها. والخاصية `options` قائمة بنود لكل منها `value` و`label` و`disabled` اختياري؛ ويمكن أيضًا كتابة عنصري `option` و`optgroup` الأصليين عناصرَ فرعية، فتأتي بعد البنود. وتعرض الخاصية `placeholder` خيارًا أول فارغًا؛ ولا يُعرض هذا الخيار دون `placeholder`، أو إذا كان أحد العناصر الفرعية أو أحد بنود `options` خيارًا فارغًا، أو مع `multiple`. والتسمية والنص الإرشادي والخطأ محتوى React قابل للعرض. ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر `select` ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. وتعرض قائمة الاختيار المطلوبة ذات التسمية الظاهرة علامة واحدة؛ فلا تكتب نجمة في `label`. وتغيّر `size` ارتفاع الحقل، وتغيّر `variant` مظهره؛ وقيمتاهما الافتراضيتان `md` و`outline`.
 
 ### Vue
 
@@ -383,10 +385,12 @@ template: `<hw-select
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 | `default` | slot | — | `false` | — |
 
-يربط `v-model` القيمة النصية، وتضبط الخاصية `defaultValue` القيمة الأولية لقائمة اختيار غير متحكَّم فيها؛ فاضبط القيمة الأولية بالخاصية `defaultValue`، لا بخاصية selected على خيار في المنفذ. والخاصية `options` قائمة بنود لكل منها `value` و`label` و`disabled` اختياري؛ وتأتي عناصر `option` و`optgroup` الأصلية في المنفذ `default` بعدها. وتعرض الخاصية `placeholder` خيارًا أول فارغًا؛ ولا يُعرض هذا الخيار إذا كان أحد البنود أو أحد الخيارات في المنفذ فارغًا، أو مع `multiple`. والخصائص `label` و`hint` و`error` سلاسل نصية؛ ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر `select` ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. وتعرض الخاصية `required` علامة واحدة بعد التسمية، وتضبط خاصية HTML الأصلية. وتصل خصائص HTML الأخرى، مثل `name` و`disabled`، والمستمعات إلى عنصر `select` الأصلي. ويقرأ الإصدار المنشور المنفذ `default`، ولا يعرّف التصريح نوع أي منفذ. وليس لـSelect خاصية مكوّن للحجم أو للشكل: اكتب `data-size` أو `data-variant` خاصيةَ HTML أصلية، فتصل إلى عنصر `select`.
+يربط `v-model` القيمة النصية، وتضبط الخاصية `defaultValue` القيمة الأولية لقائمة اختيار غير متحكَّم فيها؛ فاضبط القيمة الأولية بالخاصية `defaultValue`، لا بخاصية selected على خيار في المنفذ. والخاصية `options` قائمة بنود لكل منها `value` و`label` و`disabled` اختياري؛ وتأتي عناصر `option` و`optgroup` الأصلية في المنفذ `default` بعدها. وتعرض الخاصية `placeholder` خيارًا أول فارغًا؛ ولا يُعرض هذا الخيار إذا كان أحد البنود أو أحد الخيارات في المنفذ فارغًا، أو مع `multiple`. والخصائص `label` و`hint` و`error` سلاسل نصية؛ ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر `select` ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. وتعرض الخاصية `required` علامة واحدة بعد التسمية، وتضبط خاصية HTML الأصلية. وتصل خصائص HTML الأخرى، مثل `name` و`disabled`، والمستمعات إلى عنصر `select` الأصلي. ويقرأ الإصدار المنشور المنفذ `default`، ولا يعرّف التصريح نوع أي منفذ. وتغيّر `size` ارتفاع الحقل، وتغيّر `variant` مظهره؛ وقيمتاهما الافتراضيتان `md` و`outline`.
 
 ### Angular
 
@@ -405,10 +409,10 @@ template: `<hw-select
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
-| `visualVariant` | input | `'outline' \| 'filled'` | `false` | `'outline'` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | input | `'outline' \| 'filled'` | `false` | — |
 | `options` | input | `readonly Option[]` | `false` | `[]` |
 | `placeholder` | input | `string` | `false` | `''` |
 | `valueChange` | output | `string` | `false` | — |
@@ -416,7 +420,7 @@ template: `<hw-select
 | `blurred` | output | `FocusEvent` | `false` | — |
 | `*` | content | — | `false` | — |
 
-يعرض `HwSelectComponent` (`hw-select`) الحقل والتسمية وعنصر `select` الأصلي والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالقيمة النصية؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به. والمُدخل `options` قائمة بنود لكل منها `value` و`label` و`disabled` اختياري؛ وتأتي عناصر `option` و`optgroup` المُسقَطة بعدها، وتحدّد القيمة المربوطة الخيار المُسقَط حتى إذا عُرض لاحقًا. ويعرض المُدخل `placeholder` خيارًا أول فارغًا؛ ودونه لا يُعرض أي خيار فارغ، فإذا أسقطت خيارًا فارغًا فلا تضبط `placeholder`. ويضبط المُدخلان `size` و`visualVariant` مظهر عنصر `select` الأصلي. والمُدخلان `required` و`disabled` منطقيان، فيُضبط المُدخل نفسه بكتابة `[required]="true"` أو بكتابة الخاصية `required` دون قيمة. وتحتاج قائمة الاختيار إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-select`، أو إلى تسمية عنصر `hw-field` يحيط بها؛ وتُمرَّر هذه الخصائص إلى عنصر `select` وتُزال من العنصر المضيف. ولا يدعم المكوّن `multiple`؛ فاستخدم `hw-multi-select`، أو عنصر `select` أصليًا بالصنف `hw-select`. ويضبط `controlId` معرّف عنصر `select`؛ ويتقدّم معرّف التطبيق، ثم معرّف `hw-field` المحيط، ثم معرّف مولَّد.
+يعرض `HwSelectComponent` (`hw-select`) الحقل والتسمية وعنصر `select` الأصلي والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالقيمة النصية؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به. والمُدخل `options` قائمة بنود لكل منها `value` و`label` و`disabled` اختياري؛ وتأتي عناصر `option` و`optgroup` المُسقَطة بعدها، وتحدّد القيمة المربوطة الخيار المُسقَط حتى إذا عُرض لاحقًا. ويعرض المُدخل `placeholder` خيارًا أول فارغًا؛ ودونه لا يُعرض أي خيار فارغ، فإذا أسقطت خيارًا فارغًا فلا تضبط `placeholder`. ويضبط المُدخلان `size` و`variant`، وقيمتاهما الافتراضيتان `md` و`outline`، مظهر عنصر `select` الأصلي. والمُدخلان `required` و`disabled` منطقيان، فيُضبط المُدخل نفسه بكتابة `[required]="true"` أو بكتابة الخاصية `required` دون قيمة. وتحتاج قائمة الاختيار إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-select`، أو إلى تسمية عنصر `hw-field` يحيط بها؛ وتُمرَّر هذه الخصائص إلى عنصر `select` وتُزال من العنصر المضيف. ولا يدعم المكوّن `multiple`؛ فاستخدم `hw-multi-select`، أو عنصر `select` أصليًا بالصنف `hw-select`. ويضبط `controlId` معرّف عنصر `select`؛ ويتقدّم معرّف التطبيق، ثم معرّف `hw-field` المحيط، ثم معرّف مولَّد.
 
 ## إمكانية الوصول
 

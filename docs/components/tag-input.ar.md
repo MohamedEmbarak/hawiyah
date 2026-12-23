@@ -3,7 +3,7 @@ source:
   summary: 99688716b75b
   example: 3800282c5e42
   variants-and-states: 513da0bf7d41
-  api: 04e99637bece
+  api: c64aca14eb95
   accessibility: dd41b7e55fb7
   rtl-and-localisation: 5ea5d4cd1b16
   platforms-code-reference: c4f3ad3a4275
@@ -250,7 +250,7 @@ export class ExampleComponent {
 | `value` | `readonly string[]` | `false` | — |
 | `name` | `string` | `false` | — |
 | `onValueChange` | `(values: string[]) => void` | `false` | — |
-| `getRemoveLabel` | `(tag: string) => string` | `false` | — |
+| `getRemoveLabel` | `string \| ((tag: string) => string)` | `false` | — |
 | `requiredMessage` | `string` | `false` | — |
 
 تهيّئ الدالة `createTagInput(root, options)` عنصرًا بالصنف `hw-tag-input`، وتفعل الدالة `enhance()` ذلك للعنصر الذي يحمل `data-hw="tag-input"`. والترميز هو الواجهة البرمجية: اكتب داخل الجذر عنصر `ul` يحمل `data-hw-tags`، ويملؤه المتحكم بالوسوم، وعنصر إدخال نصي أصليًا يحمل `data-hw-tag-input`؛ وتبقى التسمية والنص الإرشادي خارج الجذر، في العنصر الذي يحمل الصنف `hw-field`. و`getRemoveLabel` نص مطلوب، يُمرَّر خيارًا أو في الخاصية `data-hw-remove-label`، ويحلّ فيه الرمز النائب {tag} محل الوسم. وتضبط `value` الوسوم الأولية، وإلا يقرأ الجذر `data-hw-value` مصفوفةَ JSON من السلاسل النصية؛ و`name` اسم حقل النموذج، وإلا يقرأ الجذر `data-hw-name`، وإلا `name` عنصر الإدخال، فيزيله المتحكم حينئذٍ من عنصر الإدخال ويكتبه على عنصر إدخال مخفي لكل وسم. و`requiredMessage` مطلوب عندما يحمل عنصر الإدخال `required`: فيزيل المتحكم الخاصية الأصلية، ويضبط `aria-required`، ويطبّق القيد تحققًا مخصّصًا من الصلاحية. وتتلقى `onValueChange` مصفوفة الوسوم، ويُرسَل الحدث `hw:change` على الجذر بالتغيير نفسه. ويحمل الكائن المُرجَع الوسوم الحالية في `value`، ويوفّر دالة لإضافة وسم، ودالة لإزالة وسم، ودالة لإزالة التهيئة.
@@ -264,14 +264,14 @@ export class ExampleComponent {
 | `value` | `readonly string[]` | `false` | — |
 | `defaultValue` | `readonly string[]` | `false` | `[]` |
 | `onValueChange` | `(value: string[]) => void` | `false` | — |
-| `getRemoveLabel` | `(tag: string) => string` | `true` | — |
+| `getRemoveLabel` | `string \| ((tag: string) => string)` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 | `required` | `boolean` | `false` | — |
 | `requiredMessage` | `string` | `false` | — |
 
-الخاصية `getRemoveLabel` مطلوبة، لأن المكوّن لا يحتوي على كلمات خاصة به؛ وتُرجع الاسم الميسّر لزر إزالة الوسم. وتجعل `value` مع `onValueChange` الحقل متحكَّمًا فيه، وتتركه `defaultValue` غير متحكَّم فيه؛ وكلتاهما مصفوفة من السلاسل النصية. والخصائص `label` و`hint` و`error` محتوى React قابل للعرض. وتُكتب `name` على عنصر إدخال مخفي لكل وسم مثبَّت، وتربطها `form` بنموذج في موضع آخر. وتحتاج `required` إلى `requiredMessage`، ويُشرح الشرط في النص الإرشادي، ولا تفي به إلا الوسوم المثبَّتة: فلا تُكتب الخاصية الأصلية على عنصر الإدخال النصي، الذي يحمل `aria-required` بدلًا منها. وتصل خصائص عنصر الإدخال الأصلي الأخرى، ومنها `placeholder` و`disabled` و`readOnly` و`ref`، إلى عنصر الإدخال النصي، فيصل المرجع إلى عنصر الإدخال لا إلى الوسوم.
+`getRemoveLabel` هو الاسم الميسّر لزر إزالة الوسم، لأن المكوّن لا يحتوي على كلمات خاصة به؛ وهو سلسلة نصية فيها الرمز النائب {tag}، أو دالة تتلقّى الوسم. فاكتبه هنا أو مرة واحدة لكل المكوّنات في `HawiyahProvider`، والرمز النائب هناك هو {label}. وتجعل `value` مع `onValueChange` الحقل متحكَّمًا فيه، وتتركه `defaultValue` غير متحكَّم فيه؛ وكلتاهما مصفوفة من السلاسل النصية. والخصائص `label` و`hint` و`error` محتوى React قابل للعرض. وتُكتب `name` على عنصر إدخال مخفي لكل وسم مثبَّت، وتربطها `form` بنموذج في موضع آخر. وتحتاج `required` إلى `requiredMessage`، ويُشرح الشرط في النص الإرشادي، ولا تفي به إلا الوسوم المثبَّتة: فلا تُكتب الخاصية الأصلية على عنصر الإدخال النصي، الذي يحمل `aria-required` بدلًا منها. وتصل خصائص عنصر الإدخال الأصلي الأخرى، ومنها `placeholder` و`disabled` و`readOnly` و`ref`، إلى عنصر الإدخال النصي، فيصل المرجع إلى عنصر الإدخال لا إلى الوسوم.
 
 ### Vue
 
@@ -280,18 +280,18 @@ export class ExampleComponent {
 | الاسم | الفئة | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- | --- |
 | `requiredMessage` | prop | `string` | `false` | — |
-| `getRemoveLabel` | prop | `(tag: string) => string` | `true` | — |
+| `getRemoveLabel` | prop | `string \| ((tag: string) => string)` | `false` | — |
 | `modelValue` | prop | `readonly string[]` | `false` | — |
 | `defaultValue` | prop | `readonly string[]` | `false` | — |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
-| `update:modelValue` | event | `(value: readonly string[]) => void` | `false` | — |
+| `update:modelValue` | event | `(value: string[]) => void` | `false` | — |
 
-يربط `v-model` مصفوفة الوسوم، وتضبط الخاصية `defaultValue` الوسوم الأولية لحقل غير متحكَّم فيه. والخاصية `getRemoveLabel` مطلوبة، وتُرجع الاسم الميسّر لزر إزالة الوسم. وتحتاج `required` إلى `requiredMessage`؛ ولا تفي بالقيد إلا الوسوم المثبَّتة، فاشرحه في `hint`. والخاصيتان `disabled` و`readonly` منطقيتان، وتكون أزرار الإزالة معطَّلة ما دامت إحداهما مضبوطة. وتصل الخصائص الأخرى، مثل `name` و`placeholder`، إلى المكوّن؛ وتُكتب `name` على عنصر إدخال مخفي لكل وسم. ولا يسرد الجدول أي منفذ لأن الإصدار المنشور لا يقرأ أي منفذ.
+يربط `v-model` مصفوفة الوسوم، وتضبط الخاصية `defaultValue` الوسوم الأولية لحقل غير متحكَّم فيه. و`getRemoveLabel` هو الاسم الميسّر لزر إزالة الوسم؛ وهو سلسلة نصية فيها الرمز النائب {tag}، أو دالة تتلقّى الوسم. فاكتبه هنا أو مرة واحدة لكل المكوّنات في `createHawiyah` أو في `HawiyahProvider`، والرمز النائب هناك هو {label}. وتحتاج `required` إلى `requiredMessage`؛ ولا تفي بالقيد إلا الوسوم المثبَّتة، فاشرحه في `hint`. والخاصيتان `disabled` و`readonly` منطقيتان، وتكون أزرار الإزالة معطَّلة ما دامت إحداهما مضبوطة. وتصل الخصائص الأخرى، مثل `name` و`placeholder`، إلى المكوّن؛ وتُكتب `name` على عنصر إدخال مخفي لكل وسم. ولا يسرد الجدول أي منفذ لأن الإصدار المنشور لا يقرأ أي منفذ.
 
 ### Angular
 
@@ -310,17 +310,17 @@ export class ExampleComponent {
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
-| `value` | input | `string[]` | `false` | `[]` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
+| `value` | input | `readonly string[]` | `false` | `[]` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `placeholder` | input | `string` | `false` | `''` |
-| `getRemoveLabel` | input | `(tag: string) => string` | `true` | — |
+| `getRemoveLabel` | input | `string \| ((tag: string) => string)` | `false` | — |
 | `requiredMessage` | input | `string` | `false` | `''` |
 | `valueChange` | output | `string[]` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-يعرض `HwTagInputComponent` (`hw-tag-input`) الحقل والتسمية وقائمة الوسوم وعنصر الإدخال النصي والنص الإرشادي والخطأ، ويعمل عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به، وقيمته من النوع `string[]`. والمُدخل `getRemoveLabel` مطلوب، ويُربط بمتغيّر عضو في مكوّن التطبيق. و`requiredMessage` مطلوب مع `required`. ويُرسل `valueChange` مصفوفة الوسوم الجديدة. ويُرسَل `focused` و`blurred` عند التركيز الأصلي على عنصر الإدخال النصي وعند فقدانه. وتسمّي `aria-label` و`aria-labelledby` عنصر الإدخال عندما لا يُمرَّر `label`. وتُكتب `name` على عنصر إدخال مخفي لكل وسم، ويقع في بند القائمة الخاص بالوسم.
+يعرض `HwTagInputComponent` (`hw-tag-input`) الحقل والتسمية وقائمة الوسوم وعنصر الإدخال النصي والنص الإرشادي والخطأ، ويعمل عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به، وقيمته من النوع `string[]`. والمُدخل `getRemoveLabel` هو الاسم الميسّر لزر إزالة الوسم؛ وهو سلسلة نصية فيها الرمز النائب {tag}، أو دالة تُربط بمتغيّر عضو في مكوّن التطبيق. فاكتبه هنا أو مرة واحدة لكل المكوّنات في `provideHawiyah`، والرمز النائب هناك هو {label}. و`requiredMessage` مطلوب مع `required`. ويُرسل `valueChange` مصفوفة الوسوم الجديدة. ويُرسَل `focused` و`blurred` عند التركيز الأصلي على عنصر الإدخال النصي وعند فقدانه. وتسمّي `aria-label` و`aria-labelledby` عنصر الإدخال عندما لا يُمرَّر `label`. وتُكتب `name` على عنصر إدخال مخفي لكل وسم، ويقع في بند القائمة الخاص بالوسم.
 
 ## إمكانية الوصول
 

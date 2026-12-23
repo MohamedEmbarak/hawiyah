@@ -1,6 +1,6 @@
 # EmptyState
 
-EmptyState explains that a region has no content and offers a next action. It renders a third-level heading, an optional description, an optional decorative icon and an optional action.
+EmptyState explains that a region has no content and offers a next action. It renders a heading, an optional description, an optional decorative icon and an optional action.
 
 ## Example
 
@@ -88,7 +88,7 @@ Table: Attributes of the hw-empty element
 | --- | --- | --- | --- |
 | `class` | `'hw-empty'` | `true` | — |
 
-EmptyState has no JavaScript controller. The markup is the API: write an element with the class `hw-empty`, an optional `span` with the class `hw-empty-icon` that holds a packaged icon, a third-level heading for the title, a paragraph for the description and, last, the action. The author writes `aria-hidden="true"` on the icon region.
+EmptyState has no JavaScript controller. The markup is the API: write an element with the class `hw-empty`, an optional `span` with the class `hw-empty-icon` that holds a packaged icon, a heading for the title at the level that the page needs, a paragraph for the description and, last, the action. The author writes `aria-hidden="true"` on the icon region.
 
 ### React
 
@@ -100,8 +100,9 @@ Table: Props of EmptyState
 | `description` | `ReactNode` | `false` | — |
 | `icon` | `ReactNode` | `false` | — |
 | `action` | `ReactNode` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-The `title` prop is required and renders as a third-level heading. The `description` prop renders a paragraph, the `icon` prop renders inside a `span` with the class `hw-empty-icon` before the heading, and the `action` prop renders last. Children are rendered between the description and the action. The `title`, `description`, `icon` and `action` props take any React node.
+The `title` prop is required and renders as a heading at the level of `headingLevel`, 3 unless it is set. The `description` prop renders a paragraph, the `icon` prop renders inside a `span` with the class `hw-empty-icon` before the heading, and the `action` prop renders last. Children are rendered between the description and the action. The `title`, `description`, `icon` and `action` props take any React node.
 
 ### Vue
 
@@ -114,8 +115,9 @@ Table: Props, events and slots of EmptyState
 | `icon` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
 | `action` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `3` |
 
-The `title` prop is required and renders as a third-level heading, and `description` renders a paragraph. The `icon` slot fills the decorative icon region before the heading, the default slot adds content after the description, and the `action` slot renders last.
+The `title` prop is required and renders as a heading at the level of `headingLevel`, 3 unless it is set, and `description` renders a paragraph. The `icon` slot fills the decorative icon region before the heading, the default slot adds content after the description, and the `action` slot renders last.
 
 ### Angular
 
@@ -128,14 +130,15 @@ Table: Inputs, outputs and content of hw-empty-state
 | `[hwEmptyIcon]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
 | `[hwEmptyAction]` | content | — | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `3` |
 
-`HwEmptyStateComponent` applies to `hw-empty-state`, and the host element is the empty state itself. The `title` input is required and renders as a third-level heading; `description` renders a paragraph. Content marked `hwEmptyIcon` renders before the title in the decorative icon region, which is always rendered and hidden by the stylesheet while it is empty. Other content is added after the description, and content marked `hwEmptyAction` renders last without a wrapper.
+`HwEmptyStateComponent` applies to `hw-empty-state`, and the host element is the empty state itself. The `title` input is required and renders as a heading at the level of `headingLevel`, 3 unless it is set; `description` renders a paragraph. Content marked `hwEmptyIcon` renders before the title in the decorative icon region, which is always rendered and hidden by the stylesheet while it is empty. Other content is added after the description, and content marked `hwEmptyAction` renders last without a wrapper.
 
 ## Accessibility
 
 EmptyState is a block of static content, not an interactive component. It renders no role of its own, and the action keeps the keyboard behaviour of the element the application supplies.
 
-- The title is a third-level heading, so place the empty state below a second-level heading of the page or of the region it replaces to keep the heading order.
+- The title is a third-level heading unless `headingLevel` sets another level. Choose the level below the heading of the page or of the region that the empty state replaces, to keep the heading order. The title looks the same at every level.
 - The icon region is hidden from assistive technology. The title and the description carry the whole message, so do not rely on the icon to say why the content is absent.
 - The action is supplied by the application, as a component such as Button or as a native element. Give it a name that states the step, such as "Clear filters", and make it a link for a destination and a button for a command.
 - The empty state does not announce itself. When it replaces content after a reader action, such as a search, tell the reader about the change in the page, for example through a status message.
