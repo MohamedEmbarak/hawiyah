@@ -4,7 +4,7 @@ import { getDirection } from '@hawiyah/core';
 import type { ContentMount, IconName, Orientation } from '@hawiyah/core';
 import { getNextEnabledIndex, observeTabOverflow, revealInline } from '@hawiyah/core/internal';
 import { Icon } from './icon.js';
-import { hasContent, needText, optionalText, rootLabel, useValue, withoutName } from './shared.js';
+import { controlHandle, hasContent, needText, optionalText, rootLabel, useValue, withoutName } from './shared.js';
 
 export interface TabItem {
   value: string;
@@ -29,8 +29,8 @@ export const Tabs = defineComponent({
   /** `tab` is what a tab shows in place of its label, in the row and in the menu; it names the tab, and holds no link, button
    * or field. `actions` stands at the end of the row and is not part of the tab list. */
   slots: Object as SlotsType<{ tab: { item: TabItem; index: number; selected: boolean }; panel: { item: TabItem; index: number }; actions: Record<string, never> }>,
-  setup(props, { attrs, slots, emit }) {
-    const id = `hw-${useId()}`;
+  setup(props, { attrs, slots, emit, expose }) {
+    const id = `hw-${useId()}`, root = ref<HTMLElement>();
     const model = useValue(() => props.modelValue, props.defaultValue ?? props.items.find(item => !item.disabled)?.value ?? '', value => emit('update:modelValue', value));
     const focused = ref<string>();
     const active = computed(() => props.items.find(item => item.value === model.value.value && !item.disabled)?.value ?? props.items.find(item => !item.disabled)?.value);
@@ -43,6 +43,8 @@ export const Tabs = defineComponent({
     const inRow = computed(() => props.items.filter((_, index) => !hidden.value.includes(index)));
     // Tab enters the list at the selected tab. While the focus is in the list, its place is the tab that has it, also an unavailable one.
     const focusValue = computed(() => (inRow.value.find(item => item.value === focused.value) ?? inRow.value.find(item => item.value === active.value) ?? inRow.value.find(item => !item.disabled))?.value);
+    // While no tab in the row can be chosen, the button of the menu is what the reader reaches.
+    expose(controlHandle(root, () => focusValue.value === undefined ? disclosure.value?.querySelector('summary') : buttons.get(focusValue.value)));
     const visited = reactive(new Set<string>());
     watch(active, value => { if (value !== undefined) visited.add(value); }, { immediate: true, flush: 'sync' });
     const isMounted = ({ value }: TabItem) => props.mount === 'all' || value === active.value || props.mount === 'visited' && visited.has(value);
@@ -74,7 +76,7 @@ export const Tabs = defineComponent({
     watch(active, close);
     watch(active, value => reveal(value, true), { flush: 'post' }); watch([hidden, () => props.orientation], () => reveal(active.value, false), { flush: 'post' });
     onBeforeUnmount(() => {alive = false; observer?.destroy(); bar.value?.ownerDocument.removeEventListener('click', outside);});
-    return () => { const actions = slots.actions?.({}); return h('div', mergeProps(withoutName(attrs), { class: 'hw-tabs', 'data-orientation': props.orientation === 'vertical' ? 'vertical' : undefined, 'data-align': props.align === 'start' ? undefined : props.align }), [
+    return () => { const actions = slots.actions?.({}); return h('div', mergeProps(withoutName(attrs), { ref: root, class: 'hw-tabs', 'data-orientation': props.orientation === 'vertical' ? 'vertical' : undefined, 'data-align': props.align === 'start' ? undefined : props.align }), [
       h('div', {class: 'hw-tab-bar', ref: bar, 'data-hw-overflow': props.overflow, 'data-orientation': props.orientation, 'data-truncated': hidden.value.length ? 'true' : undefined}, [
       h('div', { class: 'hw-tab-list', 'data-hw-overflow': props.overflow, role: 'tablist', 'aria-label': rootLabel('Tabs', props.label, attrs), 'aria-labelledby': attrs['aria-labelledby'], 'aria-orientation': props.orientation,
         onFocusout: (event: FocusEvent) => { if (!(event.currentTarget as Element).contains(event.relatedTarget as Node | null)) focused.value = undefined; } }, props.items.map((item, index) => h('button', {

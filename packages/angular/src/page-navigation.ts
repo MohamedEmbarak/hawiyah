@@ -14,7 +14,7 @@ export interface HwPageNavigationLink {
 const words = `<span class="hw-page-navigation-direction">{{ link.label }}</span>@if (link.title) {&ngsp;<span class="hw-page-navigation-title">{{ link.title }}</span>}`;
 /** Plain links to the page before and the page after this one. Without either of them there is nothing. */
 @Component({
-  selector: 'hw-page-navigation', standalone: true, imports: [HwIconComponent],
+  selector: 'hw-page-navigation', exportAs: 'hwPageNavigation', standalone: true, imports: [HwIconComponent],
   template: `@if (previous || next) {<nav class="hw-page-navigation" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">
 @if (previous; as link) {<a class="hw-page-navigation-link" data-hw-previous rel="prev" [href]="link.href"><hw-icon name="arrow-left-01" />${words}</a>}
 @if (next; as link) {<a class="hw-page-navigation-link" data-hw-next rel="next" [href]="link.href"><hw-icon name="arrow-right-01" />${words}</a>}</nav>}`,

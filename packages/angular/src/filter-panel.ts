@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, inject, Input, numberAttribute, Output, signal } from '@angular/core';
+import { booleanAttribute, ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, inject, Input, numberAttribute, Output, signal, ViewChild } from '@angular/core';
 import type { AppliedFilterItem } from '@hawiyah/core';
 import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus } from '@hawiyah/core/internal';
 import { forwardedAriaHost, hostHasName, injectHostAttribute } from './host-attributes';
@@ -22,7 +22,7 @@ function onInvalidInside(reveal: () => void): void {
  * controls and does the filtering. While an (applied) listener is bound it receives the data of the submitted form and the
  * native submission is prevented. (cleared) clears nothing by itself: the defaults of the form may be filters that are
  * applied already, so the application resets its own state. */
-@Component({selector: 'hw-filter-panel', standalone: true, imports: [HwIconComponent], template: `<form class="hw-filter-panel" [attr.action]="action || null" [attr.method]="method" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-open]="open" (submit)="submit($event)"><button type="button" class="hw-button hw-filter-panel-toggle" data-variant="outline" data-size="md" [attr.aria-expanded]="open" [attr.aria-controls]="contentId" (click)="setOpen(!open)"><hw-icon name="filter-horizontal" />{{ texts.need('filterLabel', filterLabel) }}@if (activeMessage; as message) {{{ ' ' }}<span class="hw-filter-panel-count">{{ message }}</span>}</button><div class="hw-filter-panel-content" [id]="contentId"><ng-content /><div class="hw-filter-panel-actions"><button type="submit" class="hw-button" data-variant="primary" data-size="md">{{ texts.need('applyLabel', applyLabel) }}</button>@if (hasClearListener()) {<button type="button" class="hw-button" data-variant="ghost" data-size="md" (click)="cleared.emit()">{{ texts.need('clearLabel', clearLabel, 'a clear listener is bound') }}</button>}</div></div></form>`})
+@Component({selector: 'hw-filter-panel', exportAs: 'hwFilterPanel', standalone: true, imports: [HwIconComponent], template: `<form class="hw-filter-panel" [attr.action]="action || null" [attr.method]="method" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-open]="open" (submit)="submit($event)"><button type="button" class="hw-button hw-filter-panel-toggle" data-variant="outline" data-size="md" [attr.aria-expanded]="open" [attr.aria-controls]="contentId" (click)="setOpen(!open)"><hw-icon name="filter-horizontal" />{{ texts.need('filterLabel', filterLabel) }}@if (activeMessage; as message) {{{ ' ' }}<span class="hw-filter-panel-count">{{ message }}</span>}</button><div class="hw-filter-panel-content" [id]="contentId"><ng-content /><div class="hw-filter-panel-actions"><button type="submit" class="hw-button" data-variant="primary" data-size="md">{{ texts.need('applyLabel', applyLabel) }}</button>@if (hasClearListener()) {<button type="button" class="hw-button" data-variant="ghost" data-size="md" (click)="cleared.emit()">{{ texts.need('clearLabel', clearLabel, 'a clear listener is bound') }}</button>}</div></div></form>`})
 export class HwFilterPanelComponent extends HwNamedRoot {
   /** Text of the toggle, shown below 48rem. */
   @Input() filterLabel = '';
@@ -67,7 +67,7 @@ export class HwFilterPanelComponent extends HwNamedRoot {
 
 /** A native disclosure around the controls of one filter: a group that `label` names, unless an aria-label or
  * aria-labelledby on the host does. It opens when the browser reports an invalid control inside it. */
-@Component({selector: 'hw-filter-group', standalone: true, host: forwardedAriaHost, template: `<details class="hw-filter-group" [attr.aria-label]="ariaLabel || null" [attr.aria-labelledby]="ariaLabelledby || (ariaLabel || !label ? null : labelId)" [attr.aria-describedby]="ariaDescribedby || null" [attr.open]="open ? '' : null" (toggle)="toggled($event)"><summary class="hw-filter-group-summary" [id]="labelId">{{ texts.need('label', label) }}</summary><div class="hw-filter-group-content"><ng-content /></div></details>`})
+@Component({selector: 'hw-filter-group', exportAs: 'hwFilterGroup', standalone: true, host: forwardedAriaHost, template: `<details class="hw-filter-group" [attr.aria-label]="ariaLabel || null" [attr.aria-labelledby]="ariaLabelledby || (hasText(ariaLabel) || !hasText(label) ? null : labelId)" [attr.aria-describedby]="ariaDescribedby || null" [attr.open]="open ? '' : null" (toggle)="toggled($event)"><summary #summary class="hw-filter-group-summary" [id]="labelId">{{ texts.need('label', label) }}</summary><div class="hw-filter-group-content"><ng-content /></div></details>`})
 export class HwFilterGroupComponent {
   @Input({alias: 'aria-label'}) ariaLabel: string | null = null;
   @Input({alias: 'aria-labelledby'}) ariaLabelledby: string | null = null;
@@ -78,9 +78,13 @@ export class HwFilterGroupComponent {
   @Input({transform: booleanAttribute}) open = true;
   @Output() readonly openChange = new EventEmitter<boolean>();
   protected readonly texts = new HwTexts('hw-filter-group');
+  protected readonly hasText = hasText;
   protected readonly labelId = `${injectId('hw-filter-group')}-label`;
   private readonly changeDetector = inject(ChangeDetectorRef);
   constructor() { onInvalidInside(() => { if (!this.open) { this.setOpen(true); this.changeDetector.detectChanges(); } }); }
+  @ViewChild('summary') private summary?: ElementRef<HTMLElement>;
+  /** Moves the focus to the summary. */
+  focus(options?: FocusOptions): void { this.summary?.nativeElement.focus(options); }
   protected toggled(event: Event): void { this.setOpen((event.currentTarget as HTMLDetailsElement).open); }
   private setOpen(open: boolean): void { if (this.open === open) return; this.open = open; this.openChange.emit(open); }
 }
@@ -89,7 +93,7 @@ export type HwAppliedFilterItem = AppliedFilterItem;
 /** The filters in use, as chips. The host is the group, and is hidden and unnamed while there are no items. The application
  * removes the item. When that removes the button that had focus, focus goes to the next chip, else the previous one, else
  * the toggle of the nearest hw-filter-panel while it is displayed, else the first control of that panel. */
-@Component({selector: 'hw-applied-filters', standalone: true, imports: [HwIconComponent], host: {'[class.hw-applied-filters]': 'items.length > 0'}, template: `@if (items.length) {<ul role="list">@for (item of items; track item.id) {<li><span class="hw-chip" data-tone="neutral">{{ item.label }}@if (hasRemoveListener()) {<button type="button" [attr.aria-label]="texts.call('getRemoveLabel', getRemoveLabel, [item], 'a remove listener is bound')" (click)="requestRemoval(item.id)"><hw-icon name="cancel-01" size="md" /></button>}</span></li>}</ul>}`})
+@Component({selector: 'hw-applied-filters', exportAs: 'hwAppliedFilters', standalone: true, imports: [HwIconComponent], host: {'[class.hw-applied-filters]': 'items.length > 0'}, template: `@if (items.length) {<ul role="list">@for (item of items; track item.id) {<li><span class="hw-chip" data-tone="neutral">{{ item.label }}@if (hasRemoveListener()) {<button type="button" [attr.aria-label]="texts.call('getRemoveLabel', getRemoveLabel, [item], 'a remove listener is bound')" (click)="requestRemoval(item.id)"><hw-icon name="cancel-01" size="md" /></button>}</span></li>}</ul>}`})
 export class HwAppliedFiltersComponent {
   /** Name of the group. Required unless aria-label or aria-labelledby is written on the host. */
   @Input() label = '';

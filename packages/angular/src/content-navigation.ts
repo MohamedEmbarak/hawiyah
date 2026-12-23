@@ -9,7 +9,7 @@ import {HwTexts} from './text';
 import {HwNamedRoot} from './root-name';
 
 export type HwContentNavigationItem = ContentNavigationItem;
-@Component({selector: 'hw-content-navigation', standalone: true, imports: [NgTemplateOutlet], template: `
+@Component({selector: 'hw-content-navigation', exportAs: 'hwContentNavigation', standalone: true, imports: [NgTemplateOutlet], template: `
 <nav #navigation class="hw-content-nav" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-sticky]="sticky || null">
   @if (showHeading && label) {${headingTemplate('titleLevel', '{{ label }}', ' class="hw-content-nav-heading"')}}
   <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{items: items, nested: false}" />

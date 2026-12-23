@@ -2,8 +2,7 @@ import { defineComponent, h, mergeProps, onUpdated, useId } from 'vue';
 import type { PropType } from 'vue';
 import { checkDistinctName, checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core/internal';
 import type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
-import { listener, listens, needText, textOf } from './shared.js';
-import { headingTag } from './shared.js';
+import { headingTag, listener, listens, needText, textOf } from './shared.js';
 
 export type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
 

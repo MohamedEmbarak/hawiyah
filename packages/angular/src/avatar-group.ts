@@ -6,7 +6,7 @@ import { HwTexts } from './text';
 
 export interface HwAvatarItem { name: string; src?: string; initials?: string; size?: 'sm' | 'md' | 'lg' | 'xl' | '40' | '64' | '80' | '120'; variant?: 'circle' | 'square' }
 /** The host is the group; each member is an hw-avatar. role and aria-label are written as hw-button-group writes them. */
-@Component({selector: 'hw-avatar-group', standalone: true, imports: [HwAvatarComponent], host: {class: 'hw-avatar-group'}, template: `@for (item of visibleItems; track $index) {<hw-avatar [name]="item.name" [src]="item.src || ''" [initials]="item.initials" [size]="item.size" [variant]="item.variant" />}@if (remaining > 0) {<span class="hw-avatar" role="img" [attr.aria-label]="texts.call('getOverflowLabel', getOverflowLabel, [remaining])">+{{ remaining }}</span>}`})
+@Component({selector: 'hw-avatar-group', exportAs: 'hwAvatarGroup', standalone: true, imports: [HwAvatarComponent], host: {class: 'hw-avatar-group'}, template: `@for (item of visibleItems; track $index) {<hw-avatar [name]="item.name" [src]="item.src || ''" [initials]="item.initials" [size]="item.size" [variant]="item.variant" />}@if (remaining > 0) {<span class="hw-avatar" role="img" [attr.aria-label]="texts.call('getOverflowLabel', getOverflowLabel, [remaining])">+{{ remaining }}</span>}`})
 export class HwAvatarGroupComponent implements DoCheck {
   protected readonly texts = new HwTexts('hw-avatar-group');
   /** Name of the group. Required unless the host carries aria-label or aria-labelledby. */

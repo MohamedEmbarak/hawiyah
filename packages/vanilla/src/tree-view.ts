@@ -12,7 +12,11 @@ export interface TreeViewOptions {
   /** Accessible name of an expanded branch's toggle (data-hw-collapse-label="… {label}"). Required when a toggle has no authored aria-label. */
   getCollapseLabel?: string | ((node: TreeViewNode) => string);
 }
-export interface TreeViewController extends ValueController<string> { readonly expanded: string[]; select(value: string): void; toggle(value: string): void; focus(value: string): void }
+export interface TreeViewController extends ValueController<string> {
+  readonly expanded: string[]; select(value: string): void; toggle(value: string): void;
+  /** Moves the focus to the row in the tab order, or to the shown row with this value. */
+  focus(options?: FocusOptions): void; focus(value: string, options?: FocusOptions): void;
+}
 export function createTreeView(root: HTMLElement, options: TreeViewOptions = {}): TreeViewController {
   const scope = createCleanup();
   bindSettings(scope, root, 'TreeView', () => render());
@@ -73,7 +77,7 @@ export function createTreeView(root: HTMLElement, options: TreeViewOptions = {})
     if (!reachable.some(item => item.dataset.hwValue === focused)) focused = (reachable.find(item => item.dataset.hwValue === value) ?? reachable.find(item => !isDisabled(item)))?.dataset.hwValue ?? '';
     items.forEach(item => { item.setAttribute('aria-selected', String(item.dataset.hwValue === value)); item.tabIndex = !blocked(root) && item.dataset.hwValue === focused ? 0 : -1; });
   };
-  const focus = (next: string) => { if (scope.destroyed || blocked(root)) return; const item = visible().find(item => item.dataset.hwValue === next); if (!item) return; if (!isDisabled(item)) { focused = next; render(); } item.focus(); };
+  const focus = (row?: string | FocusOptions, options?: FocusOptions) => { const next = typeof row === 'string' ? row : focused; if (typeof row !== 'string') options = row; if (scope.destroyed || blocked(root)) return; const item = visible().find(item => item.dataset.hwValue === next); if (!item) return; if (!isDisabled(item)) { focused = next; render(); } item.focus(options); };
   const select = (next: string) => { const item = visible().find(item => item.dataset.hwValue === next); if (scope.destroyed || !item || blocked(root) || readOnly(root) || isDisabled(item) || next === value) return; value = next; focused = next; render(); emit<'TreeView'>(root, { value }); options.onValueChange?.(value); };
   const toggle = (next: string) => { const item = items.find(item => item.dataset.hwValue === next); if (scope.destroyed || !item || !branches.has(item) || blocked(root) || isDisabled(item)) return; const closing = expanded.has(next); const restoreFocus = closing && within(items.find(candidate => candidate.contains(root.ownerDocument.activeElement)), item); if (closing) expanded.delete(next); else expanded.add(next); const focusedItem = items.find(item => item.dataset.hwValue === focused); if (closing && within(focusedItem, item)) focused = next; render(); if (restoreFocus) item.focus(); emit<'TreeView'>(root, { expanded: [...expanded] }); options.onExpandedChange?.([...expanded]); };
   const typeahead = createTypeahead(); scope.add(() => typeahead.reset());
