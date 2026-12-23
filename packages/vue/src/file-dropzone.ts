@@ -1,17 +1,17 @@
-import { defineComponent, h, mergeProps, ref } from "vue";
+import { computed, defineComponent, h, mergeProps, ref } from "vue";
 import type { PropType, SlotsType } from "vue";
 import { evaluateFileSelection } from "@hawiyah/core";
-import { isDisabled, isFileDrag } from "@hawiyah/core/internal";
-import { controlHandle, decorationProps, joinIds, needText, optionalText, ownText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset } from "./shared.js";
+import { isDisabled, isFileDrag, reportViolation } from "@hawiyah/core/internal";
+import { controlAttributes, fieldDecorationProps, fieldStateProps, renderField, useFieldControl } from "./field.js";
+import { controlHandle, needText, optionalText, ownText, textOf, useFormReset, useSettings } from "./shared.js";
 import type { PlainSlot } from "./shared.js";
 
 export const FileDropzone = defineComponent({
   name: "HwFileDropzone",
   inheritAttrs: false,
   props: {
-    ...decorationProps,
-    disabled: Boolean,
-    readonly: Boolean,
+    ...fieldDecorationProps,
+    ...fieldStateProps,
     accept: String,
     multiple: Boolean,
     /** Largest accepted file in bytes. */
@@ -27,9 +27,10 @@ export const FileDropzone = defineComponent({
   },
   slots: Object as SlotsType<{ default?: PlainSlot }>,
   setup(props, { attrs, emit, slots, expose }) {
-    const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
-    useFailedSubmission(element, field.failed);
+    // The instruction describes the input; the field label (label, a parent Field or ARIA attributes) names it.
+    const settings = useSettings(), dropLabel = computed(() => needText("FileDropzone", "dropLabel", props.dropLabel, undefined, settings));
+    const field = useFieldControl(props, attrs, { element, component: "FileDropzone", part: () => dropLabel.value && "instruction" });
     const root = ref<HTMLElement>();
     const dragging = ref(false);
     const selection = ref<File[]>([]);
@@ -41,7 +42,7 @@ export const FileDropzone = defineComponent({
       rejected.value = [];
     });
     expose(controlHandle(element));
-    const unavailable = () => props.disabled || props.readonly || !element.value || isDisabled(element.value);
+    const unavailable = () => field.value.disabled || field.value.readOnly || !element.value || isDisabled(element.value);
     const select = (list: FileList | null, drop = false) => {
       if (unavailable() || !list) return;
       const files = Array.from(list);
@@ -68,23 +69,45 @@ export const FileDropzone = defineComponent({
       if (changed) emit("update:files", files);
     };
     return () => {
-      const id = field.id.value;
-      const dropLabel = needText("FileDropzone", "dropLabel", props.dropLabel), selectedMessage = ownText("FileDropzone", "getSelectedMessage", props.getSelectedMessage);
+      const { id, disabled, readOnly } = field.value, selectedMessage = ownText("FileDropzone", "getSelectedMessage", props.getSelectedMessage);
       const restricted = Boolean(props.accept) || props.maxSize != null;
       if (restricted) needText("FileDropzone", "getRejectedMessage", props.getRejectedMessage, "accept or maxSize is set");
       const message = props.error || !rejected.value.length ? undefined
         : textOf("FileDropzone", "getRejectedMessage", props.getRejectedMessage, [rejected.value], restricted ? "accept or maxSize is set" : "a selection was rejected");
-      const errorText = props.error || message;
-      const own = new Set([`${id}-hint`, `${id}-error`]);
-      const inherited = String(field.controlAttrs.value["aria-describedby"] ?? "").split(/\s+/).filter(part => part && !own.has(part));
-      const required = field.controlAttrs.value.required;
-      return h(
-        "div",
-        {
+      const reported = rejected.value.length ? reportViolation(field.value, message) : field.value;
+      return renderField(
+        reported,
+        slots,
+        [
+          dropLabel.value && h("p", { id: `${id}-instruction`, class: "hw-file-dropzone-instruction" }, dropLabel.value),
+          h(
+            "input",
+            mergeProps(attrs, controlAttributes(reported), {
+              ref: element,
+              class: "hw-input",
+              type: "file",
+              readonly: undefined,
+              accept: props.accept,
+              multiple: props.multiple,
+              "aria-disabled": readOnly ? "true" : attrs["aria-disabled"],
+              onClick: (event: MouseEvent) => {
+                if (readOnly) event.preventDefault();
+              },
+              onKeydown: (event: KeyboardEvent) => {
+                if (readOnly && (event.key === " " || event.key === "Enter")) event.preventDefault();
+              },
+              onChange: (event: Event) =>
+                select((event.target as HTMLInputElement).files),
+            }),
+          ),
+          selectedMessage && h("p", { role: "status" }, selection.value.length ? optionalText(selectedMessage(selection.value)) : undefined),
+          slots.default?.(),
+        ],
+        { root: {
           ref: root,
-          class: "hw-field hw-file-dropzone",
-          "data-state": dragging.value ? "dragging" : rejected.value.length ? "error" : undefined,
-          "data-hw-readonly": props.readonly ? "true" : undefined,
+          class: "hw-file-dropzone",
+          "data-state": dragging.value ? "dragging" : rejected.value.length && !disabled || reported.parts.error !== undefined ? "error" : undefined,
+          "data-hw-readonly": readOnly ? "true" : undefined,
           onDragover: (event: DragEvent) => {
             if (!isFileDrag(event.dataTransfer)) return;
             event.preventDefault();
@@ -100,39 +123,7 @@ export const FileDropzone = defineComponent({
             dragging.value = false;
             select(event.dataTransfer?.files ?? null, true);
           },
-        },
-        [
-          // The instruction describes the input; the field label (label, a parent Field or ARIA attributes) names it.
-          !field.controlAttrs.value["aria-labelledby"] && !optionalText(attrs["aria-label"]) && needText("FileDropzone", "label", props.label) && null,
-          props.label && h("label", { class: "hw-label", id: `${id}-label`, for: id }, [props.label, required && requiredMarker()]),
-          dropLabel && h("p", { id: `${id}-instruction`, class: "hw-file-dropzone-instruction" }, dropLabel),
-          h(
-            "input",
-            mergeProps(attrs, field.controlAttrs.value, {
-              ref: element,
-              class: "hw-input",
-              type: "file",
-              "aria-describedby": joinIds(...inherited, dropLabel && `${id}-instruction`, props.hint && `${id}-hint`, errorText && `${id}-error`),
-              "aria-invalid": props.error || rejected.value.length ? true : field.controlAttrs.value["aria-invalid"],
-              accept: props.accept,
-              multiple: props.multiple,
-              disabled: props.disabled,
-              "aria-disabled": props.readonly ? "true" : attrs["aria-disabled"],
-              onClick: (event: MouseEvent) => {
-                if (props.readonly) event.preventDefault();
-              },
-              onKeydown: (event: KeyboardEvent) => {
-                if (props.readonly && (event.key === " " || event.key === "Enter")) event.preventDefault();
-              },
-              onChange: (event: Event) =>
-                select((event.target as HTMLInputElement).files),
-            }),
-          ),
-          selectedMessage && h("p", { role: "status" }, selection.value.length ? optionalText(selectedMessage(selection.value)) : undefined),
-          slots.default?.(),
-          props.hint && h("p", { class: "hw-hint", id: `${id}-hint` }, props.hint),
-          errorText && h("p", { class: "hw-error", id: `${id}-error`, role: message ? "alert" : undefined }, errorText),
-        ],
+        } },
       );
     };
   },

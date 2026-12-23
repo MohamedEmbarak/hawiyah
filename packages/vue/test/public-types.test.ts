@@ -66,7 +66,9 @@ it('[SURFACE-12] the guide reads the props of every component from its declarati
 const handedOn: Record<string, string> = { Drawer: 'Dialog' };
 it('[SURFACE-13] a component declares every slot that it draws and no other, so a template knows their names', () => {
   const source = (name: string) => String((library as unknown as Record<string, { setup?: unknown }>)[handedOn[name] ?? name]!.setup ?? '');
-  const drawn = Object.keys(library).map(name => [name, [...new Set([...source(name).matchAll(/\bslots(?:\.(\w+)|\[`(cell-)\$\{)/g)].map(([, slot, cell]) => cell ? '`cell-${string}`' : `'${slot}'`))]] as const).filter(([, names]) => names.length);
+  // The frame of a field (field.ts) draws the text of a choice from the default slot, which the component hands to it.
+  const drawnBy = (setup: string) => [...[...setup.matchAll(/\bslots(?:\.(\w+)|\[`(cell-)\$\{)/g)].map(([, slot, cell]) => cell ? '`cell-${string}`' : `'${slot}'`), ...setup.includes('choice: true') ? [`'default'`] : []];
+  const drawn = Object.keys(library).map(name => [name, [...new Set(drawnBy(source(name)))]] as const).filter(([, names]) => names.length);
   expect(drawn.length).toBeGreaterThan(50);
   // Without the option a component accepts every name.
   expect(errors(`import type * as library from '@hawiyah/vue';

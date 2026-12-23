@@ -7,7 +7,7 @@ import { Button } from './button.js';
 import { Icon } from './icon.js';
 import { Textarea } from './textarea.js';
 import { cx, text, useControllable, useRootRef } from './shared.js';
-import type { FieldName } from './shared.js';
+import type { FieldName } from './field.js';
 export type { FeedbackValue } from '@hawiyah/core';
 
 interface FeedbackBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue'> { value?: FeedbackValue; defaultValue?: FeedbackValue; onValueChange?: (value: FeedbackValue) => void; onFeedback?: (value: FeedbackValue) => void; yesLabel?: string; noLabel?: string; commentLabel?: string; submitLabel?: string; successMessage: ReactNode; disabled?: boolean; choiceVariant?: 'text' | 'icon' | 'icon-text';

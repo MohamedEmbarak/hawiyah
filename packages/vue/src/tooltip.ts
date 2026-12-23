@@ -1,6 +1,6 @@
 import { cloneVNode, defineComponent, h, isVNode, mergeProps, onBeforeUnmount, ref, useId, watch } from 'vue';
 import type { PropType, SlotsType } from 'vue';
-import { joinIds } from './shared.js';
+import { joinIds } from '@hawiyah/core/internal';
 import type { PlainSlot } from './shared.js';
 
 export const Tooltip = defineComponent({

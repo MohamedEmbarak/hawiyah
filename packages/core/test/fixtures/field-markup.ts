@@ -27,5 +27,5 @@ export const birthDateMarkup = '<fieldset aria-describedby="dob-hint" class="hw-
 export const account = { label: 'رقم الآيبان', hint: 'يبدأ بالحرفين SA', invalidMessage: 'أدخل رقم آيبان صحيح الصيغة.' } as const;
 /** IdentifierField with id "account", name "iban", format "iban", a hint and `required`, before the reader has acted. */
 export const accountMarkup = '<div class="hw-field"><label class="hw-label" for="account" id="account-label">رقم الآيبان<span aria-hidden="true" class="hw-required-marker"> *</span></label>'
-  + '<input aria-describedby="account-hint" aria-labelledby="account-label" autocapitalize="characters" class="hw-input hw-identifier-field" data-size="md" data-variant="outline" dir="ltr" id="account" inputmode="text" required="" spellcheck="false" type="text"></input>'
+  + '<input aria-describedby="account-hint" autocapitalize="characters" class="hw-input hw-identifier-field" data-size="md" data-variant="outline" dir="ltr" id="account" inputmode="text" required="" spellcheck="false" type="text"></input>'
   + '<input name="iban" type="hidden"></input><p class="hw-hint" id="account-hint">يبدأ بالحرفين SA</p></div>';
