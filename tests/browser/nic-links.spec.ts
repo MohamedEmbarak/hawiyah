@@ -32,14 +32,15 @@ for(const dir of ['rtl','ltr'])test(`NIC links and breadcrumbs retain readable s
   await links.nth(0).hover();await expect(links.nth(0)).toHaveCSS('color','rgb(136, 216, 173)');
   await page.goto('/#component/breadcrumb');const crumb=page.locator('.component-preview').first().locator('.hw-breadcrumb');
   await crumb.evaluate((el,dir)=>{el.setAttribute('dir',dir);el.setAttribute('data-hw-mode','light');},dir);
-  await expect(crumb.locator('a').first()).toHaveCSS('transition-duration','0.2s');await states(crumb.locator('a').first(),true);
+  // One version of the trail shows: the list, or the link back on a narrow page.
+  const shown=crumb.locator('a:visible').first();await expect(shown).toHaveCSS('transition-duration','0.2s');await states(shown,true);
   const separator=await crumb.locator('li').nth(1).evaluate(el=>({content:getComputedStyle(el,'::before').content,border:getComputedStyle(el,'::before').borderBlockStartWidth,transform:getComputedStyle(el,'::before').transform}));expect(separator.content).toBe('""');expect(parseFloat(separator.border)).toBeGreaterThanOrEqual(1);expect(parseFloat(separator.border)).toBeLessThanOrEqual(1.5); // Chromium snaps fractional borders to device pixels.
   expect(separator.transform).toContain(dir==='rtl'?'-0.707107':'0.707107');
   await page.setViewportSize({width:390,height:844});expect(await crumb.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
   await crumb.screenshot({path:info.outputPath(`breadcrumb-${dir}.png`)});
-  await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'});await expect(crumb.locator('a').first()).toHaveCSS('transition-property','none');await crumb.locator('a').first().focus();await expect(crumb.locator('a').first()).toHaveCSS('outline-style','solid');
+  await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'});await expect(shown).toHaveCSS('transition-property','none');await shown.focus();await expect(shown).toHaveCSS('outline-style','solid');
   await page.emulateMedia({forcedColors:'none'});await crumb.evaluate(el=>{el.setAttribute('data-hw-theme','hawiyah');});expect(await crumb.locator('li').nth(1).evaluate(el=>getComputedStyle(el,'::before').content)).toBe('"/"');
-  await crumb.evaluate(el=>{el.setAttribute('data-hw-theme','custom');el.style.setProperty('--hw-color-link-neutral','#123456');});await page.mouse.move(0,0);await page.locator('h1').click();await expect(crumb.locator('a').first()).toHaveCSS('color','rgb(18, 52, 86)');
+  await crumb.evaluate(el=>{el.setAttribute('data-hw-theme','custom');el.style.setProperty('--hw-color-link-neutral','#123456');});await page.mouse.move(0,0);await page.locator('h1').click();await expect(shown).toHaveCSS('color','rgb(18, 52, 86)');
 });
 for(const framework of ['react','vue','angular'])test(`${framework} native link variants and disabled destinations`,async({page},info)=>{
   test.setTimeout(120000);await page.goto('/#component/link');await page.locator('[data-guide-tab="playground"]').click();await page.locator('[data-project-framework]').selectOption(framework);if(framework!=='angular')await page.locator('[data-project-language]').selectOption('typescript');
@@ -49,7 +50,7 @@ for(const framework of ['react','vue','angular'])test(`${framework} native link 
   await page.setViewportSize({width:390,height:844});await page.locator('.hw-ide-frame').scrollIntoViewIfNeeded();await frame.locator('.hw-stack').screenshot({path:info.outputPath(`${framework}-links.png`)});
   await page.goto('/#component/breadcrumb');await page.locator('[data-guide-tab="playground"]').click();await page.locator('[data-project-framework]').selectOption(framework);
   await expect(page.locator('.hw-ide-status')).toHaveAttribute('data-state','ready',{timeout:45000});const crumb=frame.locator('.hw-breadcrumb');
-  await states(crumb.locator('a').first(),true);await expect(crumb.locator('[aria-current="page"]')).toHaveText('الطلب');
-  await crumb.locator('a').first().press('Enter');await expect(page).toHaveURL(/#component\/breadcrumb$/);
+  await states(crumb.locator('a:visible').first(),true);await expect(crumb.locator('[aria-current="page"]')).toHaveText('الطلب');
+  await crumb.locator('a:visible').first().press('Enter');await expect(page).toHaveURL(/#component\/breadcrumb$/);
   expect(await crumb.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
 });

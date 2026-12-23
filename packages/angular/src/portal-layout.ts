@@ -27,7 +27,7 @@ export interface HwPortalLayoutFooterProps {
   <div class="hw-portal-layout" [attr.dir]="dir || null">
     <hw-portal-header [brand]="brand" [brandLabel]="brandLabel" [homeHref]="header.homeHref ?? '/'" [links]="header.links ?? []" [headingLevel]="header.headingLevel ?? 2" [mainId]="mainId" [navigationId]="header.navigationId ?? navigationId" [skipLabel]="texts.shared('skipLabel', skipLabel) ?? ''" [menuLabel]="texts.shared('menuLabel', menuLabel) ?? ''" [navigationLabel]="navigationLabel"><ng-content select="[hwPortalNotice]" ngProjectAs="[hwPortalNotice]" /><ng-content select="[hwBrand]" ngProjectAs="[hwBrand]" /><ng-content select="[hwPortalActions]" /></hw-portal-header>
     @if (secondaryNavigation.length) {<hw-secondary-nav [items]="secondaryNavigation" [label]="texts.need('secondaryLabel', secondaryLabel, 'secondaryNavigation items are given') ?? ''" />}
-    <main [id]="mainId" tabindex="-1" class="hw-portal-layout-main hw-container">@if (breadcrumbs.length) {<hw-breadcrumb [items]="breadcrumbs" [label]="texts.need('breadcrumbLabel', breadcrumbLabel, 'breadcrumbs are given') ?? ''" />}<ng-content /></main>
+    <main [id]="mainId" tabindex="-1" class="hw-portal-layout-main hw-container">@if (breadcrumbs.length) {<hw-breadcrumb [items]="breadcrumbs" [label]="texts.need('breadcrumbLabel', breadcrumbLabel, 'breadcrumbs are given') ?? ''" [expandLabel]="breadcrumbExpandLabel" [visibleItems]="breadcrumbExpandLabel ? 5 : false" />}<ng-content /></main>
     <hw-portal-footer [brand]="footer.brand ?? brand" [brandLabel]="footer.brandLabel ?? brandLabel" [description]="footer.description ?? ''" [copyright]="footer.copyright ?? ''" [links]="footer.links ?? []" [navigationLabel]="footer.links?.length ? texts.need('footerLabel', footerLabel, 'footer links are given') ?? '' : ''" [groups]="footer.groups ?? []" [legalLinks]="footer.legalLinks ?? []" [legalLinksLabel]="footer.legalLinksLabel ?? ''" [supportLabel]="footer.supportLabel ?? ''" [externalLabel]="footer.externalLabel ?? ''" [headingLevel]="footer.headingLevel ?? 2"><ng-content select="[hwFooterBrand]" ngProjectAs="[hwFooterBrand]" /><ng-content select="[hwFooterSupport]" ngProjectAs="[hwFooterSupport]" /><ng-content select="[hwFooterPartners]" ngProjectAs="[hwFooterPartners]" /><ng-content select="[hwPortalFooter]" /></hw-portal-footer>
   </div>`})
 export class HwPortalLayoutComponent {
@@ -43,6 +43,8 @@ export class HwPortalLayoutComponent {
   @Input() skipLabel = ''; @Input() menuLabel = ''; @Input({required: true}) navigationLabel = '';
   /** Required when secondaryNavigation, breadcrumbs or links in footerProps are given, in that order. */
   @Input() secondaryLabel = ''; @Input() breadcrumbLabel = ''; @Input() footerLabel = '';
+  /** The `expandLabel` of the breadcrumb. Without it a long trail is not shortened. */
+  @Input() breadcrumbExpandLabel = '';
   protected readonly texts = new HwTexts('hw-portal-layout');
   protected readonly navigationId = injectId('hw-portal-navigation');
   protected get header(): HwPortalLayoutHeaderProps { return this.headerProps ?? {}; }

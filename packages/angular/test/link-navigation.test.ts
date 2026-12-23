@@ -27,12 +27,12 @@ const click = (link: Element, init: MouseEventInit = {}) => { const event = new 
 
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Guides', href: '/guides?tab=install#steps' }, { label: 'Install' }];
 const items = [{ id: 'start', label: 'Start', href: '/start' }, { id: 'guides', label: 'Guides', href: '/guides', children: [{ id: 'install', label: 'Install', href: '/guides/install', current: true }] }];
-const template = `<hw-breadcrumb label="Breadcrumb" [items]="crumbs" /><hw-side-navigation label="Documentation" [items]="items" />`;
+const template = `<hw-breadcrumb label="Breadcrumb" expandLabel="All pages" [items]="crumbs" /><hw-side-navigation label="Documentation" [items]="items" />`;
 
 describe('client-side routing with core bindLinkNavigation', () => {
   it('[ln-routed] hands a plain click on a packaged link to the router once, with the path, and prevents the default', () => {
     const { root } = page(template, { crumbs, items }); route();
-    const breadcrumb = [...root.querySelectorAll('hw-breadcrumb a')], side = [...root.querySelectorAll('hw-side-navigation a')];
+    const breadcrumb = [...root.querySelectorAll('hw-breadcrumb li a')], side = [...root.querySelectorAll('hw-side-navigation a')];
     expect(breadcrumb.map(link => link.getAttribute('href'))).toEqual(['/', '/guides?tab=install#steps']); expect(side.map(link => link.getAttribute('href'))).toEqual(['/start', '/guides', '/guides/install']);
     for (const link of [...breadcrumb, ...side]) expect(click(link).defaultPrevented).toBe(true);
     expect(paths).toEqual(['/', '/guides?tab=install#steps', '/start', '/guides', '/guides/install']); expect(seen).toEqual([true, true, true, true, true]);
@@ -51,7 +51,7 @@ describe('client-side routing with core bindLinkNavigation', () => {
 
   it('[ln-modified] leaves a modified or middle click to the browser', () => {
     const { root } = page(template, { crumbs, items }); route();
-    for (const link of [root.querySelector('hw-breadcrumb a')!, root.querySelector('hw-side-navigation a')!]) for (const init of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) click(link, init);
+    for (const link of [root.querySelector('hw-breadcrumb li a')!, root.querySelector('hw-side-navigation a')!]) for (const init of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) click(link, init);
     expect(paths).toEqual([]); expect(seen).toEqual(Array.from({ length: 10 }, () => false));
   });
 

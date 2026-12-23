@@ -24,7 +24,8 @@ Every text is application content; nothing defaults to a language. `skipLabel`,
 `menuLabel` and `navigationLabel` are required (the layout always renders its skip
 link; a missing one warns under `PortalLayout` first); `skipLabel`, `menuLabel` and
 `externalLabel` can come from `HawiyahProvider` instead. `secondaryLabel` is required with `secondaryNavigation`, `breadcrumbLabel`
-with `breadcrumbs`, and `footerLabel` (passed to the footer as `navigationLabel`)
+with `breadcrumbs` (`breadcrumbExpandLabel`, the `expandLabel` of `Breadcrumb`, lets a
+long trail be shortened), and `footerLabel` (passed to the footer as `navigationLabel`)
 with `footerProps.links`. `footerProps` carries the footer content and its texts
 under the `PortalFooter` names: the required `externalLabel`, and `legalLinksLabel`
 or `supportLabel` with `legalLinks` or `support`. `headerProps` accepts the

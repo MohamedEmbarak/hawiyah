@@ -347,9 +347,9 @@ export function projectExample(
       { label: t("Services", "الخدمات"), href: "#services" },
       { label: t("Application", "الطلب") },
     ]);
-    react = `<Breadcrumb label="${t("Breadcrumb", "مسار التنقل")}" items={${items}} />`;
-    vue = `<Breadcrumb label="${t("Breadcrumb", "مسار التنقل")}" :items='${items}' />`;
-    angular = `<hw-breadcrumb label="${t("Breadcrumb", "مسار التنقل")}" [items]="items" />`;
+    react = `<Breadcrumb label="${t("Breadcrumb", "مسار التنقل")}" expandLabel="${t("Show every page of the path", "عرض جميع صفحات المسار")}" items={${items}} />`;
+    vue = `<Breadcrumb label="${t("Breadcrumb", "مسار التنقل")}" expand-label="${t("Show every page of the path", "عرض جميع صفحات المسار")}" :items='${items}' />`;
+    angular = `<hw-breadcrumb label="${t("Breadcrumb", "مسار التنقل")}" expandLabel="${t("Show every page of the path", "عرض جميع صفحات المسار")}" [items]="items" />`;
     angularMember = `\n  items = ${items};`;
   } else if (id === "pagination") {
     state = numberState = true; initialValue = "1";

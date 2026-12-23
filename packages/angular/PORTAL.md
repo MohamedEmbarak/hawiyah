@@ -39,6 +39,8 @@ The layout has no default text, language or direction.
 - Required with the data that switches the part on: `secondaryLabel` with
   `secondaryNavigation`, `breadcrumbLabel` with `breadcrumbs`, `footerLabel` with
   `footerProps.links`.
+- Optional: `breadcrumbExpandLabel`, the `expandLabel` of `hw-breadcrumb`. Without it a long
+  trail is not shortened.
 - A missing text renders nothing in its place and is reported once in
   development with the prefix `Hawiyah:`.
 - `dir` is rendered only when it is supplied. There is no `lang` input: `lang` is

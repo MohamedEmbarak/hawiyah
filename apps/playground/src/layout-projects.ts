@@ -115,7 +115,7 @@ export function layoutProjectMarkup(id: LayoutId, framework: Framework, locale: 
     case 'page-header': {
       const description = t('Track submitted requests and review their status.', 'تابع الطلبات المقدمة وراجع حالتها.');
       const button = t('Request details', 'تفاصيل الطلب');
-      const breadcrumb = `<nav aria-label="${t('Breadcrumb', 'مسار التنقل')}" data-layout-slot="breadcrumb"><ol ${classAttr}="hw-breadcrumb"><li>${t('Services', 'الخدمات')}</li><li aria-current="page">${requests}</li></ol></nav>`;
+      const breadcrumb = `<nav ${classAttr}="hw-breadcrumb" aria-label="${t('Breadcrumb', 'مسار التنقل')}" data-layout-slot="breadcrumb"><ol><li>${t('Services', 'الخدمات')}</li><li><span aria-current="page">${requests}</span></li></ol></nav>`;
       const details = t('Your latest request is in review.', 'طلبك الأخير قيد المراجعة.');
       if (framework === 'react') return `<PageHeader\n  title="${requests}"\n  description="${description}"\n  breadcrumb={${breadcrumb}}\n  actions={<button type="button" className="hw-button" aria-controls="request-details" aria-expanded={value} onClick={() => setValue(!value)}>${button}</button>}\n/>\n<p id="request-details" data-layout-details hidden={!value}>${details}</p>`;
       if (framework === 'vue') return `<PageHeader title="${requests}" description="${description}">\n  <template #breadcrumb>${breadcrumb}</template>\n  <template #actions><button type="button" class="hw-button" aria-controls="request-details" :aria-expanded="value" @click="value = !value">${button}</button></template>\n</PageHeader>\n<p id="request-details" data-layout-details :hidden="!value">${details}</p>`;

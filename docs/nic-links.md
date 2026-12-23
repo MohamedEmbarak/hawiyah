@@ -46,6 +46,13 @@ substitutions have received official approval.
   landmark is named by the required `label` (or an `aria-label` /
   `aria-labelledby`, which Angular forwards to the landmark); disabled
   destinations render as text with a disabled link role and no href.
+- Decision for 1.0: the source shows every page of a trail at every width. Here a
+  trail of more than five pages shows the first and the last one with a button
+  between them, and below 48rem one link leads to the page above. The whole list
+  stays in the markup; `docs/components/breadcrumb.md` describes the options.
+- On a coloured surface (`data-on-color`, `onColor`) the links, the separators, the
+  current page and the focus ring take `--hw-on-color`. A link is underlined there at
+  rest, because its colour does not change; the line is 2px under the pointer.
 - Decision for 0.3.0: the current breadcrumb item is one
   `span[aria-current="page"]` in every adapter and never a link, even when it
   has an address. `current: true` on an item chooses it; the last item is the

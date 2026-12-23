@@ -207,13 +207,13 @@ describe('PageHeader', () => {
 
 describe('Breadcrumb', () => {
   it('[BREADCRUMB-01][nav-a-11] the last item with an href is text with aria-current, not a link', async () => {
-    await render(<Breadcrumb label="Path" items={[{ label: 'Home', href: '/' }, { label: 'Fees', href: '/fees' }]} />);
+    await render(<Breadcrumb label="Path" expandLabel="All pages" items={[{ label: 'Home', href: '/' }, { label: 'Fees', href: '/fees' }]} />);
     const current = container.querySelector('[aria-current=page]')!;
     expect(current.localName).toBe('span'); expect(current.textContent).toBe('Fees'); expect(current.hasAttribute('tabindex')).toBe(false);
-    expect(container.querySelectorAll('a')).toHaveLength(1);
+    expect(container.querySelectorAll('li a')).toHaveLength(1);
   });
   it('[BREADCRUMB-02][BREADCRUMB-03][SHAPE-01] a flagged item is current; the last is a link; a disabled item is a link-role span without href', async () => {
-    await render(<Breadcrumb label="Path" items={[{ label: 'Home', href: '/' }, { label: 'Fees', href: '/fees', current: true }, { label: 'Archive', href: '/archive', disabled: true }, { label: 'Help', href: '/help' }]} />);
+    await render(<Breadcrumb label="Path" expandLabel="All pages" items={[{ label: 'Home', href: '/' }, { label: 'Fees', href: '/fees', current: true }, { label: 'Archive', href: '/archive', disabled: true }, { label: 'Help', href: '/help' }]} />);
     expect(container.querySelectorAll('[aria-current]')).toHaveLength(1); expect(container.querySelector('[aria-current=page]')!.outerHTML).toBe('<span aria-current="page">Fees</span>');
     expect(container.querySelector('li:last-child a[href="/help"]')).not.toBeNull();
     expect(container.querySelector('li:nth-child(3) > *')!.outerHTML).toBe('<span role="link" aria-disabled="true">Archive</span>');

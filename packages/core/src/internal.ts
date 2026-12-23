@@ -47,6 +47,8 @@ export type { PanelAlign, PanelAnchor, PanelOptions, PanelPlacement } from './pa
 export { keepPanelInView } from './panel-position.js';
 export { focusClickedTrigger } from './trigger-focus.js';
 export { observeTabOverflow } from './tab-overflow.js';
+export { focusRevealedItem, getBreadcrumbTrail } from './breadcrumb.js';
+export type { BreadcrumbEntry, BreadcrumbTrail } from './breadcrumb.js';
 export { normalizePaginationTotal, normalizePaginationPage } from './pagination.js';
 export { observeContentNavigation } from './content-navigation.js';
 export type { ContentNavigationOptions, ContentNavigationObserver } from './content-navigation.js';

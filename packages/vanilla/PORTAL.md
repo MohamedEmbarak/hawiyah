@@ -23,7 +23,7 @@ without enhancement: do not put `hidden` or `data-open="false"` in initial HTML.
     <ul><li><a href="/services" aria-current="page">دليل الخدمات</a></li></ul>
   </nav>
   <main class="hw-portal-layout-main hw-container" id="portal-content" tabindex="-1">
-    <nav class="hw-breadcrumb" aria-label="مسار التنقل"><ol>
+    <nav class="hw-breadcrumb" data-hw="breadcrumb" aria-label="مسار التنقل" data-hw-expand-label="عرض جميع صفحات المسار"><ol>
       <li><a href="/">الرئيسية</a></li><li><span aria-current="page">الخدمات</span></li>
     </ol></nav>
     <h1>الخدمات</h1>

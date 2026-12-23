@@ -76,7 +76,8 @@ compiler, or CSS-in-JS runtime.
 | Surfaces | `hw-card`, `hw-card-header`, `hw-card-body`, `hw-card-footer` |
 | Feedback | `hw-badge` and `hw-alert`; `data-tone="neutral|success|warning|danger|info"` (neutral is badge default); badges support `data-variant="soft|outline|dot"` and `hw-badges` wrapping groups; [source notes](../../docs/nic-badges.md) |
 | Error summary | `hw-error-summary`, with `hw-error-summary-title` on its heading and `hw-error-summary-list` on its list of links |
-| Data | `hw-table-wrap`, `hw-table`, `hw-pagination`, `hw-breadcrumb`; native table semantics, `aria-current="page"`; `data-numeric` on numeric cells; `data-selected` on the `tr` of a selected row |
+| Data | `hw-table-wrap`, `hw-table`, `hw-pagination`; native table semantics, `aria-current="page"`; `data-numeric` on numeric cells; `data-selected` on the `tr` of a selected row |
+| Breadcrumb | `hw-breadcrumb` on the `nav`, `hw-breadcrumb-back` (the link of a phone), `hw-breadcrumb-more` (the button of a shortened trail); controller-owned `data-truncated`, `data-hw-more` and `data-hw-middle`; [source notes](../../docs/nic-links.md) |
 | Pagination | `hw-pagination-item`, `hw-pagination-arrow`, `hw-pagination-gap` (`details`), `hw-pagination-gap-trigger` (`summary`), `hw-pagination-menu`, `hw-pagination-jump`; [source and keyboard notes](../../docs/nic-pagination.md) |
 | Rating | `hw-rating` for native integer radios; `hw-rating-display`, `hw-rating-stars`, `hw-rating-star`, `hw-rating-fill`, `hw-rating-score` for non-interactive fractional scores; [source and accessibility notes](../../docs/nic-rating.md) |
 | Disclosure | `hw-accordion`; `hw-accordion-item` on `details`; `hw-accordion-trigger` on `summary`; optional `hw-accordion-content` |

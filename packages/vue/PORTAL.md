@@ -30,7 +30,8 @@ data and texts of `PortalFooter`: `links`, `groups`, `legalLinks`,
 `headingLevel`. Their types are `PortalLayoutHeaderProps` and
 `PortalLayoutFooterProps`; React and Angular use the same shape. Required text:
 `skipLabel`, `menuLabel` and `navigationLabel` always; `secondaryLabel` when
-`secondaryNavigation` is given; `breadcrumbLabel` when `breadcrumbs` are given;
+`secondaryNavigation` is given; `breadcrumbLabel` when `breadcrumbs` are given
+(`breadcrumbExpandLabel`, the `expandLabel` of `Breadcrumb`, lets a long trail be shortened);
 `footerLabel` (the footer's `navigationLabel`) when `footerProps.links` are given; and
 `footerProps.externalLabel` always, because footer links may be marked external.
 `mainId` uses Vue `useId` by default. Slots: `brand`, `notice`, `actions`, `support`,

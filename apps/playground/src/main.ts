@@ -223,7 +223,7 @@ function sample(id: ComponentId, p = "sample"): string {
     case "pagination":
       return paginationDemoMarkup(state.locale);
     case "breadcrumb":
-      return `<nav aria-label="${t("Breadcrumb", "مسار التنقل")}"><ol class="hw-breadcrumb"><li><a href="#overview">${t("Home", "الرئيسية")}</a></li><li><a href="#discover">${t("Services", "الخدمات")}</a></li><li aria-current="page">${t("Details", "التفاصيل")}</li></ol></nav>`;
+      return `<nav class="hw-breadcrumb" data-hw="breadcrumb" aria-label="${t("Breadcrumb", "مسار التنقل")}" data-hw-expand-label="${t("Show every page of the path", "عرض جميع صفحات المسار")}" data-hw-back-label="${t("Back to {label}", "العودة إلى {label}")}"><ol><li><a href="#overview">${t("Home", "الرئيسية")}</a></li><li><a href="#discover">${t("Services", "الخدمات")}</a></li><li><span aria-current="page">${t("Details", "التفاصيل")}</span></li></ol></nav>`;
     case "progress":
       return `<label class="hw-stack">${t("Uploading · 65%", "جارٍ الرفع · 65٪")}<progress class="hw-progress" value="65" max="100"></progress></label>`;
     case "spinner":

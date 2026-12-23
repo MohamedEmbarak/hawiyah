@@ -38,6 +38,8 @@ export const PortalLayout = defineComponent({
     skipLabel: String,
     menuLabel: String, navigationLabel: { type: String, required: true },
     secondaryLabel: String, breadcrumbLabel: String, footerLabel: String,
+    /** The `expandLabel` of the breadcrumb. Without it a long trail is not shortened. */
+    breadcrumbExpandLabel: String,
     footerProps: Object as PropType<PortalLayoutFooterProps>,
   },
   setup(props, { attrs, slots }) {
@@ -45,7 +47,7 @@ export const PortalLayout = defineComponent({
     return () => { const mainId = props.mainId ?? `${id}-main`; return h('div', mergeProps(attrs, { class: 'hw-portal-layout', dir: props.dir }), [
       h(PortalHeader, { ...props.headerProps, brand: props.brand, brandLabel: props.brandLabel, mainId, skipLabel: sharedText('PortalLayout', 'skipLabel', props.skipLabel), menuLabel: sharedText('PortalLayout', 'menuLabel', props.menuLabel), navigationLabel: props.navigationLabel }, { brand: slots.brand, notice: slots.notice, actions: slots.actions }),
       props.secondaryNavigation.length > 0 && h(SecondaryNav, { items: props.secondaryNavigation, label: needText('PortalLayout', 'secondaryLabel', props.secondaryLabel, 'secondaryNavigation is given') as string }),
-      h('main', { id: mainId, tabindex: -1, class: 'hw-portal-layout-main hw-container' }, [props.breadcrumbs.length > 0 && h(Breadcrumb, { items: props.breadcrumbs, label: needText('PortalLayout', 'breadcrumbLabel', props.breadcrumbLabel, 'breadcrumbs are given') as string }), slots.default?.()]),
+      h('main', { id: mainId, tabindex: -1, class: 'hw-portal-layout-main hw-container' }, [props.breadcrumbs.length > 0 && h(Breadcrumb, { items: props.breadcrumbs, label: needText('PortalLayout', 'breadcrumbLabel', props.breadcrumbLabel, 'breadcrumbs are given') as string, expandLabel: props.breadcrumbExpandLabel, visibleItems: props.breadcrumbExpandLabel ? undefined : false }), slots.default?.()]),
       h(PortalFooter, { brand: props.brand, brandLabel: props.brandLabel, ...props.footerProps, externalLabel: needText('PortalFooter', 'externalLabel', props.footerProps?.externalLabel), navigationLabel: props.footerProps?.links?.length ? needText('PortalLayout', 'footerLabel', props.footerLabel, 'footer links are given') : undefined }, { brand: slots.brand, support: slots.support, partners: slots.partners, default: slots.footer }),
     ]); };
   },

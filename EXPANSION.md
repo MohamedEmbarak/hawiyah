@@ -120,7 +120,7 @@ boundary, not a simulated implementation.
   PortalLayout composes header, optional secondary links/breadcrumb, focusable
   main target and footer. It has one shape in React, Vue and Angular: `brand`,
   `brandLabel`, `headerProps`, `footerProps`, `footerLabel`, `secondaryNavigation`,
-  `secondaryLabel`, `breadcrumbs`, `breadcrumbLabel`, `mainId`, `skipLabel`,
+  `secondaryLabel`, `breadcrumbs`, `breadcrumbLabel`, `breadcrumbExpandLabel`, `mainId`, `skipLabel`,
   `menuLabel` and `navigationLabel`. What the header or the footer displays as data
   is in `headerProps` (`homeHref`, `links`, ...) and `footerProps` (`links`,
   `copyright`, `externalLabel`, `legalLinks`, ...); a region is a node in React, a slot

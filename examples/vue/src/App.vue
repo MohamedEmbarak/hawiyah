@@ -63,7 +63,7 @@ function submit() {
       <Select :label="t('المظهر', 'Mode')" v-model="mode" :options="[{value:'light',label:t('فاتح','Light')},{value:'dark',label:t('داكن','Dark')}]" />
       <Select :label="t('الكثافة', 'Density')" v-model="density" :options="[{value:'comfortable',label:t('مريحة','Comfortable')},{value:'compact',label:t('مكثفة','Compact')}]" />
     </div>
-    <Breadcrumb :label="t('مسار التصفح', 'Breadcrumb')" :items="[{label:t('الرئيسية','Home'),href:'#main'},{label:t('الخدمات الرقمية','Digital services')} ]" />
+    <Breadcrumb :label="t('مسار التصفح', 'Breadcrumb')" :expand-label="t('عرض جميع صفحات المسار', 'Show every page of the path')" :items="[{label:t('الرئيسية','Home'),href:'#main'},{label:t('الخدمات الرقمية','Digital services')} ]" />
     <section class="hero" aria-labelledby="page-title">
       <div><span class="eyebrow">{{ t('خطوات واضحة. تجربة مترابطة.', 'Clear steps. Connected experiences.') }}</span><h1 id="page-title">{{ t('خدماتك، بهوية أوضح.', 'Your services, with a clearer identity.') }}</h1><p>{{ t('قدّم طلبك، راجع تفاصيله، وتابع حالته في مساحة واحدة.', 'Start your application, review its details, and follow its progress in one place.') }}</p><div class="hw-cluster"><Badge tone="success">{{ t('متاح على مدار الساعة', 'Available around the clock') }}</Badge><span class="hw-hint">{{ t('وقت الإكمال: 5 دقائق', 'Completion time: 5 minutes') }}</span></div></div>
       <div class="hero-art" aria-hidden="true"><img :src="mode === 'dark' ? symbolReverse : symbol" alt="" /><i></i><b></b></div>

@@ -436,12 +436,15 @@ its index; there is no slot for one id or value.
 
 - Vue: `#item="{ item, index }"` on DescriptionList, Timeline,
   NotificationList and SummaryList; `#tab` and `#panel` with the same two values on Tabs.
+  Breadcrumb adds `current`: whether the item is the page the reader is on.
 - Angular: the input `itemTemplate`, whose context is `$implicit` (the item) and
-  `index`, on the same four. The tabs are `hw-tab` elements with projected panels.
+  `index`, on the same four, and on Breadcrumb with `current`. The tabs are `hw-tab`
+  elements with projected panels.
 - React: the fields of an item (`title`, `description`, `content`, `label`) are nodes,
   so an item carries its own content.
 - In DescriptionList the content stands in place of the description, in SummaryList in
-  place of the value of every item that has one; in Timeline
+  place of the value of every item that has one, in Breadcrumb in place of the icon and
+  the label, inside the link; in Timeline
   and NotificationList it follows the fields of the item and comes before its
   buttons. The component keeps the list, the item element, its state and its key.
 - A table has one slot per column instead: `cell-<key>` in Vue, `cell` of the
@@ -470,7 +473,8 @@ and three members derived from it.
   items. `open` on an accordion item is its initial state, read only while
   neither `expanded` nor `defaultExpanded` is given and no item has been opened
   or closed. Opening an item of an `exclusive` accordion is one change: it
-  reports once, with the one open item.
+  reports once, with the one open item. `expanded` of Breadcrumb is a boolean: whether
+  the items behind its button show.
 - A calendar system that no control of the component can change is a plain input:
   `calendar` is a state of DatePicker, whose switch `calendarSwitchable` (default
   true) shows, and an input of Calendar.
@@ -532,7 +536,7 @@ is only observable.
 | `queryChange` | `hw-combobox` | the text of the filter |
 | `currentChange` | `hw-content-navigation` | the id of the section |
 | `indexChange` | `hw-carousel` | the index of the slide |
-| `expandedChange` | `hw-accordion`, `hw-tree-view` | the values of the open items; the ids of the open branches |
+| `expandedChange` | `hw-accordion`, `hw-tree-view`, `hw-breadcrumb` | the values of the open items; the ids of the open branches; `boolean` |
 | `sortKeyChange` | `hw-data-table` | the key of the column |
 | `sortDirectionChange` | `hw-data-table` | `'ascending'` or `'descending'` |
 | `sortChange` | `hw-results-view` | the `value` of the sort option |

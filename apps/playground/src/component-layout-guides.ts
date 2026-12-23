@@ -129,7 +129,7 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
       { name: 'brand / lang / dir / mainId', type: 'content / string', description: 'Brand content is required; brandLabel names an artwork-only brand. lang and dir are rendered only when the application supplies them. Generated mainId connects the skip link to the focusable main; explicit IDs must be unique.' },
       { name: 'headerProps / footerProps', type: 'PortalLayoutHeaderProps / PortalLayoutFooterProps (Hw prefix in Angular)', description: 'One shape in every adapter. headerProps configures homeHref, links, navigationId and headingLevel; React also takes actions and notice there. footerProps configures links, groups, legalLinks, description, copyright and the required externalLabel. Top-level skipLabel, menuLabel and navigationLabel are required; footerLabel is required when footerProps.links is given.' },
       { name: 'Vue slots / Angular projection', type: 'application content', description: 'Vue slots: brand, notice, actions, footer, support, partners and default. Angular projection: [hwBrand], [hwPortalNotice], [hwPortalActions], [hwFooterBrand], [hwFooterSupport], [hwFooterPartners], [hwPortalFooter] and default.' },
-      { name: 'secondaryNavigation / breadcrumbs', type: 'readonly item arrays', description: 'Optional navigation and breadcrumb collections. secondaryLabel and breadcrumbLabel are required when their collections are given. Breadcrumb items use label/href; React/Vue also accept current.' },
+      { name: 'secondaryNavigation / breadcrumbs', type: 'readonly item arrays', description: 'Optional navigation and breadcrumb collections. secondaryLabel and breadcrumbLabel are required when their collections are given. Breadcrumb items use label, href, icon, current and disabled; breadcrumbExpandLabel lets a long trail be shortened.' },
       { name: 'Vanilla .hw-portal-layout', type: 'semantic HTML', description: 'Compose the shared classes with one main landmark and enhance only the marked header. The embedded gallery substitutes a section for main to avoid nesting page landmarks.' },
     ],
     lifecycle: ['Render one shell around application content; the application supplies a page heading, routes and data.', 'Enhance vanilla header markup after mounting and release it before replacement. Framework components own their DOM and event cleanup.', 'Update current links, breadcrumb and title together on route changes. Route focus and document.title remain application responsibilities.'],
@@ -340,7 +340,7 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
   'page-header': {
     summary: 'Give a page one clear title, a short description, breadcrumb context and a wrapping action group.',
     usage: `<header class="hw-page-header">
-  <nav class="hw-breadcrumb" aria-label="Breadcrumb"><a href="./">Home</a><span aria-current="page">Requests</span></nav>
+  <nav class="hw-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="./">Home</a></li><li><span aria-current="page">Requests</span></li></ol></nav>
   <div class="hw-page-header-main"><div class="hw-page-header-content"><h1>My requests</h1><p>Review submitted requests and continue saved drafts.</p></div>
     <div class="hw-page-header-actions"><a class="hw-button" href="./services">Start a request</a></div>
   </div>

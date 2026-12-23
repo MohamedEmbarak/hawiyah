@@ -19,7 +19,7 @@ function mount(render: () => ReturnType<typeof h>) {
 const crumbs = (host: Element) => [...host.querySelectorAll('li')].map(item => item.firstElementChild!.outerHTML);
 
 it('[BREADCRUMB-01][nav-a-11] the last item with an href is a span with aria-current=page, not a link and not a tab stop', () => {
-  const host = mount(() => h(Breadcrumb, { label: 'Breadcrumb', items: [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }] }));
+  const host = mount(() => h(Breadcrumb, { label: 'Breadcrumb', expandLabel: 'All pages', items: [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }] }));
   const current = host.querySelector('li:last-child > *')!;
   expect(current.tagName).toBe('SPAN'); expect(current.getAttribute('aria-current')).toBe('page');
   expect(current.hasAttribute('href')).toBe(false); expect(current.hasAttribute('tabindex')).toBe(false);
@@ -27,10 +27,10 @@ it('[BREADCRUMB-01][nav-a-11] the last item with an href is a span with aria-cur
 });
 
 it('[BREADCRUMB-02][BREADCRUMB-03][SHAPE-01] a flagged item alone is current; the last item is then a link; a disabled item keeps role=link without href', () => {
-  const host = mount(() => h(Breadcrumb, { label: 'Breadcrumb', items: [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services', current: true }, { label: 'Passport', href: '/passport', disabled: true }] }));
+  const host = mount(() => h(Breadcrumb, { label: 'Breadcrumb', expandLabel: 'All pages', items: [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services', current: true }, { label: 'Passport', href: '/passport', disabled: true }] }));
   expect(crumbs(host)).toEqual(['<a href="/">Home</a>', '<span aria-current="page">Services</span>', '<span role="link" aria-disabled="true">Passport</span>']);
   app!.unmount(); document.body.replaceChildren();
-  const second = mount(() => h(Breadcrumb, { label: 'Breadcrumb', items: [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services', current: true }, { label: 'Passport', href: '/passport' }] }));
+  const second = mount(() => h(Breadcrumb, { label: 'Breadcrumb', expandLabel: 'All pages', items: [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services', current: true }, { label: 'Passport', href: '/passport' }] }));
   expect(crumbs(second)).toEqual(['<a href="/">Home</a>', '<span aria-current="page">Services</span>', '<a href="/passport">Passport</a>']);
   expect(second.querySelectorAll('[aria-current]')).toHaveLength(1);
 });

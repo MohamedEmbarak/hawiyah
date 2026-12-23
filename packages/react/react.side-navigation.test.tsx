@@ -161,7 +161,7 @@ it('[nd-closes-after-routed-click] [ln-drawer-closes] closes after a click hande
 });
 it('[ln-routed] hands a plain click on a packaged link to the router', async () => {
   const paths: string[] = []; const prevented = recordClicks();
-  await render(<><Breadcrumb label="مسار التنقل" items={[{ label: 'الرئيسية', href: '/home' }, { label: 'الخدمات', current: true }]} /><SideNavigation label="أقسام" items={withCurrent(items, 'a1')} /></>);
+  await render(<><Breadcrumb label="مسار التنقل" expandLabel="كل الصفحات" items={[{ label: 'الرئيسية', href: '/home' }, { label: 'الخدمات', current: true }]} /><SideNavigation label="أقسام" items={withCurrent(items, 'a1')} /></>);
   const links = bindLinkNavigation(document, { navigate: ({ path }) => { paths.push(path); } }); cleanups.push(() => links.destroy());
   const events = ['.hw-breadcrumb a[href="/home"], nav:not(.hw-side-navigation) a[href="/home"]', '.hw-side-navigation a[href="/b/1"]'].map(selector => { const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }); container.querySelector(selector)!.dispatchEvent(event); return event; });
   expect(paths).toEqual(['/home', '/b/1']); expect(events.every(event => event.defaultPrevented)).toBe(true); expect(prevented).toEqual([true, true]);
@@ -190,6 +190,6 @@ it('[ln-no-handler-prevents] packaged link handlers never prevent a plain naviga
 });
 it('[ln-server] server rendering the routed components touches no document listener', () => {
   const add = vi.spyOn(document, 'addEventListener'); const windowAdd = vi.spyOn(window, 'addEventListener');
-  const html = renderToString(<><Breadcrumb label="مسار التنقل" items={[{ label: 'الرئيسية', href: '/home' }]} /><SideNavigation label="أقسام" items={items} /><NavigationDrawer title="القائمة" navigationLabel="أقسام" closeLabel="إغلاق" items={items} /><PortalHeader brand="هوية" navigationLabel="التنقل الرئيسي" menuLabel="القائمة" links={[{ label: 'الخدمات', href: '/services' }]} /></>);
+  const html = renderToString(<><Breadcrumb label="مسار التنقل" expandLabel="كل الصفحات" items={[{ label: 'الرئيسية', href: '/home' }]} /><SideNavigation label="أقسام" items={items} /><NavigationDrawer title="القائمة" navigationLabel="أقسام" closeLabel="إغلاق" items={items} /><PortalHeader brand="هوية" navigationLabel="التنقل الرئيسي" menuLabel="القائمة" links={[{ label: 'الخدمات', href: '/services' }]} /></>);
   expect(html).toContain('href="/home"'); expect(add).not.toHaveBeenCalled(); expect(windowAdd).not.toHaveBeenCalled();
 });

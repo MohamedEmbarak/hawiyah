@@ -158,13 +158,13 @@ describe('hw-pagination', () => {
 });
 
 describe('hw-breadcrumb', () => {
-  const trail = (items: unknown[]) => page(`<hw-breadcrumb label="Breadcrumb" [items]="items" />`, { items }).root.querySelector('nav.hw-breadcrumb')!;
-  const shape = (nav: Element) => [...nav.querySelectorAll('li')].map(item => { const child = item.firstElementChild!; return [child.localName, child.textContent, ...[...child.attributes].filter(attribute => !attribute.name.startsWith('_ng')).map(attribute => `${attribute.name}=${attribute.value}`).sort()]; });
+  const trail = (items: unknown[]) => page(`<hw-breadcrumb label="Breadcrumb" expandLabel="All pages" [items]="items" />`, { items }).root.querySelector('nav.hw-breadcrumb')!;
+  const shape = (nav: Element) => [...nav.querySelectorAll('li:not([data-hw-more])')].map(item => { const child = item.firstElementChild!; return [child.localName, child.textContent, ...[...child.attributes].filter(attribute => !attribute.name.startsWith('_ng')).map(attribute => `${attribute.name}=${attribute.value}`).sort()]; });
 
   it('[BREADCRUMB-01][nav-a-11] the last item is the current page: text, never a link or a tab stop, also with an href', () => {
     const nav = trail([{ label: 'Home', href: 'https://example.org/' }, { label: 'Permit', href: 'https://example.org/permit' }]);
     expect(shape(nav)).toEqual([['a', 'Home', 'href=https://example.org/'], ['span', 'Permit', 'aria-current=page']]);
-    expect(nav.querySelectorAll('[aria-current]')).toHaveLength(1); expect(nav.querySelectorAll('a, [tabindex]')).toHaveLength(1);
+    expect(nav.querySelectorAll('[aria-current]')).toHaveLength(1); expect(nav.querySelectorAll('li a, [tabindex]')).toHaveLength(1);
   });
 
   it('[BREADCRUMB-02] an earlier item flagged current is the only current one; the last item is then an ordinary link', () => {

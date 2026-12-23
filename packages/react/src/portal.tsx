@@ -28,21 +28,22 @@ interface PortalLayoutBaseProps extends ComponentPropsWithRef<'div'> {
   headerProps?: PortalLayoutHeaderProps;
   mainId?: string; skipLabel?: string; menuLabel?: string; navigationLabel: string;
 }
-/** `secondaryLabel` names the secondary navigation and `breadcrumbLabel` the breadcrumb when they are given.
+/** `secondaryLabel` names the secondary navigation and `breadcrumbLabel` the breadcrumb when they are given. `breadcrumbExpandLabel`
+ * is the `expandLabel` of the breadcrumb; without it a long trail is not shortened.
  * Footer content and texts go under the PortalFooter names in `footerProps`; `footerLabel` names `footerProps.links` and is required with them. */
 export type PortalLayoutProps = PortalLayoutBaseProps
   & ({ footerProps?: PortalLayoutFooterProps & { links?: undefined }; footerLabel?: string } | { footerProps?: PortalLayoutFooterProps; footerLabel: string })
   & ({ secondaryNavigation?: undefined; secondaryLabel?: string } | { secondaryNavigation?: readonly SecondaryNavItem[]; secondaryLabel: string })
-  & ({ breadcrumbs?: undefined; breadcrumbLabel?: string } | { breadcrumbs?: readonly BreadcrumbItem[]; breadcrumbLabel: string });
+  & ({ breadcrumbs?: undefined; breadcrumbLabel?: string } | { breadcrumbs?: readonly BreadcrumbItem[]; breadcrumbLabel: string }) & { breadcrumbExpandLabel?: string };
 /** Complete public portal shell; application content supplies its own page heading. */
-export function PortalLayout({ brand, brandLabel, headerProps, footerProps, footerLabel, secondaryNavigation, secondaryLabel, breadcrumbs, breadcrumbLabel, mainId, skipLabel, menuLabel, navigationLabel, children, className, ...props }: PortalLayoutProps) {
+export function PortalLayout({ brand, brandLabel, headerProps, footerProps, footerLabel, secondaryNavigation, secondaryLabel, breadcrumbs, breadcrumbLabel, breadcrumbExpandLabel, mainId, skipLabel, menuLabel, navigationLabel, children, className, ...props }: PortalLayoutProps) {
   const id = useId(); const contentId = mainId ?? `${id}-main`;
   const footerLinksLabel = footerProps?.links?.length ? text('PortalLayout', 'footerLabel', footerLabel, 'footer links are given') : undefined;
   return <div {...props} className={cx('hw-portal-layout', className)}>
     <PortalHeader {...headerProps} brand={brand} brandLabel={brandLabel} mainId={contentId} skipLabel={text('PortalLayout', 'skipLabel', skipLabel)} menuLabel={text('PortalLayout', 'menuLabel', menuLabel)} navigationLabel={text('PortalLayout', 'navigationLabel', navigationLabel) as string} />
     {secondaryNavigation?.length ? <SecondaryNav items={secondaryNavigation} label={text('PortalLayout', 'secondaryLabel', secondaryLabel, 'secondary navigation items are given') as string} /> : null}
     <main id={contentId} tabIndex={-1} className="hw-portal-layout-main hw-container">
-      {breadcrumbs?.length ? <Breadcrumb items={breadcrumbs} label={text('PortalLayout', 'breadcrumbLabel', breadcrumbLabel, 'breadcrumbs are given') as string} /> : null}{children}
+      {breadcrumbs?.length ? <Breadcrumb items={breadcrumbs} label={text('PortalLayout', 'breadcrumbLabel', breadcrumbLabel, 'breadcrumbs are given') as string} {...(breadcrumbExpandLabel ? { expandLabel: breadcrumbExpandLabel } : { visibleItems: false })} /> : null}{children}
     </main>
     <PortalFooter {...{ brand, brandLabel, ...footerProps, navigationLabel: footerLinksLabel } as PortalFooterProps} />
   </div>;

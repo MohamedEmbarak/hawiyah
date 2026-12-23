@@ -26,7 +26,11 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
   alert: [input('closeLabel', text, when('the alert renders its own dismiss button (Angular); vanilla authors the button', 'يعرض التنبيه زر الإغلاق بنفسه (Angular)؛ وفي Vanilla يكتب التطبيق الزر'))],
   'app-shell': [input('skipLabel', text, always)],
   'avatar-group': [input('label', text, always), input('getOverflowLabel', count, always)],
-  breadcrumb: [input('label', text, ['Required, or aria-label / aria-labelledby on the navigation', 'مطلوب دائمًا، أو aria-label / aria-labelledby على التنقل'])],
+  breadcrumb: [
+    input('label', text, ['Required, or aria-label / aria-labelledby on the navigation', 'مطلوب دائمًا، أو aria-label / aria-labelledby على التنقل']),
+    input('expandLabel', text, ['Required unless visibleItems is false', 'مطلوب ما لم تكن قيمة visibleItems هي false']),
+    input('getBackLabel', 'string | (item: BreadcrumbItem) => string', optional),
+  ],
   calendar: [
     input('label', text, ['Required, or aria-label / aria-labelledby on the calendar', 'مطلوب دائمًا، أو aria-label / aria-labelledby على التقويم']),
     locale('Required; month and weekday names come from Intl in this locale', 'مطلوب دائمًا؛ تأتي أسماء الأشهر والأيام من Intl بهذه اللغة'),
@@ -163,6 +167,7 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
     ...portalHeader,
     input('secondaryLabel', text, when('secondary navigation items are given', 'تُمرَّر عناصر تنقل ثانوي')),
     input('breadcrumbLabel', text, when('breadcrumbs are given', 'يُمرَّر مسار تنقل')),
+    input('breadcrumbExpandLabel', text, ['Optional; without it a long trail is not shortened', 'اختياري؛ ومن دونه لا يُختصر المسار الطويل']),
     input('footerLabel', text, when('footer links are given', 'تُمرَّر روابط التذييل')),
   ],
   'secondary-nav': [input('label', text, always)],

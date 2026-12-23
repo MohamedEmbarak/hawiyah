@@ -88,7 +88,7 @@ function App() {
       </div>
     </div></header>
     <main id="main" className="hw-container hw-service-container demo-main" tabIndex={-1}>
-      <Breadcrumb label={t('مسار التنقل', 'Breadcrumb')} items={[{ label: t('الرئيسية', 'Home'), href: '#main' }, { label: t('خدمات الأفراد', 'Personal services') }]} />
+      <Breadcrumb label={t('مسار التنقل', 'Breadcrumb')} expandLabel={t('عرض جميع صفحات المسار', 'Show every page of the path')} items={[{ label: t('الرئيسية', 'Home'), href: '#main' }, { label: t('خدمات الأفراد', 'Personal services') }]} />
       <section className="demo-hero">
         <div><Badge tone="success">{t('خدمات أبسط، وقت أكثر', 'Simple services. More time.')}</Badge><h1>{t('خطوتك القادمة، بكل وضوح.', 'Your next step, made clear.')}</h1><p>{t('قدّم طلبك وتابع كل خطوة من مكان واحد. رحلة واضحة، من البداية حتى الإنجاز.', 'Apply and follow every step in one place. A clear journey, from your first detail to the final decision.')}</p></div>
         <div className="demo-hero-stat"><strong>{formatNumber(requests.filter(item => item.status === 'review').length, { locale })}</strong><span>{t('طلبات قيد المراجعة', 'Requests in review')}</span><Button variant="secondary" size="sm" onClick={() => setTab('requests')}>{t('متابعة طلباتي', 'Track my requests')} <span className="hw-icon" data-icon="link-square-02" data-size="sm" aria-hidden="true" /></Button></div>

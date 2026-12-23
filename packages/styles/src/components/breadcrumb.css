@@ -1,14 +1,22 @@
-:where(.hw-breadcrumb a):focus-visible {
-  outline: var(--hw-focus-width) solid var(--hw-color-focus);
-  outline-offset: var(--hw-focus-offset);
-}
-.hw-breadcrumb { color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
-.hw-breadcrumb :where(ol, ul) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); margin: 0; padding: 0; list-style: none; }
-.hw-breadcrumb li { display: inline-flex; align-items: center; gap: var(--hw-space-2); }
-.hw-breadcrumb li + li::before { content: '/'; color: var(--hw-color-text-subtle); }
-.hw-breadcrumb a { border-radius: 2px; color: inherit; text-underline-offset: 0.2em; text-decoration: none; }
-.hw-breadcrumb a:hover { color: var(--hw-color-primary-text); text-decoration: underline; }
-.hw-breadcrumb [aria-current='page'] { color: var(--hw-color-text); font-weight: var(--hw-weight-medium); }
+/* Breadcrumb: the pages above the one the reader is on. One markup in the four adapters:
+   <nav class="hw-breadcrumb" aria-label="Breadcrumb" data-truncated="true">
+     <a class="hw-breadcrumb-back" href="/services/licences"><span class="hw-icon" data-icon="arrow-left-01" data-directional="true" data-size="sm" aria-hidden="true"></span>Licences</a>
+     <ol>
+       <li><a href="/"><span class="hw-icon" data-icon="home-01" data-size="sm" aria-hidden="true"></span>Home</a></li>
+       <li data-hw-more><button class="hw-breadcrumb-more" type="button" aria-expanded="false" aria-label="Show every page of the path">…</button></li>
+       <li data-hw-middle><a href="/services">Services</a></li>
+       <li data-hw-middle><a href="/services/licences">Licences</a></li>
+       <li><span aria-current="page">Renewal</span></li>
+     </ol>
+   </nav>
+   HTML by hand has the nav, the list and the items, and shows the whole trail; createBreadcrumb adds the link back and the
+   button. An item that cannot be opened is <span role="link" aria-disabled="true">.
+   Every item is in the list at every width, and the width of the window alone decides what shows:
+   - below 48rem the link back to the parent page, when there is such a page;
+   - from 48rem the trail. One with more items than the limit has data-truncated on the nav and shows the first and the last
+     item with the button between them. Below 64rem every trail that has the button does.
+   Pressing the button takes it away, with data-hw-middle and data-truncated.
+   The look follows NIC global.css 2040-2143; docs/nic-links.md names what differs. */
 :where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
   --hw-profile-breadcrumb-gap: 0.25rem;
   --hw-profile-breadcrumb-duration: 200ms;
@@ -29,25 +37,78 @@
   --hw-profile-breadcrumb-angle: initial;
   --hw-profile-breadcrumb-margin: initial;
 }
-.hw-breadcrumb { line-height: 1.5rem; }
-.hw-breadcrumb :is(ol, ul), .hw-breadcrumb li { gap: var(--hw-profile-breadcrumb-gap, var(--hw-space-2)); }
-.hw-breadcrumb a { color: var(--hw-color-link-neutral); transition: color var(--hw-profile-breadcrumb-duration, 0ms) ease; }
-.hw-breadcrumb a:visited { color: var(--hw-color-link-neutral); }
-.hw-breadcrumb a:hover { color: var(--hw-color-link-neutral-hover); }
-.hw-breadcrumb a:focus-visible { color: var(--hw-color-link-neutral); text-decoration: none; outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
-.hw-breadcrumb a:active { color: var(--hw-color-link-neutral-active); }
-.hw-breadcrumb [aria-current='page'] { color: var(--hw-color-breadcrumb-current); font-weight: var(--hw-profile-breadcrumb-weight, var(--hw-weight-medium)); }
-.hw-breadcrumb [aria-disabled='true'] { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+/* On a coloured surface everything takes the one colour that --hw-on-color holds there (foundations.css). */
+.hw-breadcrumb { color: var(--hw-on-color, var(--hw-color-text-muted)); font-size: var(--hw-text-sm); line-height: 1.5rem; overflow-wrap: break-word; }
+.hw-breadcrumb :where(ol, ul) { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; }
+.hw-breadcrumb li { display: inline-flex; align-items: center; }
+/* A word that is wider than the window breaks. */
+.hw-breadcrumb :is(li, li > *) { min-inline-size: 0; }
+.hw-breadcrumb :is(ol, ul, li) { gap: var(--hw-profile-breadcrumb-gap, var(--hw-space-2)); }
+.hw-breadcrumb .hw-icon { margin-inline-end: var(--hw-space-1); }
 /* Empty generated geometry is decorative; no private icon-font glyph is read
    as content. A logical chevron follows direction independently of language. */
-.hw-breadcrumb li + li::before { content: var(--hw-profile-breadcrumb-separator, '/'); flex: none; inline-size: var(--hw-profile-breadcrumb-size, auto); block-size: var(--hw-profile-breadcrumb-size, auto); margin-inline: var(--hw-profile-breadcrumb-margin, 0px); border-block-start: var(--hw-profile-breadcrumb-border, 0px) solid currentColor; border-inline-end: var(--hw-profile-breadcrumb-border, 0px) solid currentColor; transform: rotate(calc(var(--_hw-inline-sign, 1) * var(--hw-profile-breadcrumb-angle, 0deg))); color: var(--hw-color-text-subtle); }
+.hw-breadcrumb li + li::before {
+  content: var(--hw-profile-breadcrumb-separator, '/'); flex: none;
+  inline-size: var(--hw-profile-breadcrumb-size, auto); block-size: var(--hw-profile-breadcrumb-size, auto); margin-inline: var(--hw-profile-breadcrumb-margin, 0px);
+  border-block-start: var(--hw-profile-breadcrumb-border, 0px) solid currentColor; border-inline-end: var(--hw-profile-breadcrumb-border, 0px) solid currentColor;
+  transform: rotate(calc(var(--_hw-inline-sign, 1) * var(--hw-profile-breadcrumb-angle, 0deg)));
+  color: var(--hw-on-color, var(--hw-color-text-subtle));
+}
+
+/* A link of the trail has no line at rest. On a coloured surface its colour stays the same in every state, so there the line
+   is always drawn and grows from 1px to 2px under the pointer. The length is registered for that: a colour is not a length,
+   so the property then falls back to its first value. */
+@property --_hw-breadcrumb-line { syntax: '<length>'; inherits: false; initial-value: 1px; }
+.hw-breadcrumb a {
+  border-radius: 2px; color: var(--hw-on-color, var(--hw-color-link-neutral));
+  text-decoration: underline; text-decoration-color: var(--hw-on-color, transparent); text-decoration-thickness: 1px; text-underline-offset: 0.2em;
+  transition: color var(--hw-profile-breadcrumb-duration, 0ms) ease;
+}
+.hw-breadcrumb a:visited { color: var(--hw-on-color, var(--hw-color-link-neutral)); }
+.hw-breadcrumb a:hover {
+  --_hw-breadcrumb-line: var(--hw-on-color, 2px);
+  color: var(--hw-on-color, var(--hw-color-link-neutral-hover)); text-decoration-color: currentColor; text-decoration-thickness: calc(3px - var(--_hw-breadcrumb-line));
+}
+.hw-breadcrumb a:focus-visible { color: var(--hw-on-color, var(--hw-color-link-neutral)); }
+.hw-breadcrumb a:active { color: var(--hw-on-color, var(--hw-color-link-neutral-active)); }
+.hw-breadcrumb :is(a, .hw-breadcrumb-more):focus-visible { outline: var(--hw-focus-width) solid var(--hw-on-color, var(--hw-color-focus-contrast)); outline-offset: var(--hw-focus-offset); }
+.hw-breadcrumb [aria-current='page'] { color: var(--hw-on-color, var(--hw-color-breadcrumb-current)); font-weight: var(--hw-profile-breadcrumb-weight, var(--hw-weight-medium)); }
+.hw-breadcrumb [aria-disabled='true'] {
+  --_hw-breadcrumb-off: color-mix(in srgb, var(--hw-on-color) 60%, transparent);
+  color: var(--_hw-breadcrumb-off, var(--hw-color-on-disabled)); cursor: not-allowed;
+}
+
+.hw-breadcrumb-more {
+  box-sizing: border-box; min-inline-size: 2rem; min-block-size: 1.5rem; padding: 0 var(--hw-space-2); border: 0; border-radius: var(--hw-radius-sm);
+  background: transparent; color: var(--hw-on-color, var(--hw-color-link-neutral)); font: inherit; line-height: 1.5rem; cursor: pointer;
+}
+@media (hover: hover) { .hw-breadcrumb-more:hover { background: var(--hw-on-color-hover, var(--hw-color-surface-hover)); color: var(--hw-on-color, var(--hw-color-text)); } }
+.hw-breadcrumb-more:active { background: var(--hw-on-color-pressed, var(--hw-color-action-outline-active)); color: var(--hw-on-color, var(--hw-color-text)); }
+
+.hw-breadcrumb [data-hw-more], .hw-breadcrumb .hw-breadcrumb-back { display: none; }
+.hw-breadcrumb[data-truncated='true'] [data-hw-more] { display: inline-flex; }
+.hw-breadcrumb[data-truncated='true'] [data-hw-middle] { display: none; }
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  .hw-breadcrumb [data-hw-more] { display: inline-flex; }
+  .hw-breadcrumb [data-hw-middle] { display: none; }
+}
+@media (max-width: 47.999rem) {
+  /* A line of 1.5rem and this padding make a target of 44px. */
+  .hw-breadcrumb .hw-breadcrumb-back { display: inline-block; max-inline-size: 100%; padding-block: 0.625rem; }
+  .hw-breadcrumb-back ~ :is(ol, ul) { display: none; }
+}
+/* Without scripts the button would do nothing. */
+@media (scripting: none) {
+  .hw-breadcrumb [data-hw-more][data-hw-more] { display: none; }
+  .hw-breadcrumb [data-hw-middle][data-hw-middle] { display: inline-flex; }
+}
 @media (prefers-reduced-motion: reduce) {
   .hw-breadcrumb a { transition: none; }
 }
 @media (forced-colors: active) {
   .hw-breadcrumb a { color: LinkText; }
   .hw-breadcrumb a:is(:hover, :active, :focus-visible) { color: LinkText; }
-  .hw-breadcrumb a:focus-visible { outline-color: Highlight; }
+  .hw-breadcrumb :is(a, .hw-breadcrumb-more):focus-visible { outline-color: Highlight; }
   .hw-breadcrumb [aria-disabled='true'] { color: GrayText; }
   .hw-breadcrumb [aria-current='page'] { color: CanvasText; }
 }

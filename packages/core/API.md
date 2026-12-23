@@ -632,7 +632,8 @@ import from it. The comment of each function in `src/` is its reference.
 - Links and lists of links: `bindFragmentLink`, `getFragmentHref`, `getFragmentId`,
   `isLinkNavigationHandled`, `observeContentNavigation`, `getNavigationItemKind`,
   `isNavigationGroupOpen`, `getNavigationCurrentId`, `getPortalBranchSummary`,
-  `normalizePaginationTotal`, `normalizePaginationPage`. The type `NavigationEntry` is
+  `getBreadcrumbTrail` (what a trail shortens and where it leads back to),
+  `focusRevealedItem`, `normalizePaginationTotal`, `normalizePaginationPage`. The type `NavigationEntry` is
   the next form of `NavigationItem`, with sections and actions; no component reads it yet.
 - State of one component: `createCopyFeedback`, `getStepProgressState`,
   `getSearchSuggestions`, `requestSearchDialogClose`.

@@ -492,6 +492,36 @@ header's `aria-sort` state. Use a named, focusable `.hw-table-wrap` for horizont
 scrolling, a caption, `scope="col"` headings and `scope="row"` row headers.
 `data-variant="striped|bordered"` and `data-size="sm|lg"` belong on `.hw-table`.
 
+## Breadcrumb
+
+`createBreadcrumb(root, { label, visibleItems, expandLabel, getBackLabel, expanded,
+onExpandedChange })` enhances an authored `nav.hw-breadcrumb` with its list. Without
+the script the whole trail shows.
+
+```html
+<nav class="hw-breadcrumb" data-hw="breadcrumb" aria-label="Breadcrumb"
+     data-hw-expand-label="Show every page of the path" data-hw-back-label="Back to {label}">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/services">Services</a></li>
+    <li><span aria-current="page">Renewal of a licence</span></li>
+  </ol>
+</nav>
+```
+
+A trail of more items than `visibleItems` (`data-hw-visible-items`, default 5, at least
+2) shows the first and the last one with a button between them, which `expandLabel`
+names; on windows between 48rem and 64rem every trail of more than three does. `false`
+never shortens. Pressing the button shows every item, moves the focus to the first one
+that was hidden and emits `hw:change` with `{expanded}`. The controller has `expanded`,
+`setExpanded(expanded)` and `destroy()`.
+
+Below 48rem one link to the page above stands in place of the trail: the nearest item
+before the current one with an address that can be opened. Its text is the label of that
+page, or `getBackLabel(item)`. An `a.hw-breadcrumb-back` that the markup already holds as
+the first child of the `nav` stays as written, so server-rendered markup has it without
+the script. Write `data-on-color="true"` on a trail that stands on a coloured surface.
+
 ## Pagination windows and hidden pages
 
 Legacy authored `[data-hw-page="previous|next|number"]` controls remain supported.

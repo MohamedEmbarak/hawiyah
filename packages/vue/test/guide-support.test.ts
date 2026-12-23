@@ -177,7 +177,7 @@ it('[nd-closes-after-routed-click] [ln-drawer-closes] closes after a click the a
 // Client-side routing through core bindLinkNavigation
 it('[ln-routed] hands packaged links to the application router', () => {
   const paths = routed();
-  const root = mount(() => h('div', [h(Breadcrumb, { label: 'مسار التنقل', items: [{ label: 'الأدلة', href: '/guides' }, { label: 'البدء', current: true }] }), h(SideNavigation, { label: 'أقسام', items })]));
+  const root = mount(() => h('div', [h(Breadcrumb, { label: 'مسار التنقل', expandLabel: 'كل الصفحات', items: [{ label: 'الأدلة', href: '/guides' }, { label: 'البدء', current: true }] }), h(SideNavigation, { label: 'أقسام', items })]));
   const crumb = new MouseEvent('click', { bubbles: true, cancelable: true }); root.querySelector('.hw-breadcrumb a')!.dispatchEvent(crumb);
   const side = new MouseEvent('click', { bubbles: true, cancelable: true }); root.querySelector('.hw-side-navigation a[href="/components/button"]')!.dispatchEvent(side);
   expect(paths).toEqual(['/guides', '/components/button']); expect(crumb.defaultPrevented).toBe(true); expect(side.defaultPrevented).toBe(true);
@@ -204,7 +204,7 @@ it('[ln-no-handler-prevents] packaged link handlers never prevent a plain naviga
 });
 it('[ln-server] adds no listener while rendering on the server', async () => {
   const add = vi.spyOn(document, 'addEventListener'); const addWindow = vi.spyOn(window, 'addEventListener');
-  const markup = await renderToString(createSSRApp({ render: () => h('div', [h(Breadcrumb, { label: 'مسار', items: [{ label: 'أ', href: '/a' }] }), h(SideNavigation, { label: 'أقسام', items }), h(PortalHeader, { brand: 'هوية', menuLabel: 'القائمة', navigationLabel: 'التنقل', links: [{ label: 'أ', href: '/a' }] }), h(NavigationDrawer, { ...drawerText, items })]) }));
+  const markup = await renderToString(createSSRApp({ render: () => h('div', [h(Breadcrumb, { label: 'مسار', expandLabel: 'كل الصفحات', items: [{ label: 'أ', href: '/a' }] }), h(SideNavigation, { label: 'أقسام', items }), h(PortalHeader, { brand: 'هوية', menuLabel: 'القائمة', navigationLabel: 'التنقل', links: [{ label: 'أ', href: '/a' }] }), h(NavigationDrawer, { ...drawerText, items })]) }));
   expect(markup).toContain('hw-side-navigation'); expect(add).not.toHaveBeenCalled(); expect(addWindow).not.toHaveBeenCalled();
 });
 

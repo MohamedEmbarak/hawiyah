@@ -228,6 +228,7 @@ type TextValues = Readonly<Record<string, unknown>>;
 const textValues: Readonly<Record<string, (...args: never[]) => TextValues>> = {
   getActionLabel: (action: { label: unknown }, item: { term: unknown; value?: unknown }) => ({ label: action.label, term: item.term, value: item.value }),
   getActiveMessage: (count: number) => ({ count }),
+  getBackLabel: (item: { label: unknown }) => ({ label: item.label }),
   getCollapseLabel: (node: { id: string; label: unknown }) => ({ label: node.label, id: node.id }),
   getDayLabel: (value: string) => ({ value }),
   getDismissLabel: (item: { title?: unknown; message?: unknown }) => ({ title: hasText(item.title) ? item.title : item.message }),

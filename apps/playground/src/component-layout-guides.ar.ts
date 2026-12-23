@@ -157,7 +157,7 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
       'محتوى العلامة مطلوب، وتسمّي brandLabel العلامة المرسومة دون نص. لا تُعرض lang وdir إلا إذا قدّمهما التطبيق. يربط mainId رابط التجاوز بالمحتوى القابل للتركيز؛ يجب أن تكون المعرّفات الصريحة فريدة.',
       'شكل واحد في كل المحوّلات. تضبط headerProps الخصائص homeHref وlinks وnavigationId وheadingLevel؛ ويأخذ React فيها actions وnotice أيضًا. تضبط footerProps الخصائص links وgroups وlegalLinks وdescription وcopyright وexternalLabel المطلوبة. وskipLabel وmenuLabel وnavigationLabel في المستوى الأعلى مطلوبة؛ وfooterLabel مطلوبة عند تمرير footerProps.links.',
       'محتوى يقدّمه التطبيق. فتحات Vue: ‏brand وnotice وactions وfooter وsupport وpartners وdefault. إسقاط Angular: ‏[hwBrand] و[hwPortalNotice] و[hwPortalActions] و[hwFooterBrand] و[hwFooterSupport] و[hwFooterPartners] و[hwPortalFooter] والمحتوى الافتراضي.',
-      'مجموعتان اختياريتان للتنقل ومسار الصفحة. secondaryLabel وbreadcrumbLabel مطلوبتان عند تمرير مجموعتيهما. تستخدم عناصر المسار label وhref؛ ويقبل React وVue أيضًا current.',
+      'مجموعتان اختياريتان للتنقل ومسار الصفحة. secondaryLabel وbreadcrumbLabel مطلوبتان عند تمرير مجموعتيهما. تستخدم عناصر المسار label وhref وicon وcurrent وdisabled؛ وتتيح breadcrumbExpandLabel اختصار المسار الطويل.',
       'ركّب الأصناف المشتركة مع معلم main واحد، وحسّن الترويسة المحددة فقط. يستبدل المعرض المضمّن main بعنصر section لتجنب تداخل معالم الصفحات.',
     ],
     lifecycle: ['اعرض هيكلًا واحدًا حول محتوى التطبيق؛ يوفّر التطبيق عنوان الصفحة والمسارات والبيانات.', 'حسّن ترويسة Vanilla بعد التركيب وحرّرها قبل الاستبدال. يملك كل إطار عناصره وتنظيف أحداثه.', 'حدّث الروابط الحالية ومسار الصفحة والعنوان مع تغيّر المسار. يبقى تركيز الموجّه وdocument.title من مسؤوليات التطبيق.'],
@@ -371,7 +371,7 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
   'page-header': localize('page-header', {
     summary: 'امنح الصفحة عنوانًا واضحًا ووصفًا موجزًا ومسار تنقل سياقيًا ومجموعة إجراءات قابلة للالتفاف.',
     usage: `<header class="hw-page-header" lang="ar" dir="rtl">
-  <nav class="hw-breadcrumb" aria-label="مسار التنقل"><a href="./">الرئيسية</a><span aria-current="page">الطلبات</span></nav>
+  <nav class="hw-breadcrumb" aria-label="مسار التنقل"><ol><li><a href="./">الرئيسية</a></li><li><span aria-current="page">الطلبات</span></li></ol></nav>
   <div class="hw-page-header-main"><div class="hw-page-header-content"><h1>طلباتي</h1><p>راجع الطلبات المقدمة وأكمل المسودات المحفوظة.</p></div>
     <div class="hw-page-header-actions"><a class="hw-button" href="./services">بدء طلب</a></div>
   </div>

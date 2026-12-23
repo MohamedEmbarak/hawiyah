@@ -3,6 +3,9 @@ import { markFailedSubmission } from './failed-submission.js';
 import { observeFieldValue, type FieldValueElement } from '@hawiyah/core';
 import { observeReadonlyChoice } from '@hawiyah/core/internal';
 import { createTabs } from './tabs.js';
+import { createBreadcrumb } from './breadcrumb.js';
+export { createBreadcrumb };
+export type { BreadcrumbOptions, BreadcrumbController, BreadcrumbParent } from './breadcrumb.js';
 import { createContentNavigation } from './content-navigation.js';
 export { createContentNavigation };
 export type { ContentNavigationOptions, ContentNavigationController } from './content-navigation.js';
@@ -125,6 +128,7 @@ export type { HawiyahCommonTexts, HawiyahSettings, HawiyahTexts } from '@hawiyah
 type Controller = { destroy(): void };
 const registry = new WeakMap<HTMLElement, { controller: Controller; references: number }>();
 const factories: Record<string, (element: HTMLElement) => Controller> = {
+  breadcrumb: createBreadcrumb,
   'content-navigation': createContentNavigation,
   'summary-list': createSummaryList,
   'step-progress': createStepProgress,
