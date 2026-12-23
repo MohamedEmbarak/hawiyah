@@ -17,7 +17,7 @@ const full = `<hw-stat [label]="it.label" [icon]="it.icon" [value]="it.value" [u
 
 it('[STAT-03] every part stands in its place: icon, label, help, value with its unit, description, trend with its direction in words, chart, own content, action', () => {
   const { host } = stat(full, { it: openRequests }); expect(inside(host)).toBe(statMarkup.full); expect(host.querySelector('.hw-stat-value')!.textContent).toBe('1,240 requests');
-  const rich = stat(`<hw-stat label="Fees" value="90" unitPlacement="start" trendDirection="none" [chartLabel]="name"><i hwStatUnit class="hw-riyal" aria-hidden="true"></i><ng-container ngProjectAs="[hwStatTrend]"><b>3%</b> less than in May</ng-container><b hwStatChart>chart</b></hw-stat>`, { name: openRequests.chartLabel });
+  const rich = stat(`<hw-stat label="Fees" value="90" unitPlacement="start" trendDirection="none" trendLabel="Change:" [chartLabel]="name"><i hwStatUnit class="hw-riyal" aria-hidden="true"></i><ng-container ngProjectAs="[hwStatTrend]"><b>3%</b> less than in May</ng-container><b hwStatChart>chart</b></hw-stat>`, { name: openRequests.chartLabel });
   expect(inside(rich.host)).toBe(statMarkup.start);
 });
 it('[STAT-04] a part without content is not there, also when its texts are given', () => {

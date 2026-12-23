@@ -35,16 +35,20 @@ for (const adapter of ADAPTERS) {
     const chart = await of('tall', 'chart'); expect(chart.height).toBeGreaterThan(200); expect(chart.top).toBeCloseTo((await of('tall', 'value')).top, 0);
   });
 
-  test(`stat ${adapter} [stt-label] the first line of a label is level with its icon, and help stands beside it`, async ({ page }) => {
+  test(`stat ${adapter} [stt-label] the first line of a label is level with its icon and its help, and begins below the icon in a very narrow stat`, async ({ page }) => {
     for (const lang of ['en', 'ar'] as const) {
       await openCase(page, 'stat', { adapters: [adapter], lang });
-      for (const look of ['wide', 'narrow', 'bottom']) {
+      for (const look of ['wide', 'narrow', 'bottom', 'fit', 'tile']) {
         const icon = await box(stat(page, adapter, look).locator('.hw-icon-background')), label = await box(part(page, adapter, look, 'label')), help = await box(part(page, adapter, look, 'label-end')), value = await box(part(page, adapter, look, 'value'));
-        const [top, line, start] = await part(page, adapter, look, 'label').evaluate((node) => { const style = getComputedStyle(node), text = document.createRange(); text.selectNodeContents(node); const [first] = text.getClientRects(); return [first!.top, first!.height, style.direction === 'rtl' ? first!.right : first!.left]; }) as [number, number, number];
-        expect(icon.width, `${lang} ${look}`).toBe(32); expect(Math.abs(top + line / 2 - middle(icon)), `${lang} ${look}: first line`).toBeLessThanOrEqual(1.5); expect(lang === 'en' ? start - icon.right : icon.left - start, `${lang} ${look}: 8 px after the icon`).toBeCloseTo(8, 0);
-        expect(value.top, `${lang} ${look}`).toBeGreaterThanOrEqual(Math.max(icon.bottom, label.bottom, help.bottom)); expect(Math.abs(middle(help) - middle(label)), `${lang} ${look}: help`).toBeLessThanOrEqual(1);
-        expect(lang === 'en' ? help.left >= label.right - 1 : help.right <= label.left + 1, `${lang} ${look}: beside`).toBe(true);
+        const [top, line, start, lines] = await part(page, adapter, look, 'label').evaluate((node) => { const style = getComputedStyle(node), text = document.createRange(); text.selectNodeContents(node); const all = text.getClientRects(), [first] = all; return [first!.top, first!.height, style.direction === 'rtl' ? first!.right : first!.left, all.length]; }) as [number, number, number, number];
+        expect(icon.width, `${lang} ${look}`).toBe(32); expect(Math.abs(middle(help) - middle(icon)), `${lang} ${look}: help`).toBeLessThanOrEqual(1);
+        if (look === 'tile') { expect(top, `${lang}: below the icon`).toBeGreaterThanOrEqual(icon.bottom); expect(Math.abs(start - (lang === 'en' ? icon.left : icon.right)), `${lang}: at its start`).toBeLessThanOrEqual(1); }
+        else { expect(Math.abs(top + line / 2 - middle(icon)), `${lang} ${look}: first line`).toBeLessThanOrEqual(1.5); expect(lang === 'en' ? start - icon.right : icon.left - start, `${lang} ${look}: 8 px after the icon`).toBeCloseTo(8, 0); }
+        // A stat as wide as its content asks for the room of the icon too.
+        if (look === 'fit') expect(lines, `${lang}: one line`).toBe(1);
+        expect(value.top, `${lang} ${look}`).toBeGreaterThanOrEqual(Math.max(icon.bottom, label.bottom, help.bottom)); expect(lang === 'en' ? help.left >= label.right - 1 : help.right <= label.left + 1, `${lang} ${look}: beside`).toBe(true);
       }
+      const label = await box(part(page, adapter, 'help', 'label')), help = await box(part(page, adapter, 'help', 'label-end')); expect(Math.abs(middle(help) - middle(label)), `${lang}: help without an icon`).toBeLessThanOrEqual(1); expect(lang === 'en' ? help.left >= label.right : help.right <= label.left, lang).toBe(true);
     }
   });
 

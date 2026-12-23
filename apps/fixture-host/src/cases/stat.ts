@@ -1,5 +1,5 @@
-// stat: a figure with every part beside and above its chart, in a wide and in a narrow box, and a row of figures whose trends
-// have each direction and colour. The charts are drawn by the page.
+// stat: a figure with every part beside and above its chart, in a wide, a narrow and a very narrow box and in one of its own
+// width, and a row of figures whose trends have each direction and colour. The charts are drawn by the page.
 import { Component } from '@angular/core';
 import { HwStatComponent } from '@hawiyah/angular';
 import { Stat } from '@hawiyah/react';
@@ -9,11 +9,12 @@ import { h as vh } from 'vue';
 import { h, html, mountAngular, mountReact, mountVue, type FixtureCase, type FixtureContext } from '../host';
 
 type Direction = 'up' | 'down' | 'none';
-interface Figure { look: string; width?: number; chart?: number; placement?: 'end' | 'bottom'; help?: boolean; action?: boolean; icon?: 'file-01' }
+interface Figure { look: string; width?: number; fits?: boolean; chart?: number; placement?: 'end' | 'bottom'; help?: boolean; action?: boolean; icon?: 'file-01' }
 interface Trend { look: string; label: string; value: string; unit?: string; unitPlacement?: 'start'; description?: string; trend?: string; trendDirection?: Direction; trendLabel?: string; trendTone?: 'success' | 'danger' }
 const figures: Figure[] = [
   { look: 'wide', width: 560, chart: 40, help: true, action: true, icon: 'file-01' }, { look: 'narrow', width: 260, chart: 40, help: true, action: true, icon: 'file-01' },
   { look: 'tall', width: 560, chart: 200 }, { look: 'bottom', width: 560, chart: 40, placement: 'bottom', help: true, icon: 'file-01' }, { look: 'help', width: 260, help: true },
+  { look: 'tile', width: 158, help: true, icon: 'file-01' }, { look: 'fit', fits: true, help: true, icon: 'file-01' },
 ];
 const texts = (t: FixtureContext['t']) => {
   const up = t('Up:', 'ارتفاع:'), down = t('Down:', 'انخفاض:');
@@ -33,9 +34,9 @@ const texts = (t: FixtureContext['t']) => {
     ] satisfies Trend[] as Trend[],
   };
 };
-const box = ({ width }: Figure) => `max-inline-size:${width}px`, wide = ({ placement }: Figure) => placement ? 480 : 220;
+const box = ({ width, fits }: Figure) => fits ? 'inline-size:fit-content' : `max-inline-size:${width}px`, wide = ({ placement }: Figure) => placement ? 480 : 220;
 const line = (height: number) => `M2 ${height - 4} L70 ${height * 0.6} L140 ${height * 0.7} L218 4`;
-const row = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:16px';
+const row = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:16px';
 
 const fixture: FixtureCase = {
   vanilla(root, { t }) {
@@ -53,8 +54,8 @@ const fixture: FixtureCase = {
     const drawn = (of: Figure) => of.chart && h('svg', { width: wide(of), height: of.chart, viewBox: `0 0 220 ${of.chart}`, fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, h('path', { d: line(of.chart) }));
     const question = h('button', { type: 'button', className: 'hw-button hw-icon-button', 'data-variant': 'ghost', 'data-size': 'sm', 'aria-label': help }, h('span', { className: 'hw-icon', 'data-icon': 'information-circle', 'aria-hidden': true }));
     return mountReact(root, h(Fragment, null,
-      figures.map((of) => h('div', { key: of.look, 'data-look': of.look, style: { maxInlineSize: of.width, marginBlockEnd: 16 } }, h(Stat, { ...figure, icon: of.icon, labelEnd: of.help && question, chart: drawn(of), chartLabel, chartPlacement: of.placement, actions: of.action && h('a', { className: 'hw-link', href: '#requests' }, all) }))),
-      h('div', { 'data-look': 'row', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(9rem,1fr))', gap: 16 } }, trends.map(({ look, ...of }) => h(Stat, { key: look, id: `react-${look}`, ...of })))));
+      figures.map((of) => h('div', { key: of.look, 'data-look': of.look, style: { maxInlineSize: of.width, inlineSize: of.fits ? 'fit-content' : undefined, marginBlockEnd: 16 } }, h(Stat, { ...figure, icon: of.icon, labelEnd: of.help && question, chart: drawn(of), chartLabel, chartPlacement: of.placement, actions: of.action && h('a', { className: 'hw-link', href: '#requests' }, all) }))),
+      h('div', { 'data-look': 'row', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,9rem),1fr))', gap: 16 } }, trends.map(({ look, ...of }) => h(Stat, { key: look, id: `react-${look}`, ...of })))));
   },
   vue(root, { t }) {
     const { figure, chartLabel, help, all, row: trends } = texts(t);
@@ -73,7 +74,7 @@ const fixture: FixtureCase = {
       selector: 'fixture-stat',
       standalone: true,
       imports: [HwStatComponent],
-      template: `@for (of of figures; track of.look) {<div [attr.data-look]="of.look" style="margin-block-end:16px" [style.max-inline-size.px]="of.width"><hw-stat [label]="text.figure.label" [icon]="of.icon" [value]="text.figure.value" [unit]="text.figure.unit" [description]="text.figure.description" [trend]="text.figure.trend" trendDirection="up" [trendLabel]="text.figure.trendLabel" trendTone="danger" [chartLabel]="text.chartLabel" [chartPlacement]="of.placement">
+      template: `@for (of of figures; track of.look) {<div [attr.data-look]="of.look" style="margin-block-end:16px" [style.max-inline-size.px]="of.width" [style.inline-size]="of.fits ? 'fit-content' : null"><hw-stat [label]="text.figure.label" [icon]="of.icon" [value]="text.figure.value" [unit]="text.figure.unit" [description]="text.figure.description" [trend]="text.figure.trend" trendDirection="up" [trendLabel]="text.figure.trendLabel" trendTone="danger" [chartLabel]="text.chartLabel" [chartPlacement]="of.placement">
           @if (of.help) {<button hwStatLabelEnd type="button" class="hw-button hw-icon-button" data-variant="ghost" data-size="sm" [attr.aria-label]="text.help"><span class="hw-icon" data-icon="information-circle" aria-hidden="true"></span></button>}
           @if (of.chart) {<svg hwStatChart [attr.width]="wide(of)" [attr.height]="of.chart" [attr.viewBox]="'0 0 220 ' + of.chart" fill="none" stroke="currentColor" stroke-width="2"><path [attr.d]="line(of.chart)"/></svg>}
           @if (of.action) {<a hwStatActions class="hw-link" href="#requests">{{ text.all }}</a>}

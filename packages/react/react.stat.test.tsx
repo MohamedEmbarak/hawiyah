@@ -19,7 +19,7 @@ const full = <Stat {...openRequests} labelEnd={<button>What counts?</button>} ch
 
 it('[STAT-03] every part stands in its place: icon, label, help, value with its unit, description, trend with its direction in words, chart, own content, action', async () => {
   expect(await render(full)).toBe(statMarkup.full); expect(container.querySelector('.hw-stat-value')!.textContent).toBe('1,240 requests'); expect(warn).not.toHaveBeenCalled();
-  expect(await render(<Stat label="Fees" value="90" unit={<i className="hw-riyal" aria-hidden="true" />} unitPlacement="start" trend={<><b>3%</b> less than in May</>} trendDirection="none" chart={<b>chart</b>} chartLabel={openRequests.chartLabel} />)).toBe(statMarkup.start);
+  expect(await render(<Stat label="Fees" value="90" unit={<i className="hw-riyal" aria-hidden="true" />} unitPlacement="start" trend={<><b>3%</b> less than in May</>} trendDirection="none" trendLabel="Change:" chart={<b>chart</b>} chartLabel={openRequests.chartLabel} />)).toBe(statMarkup.start);
   expect(warn).not.toHaveBeenCalled();
 });
 it('[STAT-04] a part without content is not there, also when its texts are given', async () => {

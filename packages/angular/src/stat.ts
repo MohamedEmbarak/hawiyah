@@ -53,7 +53,7 @@ export class HwStatComponent implements AfterContentChecked {
   protected get leads(): boolean { return this.measured && this.unitPlacement === 'start'; }
   private get hasTrend(): boolean { return !!this.trend || this.filled.trend; }
   protected get arrow(): IconName | undefined { return !this.hasTrend ? undefined : this.trendDirection === 'up' ? 'arrow-up-02' : this.trendDirection === 'down' ? 'arrow-down-02' : undefined; }
-  protected get direction(): string | null { return !this.hasTrend ? null : this.arrow ? this.texts.need('trendLabel', this.trendLabel, `trendDirection is "${this.trendDirection}"`) : this.texts.own('trendLabel', this.trendLabel, []); }
+  protected get direction(): string | null { return !this.hasTrend ? null : this.arrow ? this.texts.need('trendLabel', this.trendLabel, `trendDirection is "${this.trendDirection}"`) : this.texts.shared('trendLabel', this.trendLabel); }
   protected get picture(): string | null { return this.filled.chart ? this.texts.need('chartLabel', this.chartLabel, 'a chart is given') : null; }
   ngAfterContentChecked(): void {
     const { filled } = this;

@@ -12,12 +12,17 @@
      <div class="hw-stat-actions"><a class="hw-link" href="/requests">All requests</a></div>
    </div>
    Angular always writes the regions, and an empty one is not shown. */
-.hw-stat { position: relative; display: grid; align-content: start; gap: var(--hw-space-1); padding: var(--hw-space-4); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); }
+.hw-stat { position: relative; display: grid; align-content: start; gap: var(--hw-space-1); padding: var(--hw-space-4); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); overflow-wrap: anywhere; }
 .hw-stat-label { color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
-/* The icon and the label share the first cell: the label leaves room for the icon, and its first line is level with the middle
-   of it. */
+/* The icon and the label share the first cell. The label leaves room for the icon, and its first line is level with the middle
+   of it. In a cell of less than 5.5rem the label begins below the icon. The percentages are the width of the cell; while the
+   grid measures the label they count as zero, and the label then asks for its room beside the icon. */
 .hw-stat > .hw-icon-background:first-child { grid-area: 1 / 1; }
-.hw-stat > .hw-icon-background:first-child + .hw-stat-label { grid-area: 1 / 1 / auto / -1; padding-block: calc((2rem - 1lh) / 2); padding-inline-start: calc(2rem + var(--hw-space-2)); }
+.hw-stat > .hw-icon-background:first-child + .hw-stat-label {
+  grid-area: 1 / 1 / auto / -1;
+  padding-block: clamp((2rem - 1lh) / 2, (5.5rem - 100%) * 999, 2rem + var(--hw-space-1)) calc((2rem - 1lh) / 2);
+  padding-inline-start: max(0px, 2.5rem - 999 * 100%, min(2.5rem, (100% - 5.5rem) * 999));
+}
 .hw-stat-value { font-size: var(--hw-text-3xl); font-weight: var(--hw-weight-bold); font-variant-numeric: tabular-nums; line-height: 1.2667; }
 .hw-stat-unit { color: var(--hw-color-text-muted); font-size: var(--hw-text-md); font-weight: var(--hw-weight-regular); }
 .hw-stat-description { margin: 0; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
@@ -42,6 +47,7 @@
 .hw-stat:has(> .hw-stat-label-end:not(:empty)) > * { grid-column: 1 / -1; }
 .hw-stat:has(> .hw-stat-label-end:not(:empty)) > .hw-stat-label { grid-column: 1; align-self: center; }
 .hw-stat:has(> .hw-stat-label-end:not(:empty)) > .hw-stat-label-end { grid-area: 1 / 2; align-self: center; justify-self: start; }
+.hw-stat > .hw-icon-background:first-child ~ .hw-stat-label-end:not(:empty) { display: flex; align-items: center; align-self: start; min-block-size: 2rem; }
 /* A small chart has one half of the card, beside the value and what follows it. In a card with less than 18rem of room there is
    one half only: `dense` puts the chart in the first free place, which is then below the trend. A half has two columns, and the
    second of the last one holds the help at the end of the first row. A chart that is higher than the text makes the last row
@@ -54,6 +60,8 @@
 }
 .hw-stat:has(> .hw-stat-chart:not([data-placement='bottom'], :empty)) > * { grid-column: 1 / -1; }
 .hw-stat:has(> .hw-stat-chart:not([data-placement='bottom'], :empty)) > :is(.hw-stat-value, .hw-stat-description, .hw-stat-trend) { grid-column: 1 / span 2; }
+/* A long number takes room from the chart before it breaks. */
+.hw-stat:has(> .hw-stat-chart:not([data-placement='bottom'], :empty)) > .hw-stat-value { overflow-wrap: break-word; }
 .hw-stat:has(> .hw-stat-chart:not([data-placement='bottom'], :empty)) > .hw-stat-chart { grid-area: auto / -3 / span 3 / -1; align-self: center; }
 .hw-stat:has(> .hw-stat-chart:not([data-placement='bottom'], :empty)):has(> .hw-stat-label-end:not(:empty)) > .hw-stat-label { grid-column: 1 / -2; }
 .hw-stat:has(> .hw-stat-chart:not([data-placement='bottom'], :empty)) > .hw-stat-label-end { grid-area: 1 / -2; justify-self: end; }

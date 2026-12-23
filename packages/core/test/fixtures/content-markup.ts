@@ -115,6 +115,6 @@ export const statMarkup = {
     + `<span class="hw-stat-label">Open requests</span><span class="hw-stat-label-end"><button>What counts?</button></span><strong class="hw-stat-value"><bdi>1,240</bdi> ${statUnit}</strong><p class="hw-stat-description">Since January</p>`
     + '<span class="hw-stat-trend" data-direction="up" data-tone="danger"><span aria-hidden="true" class="hw-icon" data-icon="arrow-up-02"></span><span class="hw-sr-only">Up: </span>12%</span>'
     + `<div ${statPicture} data-placement="bottom" role="img"><b>chart</b></div><p>Updated today</p><div class="hw-stat-actions"><a href="/requests">All requests</a></div>`,
-  /** A rich unit before the value, a trend whose words need no arrow, and a small chart. */
-  start: `<span class="hw-stat-label">Fees</span><strong class="hw-stat-value"><span class="hw-stat-unit"><i class="hw-riyal" aria-hidden="true"></i></span> <bdi>90</bdi></strong><span class="hw-stat-trend" data-direction="none"><b>3%</b> less than in May</span><div ${statPicture} role="img"><b>chart</b></div>`.replace('class="hw-riyal" aria-hidden="true"', 'aria-hidden="true" class="hw-riyal"'),
+  /** A rich unit before the value, a trend with words and no arrow, and a small chart. */
+  start: `<span class="hw-stat-label">Fees</span><strong class="hw-stat-value"><span class="hw-stat-unit"><i class="hw-riyal" aria-hidden="true"></i></span> <bdi>90</bdi></strong><span class="hw-stat-trend" data-direction="none"><span class="hw-sr-only">Change: </span><b>3%</b> less than in May</span><div ${statPicture} role="img"><b>chart</b></div>`.replace('class="hw-riyal" aria-hidden="true"', 'aria-hidden="true" class="hw-riyal"'),
 } as const;

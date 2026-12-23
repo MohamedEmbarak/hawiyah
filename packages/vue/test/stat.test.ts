@@ -17,7 +17,7 @@ const full = () => h(Stat, openRequests, { 'label-end': () => h('button', 'What 
 
 it('[STAT-03] every part stands in its place: icon, label, help, value with its unit, description, trend with its direction in words, chart, own content, action', () => {
   const root = mount(full); expect(inside(root)).toBe(statMarkup.full); expect(root.querySelector('.hw-stat-value')!.textContent).toBe('1,240 requests');
-  expect(inside(mount(() => h(Stat, { label: 'Fees', value: 90, unitPlacement: 'start', trendDirection: 'none', chartLabel: openRequests.chartLabel }, { unit: () => h('i', { class: 'hw-riyal', 'aria-hidden': 'true' }), trend: () => [h('b', '3%'), ' less than in May'], chart })))).toBe(statMarkup.start);
+  expect(inside(mount(() => h(Stat, { label: 'Fees', value: 90, unitPlacement: 'start', trendDirection: 'none', trendLabel: 'Change:', chartLabel: openRequests.chartLabel }, { unit: () => h('i', { class: 'hw-riyal', 'aria-hidden': 'true' }), trend: () => [h('b', '3%'), ' less than in May'], chart })))).toBe(statMarkup.start);
   expect(warn).not.toHaveBeenCalled();
 });
 it('[STAT-04] a part without content is not there, also when its texts are given', () => {
