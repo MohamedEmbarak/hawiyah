@@ -105,7 +105,7 @@ export function expandedSample(
     case "stat":
       return `<div class="hw-stat"><span class="hw-stat-label">${t("Requests completed", "الطلبات المكتملة")}</span><strong class="hw-stat-value">1,284</strong><span class="hw-stat-trend" data-tone="success"><span class="hw-icon" data-icon="arrow-up-02" data-size="sm" aria-hidden="true"></span> 12% ${t("this month", "هذا الشهر")}</span></div>`;
     case "timeline":
-      return `<ol class="hw-timeline">${[t("Application received", "استلام الطلب"), t("Documents checked", "فحص المستندات"), t("Review in progress", "المراجعة جارية")].map((v, i) => `<li class="hw-timeline-item" data-state="${i === 2 ? "current" : "complete"}"${i === 2 ? ' aria-current="step"' : ""}><strong>${v}</strong><p class="hw-hint">${i === 2 ? t("Current stage", "المرحلة الحالية") : "28 / 10 / 2026"}</p></li>`).join("")}</ol>`;
+      return `<ol class="hw-timeline" role="list" aria-label="${t("Application history", "سجل الطلب")}">${[t("Application received", "استلام الطلب"), t("Documents checked", "فحص المستندات"), t("Review in progress", "المراجعة جارية")].map((v, i) => `<li class="hw-timeline-item" data-state="${i === 2 ? "current" : "complete"}"${i === 2 ? ' aria-current="step"' : ""}><h3>${v}${i === 2 ? "" : `<span class="hw-sr-only" data-hw-timeline-status> ${t("Complete", "مكتملة")}</span>`}</h3>${i === 2 ? `<p>${t("The current stage", "المرحلة الحالية")}</p>` : `<time datetime="2026-10-28">28 / 10 / 2026</time>`}</li>`).join("")}</ol>`;
     case "meter":
       return label(
         t("Storage · 65%", "التخزين · 65٪"),

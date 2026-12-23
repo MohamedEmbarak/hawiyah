@@ -80,3 +80,5 @@ export { resolveIdentifierFormat, getIdentifierInputMode } from './identifier-fi
 export { bindGroupLabel, observeFieldFocus } from './field-focus.js';
 export type { FieldFocusHandlers, FieldFocusObserver } from './field-focus.js';
 export { observeScrollableBody, observeVisibleArea } from './visible-area.js';
+export { checkSingleLine, codeLines, foldedLines, observeCodeArea, revealFolded } from './code-snippet.js';
+export type { CodeArea } from './code-snippet.js';

@@ -1,9 +1,10 @@
 # Code, keyboard keys and prose
 
-Three style-only contracts in `@hawiyah/styles`. They have no script, no inputs
-and no shipped text, so they are identical in vanilla HTML and in the React, Vue
-and Angular adapters by construction. The files are `code.css` and `prose.css`,
-both part of the flat `styles.css`.
+Three style-only contracts in `@hawiyah/styles`, and the CodeSnippet component,
+which is built on the first. The contracts have no script, no inputs and no
+shipped text, so they are identical in vanilla HTML and in the React, Vue and
+Angular adapters by construction. The files are `code.css` and `prose.css`, both
+part of the flat `styles.css`.
 
 None of this is covered by the Platforms Code references supplied to the
 project: `docs/dga-reference.md` records that no standalone components library
@@ -62,6 +63,50 @@ the mapping is new.
   ring becomes `Highlight`.
 - **Print.** Every listing wraps.
 - **Motion.** None.
+
+### CodeSnippet
+
+`CodeSnippet` (`hw-code-snippet`, `createCodeSnippet`) writes this markup, adds a
+copy button and keeps the attributes of the listing right. The README of each
+adapter lists its inputs.
+
+```html
+<div class="hw-code-snippet hw-code-block">
+  <div class="hw-code-block-header">
+    <span class="hw-code-block-title"><bdi>request.json</bdi></span>
+    <div class="hw-code-block-actions"><!-- CopyButton, small --></div>
+  </div>
+  <pre class="hw-code-block-content" id="body-code" dir="ltr" translate="no"
+       role="group" aria-label="Request body" tabindex="0"><code>…</code></pre>
+  <div class="hw-code-block-more"><button class="hw-button" type="button" data-variant="ghost" data-size="sm"
+       aria-expanded="false" aria-controls="body-code">Show all lines</button></div>
+</div>
+```
+
+- **Copy button.** It copies the whole code, also when lines are folded away or
+  numbered, or the application colours them. Beside a title it stands in the
+  header. Without a title it has a column of its own beside the first line, so it
+  covers no code, wherever the code is scrolled to. A failure message gets the row
+  below. Without one of its three texts there is no button.
+- **Tab stop.** The listing has `role="group"`, its name and `tabindex="0"` only
+  while it scrolls, and keeps them as long as it has the focus. A server cannot
+  measure, so its markup has them until the script runs. `data-overflow` on the
+  `pre` says at which sides the code goes on (`none`, `start`, `end` or `both`),
+  and a shadow lies there, because telephones hide the scrollbar.
+- **Line numbers.** Each line, with its line break, is a `span.hw-code-line` whose
+  number is generated content with an empty alternative text: it is not read, not
+  selected and not copied.
+- **Folding.** `visibleLines` shows the first lines and a button that shows the
+  others. Before the script runs, on paper, and without the two texts of the button
+  the whole code shows. The application may hold the state (`expanded`). When the
+  block folds again it is brought back into view.
+- **Single line.** `data-variant="single-line"` is one line in the height of a
+  control, for a command or an address. It scrolls like a listing and shows no
+  scrollbar. It has no title, wrapping, numbers or folding; in development it warns
+  about them and about a line break in the code.
+- **Colours.** The component colours nothing. The application gives coloured code
+  (`renderCode`, the slot `code`, `codeTemplate`) with the classes below; for
+  numbered lines it writes the `span.hw-code-line` itself.
 
 ### Syntax roles are classes
 
@@ -144,8 +189,8 @@ Open items:
   including for the focusable `pre` with `role="group"`. A screen-reader check
   of that element has not been done and is required before the contract is
   frozen.
-- Tokens for inserted and deleted lines and for selection, line numbers and line
-  highlighting are not part of this contract.
+- Tokens for inserted and deleted lines and for selection and line highlighting
+  are not part of this contract. A line number has the colour of a comment.
 
 ## Prose
 

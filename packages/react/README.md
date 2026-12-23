@@ -788,6 +788,40 @@ during render, mount or hydration. The application may offer manual copying
 (for example, select the value) when the status is not `copied`. Missing texts
 render nothing in their place and warn once in development under `CopyButton`.
 
+### Code snippet
+
+`CodeSnippet` shows a piece of code with a button that copies it, as a listing or
+as one line in the height of a control.
+
+```tsx
+import {CodeSnippet} from '@hawiyah/react';
+
+<CodeSnippet label="Request body" title="request.json" code={body}
+  copyLabel="Copy the request body" copiedMessage="Copied" failedMessage="Not copied. Select the code and copy it."
+  lineNumbers visibleLines={12} expandLabel="Show all lines" collapseLabel="Show fewer lines" />
+<CodeSnippet variant="single-line" label="Installation command" code="npm install @hawiyah/react"
+  copyLabel="Copy the command" copiedMessage="Copied" failedMessage="Not copied" />
+```
+
+| Input | Notes |
+| --- | --- |
+| `label` | Required text. The name of the listing for a screen reader. |
+| `code` | Required. What is shown and copied. |
+| `title` | A file name or a caption above the code, with the copy button beside it. Without it the button stands beside the first line. |
+| `copyLabel`, `copiedMessage`, `failedMessage` | Required texts of the CopyButton. Without one of them there is no button. |
+| `variant` | `'multi-line'` (the default) or `'single-line'`, which has no title, wrapping, numbers or folding and warns about them in development. |
+| `wrap` | Breaks long lines instead of scrolling them. |
+| `lineNumbers` | Numbers that are neither read nor copied. |
+| `visibleLines` | Folds a longer block to this many lines, with a button below it. `expandLabel` and `collapseLabel` are then required texts; without them the block stays whole. |
+| `expanded`, `defaultExpanded`, `onExpandedChange` | Whether a folded block shows all its lines. |
+| `renderCode(code)` | Coloured code of the application, with the classes `hw-code-token-*`. |
+
+A long line scrolls inside the listing, which is a stop for Tab only while it
+scrolls. The button always copies `code`, whatever
+`renderCode` shows. [Code snippet](../../docs/code-and-prose.md#codesnippet) says
+what the four adapters share: the markup, the numbers, folding and the two forms.
+The ref, `className` and native attributes go to the root.
+
 ### Side navigation
 
 `SideNavigation` renders the `NavigationDrawer` list outside a drawer: page

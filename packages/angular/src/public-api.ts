@@ -83,6 +83,7 @@ export type { HwPortalNavItem, HwPortalNavLink } from './portal-header';
 export type { HwTimelineItem } from './timeline';
 export { HwCopyButtonComponent } from './copy-button';
 export type { CopyResult, CopyStatus } from './copy-button';
+export { HwCodeSnippetComponent } from './code-snippet';
 export { HwSiteVerificationComponent } from './site-verification';
 export { HwSummaryCardComponent, HwSummaryListComponent } from './summary-list';
 export type { HwSummaryListAction, HwSummaryListActionEvent, HwSummaryListItem } from './summary-list';

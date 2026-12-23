@@ -33,6 +33,7 @@ const rows: [component: string, expected: string[], node: ReactNode, step?: () =
   ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel'], <H.Carousel label="c" emptyLabel="e" slides={['a', 'b']} />],
   ['CheckboxGroup', ['requiredMessage'], <H.CheckboxGroup label="c" required options={options} />],
   ['Chip', ['removeLabel'], <H.Chip onRemove={nothing}>x</H.Chip>],
+  ['CodeSnippet', ['copiedMessage', 'failedMessage'], <H.CodeSnippet label="l" code="1" copyLabel="Copy" />, async () => copyBoth()],
   ['Combobox', ['requiredMessage', 'getResultsMessage'], <H.Combobox label="c" required options={options} emptyMessage="e" />, async () => type('.hw-combobox input', 'f')],
   ['ConfirmationPanel', ['copiedMessage', 'failedMessage'], <H.ConfirmationPanel title="t" referenceLabel="r" reference="1" copyLabel="Copy" />, async () => copyBoth()],
   ['CopyButton', ['copiedMessage', 'failedMessage'], <H.CopyButton label="c" text="1" />, async () => copyBoth()],

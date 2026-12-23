@@ -94,6 +94,7 @@ compiler, or CSS-in-JS runtime.
 | Step progress | `hw-stepper-responsive` with `data-display="responsive|radial|list"` and `data-tone="primary|neutral"` |
 | Step progress parts | `hw-stepper-mobile`, `hw-stepper-ring` (`--hw-step-progress` sets its fill), `hw-stepper-summary` |
 | Layout | `hw-stack`, `hw-cluster`, `hw-container`, `hw-sr-only` |
+| Code snippet | `hw-code-snippet` on the `hw-code-block`, with `data-variant="single-line"`, `data-wrap="true"` and `data-expanded="true|false"`; `hw-code-line` around each numbered line, `hw-code-block-more` around the button of a folded block; `data-overflow="none|start|end|both"` on the `pre`; [the component](../../docs/code-and-prose.md#codesnippet) |
 | Code | `hw-code-block` (`figure`; `data-wrap="true"` wraps lines), `hw-code-block-header`, `hw-code-block-title`, `hw-code-block-actions`, `hw-code-block-content` (`pre`), `hw-code`, `hw-kbd`; syntax roles `hw-code-token-comment`, `-punctuation`, `-keyword`, `-property`, `-string`, `-constant`, `-attribute`, `-tag`, `-type`, `-function`; [contract and accessibility notes](../../docs/code-and-prose.md) |
 | Prose | `hw-prose` on a container styles class-less content inside it and leaves classed elements and their contents alone; [mapping and limits](../../docs/code-and-prose.md#prose) |
 | Text tone | `hw-type` with `data-tone="muted|subtle"` |

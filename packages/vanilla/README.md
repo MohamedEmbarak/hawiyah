@@ -161,6 +161,7 @@ is a function that returns the whole string, or a string with the same
 | `createCheckboxGroup` | `requiredMessage` when the group is required; `label` (when the group has no legend, `aria-label` or `aria-labelledby`) |
 | `createCombobox` | `getResultsMessage(count)`; `requiredMessage` when the input is required |
 | `createContentNavigation` | `label` |
+| `createCodeSnippet` | `label` (when the listing has no name), the texts of its copy button as below (`copyLabel` for its `label`); `expandLabel` and `collapseLabel` with `visibleLines` |
 | `createCopyButton` | `label` (when the button has no `aria-label`, `aria-labelledby` or text), `copiedMessage`, `failedMessage` |
 | `createErrorSummary` | `title` (when no `.hw-error-summary-title` is authored); the `message` of each item |
 | `createFeedback` | `successMessage` (the question, choices, comment label and submit text are authored markup). Optional reasons are authored `fieldset[data-hw-feedback-reasons="yes"]` and `[data-hw-feedback-reasons="no"]` groups of checkboxes inside `[data-hw-feedback-comment]`: the one for the current answer is shown, the value carries `reasons` and the controller adds `setReasons(reasons)` |
@@ -459,6 +460,52 @@ checked when the controller is created. `status` is one of `copied`, `denied`,
 example by selecting the value. Focus stays on the button. The controller returns
 `{ state, copy(), destroy() }`; `destroy()` restores every authored attribute and
 the status text. `CopyStatus` and `CopyResult` are re-exported as types.
+
+## CodeSnippet
+
+`createCodeSnippet(root, options?)` (registered as `data-hw="code-snippet"`) takes
+the markup of the other adapters: its button copies the text of the listing, the
+listing is a stop for Tab only while it scrolls, and a long block is folded.
+[Code snippet](../../docs/code-and-prose.md#codesnippet) says what the four adapters
+share.
+
+```html
+<div class="hw-code-snippet hw-code-block" data-hw="code-snippet" data-hw-copied-message="Copied"
+  data-hw-failed-message="Not copied. Select the code and copy it." data-hw-visible-lines="12"
+  data-hw-expand-label="Show all lines" data-hw-collapse-label="Show fewer lines">
+  <div class="hw-code-block-header">
+    <span class="hw-code-block-title"><bdi>request.json</bdi></span>
+    <div class="hw-code-block-actions"><span class="hw-copy">
+      <button type="button" class="hw-button hw-icon-button" data-variant="ghost" data-size="sm" aria-label="Copy the request body"><span class="hw-icon" data-icon="copy-01" aria-hidden="true"></span></button>
+      <span class="hw-copy-message" role="status" aria-live="polite" aria-atomic="true"></span>
+    </span></div>
+  </div>
+  <pre class="hw-code-block-content" dir="ltr" translate="no" role="group" aria-label="Request body" tabindex="0"><code>{
+  "service": "permit"
+}
+</code></pre>
+</div>
+```
+
+Without a title, leave out `.hw-code-block-header` and write `.hw-code-block-actions`
+after the `pre`. `data-wrap="true"` breaks long lines: such a listing has no role,
+name or `tabindex`. A numbered line is `<span class="hw-code-line">…</span>` with its
+line break inside. `data-variant="single-line"` is one line of code in the height of
+a control.
+
+| Option | Attribute on the root | Notes |
+| --- | --- | --- |
+| `label` | `data-hw-label` | The name of the listing, when the markup has none. |
+| `copyLabel` | `data-hw-copy-label` | The name of the button, when the markup has none. |
+| `copiedMessage`, `failedMessage` | `data-hw-copied-message`, `data-hw-failed-message` | Required with a copy button. They may stand on the `.hw-copy` too. |
+| `visibleLines` | `data-hw-visible-lines` | Folds a longer block to this many lines. The controller adds the button below it. |
+| `expandLabel`, `collapseLabel` | `data-hw-expand-label`, `data-hw-collapse-label` | Required with `visibleLines`; without them the block stays whole. |
+| `expanded` | `data-expanded` | Whether the folded block shows all its lines at first (false). |
+| `onExpandedChange(expanded)` | | Also as `hw:change` with detail `{ expanded }`. |
+
+The controller returns `{ expanded, setExpanded(expanded), destroy() }`. It counts
+the lines again when the page writes other code into the listing. A `.hw-copy` with
+`data-hw="copy-button"` keeps the controller and the text of its own hook.
 
 ## ErrorSummary
 

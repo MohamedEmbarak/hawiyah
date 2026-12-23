@@ -6,6 +6,7 @@ export const hookMarkup: Record<string, (id: string) => string> = {
   calendar: () => '<div class="hw-calendar" data-hw="calendar" aria-label="Date" data-hw-locale="en-GB" data-hw-value="2026-10-28" data-hw-previous-label="Previous month" data-hw-next-label="Next month" data-hw-range-label="Supported dates"></div>',
   carousel: () => '<section data-hw="carousel" aria-label="Services" data-hw-slide-label="{position} of {total}" data-hw-empty-label="No services"><div><article data-hw-slide>First</article><article data-hw-slide>Second</article></div><button type="button" data-hw-previous>Previous</button><span data-hw-carousel-status role="status"></span><button type="button" data-hw-next>Next</button></section>',
   'checkbox-group': id => `<fieldset class="hw-field" data-hw="checkbox-group"><legend class="hw-label">Channels</legend><label class="hw-choice"><input class="hw-checkbox" type="checkbox" name="${id}" value="mail">Mail</label></fieldset>`,
+  'code-snippet': id => `<div class="hw-code-snippet hw-code-block" data-hw="code-snippet" data-hw-visible-lines="1" data-hw-expand-label="Show all" data-hw-collapse-label="Show less"><pre class="hw-code-block-content" id="${id}" dir="ltr" role="group" aria-label="Command" tabindex="0"><code>npm install\nnpm run build</code></pre></div>`,
   combobox: id => `<div class="hw-combobox" data-hw="combobox" data-hw-results-message="{count} results"><input class="hw-input" data-hw-combobox-input aria-label="City"><input type="hidden" name="${id}" data-hw-combobox-value><ul class="hw-listbox" data-hw-combobox-list hidden><li data-hw-value="riyadh">Riyadh</li></ul></div>`,
   'content-navigation': id => `<nav class="hw-content-nav" data-hw="content-navigation" aria-label="On this page"><ol><li><a href="#${id}-fees">Fees</a></li></ol></nav>`,
   'cookie-consent': () => '<section class="hw-cookie-consent" data-hw="cookie-consent" aria-label="Cookies"><button type="button" class="hw-button" data-hw-consent="accepted">Accept</button><button type="button" class="hw-button" data-hw-consent="rejected">Reject</button></section>',
@@ -55,6 +56,7 @@ export const mistakes: Record<string, [found: RegExp, replacement: string]> = {
   // Found out while the month is drawn: BCP 47 writes the tag with a hyphen.
   calendar: [/en-GB/u, 'en_GB'],
   'checkbox-group': [/<input[^>]*>/u, ''],
+  'code-snippet': [/hw-code-block-content/u, 'content'],
   combobox: [/<ul.*<\/ul>/u, ''],
   'copy-button': [/<span class="hw-copy-message".*?<\/span>/u, ''],
   'data-table': [/<tbody>.*<\/tbody>/u, ''],

@@ -554,7 +554,7 @@ is only observable.
 | `queryChange` | `hw-combobox` | the text of the filter |
 | `currentChange` | `hw-content-navigation` | the id of the section |
 | `indexChange` | `hw-carousel` | the index of the slide |
-| `expandedChange` | `hw-accordion`, `hw-tree-view` | the values of the open items; the ids of the open branches |
+| `expandedChange` | `hw-accordion`, `hw-tree-view`, `hw-code-snippet` | the values of the open items; the ids of the open branches; `boolean` |
 | `sortKeyChange` | `hw-data-table` | the key of the column |
 | `sortDirectionChange` | `hw-data-table` | `'ascending'` or `'descending'` |
 | `sortChange` | `hw-results-view` | the `value` of the sort option |

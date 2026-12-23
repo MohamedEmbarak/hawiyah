@@ -1,3 +1,6 @@
+/* The listing itself, its syntax roles, code in a text and keyboard keys. The colours are the --hw-color-code-* aliases of
+   existing semantic colours. The selectors that begin with :where(.hw-prose) give class-less Markdown output the same look
+   at zero specificity (see prose.css and docs/code-and-prose.md). */
 /* The default is a scrolling listing. Its pre is then the only tab stop: the
    author gives it tabindex="0", role="group" and an accessible name. */
 .hw-code-block-content,

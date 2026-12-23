@@ -962,6 +962,7 @@ behavior. Readonly controls retain submitted values where HTML permits it.
 | MobileTopBar | Required `title`; `subtitle`, `variant`, `headingLevel`; `backHref` needs `backLabel`. Project `[hwTopBarLeading]` and `[hwTopBarActions]`. |
 | NavigationDrawer | Required `title` (`headingLevel` 2), `navigationLabel` and `closeLabel`; `description`, `titleId`, `items`, `side`, `[(open)]` (as in Dialog), `closeOnBackdrop`; methods `show(trigger?)` and `close()`. Items are `HwNavigationDrawerItem[]` (see Side navigation); a group is open when it holds the current page or has `expanded: true`. |
 | `HwSideNavigationComponent / hw-side-navigation, nav[hwSideNavigation]` | Required `items`; `label` (required unless the element itself carries `aria-label` or `aria-labelledby`, see Names); `sticky` (false). The page list of NavigationDrawer outside a drawer. No outputs. See Side navigation. |
+| `HwCodeSnippetComponent / hw-code-snippet` | Required `label`, `code` and the three texts of its copy button; `title`, `variant: multi-line/single-line`, `wrap`, `lineNumbers`, `visibleLines` with `expandLabel` and `collapseLabel`, `[(expanded)]`, `codeTemplate`. See Code snippet. |
 | `HwCopyButtonComponent / hw-copy-button` | Required `text`, `label`, `copiedMessage` and `failedMessage`; `display: icon/text`, `variant` (ghost), `size` (md), `feedbackDuration` (3000), `disabled`; output `copyResult`. See Copy button. |
 
 The national platform patterns are configurable ordinary application content. They
@@ -1246,6 +1247,39 @@ and nothing was written). When the status is not `copied`, the application may
 offer manual copying, for example by selecting the visible value. The clipboard
 is never read, nothing is written on render or hydration, and there is no
 `document.execCommand` fallback.
+
+### Code snippet
+
+`HwCodeSnippetComponent` (`hw-code-snippet`) shows a piece of code with a button
+that copies it, as a listing or as one line in the height of a control.
+
+```html
+<!-- Add HwCodeSnippetComponent to the host component's imports. -->
+<hw-code-snippet label="Request body" title="request.json" [code]="body"
+  copyLabel="Copy the request body" copiedMessage="Copied" failedMessage="Not copied. Select the code and copy it."
+  lineNumbers [visibleLines]="12" expandLabel="Show all lines" collapseLabel="Show fewer lines" />
+<hw-code-snippet variant="single-line" label="Installation command" code="npm install @hawiyah/angular"
+  copyLabel="Copy the command" copiedMessage="Copied" failedMessage="Not copied" />
+```
+
+| Input | Type and default | Notes |
+| --- | --- | --- |
+| `label` | `string`, required text | The name of the listing for a screen reader. |
+| `code` | `string`, required | What is shown and copied. |
+| `title` | `string` | A file name or a caption above the code, with the copy button beside it. Without it the button stands beside the first line. |
+| `copyLabel`, `copiedMessage`, `failedMessage` | `string`, required texts | The texts of the copy button. Without one of them there is no button. |
+| `variant` | `'multi-line' \| 'single-line'`, multi-line | The single line has no title, wrapping, numbers or folding and warns about them in development. |
+| `wrap` | `boolean`, `false` | Breaks long lines instead of scrolling them. |
+| `lineNumbers` | `boolean`, `false` | Numbers that are neither read nor copied. |
+| `visibleLines` | `number` | Folds a longer block to this many lines, with a button below it. `expandLabel` and `collapseLabel` are then required texts; without them the block stays whole. |
+| `expanded` | `boolean`, `false` | Whether a folded block shows all its lines; `[(expanded)]` binds it both ways. |
+| `codeTemplate` | `TemplateRef` | Coloured code of the application, with the classes `hw-code-token-*`: `<ng-template #coloured let-code>`. |
+| `id` | `string`, generated | The listing has this id with `-code` at its end. |
+
+A long line scrolls inside the listing, which is a stop for Tab only while it
+scrolls. The button always copies `code`, whatever
+the template shows. [Code snippet](../../docs/code-and-prose.md#codesnippet) says
+what the four adapters share: the markup, the numbers, folding and the two forms.
 
 ### Side navigation
 

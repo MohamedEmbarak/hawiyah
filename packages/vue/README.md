@@ -624,6 +624,7 @@ does not simulate these engines or handle provider credentials or transactions.
 | `MobileTopBar`     | Required `title`; `subtitle`, `variant="main|internal"`, `headingLevel` (1); `backHref` with `backLabel` (required when `backHref` is set); `leading`, `title`, `subtitle`, `actions` slots |
 | `NavigationDrawer` | Drawer API: `v-model:open`, `defaultOpen`, `closeOnBackdrop`, `side="start|end"`, `description`; required `title` (`headingLevel` 2), `items`, `navigationLabel` and `closeLabel`; `trigger` (as in Dialog), `user` and `footer` slots; exposes `show(trigger?)` and `close()`. Items `{id, label, href?, icon?, current?, disabled?, expanded?, children?}`: the group that holds the current page, or has `expanded: true`, is rendered open (the reader's own toggles stand until that value changes). A link click closes the drawer unless it was prevented, or when core `bindLinkNavigation` handed it to the router |
 | `SideNavigation`   | Required `items` (the `NavigationDrawer` item model; `SideNavigationItem` is the same type) and `label` (or `aria-label` / `aria-labelledby`); `sticky` (false). See [side navigation](#side-navigation) |
+| `CodeSnippet`      | Required `label`, `code` and the three texts of its copy button; `title`, `variant="multi-line\|single-line"`, `wrap`, `lineNumbers`, `visibleLines` with `expandLabel` and `collapseLabel`, `v-model:expanded`, `defaultExpanded`; `code` slot. See [code snippet](#code-snippet) |
 | `CopyButton`       | Required `text` (string or function read at activation), `label`, `copiedMessage` and `failedMessage`; `display="icon\|text"` (icon), `variant` (ghost), `size` (md), `feedbackDuration` (3000), `disabled`; emits `copyResult({status, text})`. See [copy button](#copy-button) |
 | `SiteVerification` | `v-model:open`, `defaultOpen`; `headingLevel` (2) for the headings of the two checks; required `label`, `detailsLabel`, `domainLabel`, `domainDescription`, `httpsLabel`, `httpsDescription`; `domain`; `registrationHref` with `registrationNumber` and `registrationLabel` (required when `registrationHref` is set) and `externalLabel` (required when `registrationExternal`, default on, applies); `mark` and default slots; an `actions` slot for up to two secondary elements beside the stamp (a share link, a link to accessibility tools), which follow the disclosure and stay visible while it is closed |
 | `FileUploadList`   | `files: FileUploadItem[]` (`{id, name, size?, href?, status, progress?, message?, removable?}`), `disabled`; `label` (or `aria-label` / `aria-labelledby`) names the list; `selectedLabel`, `uploadingLabel`, `completeLabel`, `errorLabel` (each while a file has that status and no `message`), `getProgressLabel(name)` (while a file is uploading); `@remove="id => …"` with `removeLabel` and `getRemoveLabel(name)`; `@retry="id => …"` with `retryLabel` and `getRetryLabel(name)`. A button exists only while its listener is bound, retry only on a failed file. Focus follows a removed row (next remove button, previous one, the list) and a changed status or message is announced once |
@@ -763,6 +764,42 @@ and a result after unmount is ignored. When the status is not `copied` the
 application may offer manual copying, for example by selecting the value. `class`
 and `style` go to the root; other attributes and listeners go to the button, and
 the exposed `focus()` focuses it. Focus never moves.
+
+### Code snippet
+
+`CodeSnippet` shows a piece of code with a button that copies it, as a listing or
+as one line in the height of a control.
+
+```vue
+<script setup>
+import {CodeSnippet} from '@hawiyah/vue';
+</script>
+<template>
+  <CodeSnippet label="Request body" title="request.json" :code="body"
+    copy-label="Copy the request body" copied-message="Copied" failed-message="Not copied. Select the code and copy it."
+    line-numbers :visible-lines="12" expand-label="Show all lines" collapse-label="Show fewer lines" />
+  <CodeSnippet variant="single-line" label="Installation command" code="npm install @hawiyah/vue"
+    copy-label="Copy the command" copied-message="Copied" failed-message="Not copied" />
+</template>
+```
+
+| Prop | Contract |
+| ---- | -------- |
+| `label` | Required text. The name of the listing for a screen reader |
+| `code` | Required. What is shown and copied |
+| `title` | A file name or a caption above the code, with the copy button beside it. Without it the button stands beside the first line |
+| `copyLabel`, `copiedMessage`, `failedMessage` | Required texts of the CopyButton. Without one of them there is no button |
+| `variant` | `'multi-line'` (the default) or `'single-line'`, which has no title, wrapping, numbers or folding and warns about them in development |
+| `wrap` | Breaks long lines instead of scrolling them |
+| `lineNumbers` | Numbers that are neither read nor copied |
+| `visibleLines` | Folds a longer block to this many lines, with a button below it. `expandLabel` and `collapseLabel` are then required texts; without them the block stays whole |
+| `v-model:expanded`, `defaultExpanded` | Whether a folded block shows all its lines |
+| `#code="{ code }"` | Coloured code of the application, with the classes `hw-code-token-*` |
+
+A long line scrolls inside the listing, which is a stop for Tab only while it
+scrolls. The button always copies the prop `code`,
+whatever the slot shows. [Code snippet](../../docs/code-and-prose.md#codesnippet) says
+what the four adapters share: the markup, the numbers, folding and the two forms.
 
 ### Side navigation
 

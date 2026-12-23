@@ -34,6 +34,7 @@ const rows: [component: string, expected: string[], template: string, step?: () 
   ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel'], `<hw-carousel label="c" emptyLabel="e" [slides]="$any([{ title: 'a' }, { title: 'b' }])" />`],
   ['CheckboxGroup', ['requiredMessage'], `<hw-checkbox-group label="c" required [options]="options" />`],
   ['Chip', ['removeLabel'], `<hw-chip (removed)="nothing()">x</hw-chip>`],
+  ['CodeSnippet', ['copiedMessage', 'failedMessage'], `<hw-code-snippet label="l" code="1" copyLabel="Copy" />`, async () => copyBoth()],
   ['Combobox', ['requiredMessage', 'getResultsMessage'], `<hw-combobox label="c" required [options]="options" emptyMessage="e" />`, async () => type('hw-combobox input', 'f')],
   ['ConfirmationPanel', ['copiedMessage', 'failedMessage'], `<hw-confirmation-panel title="t" referenceLabel="r" reference="1" copyLabel="Copy" />`, async () => copyBoth()],
   ['CopyButton', ['copiedMessage', 'failedMessage'], `<hw-copy-button label="c" text="1" />`, async () => copyBoth()],

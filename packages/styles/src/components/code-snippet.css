@@ -1,11 +1,18 @@
-/* Code listings, inline code and keyboard keys: a class contract with no script
-   and no shipped text. Hawiyah design choice: the Platforms Code references
-   supplied to the project have no code component. Colours are the
-   --hw-color-code-* aliases of existing semantic colours. Code is always left to
-   right: the stylesheet sets direction and the author also writes dir="ltr" on
-   the pre. The selectors that begin with :where(.hw-prose) give class-less
-   Markdown output the same look at zero specificity (see prose.css and
-   docs/code-and-prose.md). */
+/* CodeSnippet: a piece of code with its name and a copy button. One markup in the four adapters:
+   <div class="hw-code-snippet hw-code-block" data-hw="code-snippet">
+     <div class="hw-code-block-header">
+       <span class="hw-code-block-title"><bdi>request.json</bdi></span>
+       <div class="hw-code-block-actions"><span class="hw-copy">the CopyButton markup, small</span></div>
+     </div>
+     <pre class="hw-code-block-content" id="body-code" dir="ltr" translate="no" role="group" aria-label="Request body" tabindex="0"><code>…</code></pre>
+     <div class="hw-code-block-more"><button class="hw-button" type="button" data-variant="ghost" data-size="sm" aria-expanded="false" aria-controls="body-code">Show all</button></div>
+   </div>
+   Without a title there is no header, and .hw-code-block-actions stands after the pre. The role, the name and the tab stop
+   are there while the code can be scrolled, data-overflow says at which sides it goes on, and data-wrap="true" wraps it
+   instead. A script adds .hw-code-block-more and data-expanded when the block has more lines than are to show. Numbered
+   lines are <span class="hw-code-line">…</span>, each with its line break. data-variant="single-line" is one line in the
+   height of a control.
+   The box and its header also stand alone, without a script: see docs/code-and-prose.md. */
 .hw-code-block { box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; margin: 0; border: 1px solid var(--hw-color-code-border); border-radius: var(--hw-radius-md); background: var(--hw-color-code-surface); color: var(--hw-color-code-text); }
 /* The header row follows the page direction; only the listing is left to right. */
 .hw-code-block-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hw-space-2); padding-block: var(--hw-space-2); padding-inline: var(--hw-space-4) var(--hw-space-2); border-block-end: 1px solid var(--hw-color-code-border); font-family: var(--hw-font-sans); font-size: var(--hw-text-sm); line-height: var(--hw-leading-normal); }
@@ -15,3 +22,62 @@
 .hw-code-block > .hw-code-block-header + .hw-code-block-content { border-start-start-radius: 0; border-start-end-radius: 0; }
 /* Wrapped lines: nothing scrolls, so the author omits tabindex, role and name. */
 .hw-code-block[data-wrap='true'] > .hw-code-block-content { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+:where(hw-code-snippet):where(:not([hidden])) { display: block; min-inline-size: 0; max-inline-size: 100%; }
+/* The button has a column of its own beside the listing, so it covers no code, wherever the code is scrolled to. */
+.hw-code-snippet { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.hw-code-snippet > :is(.hw-code-block-header, .hw-code-block-header + .hw-code-block-content, .hw-code-block-more) { grid-column: 1 / -1; }
+/* A long title breaks instead of sending the button to a row of its own. */
+.hw-code-snippet > .hw-code-block-header > .hw-code-block-title { flex: 1 1 0%; }
+/* The button keeps its place when copying fails: the message gets the row below. */
+.hw-code-snippet .hw-code-block-actions, .hw-code-snippet .hw-copy { display: contents; }
+.hw-code-snippet .hw-copy[data-state='failed'] > .hw-copy-message { flex: 1 0 100%; grid-column: 1 / -1; }
+.hw-code-snippet > .hw-code-block-actions > .hw-copy > .hw-copy-message { padding: 0 var(--hw-space-4) var(--hw-space-3); }
+/* In the middle of the first line of code. */
+.hw-code-snippet > .hw-code-block-actions > .hw-copy > .hw-button { align-self: start; margin-block-start: calc(var(--hw-space-4) + var(--hw-text-sm) * 11 / 14 - var(--hw-control-height-sm) / 2); margin-inline-end: var(--hw-space-2); }
+
+/* A shadow lies at each side where the code goes on, because telephones hide the scrollbar. It is behind the letters. The code
+   is always left to right, so both sides have a fixed place. */
+.hw-code-snippet {
+  --_hw-code-shadow: light-dark(color-mix(in srgb, var(--hw-color-overlay) 27%, transparent), color-mix(in srgb, var(--hw-color-overlay) 75%, transparent));
+  --_hw-code-shadow-start: transparent;
+  --_hw-code-shadow-end: transparent;
+}
+.hw-code-snippet > .hw-code-block-content { padding-inline-end: 0; background: linear-gradient(to right, var(--_hw-code-shadow-start), transparent .75rem), linear-gradient(to left, var(--_hw-code-shadow-end), transparent .75rem); }
+.hw-code-snippet > :is([data-overflow='start'], [data-overflow='both']) { --_hw-code-shadow-start: var(--_hw-code-shadow); }
+.hw-code-snippet > :is([data-overflow='end'], [data-overflow='both']) { --_hw-code-shadow-end: var(--_hw-code-shadow); }
+
+/* A box as wide as the longest line, whose size tells the script that the code has changed. Its padding stands at the end of
+   that line in every browser, which that of a scrolling area does not. */
+.hw-code-snippet > .hw-code-block-content > code { box-sizing: border-box; display: block; inline-size: max-content; min-inline-size: 100%; padding-inline-end: var(--hw-space-4); }
+.hw-code-snippet[data-wrap='true'] > .hw-code-block-content > code { inline-size: auto; }
+
+/* The number is no text: a screen reader does not say it, and nobody copies it. */
+.hw-code-block-content > code { counter-reset: hw-code-line; }
+.hw-code-line { position: relative; display: block; padding-inline-start: calc(3ch + var(--hw-space-4)); counter-increment: hw-code-line; }
+.hw-code-line::before { content: counter(hw-code-line); content: counter(hw-code-line) / ''; position: absolute; inset-inline-start: 0; inline-size: 3ch; color: var(--hw-color-code-comment); text-align: end; }
+
+/* Folded: the lines that show, then the edge of the listing with its scrollbar. The code itself stays whole, and paper shows
+   all of it. */
+@media not print {
+  .hw-code-snippet[data-expanded='false'] > .hw-code-block-content > code { max-block-size: calc(var(--hw-code-snippet-lines, 10) * 22em / 14); overflow-y: clip; }
+}
+.hw-code-block-more { display: flex; padding: var(--hw-space-1) var(--hw-space-2); border-block-start: 1px solid var(--hw-color-code-border); }
+
+.hw-code-snippet[data-variant='single-line'] { min-block-size: var(--hw-control-height); }
+.hw-code-snippet[data-variant='single-line'] > .hw-code-block-content { padding-block: calc((var(--hw-control-height) - 2px - var(--hw-text-sm) * 22 / 14) / 2); scrollbar-width: none; }
+.hw-code-snippet[data-variant='single-line'] > .hw-code-block-content::-webkit-scrollbar { display: none; }
+.hw-code-snippet[data-variant='single-line'] > .hw-code-block-actions > .hw-copy > .hw-button { margin-block-start: calc((var(--hw-control-height) - var(--hw-control-height-sm)) / 2 - 1px); margin-inline-end: calc((var(--hw-control-height) - var(--hw-control-height-sm)) / 2 - 1px); }
+
+@media (forced-colors: active) {
+  .hw-code-block-more { border-color: CanvasText; }
+  /* Forced colours remove every gradient. A listing shows its scrollbar instead; the single line has none, so it gets a line. */
+  .hw-code-snippet[data-variant='single-line'] > :is([data-overflow='start'], [data-overflow='both']) { border-inline-start: 2px dashed CanvasText; }
+  .hw-code-snippet[data-variant='single-line'] > :is([data-overflow='end'], [data-overflow='both']) { border-inline-end: 2px dashed CanvasText; }
+}
+@media print {
+  /* Paper has no use for a button and no side to scroll to. */
+  .hw-code-snippet :is(.hw-copy, .hw-code-block-more) { display: none; }
+  .hw-code-snippet > .hw-code-block-content { background: none; }
+  .hw-code-snippet > .hw-code-block-content > code { inline-size: auto; }
+}

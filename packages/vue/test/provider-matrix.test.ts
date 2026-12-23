@@ -33,6 +33,7 @@ const rows: [component: string, expected: string[], node: () => VNodeChild, step
   ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel'], () => c(H.Carousel, { label: 'c', emptyLabel: 'e', slides: ['a', 'b'] })],
   ['CheckboxGroup', ['requiredMessage'], () => c(H.CheckboxGroup, { label: 'c', required: true, options })],
   ['Chip', ['removeLabel'], () => c(H.Chip, { label: 'x', onRemove: nothing })],
+  ['CodeSnippet', ['copiedMessage', 'failedMessage'], () => c(H.CodeSnippet, { label: 'l', code: '1', copyLabel: 'Copy' }), async () => copyBoth()],
   ['Combobox', ['requiredMessage', 'getResultsMessage'], () => c(H.Combobox, { label: 'c', required: true, options, emptyMessage: 'e' }), async () => type('.hw-combobox input', 'f')],
   ['ConfirmationPanel', ['copiedMessage', 'failedMessage'], () => c(H.ConfirmationPanel, { title: 't', referenceLabel: 'r', reference: '1', copyLabel: 'Copy' }), async () => copyBoth()],
   ['CopyButton', ['copiedMessage', 'failedMessage'], () => c(H.CopyButton, { label: 'c', text: '1' }), async () => copyBoth()],

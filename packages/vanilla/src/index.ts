@@ -31,6 +31,9 @@ import { createFilterPanel, createAppliedFilters } from './filter-panel.js';
 import { createResultsView } from './results-view.js';
 export { createCopyButton };
 export type { CopyButtonOptions, CopyButtonController } from './copy-button.js';
+import { createCodeSnippet } from './code-snippet.js';
+export { createCodeSnippet };
+export type { CodeSnippetOptions, CodeSnippetController } from './code-snippet.js';
 export type { CopyStatus, CopyResult } from '@hawiyah/core';
 import { createDateFields } from './date-fields.js';
 export { createDateFields };
@@ -128,6 +131,7 @@ const factories = {
   calendar: createCalendar,
   carousel: createCarousel,
   'checkbox-group': createCheckboxGroup,
+  'code-snippet': createCodeSnippet,
   combobox: createCombobox,
   'content-navigation': createContentNavigation,
   'cookie-consent': createCookieConsent,

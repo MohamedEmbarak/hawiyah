@@ -92,6 +92,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     createCalendar
     createCarousel
     createCheckboxGroup
+    createCodeSnippet
     createCombobox
     createContentNavigation
     createCookieConsent
@@ -158,6 +159,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Checkbox
     CheckboxGroup
     Chip
+    CodeSnippet
     Collapsible
     Columns
     Combobox
@@ -264,6 +266,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Checkbox
     CheckboxGroup
     Chip
+    CodeSnippet
     Collapsible
     Columns
     Combobox
@@ -373,6 +376,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwCheckboxComponent
     HwCheckboxGroupComponent
     HwChipComponent
+    HwCodeSnippetComponent
     HwCollapsibleComponent
     HwColumnsComponent
     HwComboboxComponent
