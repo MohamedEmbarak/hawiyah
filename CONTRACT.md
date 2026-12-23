@@ -559,6 +559,7 @@ is only observable.
 | `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-filter-panel`, `hw-filter-group`, `hw-portal-header`, `hw-cookie-consent`, `hw-cookie-preferences`, `hw-site-verification` | `boolean` |
 | `visibleChange` | `hw-password-field` | `boolean` |
 | `queryChange` | `hw-combobox` | the text of the filter |
+| `selectedChange` | `hw-cookie-preferences` | the ids of the kinds of cookies that are on |
 | `currentChange` | `hw-content-navigation` | the id of the section |
 | `indexChange` | `hw-carousel` | the index of the slide |
 | `expandedChange` | `hw-accordion`, `hw-tree-view` | the values of the open items; the ids of the open branches |

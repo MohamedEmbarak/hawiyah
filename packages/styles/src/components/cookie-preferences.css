@@ -25,13 +25,15 @@
 .hw-cookie-preferences { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-3); min-inline-size: 0; color: var(--hw-color-text); }
 .hw-cookie-preferences > :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); }
 .hw-cookie-preferences > p:where(:not(.hw-error)) { margin: 0; max-inline-size: 75ch; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
-.hw-cookie-preferences > .hw-link { justify-self: start; }
+/* A target of its own, not a word in a sentence. */
+.hw-cookie-preferences > .hw-link { justify-self: start; padding-block: calc((1.5rem - 1lh) / 2); font-size: var(--hw-text-sm); }
 .hw-cookie-preferences-list { margin: 0; padding: 0; list-style: none; }
 /* The word stands at the end of the row of its switch, or below it where there is no room for both. */
 .hw-cookie-preferences-list > li { display: flex; flex-wrap: wrap; align-items: start; column-gap: var(--hw-space-4); padding-block: var(--hw-space-3); }
 .hw-cookie-preferences-list > li + li { border-block-start: 1px solid var(--hw-color-border); }
 .hw-cookie-preferences-list > li > :is(.hw-field, hw-switch) { flex: 1 1 12rem; min-inline-size: 0; overflow-wrap: anywhere; }
 .hw-cookie-preferences-list > li > :is(.hw-collapsible, hw-collapsible) { flex: 1 0 100%; box-sizing: border-box; min-inline-size: 0; margin-block-start: var(--hw-space-2); }
+.hw-cookie-preferences-list .hw-collapsible > summary { box-sizing: border-box; }
 .hw-cookie-preferences-required { padding-block: calc((var(--hw-control-height) - 1lh) / 2); color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
 /* To reject all and to accept all are equal: one look and one width. The button that saves the present choice stands before them. */
 .hw-cookie-preferences > .hw-button-group { display: grid; grid-auto-flow: column; grid-template-columns: auto; grid-auto-columns: minmax(0, 1fr); align-items: stretch; margin-block-start: var(--hw-space-2); }

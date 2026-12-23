@@ -26,7 +26,7 @@ export function createCookiePreferences(root: HTMLElement, options: CookiePrefer
   const switches = ownItems<HTMLInputElement>(root, 'input[data-hw-category]'), buttons = ownItems<HTMLElement>(root, '[data-hw-save]');
   for (const button of [...buttons, ...ownItems<HTMLElement>(root, '[data-hw-consent-hide], [data-hw-consent-undo]')]) buttonType(scope, button);
   const categories = switches.map(input => ({ id: input.dataset.hwCategory!, label: '', required: input.readOnly }));
-  const guards = switches.map(input => { remember(scope, input, ['aria-disabled', 'readonly']); return observeReadonlyChoice(input); }); scope.add(() => guards.forEach(guard => guard.destroy()));
+  const guards = switches.map(input => { remember(scope, input, ['aria-disabled', 'readonly']); const guard = observeReadonlyChoice(input); scope.add(() => guard.destroy()); return guard; });
   let selected = getCookieSelection(categories, options.selected ?? switches.filter(input => input.checked).map(input => input.dataset.hwCategory!)), before: readonly string[] = selected;
   const show = () => switches.forEach((input, index) => { input.checked = selected.includes(categories[index]!.id); guards[index]!.refresh(); });
   const select = (ids: readonly string[]) => {

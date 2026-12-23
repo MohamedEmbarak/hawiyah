@@ -13,8 +13,8 @@ const message = (page: Page, adapter: Adapter) => region(page, adapter).locator(
 const withoutHidden = (page: Page, adapter: Adapter) => region(page, adapter).evaluate((node) => { for (const part of node.querySelectorAll('[hidden]:not(h2)')) part.remove(); });
 const focused = (page: Page) => page.evaluate(() => { const node = document.activeElement as HTMLInputElement; return node.labels?.[0]?.textContent ?? node.textContent; });
 
-// React writes the state of a switch as an attribute too.
-qualityCases('cookie-preferences', { prepare: withoutHidden, ignoreAttributes: ['checked'] });
+// The Switch of React writes its state as an attribute too, that of Vue the value a checkbox has anyway, that of Angular a name.
+qualityCases('cookie-preferences', { prepare: withoutHidden, ignoreAttributes: ['checked', 'value', 'name'] });
 
 for (const adapter of ADAPTERS) {
   test(`COOKIE-PREFERENCES-01 ${adapter}: with the keyboard alone: Tab reaches every switch and button, a required kind stays on, the choice is saved, taken back and saved again`, async ({ page }) => {
@@ -41,7 +41,9 @@ for (const adapter of ADAPTERS) {
 
   test(`COOKIE-PREFERENCES-02 ${adapter}: a pointer cannot switch off a required kind, and a screen reader hears its state, the word and what it does`, async ({ page }) => {
     await openCase(page, 'cookie-preferences', { adapters: [adapter] }); const required = kind(page, adapter, 0);
-    await region(page, adapter).locator('label').first().click(); await expect(required).toBeChecked(); await required.click(); await expect(required).toBeChecked(); expect(await reported(page, adapter)).toEqual([]);
+    // A press where the reader would press: Playwright itself waits for a switch that can be changed.
+    for (const target of [region(page, adapter).locator('label').first(), required]) { const { left, top, width, height } = await box(target); await page.mouse.click(left + width / 2, top + height / 2); await expect(required).toBeChecked(); }
+    expect(await reported(page, adapter)).toEqual([]);
     await expect(required).toHaveAccessibleName('Necessary cookies'); await expect(required).toHaveAccessibleDescription('Always on They keep you signed in and protect your data. The service does not work without them.'); await expect(required).toBeDisabled();
     await region(page, adapter).locator('label').nth(1).click(); await expect(kind(page, adapter, 1)).toBeChecked(); await expect(kind(page, adapter, 1)).toBeEnabled();
     if (!inChromium(page)) return;
