@@ -1,7 +1,7 @@
 // Every helper for something that opens, moves or scrolls is started, brought into the middle of its work, and ended twice.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { observeOverflow, reserveBottomSpace } from '../src/index.js';
-import { bindSwipeDismiss, createHoverTimer, createSwipe, lockPageScroll, observeItemOverflow, observeOpenModal, observeOutsidePress, observeScrollableBody, observeVisibleArea, openInTopLayer, placePanel, watchCloseRequest } from '../src/internal.js';
+import { bindSwipeDismiss, createHoverTimer, createSwipe, lockPageScroll, observeItemOverflow, observeOpenModal, observeOutsidePress, observeScrollableBody, observeToastRegion, observeVisibleArea, openInTopLayer, placePanel, watchCloseRequest } from '../src/internal.js';
 import { countListeners, giveBox, giveWindow, stubObservers, watched } from './fixtures/layout';
 
 let dialog: HTMLDialogElement; let body: HTMLElement; let trigger: HTMLElement;
@@ -28,6 +28,7 @@ const helpers: Record<string, () => () => void> = {
   observeScrollableBody: () => { const stop = observeScrollableBody(body, 'title'); body.dispatchEvent(new Event('scroll')); return stop; },
   reserveBottomSpace: () => reserveBottomSpace(body),
   observeOverflow: () => { const { refresh, destroy } = observeOverflow(body); refresh(); return destroy; },
+  observeToastRegion: () => { body.setAttribute('data-hw-toast', 'a'); const region = observeToastRegion(dialog, { getDuration: () => 6000, onExpire: () => {} }); region.sync(); trigger.focus(); trigger.blur(); return () => { region.destroy(); body.removeAttribute('data-hw-toast'); }; },
   observeItemOverflow: () => { const { refresh, destroy } = observeItemOverflow(dialog, () => [trigger], 0); refresh(); return destroy; },
 };
 

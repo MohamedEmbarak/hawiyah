@@ -121,11 +121,11 @@ for (const adapter of ['react', 'vue', 'angular'] as const) {
       expect(ui.region.textContent).not.toMatch(/الإشعار/u);
     } finally { warn.mockRestore(); }
   });
-  it(`${adapter} discards rejected requests and respects owner-directed and external focus`, async () => {
+  it(`${adapter} waits for an answer that comes later and respects owner-directed and external focus`, async () => {
     const ui = await mount(adapter);
     ui.mode('reject'); await ui.press('one'); expect(document.activeElement).toBe(ui.button('one'));
-    // Removing the message in a later, unrelated update must not replay the rejection.
-    await ui.remove('one'); expect(document.activeElement).toBe(document.body);
+    // The answer of a server comes later. The focus is still on the button and goes on with the message.
+    await ui.remove('one'); expect(document.activeElement).toBe(ui.button('two'));
     ui.mode('redirect'); await ui.press('two'); expect(document.activeElement).toBe(ui.external);
     await ui.remove('urgent'); expect(document.activeElement).toBe(ui.external);
   });

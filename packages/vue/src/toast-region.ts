@@ -1,23 +1,13 @@
-import { defineComponent, h, mergeProps, nextTick, ref } from "vue";
+import { defineComponent, h, mergeProps, onBeforeUnmount, onMounted, onUpdated, ref } from "vue";
 import type { PropType } from "vue";
-import { prepareToastDismissFocus } from "@hawiyah/core/internal";
+import type { ToastMessage } from "@hawiyah/core";
+import { getToastDuration, observeToastRegion } from "@hawiyah/core/internal";
+import type { ToastRegionObserver } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { Icon } from "./icon.js";
-import { rootLabel, textOf } from "./shared.js";
+import { listener, listens, rootLabel, textOf } from "./shared.js";
 
-export interface ToastMessage {
-  id: string;
-  title?: string;
-  message: string;
-  tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger';
-  urgent?: boolean;
-  dismissible?: boolean;
-}
-type ToastDismissHandler = (id: string) => void;
-const dismissListener = [Function, Array] as PropType<ToastDismissHandler | ToastDismissHandler[]>;
-function listens(handler: ToastDismissHandler | ToastDismissHandler[] | undefined) {
-  return typeof handler === 'function' || !!handler?.length;
-}
+export type { ToastMessage } from "@hawiyah/core";
 export const ToastRegion = defineComponent({
   name: 'HwToastRegion', inheritAttrs: false,
   props: {
@@ -26,28 +16,38 @@ export const ToastRegion = defineComponent({
     getDismissLabel: [String, Function] as PropType<string | ((message: ToastMessage) => string)>,
     variant: String as PropType<'default' | 'inline' | 'banner'>,
     position: String as PropType<'inline' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'>,
+    /** Milliseconds after which a message leaves by itself, 5000 or more. A message can have a time of its own. Without one it stays, and so does
+     * every message that is urgent, that has the tone `danger` or that cannot be dismissed. The time stops while the reader is at the messages
+     * or away from the page. At the end @expire hears of it, and without a listener for it @dismiss. */
+    duration: Number,
     // A listener is also a rendering input: adding/removing it must update the action.
-    onDismiss: dismissListener,
-    onDismissOnce: dismissListener,
+    onDismiss: listener<[id: string]>(),
+    onDismissOnce: listener<[id: string]>(),
+    onExpire: listener<[id: string]>(),
   },
   setup(props, {attrs, emit}) {
     const region = ref<HTMLElement>();
     const onceUsed = ref(false);
+    let observer: ToastRegionObserver | undefined;
+    const dismisses = () => listens(props.onDismiss) || (!onceUsed.value && listens(props.onDismissOnce));
+    const dismiss = (id: string) => { try { emit('dismiss', id); } finally { if (listens(props.onDismissOnce)) onceUsed.value = true; } };
+    onMounted(() => {
+      observer = observeToastRegion(region.value!, {
+        getDuration: id => { const message = props.messages.find(item => item.id === id); return message && (dismisses() || listens(props.onExpire)) ? getToastDuration(message, props.duration) : null; },
+        onExpire: id => { if (listens(props.onExpire)) emit('expire', id); else dismiss(id); },
+      });
+      observer.sync();
+    });
+    onUpdated(() => observer?.sync());
+    onBeforeUnmount(() => observer?.destroy());
     const render = (urgent: boolean, banner: boolean) => props.messages
       .filter(message => Boolean(message.urgent) === urgent)
       .map(message => h('article', {key: message.id, class: 'hw-toast', 'data-hw-toast': message.id, 'data-tone': message.tone ?? 'info'}, [
         banner && h('span', {class: 'hw-toast-icon', 'aria-hidden': 'true'}),
         h('div', {class: 'hw-toast-content', 'aria-atomic': 'true'}, [message.title && h('strong', message.title), h('p', message.message)]),
-        message.dismissible !== false && (listens(props.onDismiss) || (!onceUsed.value && listens(props.onDismissOnce))) && h(Button, {
+        message.dismissible !== false && dismisses() && h(Button, {
           type: 'button', variant: 'ghost', class: 'hw-toast-dismiss', 'data-hw-dismiss': '', 'aria-label': textOf('ToastRegion', 'getDismissLabel', props.getDismissLabel, [message], 'a message can be dismissed'),
-          onClick: (event: MouseEvent) => {
-            const notice = (event.currentTarget as HTMLElement).closest<HTMLElement>('[data-hw-toast]');
-            const recover = region.value && notice ? prepareToastDismissFocus(region.value, notice) : undefined;
-            try { emit('dismiss', message.id); } finally {
-              if (listens(props.onDismissOnce)) onceUsed.value = true;
-              if (recover) void nextTick(recover);
-            }
-          },
+          onClick: (event: MouseEvent) => { observer?.prepareFocus(event.currentTarget as HTMLElement); dismiss(message.id); },
         }, () => h(Icon, { name: 'cancel-01', size: 'md' })),
       ]));
     return () => {

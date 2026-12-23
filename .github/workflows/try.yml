@@ -1,0 +1,43 @@
+name: Try
+on: { push: { branches: ['feature/try-**'] } }
+permissions: { contents: read }
+concurrency: { group: 'try-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  unit-1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build:packages 2>&1 | tee try.log
+      - name: Run
+        run: |
+          pnpm exec vitest run --reporter=default packages/react/react.toast-region.test.tsx packages/vue/test/toast-region.test.ts packages/angular/test/toast-region.test.ts packages/vanilla/test/toast-region.test.ts tests/toast-banner-parity.test.ts packages/core/test/toast-timers.test.ts packages/core/test/toast-focus.test.ts packages/core/test/helpers-end.test.ts packages/core/test/helpers-server.test.ts packages/angular/test/outputs.test.ts packages/vanilla/test/hook-types.test.ts packages/styles/test/toast-region.test.ts 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs unit-1
+        env: { OUTCOME: '${{ job.status }}' }
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build:packages 2>&1 | tee try.log
+      - name: Run
+        run: |
+          (pnpm typecheck:fixtures && pnpm typecheck:playground) 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs types
+        env: { OUTCOME: '${{ job.status }}' }

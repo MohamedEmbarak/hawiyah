@@ -126,6 +126,7 @@ export type { NavigationLink, NavigationLinkGroup } from './navigation-link.js';
 export { getNavigationGroupEntries } from './navigation-list.js';
 export type { NavigationItem } from './navigation-list.js';
 export type { SummaryListAction, SummaryListItem, SummaryListActionEvent } from './summary-list.js';
+export type { ToastMessage } from './toast-message.js';
 export type { ConfirmationTone } from './confirmation-panel.js';
 export { getStepProgress } from './step-progress.js';
 export type { StepProgressItem } from './step-progress.js';

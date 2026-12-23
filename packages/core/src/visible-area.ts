@@ -41,7 +41,7 @@ const TAB_STOPS = 'a[href], area[href], button, input:not([type="hidden"]), sele
 
 /** Whether Tab stops somewhere inside `area`. The attribute is asked, because the property `tabIndex` of an editable text and of
  * a player is -1 although Tab stops there. */
-function hasTabStop(area: HTMLElement): boolean {
+export function hasTabStop(area: HTMLElement): boolean {
   return [...area.querySelectorAll<HTMLElement>(TAB_STOPS)].some(control => !(Number(control.getAttribute('tabindex')) < 0) && !control.matches(':disabled')
     && !control.closest('[hidden], [inert]') && (typeof control.checkVisibility !== 'function' || control.checkVisibility({ visibilityProperty: true })));
 }

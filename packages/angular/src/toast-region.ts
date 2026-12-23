@@ -1,12 +1,14 @@
-import { Component, ElementRef, EventEmitter, Input, Output, signal, ViewChild } from '@angular/core';
-import { prepareToastDismissFocus } from '@hawiyah/core/internal';
+import { afterEveryRender, Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import type { ToastMessage } from '@hawiyah/core';
+import { getToastDuration, observeToastRegion } from '@hawiyah/core/internal';
+import type { ToastRegionObserver } from '@hawiyah/core/internal';
 import { HwIconComponent } from './icon';
-import { HwObservedEmitter } from './platform';
+import { HwObservedEmitter, observeHost } from './platform';
 import { HwTexts } from './text';
 
-export interface HwToastMessage { id: string; title?: string; message: string; tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger'; urgent?: boolean; dismissible?: boolean; }
+export type HwToastMessage = ToastMessage;
 @Component({selector: 'hw-toast-region', standalone: true, imports: [HwIconComponent], template: `
-  <section #region class="hw-toast-region" tabindex="-1" [attr.data-variant]="variant" [attr.data-position]="position || null" [attr.aria-label]="texts.need('label', label)">
+  <section class="hw-toast-region" tabindex="-1" [attr.data-variant]="variant" [attr.data-position]="position || null" [attr.aria-label]="texts.need('label', label)">
     @for (group of groups; track group) {
       <div [attr.role]="group === 'polite' ? 'status' : 'alert'" [attr.aria-live]="group" [attr.data-hw-live]="group" aria-atomic="false" aria-relevant="additions text">
         @for (toast of group === 'polite' ? polite : urgent; track toast.id) {
@@ -28,19 +30,30 @@ export class HwToastRegionComponent {
   @Input() messages: readonly HwToastMessage[] = [];
   /** Accessible name of a toast's dismiss button. Required when (dismissed) is handled and a message is dismissible. */
   @Input() getDismissLabel?: string | ((message: HwToastMessage) => string);
+  /** Milliseconds after which a message leaves by itself, 5000 or more. A message can have a time of its own. Without one it stays, and so does
+   * every message that is urgent, that has the tone `danger` or that cannot be dismissed. The time stops while the reader is at the messages
+   * or away from the page. */
+  @Input() duration?: number;
   protected readonly texts = new HwTexts('hw-toast-region');
   protected readonly hasDismissListener = signal(false);
   @Output() readonly dismissed: EventEmitter<string> = new HwObservedEmitter<string>(observed => this.hasDismissListener.set(observed));
-  @ViewChild('region') private region?: ElementRef<HTMLElement>;
+  /** The time of a message is over. Without a listener for it (dismissed) hears of it. */
+  @Output() readonly expired = new EventEmitter<string>();
   protected readonly groups = ['polite', 'assertive'] as const;
-  private pending?: () => void;
+  private observer?: ToastRegionObserver;
+  constructor() {
+    observeHost(host => this.observer = observeToastRegion(host.querySelector<HTMLElement>('.hw-toast-region')!, {
+      getDuration: id => { const message = this.messages.find(item => item.id === id); return message && (this.dismissed.observed || this.expired.observed) ? getToastDuration(message, this.duration) : null; },
+      onExpire: id => (this.expired.observed ? this.expired : this.dismissed).emit(id),
+    }));
+    // Every render: the application may take a message away only after its server has answered.
+    afterEveryRender(() => this.observer?.sync());
+  }
   protected get polite() { return this.messages.filter(message => !message.urgent); }
   protected get urgent() { return this.messages.filter(message => message.urgent); }
   protected requestDismiss(toast: HwToastMessage, event: Event) {
     if (toast.dismissible === false || !this.dismissed.observed) return;
-    const notice = (event.currentTarget as HTMLElement).closest<HTMLElement>('[data-hw-toast]');
-    if (notice && this.region) this.pending = prepareToastDismissFocus(this.region.nativeElement, notice);
+    this.observer?.prepareFocus(event.currentTarget as HTMLElement);
     this.dismissed.emit(toast.id);
   }
-  ngAfterViewChecked() { this.pending?.(); this.pending = undefined; }
 }

@@ -4,7 +4,7 @@ import { createToastRegion } from '../src/index.js';
 
 let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(() => { resetTextWarnings(); warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); });
-afterEach(() => { document.body.replaceChildren(); vi.restoreAllMocks(); });
+afterEach(() => { vi.useRealTimers(); document.body.replaceChildren(); vi.restoreAllMocks(); });
 const texts = { label: 'Notifications', getDismissLabel: 'Dismiss {title}' };
 const toast = (id: string, attributes = '', content = '') => `<article class="hw-toast" data-hw-toast="${id}" ${attributes}><div class="hw-toast-content" ${content}><strong>${id}</strong><p>Text</p></div><button type="button" class="hw-button hw-toast-dismiss" data-hw-dismiss></button></article>`;
 function setup(source: string) { document.body.innerHTML = source; return document.querySelector<HTMLElement>('.hw-toast-region')!; }
@@ -31,4 +31,29 @@ it('[TOAST-NEW-02] without groups the region itself is the live region; an autho
   expect(atomic(root, '.hw-toast-content')).toEqual(['true', null]); region.destroy(); expect(root.outerHTML).toBe(before);
   const own = setup(`<section class="hw-toast-region" aria-atomic="true"><div data-hw-live="polite" aria-atomic="true"></div></section>`); const kept = own.outerHTML;
   const other = createToastRegion(own, texts); expect([own.getAttribute('aria-atomic'), ...atomic(own, '[data-hw-live]')]).toEqual(['true', 'true']); other.destroy(); expect(own.outerHTML).toBe(kept);
+});
+
+it('[TOAST-TIME-20] a message whose time is over goes as if it had been dismissed; its own time wins over that of the region, and one without a number stays', () => {
+  vi.useFakeTimers(); const events: unknown[] = []; const onDismiss = vi.fn();
+  const root = setup(`<section class="hw-toast-region" data-hw-duration="6000"><div data-hw-live="assertive">${toast('urgent')}</div><div data-hw-live="polite">${toast('saved')}${toast('longer', 'data-hw-duration="9000"')}${toast('kept', 'data-hw-duration=""')}${toast('danger', 'data-tone="danger"')}${toast('pinned', 'data-hw-dismissible="false"')}<article data-hw-toast="link"><a href="/requests">Requests</a></article></div></section>`);
+  root.addEventListener('hw:change', event => events.push((event as CustomEvent).detail)); const region = createToastRegion(root, { ...texts, onDismiss });
+  const hidden = () => [...root.querySelectorAll<HTMLElement>('[data-hw-toast]')].filter(node => node.hidden).map(node => node.dataset.hwToast);
+  vi.advanceTimersByTime(5999); expect(hidden()).toEqual([]); vi.advanceTimersByTime(1); expect(hidden()).toEqual(['saved']); vi.advanceTimersByTime(600_000);
+  expect(hidden()).toEqual(['saved', 'longer']); expect(onDismiss.mock.calls).toEqual([['saved'], ['longer']]); expect(events).toEqual([{ dismiss: 'saved' }, { dismiss: 'longer' }]);
+  region.destroy(); expect(hidden()).toEqual([]);
+});
+
+it('[TOAST-TIME-21] with the option onExpire the end of the time is told apart from a dismissal, and the option duration wins over the attribute', async () => {
+  vi.useFakeTimers(); const events: unknown[] = []; const onDismiss = vi.fn(); const onExpire = vi.fn();
+  const root = setup(`<section class="hw-toast-region" data-hw-duration="60000"><div data-hw-live="polite">${toast('one')}${toast('two')}</div></section>`); root.addEventListener('hw:change', event => events.push((event as CustomEvent).detail));
+  const region = createToastRegion(root, { ...texts, duration: 6000, onDismiss, onExpire }); root.querySelector<HTMLButtonElement>('[data-hw-toast="one"] button')!.click();
+  vi.advanceTimersByTime(3000); root.querySelector('[data-hw-live]')!.insertAdjacentHTML('afterbegin', toast('later')); await Promise.resolve(); vi.advanceTimersByTime(3000);
+  expect([onDismiss.mock.calls, onExpire.mock.calls]).toEqual([[['one']], [['two']]]); vi.advanceTimersByTime(3000); expect(onExpire.mock.calls).toEqual([['two'], ['later']]);
+  expect(events).toEqual([{ dismiss: 'one' }, { expire: 'two' }, { expire: 'later' }]); region.destroy();
+});
+
+it('[TOAST-TIME-22] no time is left after destroy, and a message that the page shows later counts from then', async () => {
+  vi.useFakeTimers(); const root = setup(`<section class="hw-toast-region"><div data-hw-live="polite">${toast('one', 'hidden')}</div></section>`); const region = createToastRegion(root, { ...texts, duration: 6000 });
+  vi.advanceTimersByTime(60_000); const one = root.querySelector<HTMLElement>('[data-hw-toast]')!; one.hidden = false; await Promise.resolve(); vi.advanceTimersByTime(5999); expect(one.hidden).toBe(false); vi.advanceTimersByTime(1); expect(one.hidden).toBe(true);
+  one.hidden = false; await Promise.resolve(); expect(vi.getTimerCount()).toBe(1); region.destroy(); expect(vi.getTimerCount()).toBe(0);
 });

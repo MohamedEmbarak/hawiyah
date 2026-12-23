@@ -579,6 +579,7 @@ Something that happened in the component is a past participle.
 | `removed` | `hw-chip`, `hw-applied-filters`, `hw-file-upload-list` | nothing; the id of the filter or file |
 | `retried` | `hw-results-view`, `hw-file-upload-list` | nothing; the id of the file |
 | `dismissed` | `hw-alert`, `hw-toast-region`, `hw-notification-list` | nothing; the id of the message or notification |
+| `expired` | `hw-toast-region` | the id of the message whose time is over |
 | `markedRead` | `hw-notification-list` | the id of the notification |
 | `preferencesRequested` | `hw-cookie-consent` | nothing |
 | `cancelled` | `hw-dialog`, `hw-drawer` | nothing; the reader pressed Escape |

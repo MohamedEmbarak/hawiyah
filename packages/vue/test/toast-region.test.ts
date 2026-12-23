@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createApp, h, nextTick, shallowRef } from 'vue';
+import { createApp, createSSRApp, h, nextTick, shallowRef } from 'vue';
 import type { App, VNodeChild } from 'vue';
+import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
 import { ToastRegion } from '../src/index.js';
 import type { ToastMessage } from '../src/index.js';
@@ -8,7 +9,7 @@ import type { ToastMessage } from '../src/index.js';
 const apps: App[] = [];
 let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(() => { resetTextWarnings(); warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); });
-afterEach(() => { apps.splice(0).forEach(app => app.unmount()); document.body.replaceChildren(); vi.restoreAllMocks(); });
+afterEach(() => { apps.splice(0).forEach(app => app.unmount()); vi.useRealTimers(); document.body.replaceChildren(); vi.restoreAllMocks(); });
 function mount(render: () => VNodeChild) {
   const container = document.createElement('div'); document.body.append(container);
   const app = createApp({ render }); apps.push(app); app.mount(container); return container;
@@ -26,4 +27,29 @@ it('[TOAST-NEW-01] both groups announce what is added and nothing else, also whi
   expect(groups()).toEqual(expected); expect([...container.querySelectorAll('[data-hw-live]')]).toEqual(before);
   expect([...container.querySelectorAll('.hw-toast-content')].map(content => content.getAttribute('aria-atomic'))).toEqual(['true', 'true']);
   expect(warn).not.toHaveBeenCalled();
+});
+
+it('[TOAST-TIME-20] reports the message whose time is over, as the dismiss button does, and leaves its removal to the application', async () => {
+  vi.useFakeTimers(); const onDismiss = vi.fn(); const messages = shallowRef<ToastMessage[]>([saved, { ...saved, id: 'longer', duration: 9000 }, { ...saved, id: 'kept', duration: null }, failed]);
+  const container = mount(() => h(ToastRegion, { ...texts, messages: messages.value, duration: 6000, onDismiss })); const passed = async (time: number) => { vi.advanceTimersByTime(time); await nextTick(); };
+  await passed(5999); expect(onDismiss).not.toHaveBeenCalled(); await passed(1); expect(onDismiss.mock.calls).toEqual([['saved']]); expect(container.querySelectorAll('.hw-toast')).toHaveLength(4);
+  messages.value = messages.value.slice(1); await nextTick(); await passed(600_000); expect(onDismiss.mock.calls).toEqual([['saved'], ['longer']]);
+});
+
+it('[TOAST-TIME-21] with a listener of its own the end of the time is told apart from a dismissal; without any listener nothing leaves', async () => {
+  vi.useFakeTimers(); const onDismiss = vi.fn(); const onExpire = vi.fn(); const passed = async (time: number) => { vi.advanceTimersByTime(time); await nextTick(); };
+  const state = shallowRef({ messages: [saved], listeners: { onDismiss, onExpire } as object }); const container = mount(() => h(ToastRegion, { ...texts, messages: state.value.messages, duration: 6000, ...state.value.listeners }));
+  container.querySelector<HTMLButtonElement>('[data-hw-dismiss]')!.click(); expect([onDismiss.mock.calls, onExpire.mock.calls]).toEqual([[['saved']], []]);
+  await passed(6000); expect([onDismiss.mock.calls, onExpire.mock.calls]).toEqual([[['saved']], [['saved']]]);
+  state.value = { messages: [{ ...saved, id: 'other' }], listeners: {} }; await nextTick(); expect(vi.getTimerCount()).toBe(0);
+  // Without the button a message can still leave by itself.
+  state.value = { messages: [{ ...saved, id: 'other' }], listeners: { onExpire } }; await nextTick(); expect(container.querySelector('button')).toBeNull(); await passed(6000); expect(onExpire).toHaveBeenLastCalledWith('other');
+});
+
+it('[TOAST-TIME-22] no time runs on the server, and none is left when the region goes', async () => {
+  vi.useFakeTimers(); const onDismiss = vi.fn(); const messages = shallowRef([saved]); const render = () => h(ToastRegion, { ...texts, messages: messages.value, duration: 6000, onDismiss });
+  const html = await renderToString(createSSRApp({ render })); expect(vi.getTimerCount()).toBe(0);
+  const container = document.createElement('div'); container.innerHTML = html; document.body.append(container); const app = createSSRApp({ render }); app.mount(container);
+  expect(container.innerHTML).toBe(html); expect(warn).not.toHaveBeenCalled(); vi.advanceTimersByTime(6000); expect(onDismiss.mock.calls).toEqual([['saved']]);
+  messages.value = [{ ...saved, message: 'Saved again.' }]; await nextTick(); expect(vi.getTimerCount()).toBe(1); app.unmount(); expect(vi.getTimerCount()).toBe(0);
 });

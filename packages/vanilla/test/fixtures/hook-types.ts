@@ -85,7 +85,7 @@ exactly<Equal<vanilla.SearchFieldChangeDetail, { value: string } | { search: str
 exactly<Equal<vanilla.SummaryListChangeDetail, { action: SummaryListActionEvent }>>();
 exactly<Equal<vanilla.TabsChangeDetail, { value: string }>>();
 exactly<Equal<vanilla.TagInputChangeDetail, { value: string[] }>>();
-exactly<Equal<vanilla.ToastRegionChangeDetail, { dismiss: string }>>();
+exactly<Equal<vanilla.ToastRegionChangeDetail, { dismiss: string } | { expire: string }>>();
 exactly<Equal<vanilla.ToggleGroupChangeDetail, { value: string | string[] }>>();
 exactly<Equal<vanilla.TreeViewChangeDetail, { value: string } | { expanded: string[] }>>();
 const narrow = (detail: vanilla.ComboboxChangeDetail) => 'value' in detail ? detail.label : detail; void narrow;

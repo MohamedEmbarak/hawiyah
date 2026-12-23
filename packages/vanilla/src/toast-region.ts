@@ -1,4 +1,5 @@
-import { createCleanup, hasText, isDisabled, prepareToastDismissFocus } from '@hawiyah/core/internal';
+import { createCleanup, getToastDuration, hasText, isDisabled, observeToastRegion } from '@hawiyah/core/internal';
+import type { ToastMessage } from '@hawiyah/core';
 import { emit, eventElement, named, remember, requireText, templated, text, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
 
@@ -7,6 +8,8 @@ function toastTitle(toast: HTMLElement): string {
   const heading = toast.querySelector('[data-hw-toast-title], strong, h2, h3, h4');
   return (heading ?? toast.querySelector('.hw-toast-content, p'))?.textContent?.trim() ?? '';
 }
+/** The time that the author gives a message or the region. Without a number the message stays. */
+const authoredDuration = (element: HTMLElement) => element.dataset.hwDuration === undefined ? undefined : Number(element.dataset.hwDuration || NaN);
 export interface ToastRegionOptions {
   variant?: 'default' | 'inline' | 'banner';
   position?: 'inline' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
@@ -14,7 +17,13 @@ export interface ToastRegionOptions {
   label?: string;
   /** Accessible name of a toast's dismiss button that has no authored name (data-hw-dismiss-label="… {title}"). Required when a message can be dismissed. */
   getDismissLabel?: string | ((toast: HTMLElement) => string);
+  /** Milliseconds after which a message leaves by itself (data-hw-duration), 5000 or more. A message can have a time of its own (data-hw-duration on
+   * the message, without a number to keep it). Without one it stays, and so does every message that is urgent, that has data-tone="danger", that cannot be
+   * dismissed or that holds a link. The time stops while the reader is at the messages or away from the page. */
+  duration?: number | null;
   onDismiss?: (id: string) => void;
+  /** The time of a message is over. Without this option `onDismiss` hears of it. */
+  onExpire?: (id: string) => void;
 }
 export interface ToastRegionController { dismiss(target: string | HTMLElement): void; destroy(): void }
 export function createToastRegion(root: HTMLElement, options: ToastRegionOptions = {}): ToastRegionController {
@@ -79,7 +88,8 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
       if (!toast || !own(toast) || !own(button)) continue;
       if (toast.dataset.hwDismissible === 'false') {
         if (!protectedControls.has(button)) protectedControls.set(button, button.getAttribute('hidden'));
-        button.hidden = true;
+        // Written once: each writing would call the observer again.
+        if (!button.hidden) button.hidden = true;
       } else if (protectedControls.has(button)) restoreControl(button);
       const generated = generatedLabels.get(button);
       const current = button.getAttribute('aria-label');
@@ -94,11 +104,20 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
       generatedLabels.set(button, label!);
     }
   };
-  sync();
+  const region = observeToastRegion(root, {
+    getDuration: (_id, toast) => {
+      if (toast.querySelector('a[href]')) return null;
+      const live = toast.closest('[role="alert"], [aria-live="assertive"]');
+      return getToastDuration({ duration: authoredDuration(toast), tone: toast.dataset.tone as ToastMessage['tone'], urgent: !!live && root.contains(live), dismissible: toast.dataset.hwDismissible !== 'false' }, options.duration === undefined ? authoredDuration(root) : options.duration);
+    },
+    onExpire: (_id, toast) => close(toast, options.onExpire ? 'expire' : 'dismiss'),
+  });
+  scope.add(region.destroy);
+  sync(); region.sync();
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) {
-    const observer = new Observer(sync);
-    observer.observe(root, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-hw-dismissible']});
+    const observer = new Observer(() => { sync(); region.sync(); });
+    observer.observe(root, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-hw-dismissible', 'data-hw-duration', 'data-tone', 'hidden']});
     scope.add(() => observer.disconnect());
   }
   scope.add(() => {
@@ -108,21 +127,22 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
     dismissedNotices.clear();
     for (const content of wholeContents) content.removeAttribute('aria-atomic');
   });
-  const dismiss = (target: string | HTMLElement) => {
+  const close = (target: string | HTMLElement, reason: 'dismiss' | 'expire') => {
     if (scope.destroyed) return;
     const toast = typeof target === 'string' ? [...root.querySelectorAll<HTMLElement>('[data-hw-toast]')].find(node => own(node) && (node.id === target || node.dataset.hwToast === target)) : target;
     if (!toast || !own(toast) || !toast.hasAttribute('data-hw-toast') || toast.hidden || toast.dataset.hwDismissible === 'false') return;
-    dismissedNotices.add(toast);
-    const recover = prepareToastDismissFocus(root, toast);
+    dismissedNotices.add(toast); region.prepareFocus(toast);
     toast.hidden = true;
     const id = toast.id || toast.dataset.hwToast || '';
-    try { emit<'ToastRegion'>(root, {dismiss: id}); options.onDismiss?.(id); } finally { recover(); }
+    try {
+      if (reason === 'expire') { emit<'ToastRegion'>(root, {expire: id}); options.onExpire?.(id); } else { emit<'ToastRegion'>(root, {dismiss: id}); options.onDismiss?.(id); }
+    } finally { region.sync(); }
   };
   scope.listen(root, 'click', event => {
     const button = eventElement(event)?.closest<HTMLElement>('[data-hw-dismiss]');
     if (!button || !own(button) || isDisabled(button)) return;
     const toast = button.closest<HTMLElement>('[data-hw-toast]');
-    if (toast && own(toast)) { event.preventDefault(); dismiss(toast); }
+    if (toast && own(toast)) { event.preventDefault(); close(toast, 'dismiss'); }
   });
-  return {dismiss, destroy: () => scope.destroy()};
+  return {dismiss: target => close(target, 'dismiss'), destroy: () => scope.destroy()};
 }

@@ -1,42 +1,50 @@
 'use client';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { prepareToastDismissFocus } from '@hawiyah/core/internal';
+import { getToastDuration, observeToastRegion } from '@hawiyah/core/internal';
+import type { ToastRegionObserver } from '@hawiyah/core/internal';
+import type { ToastMessage as ToastMessageOf } from '@hawiyah/core';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
 import { assignRef, cx, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 
-export interface ToastMessage { id: string; title?: ReactNode; message: ReactNode; tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger'; urgent?: boolean; dismissible?: boolean }
+export type ToastMessage = ToastMessageOf<ReactNode>;
 interface ToastRegionBaseProps extends ComponentPropsWithRef<'section'> {
   messages: readonly ToastMessage[];
   variant?: 'default' | 'inline' | 'banner';
   position?: 'inline' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
+  /** Milliseconds after which a message leaves by itself, 5000 or more. A message can have a time of its own. Without one it stays, and so does every
+   * message that is urgent, that has the tone `danger` or that cannot be dismissed. The time stops while the reader is at the messages or away from the page. */
+  duration?: number;
+  /** The time of a message is over. Without this handler `onDismiss` hears of it. */
+  onExpire?: (id: string) => void;
 }
 /** `getDismissLabel` names a toast's dismiss button and is required with `onDismiss`. In a string `{title}` is the text of the title, or of the message without one. */
 export type ToastRegionProps = ToastRegionBaseProps & RootName & { onDismiss?: (id: string) => void; getDismissLabel?: string | ((message: ToastMessage) => string) };
-export function ToastRegion({ messages, onDismiss, label, getDismissLabel, variant, position, className, ref, ...props }: ToastRegionProps) {
+export function ToastRegion({ messages, onDismiss, onExpire, duration, label, getDismissLabel, variant, position, className, ref, ...props }: ToastRegionProps) {
   const name = rootLabel('ToastRegion', props, label); const dismissLabel = onDismiss ? text('ToastRegion', 'getDismissLabel', getDismissLabel, 'onDismiss is given') : undefined;
   const region = useRef<HTMLElement | null>(null);
-  const pending = useRef<(() => void) | undefined>(undefined);
-  const [request, setRequest] = useState(0);
+  const observer = useRef<ToastRegionObserver | undefined>(undefined);
+  const latest = useRef({ messages, duration, onDismiss, onExpire }); latest.current = { messages, duration, onDismiss, onExpire };
   const data = props as Record<string, unknown>;
   const presentation = variant ?? data['data-variant'];
   useLayoutEffect(() => {
-    pending.current?.();
-    pending.current = undefined;
-  }, [request]);
+    const current = observer.current = observeToastRegion(region.current!, {
+      getDuration: id => {
+        const { messages: list, duration: time, onDismiss: dismiss, onExpire: expire } = latest.current; const message = list.find(item => item.id === id);
+        return message && (dismiss || expire) ? getToastDuration(message, time) : null;
+      },
+      onExpire: id => (latest.current.onExpire ?? latest.current.onDismiss)?.(id),
+    });
+    return () => { current.destroy(); observer.current = undefined; };
+  }, []);
+  // Every render: the application may take a message away only after its server has answered.
+  useLayoutEffect(() => { observer.current?.sync(); });
   const render = (message: ToastMessage) => <article key={message.id} className="hw-toast" data-hw-toast={message.id} data-tone={message.tone ?? 'info'}>
     {presentation === 'banner' && <span className="hw-toast-icon" aria-hidden="true" />}
     <div className="hw-toast-content" aria-atomic="true">{message.title && <strong>{message.title}</strong>}<p>{message.message}</p></div>
-    {onDismiss && message.dismissible !== false && <Button type="button" variant="ghost" className="hw-toast-dismiss" data-hw-dismiss="" aria-label={dismissLabel?.(message) || undefined} onClick={event => {
-      const notice = event.currentTarget.closest<HTMLElement>('[data-hw-toast]');
-      if (region.current && notice) pending.current = prepareToastDismissFocus(region.current, notice);
-      try { onDismiss(message.id); } finally {
-        // Even a rejected request gets a commit boundary and discards its snapshot.
-        setRequest(previous => previous + 1);
-      }
-    }}><Icon name="cancel-01" size="md" /></Button>}
+    {onDismiss && message.dismissible !== false && <Button type="button" variant="ghost" className="hw-toast-dismiss" data-hw-dismiss="" aria-label={dismissLabel?.(message) || undefined} onClick={event => { observer.current?.prepareFocus(event.currentTarget); onDismiss(message.id); }}><Icon name="cancel-01" size="md" /></Button>}
   </article>;
   return <section {...props} ref={element => {region.current = element; assignRef(ref, element);}} className={cx('hw-toast-region', className)} tabIndex={props.tabIndex ?? -1} aria-label={name} data-variant={presentation} data-position={position ?? data['data-position']}>
     <div role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions text" data-hw-live="polite">{messages.filter(message => !message.urgent).map(render)}</div>
