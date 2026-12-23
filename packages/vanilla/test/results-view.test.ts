@@ -5,7 +5,7 @@ import type { ResultsViewOptions } from '../src/index.js';
 
 const texts = { resultsMessage: '24 requests', loadingMessage: 'Loading requests', emptyTitle: 'No requests', errorMessage: 'The requests could not be loaded.' };
 // The same markup in the four adapters; the order of attributes and of classes is not part of it.
-const control = (id: string, label: string, options: string) => `<div class="hw-results-control"><div class="hw-field"><label class="hw-label" id="{id}-${id}-label" for="{id}-${id}">${label}</label><select class="hw-select" id="{id}-${id}" aria-labelledby="{id}-${id}-label" data-hw-results-${id}>${options}</select></div></div>`;
+const control = (id: string, label: string, options: string) => `<div class="hw-results-control"><div class="hw-field"><label class="hw-label" id="{id}-${id}-label" for="{id}-${id}">${label}</label><select class="hw-select" id="{id}-${id}" data-hw-results-${id}>${options}</select></div></div>`;
 const controls = `<div class="hw-results-controls">${control('sort', 'Sort by', '<option value="new">Newest</option><option value="old">Oldest</option>')}${control('page-size', 'Per page', '<option value="10">10</option><option value="25">25</option>')}<button>Grid</button></div>`;
 const emptyMarkup = '<div class="hw-empty"><h3>No requests</h3><p>Change the filters.</p></div>';
 const alertMarkup = '<div class="hw-alert" data-tone="danger" role="alert"><div class="hw-alert-content"><p>The requests could not be loaded.</p><button type="button" class="hw-button" data-variant="secondary" data-size="md">Try again</button></div></div>';

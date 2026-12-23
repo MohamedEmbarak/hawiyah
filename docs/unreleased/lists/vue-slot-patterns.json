@@ -1,0 +1,5 @@
+{
+  "remove": [
+    { "id": "carousel", "expression": "slide.id" }
+  ]
+}

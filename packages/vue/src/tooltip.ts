@@ -1,6 +1,6 @@
 import { cloneVNode, defineComponent, h, isVNode, mergeProps, onBeforeUnmount, ref, useId, watch } from 'vue';
 import type { PropType } from 'vue';
-import { joinIds } from './shared.js';
+import { joinIds } from '@hawiyah/core/internal';
 
 export const Tooltip = defineComponent({
   name: 'HwTooltip', inheritAttrs: false, props: { content: { type: String, required: true }, placement: {type: String as PropType<'top' | 'bottom' | 'start' | 'end'>, default: 'top'}, align: {type: String as PropType<'start' | 'center' | 'end'>, default: 'start'} },
