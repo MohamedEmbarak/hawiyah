@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { looks, openLook, painted, paintedEdge, ratio, rings, tokens, wear, wording, type Look } from './look';
+import { like, looks, openLook, painted, paintedEdge, ratio, rings, tokens, wear, wording, type Look } from './look';
 import { ADAPTERS, computed, openCase, section, type Adapter } from './support';
 
 const modes = ['light', 'dark'] as const, themes = ['dga', 'hawiyah', 'custom'] as const, languages = ['en', 'ar'] as const;
@@ -16,7 +16,7 @@ test.describe('LOOK-01 buttons and links', () => {
     await openLook(page, 'LOOK-01', { mode });
     for (const theme of themes) {
       await wear(page, theme);
-      const quiet = await tokens(page, 'on-disabled', 'border'), reference = await looks(page, 'vanilla', 'button');
+      const quiet = await tokens(page, 'on-disabled', 'border'), reference = like(await looks(page, 'vanilla', 'button'));
       for (const adapter of ADAPTERS) {
         const all = await looks(page, adapter, 'button'); expect(all, `${theme} ${adapter} against vanilla`).toEqual(reference);
         for (const variant of variants) {
@@ -132,7 +132,7 @@ test.describe('LOOK-02 fields', () => {
     await openLook(page, 'LOOK-02', { mode });
     for (const theme of themes) {
       await wear(page, theme);
-      const named = await tokens(page, 'on-disabled', 'border', 'border-strong', 'danger', 'surface-hover', 'text'), reference = await looks(page, 'vanilla', frame);
+      const named = await tokens(page, 'on-disabled', 'border', 'border-strong', 'danger', 'surface-hover', 'text'), reference = like(await looks(page, 'vanilla', frame));
       for (const adapter of ADAPTERS) {
         const all = await looks(page, adapter, frame), addons = await looks(page, adapter, '.hw-input-addon');
         for (const [name, look] of Object.entries(all)) {
@@ -197,10 +197,10 @@ test.describe('LOOK-02 fields', () => {
     await openLook(page, 'LOOK-02', { mode });
     const trailing = Object.values(inside).map((control) => `${control} button`).join(), locked = ['text', 'filled', 'textarea', 'amount', 'date', 'password', 'search', 'search-joined', 'tags', 'code', 'file'];
     for (const theme of themes) {
-      await wear(page, theme); const reference = await looks(page, 'vanilla', trailing), named = await tokens(page, 'border-strong', 'focus-contrast');
+      await wear(page, theme); const reference = like(await looks(page, 'vanilla', trailing)), named = await tokens(page, 'border-strong', 'focus-contrast');
       for (const adapter of ADAPTERS) {
         expect(await looks(page, adapter, trailing), `${theme} ${adapter} against vanilla`).toEqual(reference);
-        const area = (await looks(page, adapter, '.hw-file-dropzone'))['file read-only'];
+        const area = like(await looks(page, adapter, '.hw-file-dropzone'))['file read-only'];
         const fields = await rings(page, adapter, locked.map((name) => name === 'tags' ? ['tags read-only', 'input:not([type="hidden"])', '.hw-tag-input'] as const : [`${name} read-only`, name === 'textarea' ? 'textarea' : 'input'] as const));
         for (const [name, found] of Object.entries(fields)) {
           const meets = /^(?:amount|search-joined)/.test(name), where = `${theme} ${adapter} ${name}`;
@@ -228,8 +228,8 @@ test.describe('LOOK-03 choices and groups', () => {
     await openLook(page, 'LOOK-03', { mode });
     for (const theme of themes) {
       await wear(page, theme);
-      const named = await tokens(page, 'on-disabled', 'border', 'border-strong', 'danger', 'surface-hover', 'text'), reference = await looks(page, 'vanilla', '.hw-choice > input', '.hw-choice');
-      const star = ['.hw-rating label:has(:checked)', '.hw-rating label:has(:checked) > [aria-hidden]'] as const, stars = await looks(page, 'vanilla', ...star), parts = await sliders(page, 'vanilla');
+      const named = await tokens(page, 'on-disabled', 'border', 'border-strong', 'danger', 'surface-hover', 'text'), reference = like(await looks(page, 'vanilla', '.hw-choice > input', '.hw-choice'));
+      const star = ['.hw-rating label:has(:checked)', '.hw-rating label:has(:checked) > [aria-hidden]'] as const, stars = like(await looks(page, 'vanilla', ...star)), parts = await sliders(page, 'vanilla');
       // A slider and a rating have a look of their own for each state.
       for (const control of ['slider', 'range']) expect(new Set(Object.entries(parts).filter(([name]) => name.startsWith(control)).map(([, inputs]) => inputs.join())).size, `${theme} ${control}`).toBe(4);
       expect(new Set(['rest', 'read-only', 'disabled'].map((state) => `${stars[`rating ${state}`]!.text} ${stars[`rating ${state}`]!.fill}`)).size, theme).toBe(3);

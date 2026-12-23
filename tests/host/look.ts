@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { computed, openCase, section, type Adapter, type OpenOptions } from './support';
 
 /** What the reader sees of one control. Colours are flat: an alpha colour is laid on what is under it. */
@@ -74,6 +74,11 @@ export async function looks(page: Page, adapter: Adapter, selector: string, text
   })), [selector, text] as const);
 }
 
+/** What another adapter must show too. Each browser counts a height in fractions of a pixel of its own, which change with the place on the page. */
+export function like(all: Record<string, Look>): Record<string, Look> {
+  return Object.fromEntries(Object.entries(all).map(([name, look]) => [name, { ...look, height: expect.closeTo(look.height, 0) }]));
+}
+
 /** Colour tokens as flat colours. */
 export async function tokens(page: Page, ...names: string[]): Promise<Record<string, string>> {
   return section(page, 'vanilla').evaluate((root, all) => Object.fromEntries(all.map((name) => [name, window.hwLook.token(root, name)])), names);
@@ -125,8 +130,8 @@ export async function paintedEdge(page: Page, element: Locator): Promise<string[
   }, `data:image/png;base64,${image.toString('base64')}`);
 }
 
-/** Whether one of the painted colours is `color`. A curve and a fraction of a pixel mix a little of the ground into it. */
+/** Whether one of the painted colours is `color`. On a curve, a browser that draws without a graphics card mixes a tenth of the ground into it. */
 export function painted(colors: readonly string[], color: string): boolean {
   const channels = (value: string) => value.match(/\d+/g)!.map(Number), wanted = channels(color);
-  return colors.some((value) => channels(value).every((channel, index) => Math.abs(channel - wanted[index]!) <= 8));
+  return colors.some((value) => channels(value).every((channel, index) => Math.abs(channel - wanted[index]!) <= 24));
 }
