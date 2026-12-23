@@ -575,6 +575,7 @@ Something that happened in the component is a past participle.
 | `cleared` | `hw-filter-panel` | nothing |
 | `searched` | `hw-search-field` | the submitted text, without outer spaces |
 | `completed` | `hw-pin-input` | the code |
+| `committed` | `hw-slider`, `hw-range-slider` | the value after a finished change; the two values |
 | `rejected` | `hw-file-dropzone` | the rejected files |
 | `removed` | `hw-chip`, `hw-applied-filters`, `hw-file-upload-list` | nothing; the id of the filter or file |
 | `retried` | `hw-results-view`, `hw-file-upload-list` | nothing; the id of the file |

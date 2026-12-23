@@ -11,11 +11,13 @@ export const textProps = {
 export const numberProps = {
   ...decorationProps,
   modelValue: Number,
-  /** No declared default: the empty value is the component's own (Slider (min + max) / 2). */
+  /** No declared default: the empty value is the component's own (Slider: the middle of the scale). */
   defaultValue: { type: Number, default: undefined },
-  min: { type: Number, default: 0 },
-  max: { type: Number, default: 100 },
-  step: { type: Number, default: 1 },
+  /** 0 without it. */
+  min: Number,
+  /** 100 without it. */
+  max: Number,
+  step: [Number, String] as PropType<number | "any">,
   disabled: Boolean,
   readonly: Boolean,
   /** Text of a value for assistive technology (aria-valuetext) and for the shown value; no adapter formats numbers itself. */

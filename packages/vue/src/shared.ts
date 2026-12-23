@@ -21,14 +21,15 @@ export function joinIds(...values: unknown[]): string | undefined {
   const ids = values.filter(Boolean).flatMap(value => String(value).trim().split(/\s+/)).filter(Boolean);
   return [...new Set(ids)].join(' ') || undefined;
 }
-export function useField(props: FieldDecoration, attrs: Record<string, unknown>, separateNestedHelpers = false) {
+/** `moreIds` are parts of the component that describe the control, after the hint and before the error. */
+export function useField(props: FieldDecoration, attrs: Record<string, unknown>, separateNestedHelpers = false, moreIds?: (id: string) => string | undefined) {
   const generated = `hw-${useId()}`;
   const parent = inject(fieldKey, undefined);
   const id = computed(() => String(attrs.id ?? parent?.value.id ?? generated));
   const decorationId = computed(() => separateNestedHelpers && parent ? generated : id.value);
   const labelId = computed(() => props.label ? `${decorationId.value}-label` : parent?.value.labelId);
   const describedby = computed(() => joinIds(attrs['aria-describedby'], parent?.value.describedby,
-    props.hint && `${decorationId.value}-hint`, props.error && `${decorationId.value}-error`));
+    props.hint && `${decorationId.value}-hint`, moreIds?.(id.value), props.error && `${decorationId.value}-error`));
   // Written by useFailedSubmission; a component that marks its own parts, such as DateFields, leaves it false.
   const failed = ref(false);
   const controlAttrs = computed(() => ({ id: id.value, 'aria-labelledby': attrs['aria-labelledby'] ?? (attrs['aria-label'] ? undefined : labelId.value),
@@ -44,7 +45,7 @@ export function isDecorated(): boolean {
 }
 /** Runs `attach` for the element in `element` after mount, and again after a render that replaced it, as the first step
  * button of a NumberField does. `attach` returns the function that ends it. */
-function followElement(element: Ref<Element | undefined>, attach: (current: Element) => () => void) {
+export function followElement(element: Ref<Element | undefined>, attach: (current: Element) => () => void) {
   let current: Element | undefined, detach: (() => void) | undefined;
   const sync = () => {
     if (element.value === current) return;

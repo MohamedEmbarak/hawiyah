@@ -15,6 +15,7 @@ export { getCalendarMonth, moveCalendarDate, isDateInRange, formatCalendarDate, 
 export type { CalendarSystem, CalendarDay, CalendarMonth, CalendarMonthOptions, CalendarDateFormatOptions, DateViolation, DateViolationOptions } from './calendar.js';
 export { normalizeDigits } from './digits.js';
 export { normalizePinInput } from './pin-input.js';
+export type { SliderMark } from './slider.js';
 export { sortRows } from './sort.js';
 export { SaudiUmalquraCalendar, getCalendarDateParts, convertCalendarDate, isCalendarDateSupported, UMALQURA_MIN_DATE, UMALQURA_MAX_DATE } from './saudi-calendar.js';
 export type { CalendarDateParts } from './saudi-calendar.js';

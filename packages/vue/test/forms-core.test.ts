@@ -207,12 +207,12 @@ it('[SLIDER-01][choices-6] a Slider without value and defaultValue starts at (mi
   expect(input.value).toBe('15');
 });
 
-it('[RANGE-SLIDER-01][choices-9] fieldset, legend, two labels each wrapping one range input, then output, hint and error', () => {
+it('[RANGE-SLIDER-01][choices-9] fieldset, legend, the row of the two labels, the track with the two range inputs, then output, hint and error', () => {
   const host = mount(() => h(RangeSlider, { ...rangeSliderText, label: 'Price', hint: 'H', error: 'E', getRangeLabel: (lower: number, upper: number) => `${lower} to ${upper}` }));
   const fieldset = host.querySelector('fieldset.hw-field.hw-range-slider')!;
-  expect([...fieldset.children].map(child => child.localName + (child.className ? `.${child.className.split(' ').join('.')}` : ''))).toEqual(['legend.hw-label', 'label.hw-label', 'label.hw-label', 'output.hw-range-slider-value', 'p.hw-hint', 'p.hw-error']);
-  const [lower, upper] = [...fieldset.querySelectorAll<HTMLInputElement>('label > input.hw-slider[type=range]')];
-  expect(lower!.id).toMatch(/-lower$/); expect(upper!.id).toMatch(/-upper$/);
+  expect([...fieldset.children].map(child => child.localName + (child.className ? `.${child.className.split(' ').join('.')}` : ''))).toEqual(['legend.hw-label', 'div.hw-range-slider-labels', 'div.hw-range-slider-track', 'output.hw-range-slider-value', 'p.hw-hint', 'p.hw-error']);
+  const [lower, upper] = [...fieldset.querySelectorAll<HTMLInputElement>('.hw-range-slider-track > input.hw-slider[type=range]')];
+  expect(lower!.id).toMatch(/-lower$/); expect(upper!.id).toMatch(/-upper$/); expect([lower!, upper!].map(input => input.labels![0]!.textContent)).toEqual(['Minimum', 'Maximum']);
   expect(fieldset.querySelector('output')!.getAttribute('for')).toBe(`${lower!.id} ${upper!.id}`);
 });
 

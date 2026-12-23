@@ -191,7 +191,7 @@ describe('locale is supplied by the application', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  const rangeMarkup = (attributes = '', output = '<output data-hw-range-output></output>') => `<div ${attributes}><input type="range" data-hw-lower aria-label="Minimum" max="5000" value="1000"><input type="range" data-hw-upper aria-label="Maximum" max="5000" value="2500">${output}</div>`;
+  const rangeMarkup = (attributes = '', output = '<output data-hw-range-output></output>') => `<div ${attributes}><div class="hw-range-slider-track"><input type="range" data-hw-lower aria-label="Minimum" max="5000" value="1000"><input type="range" data-hw-upper aria-label="Maximum" max="5000" value="2500"></div>${output}</div>`;
   it('[TEXT-01] leaves an authored range output empty without getRangeLabel and no longer asks for a locale', () => {
     const bare = mount(rangeMarkup()); let slider!: ReturnType<typeof createRangeSlider>; expect(() => { slider = createRangeSlider(bare); }).not.toThrow();
     expect(warn).toHaveBeenCalledTimes(1); expect(String(warn.mock.calls[0]![0])).toMatch(/^Hawiyah: RangeSlider requires "getRangeLabel"/); expect(warnings('locale')).toBe(0);
