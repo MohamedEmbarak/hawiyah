@@ -175,7 +175,7 @@ describe('openInTopLayer', () => {
       showPopover(this: HTMLElement) { if (!this.isConnected) throw new DOMException('Not connected', 'InvalidStateError'); shown.push(this.getAttribute('popover')!); open.add(this); },
       hidePopover(this: HTMLElement) { shown.push('hidden'); open.delete(this); },
     });
-    const { matches } = Element.prototype; vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) { return selector === ':popover-open' ? open.has(this) : matches.call(this, selector); });
+    const { matches } = Element.prototype; vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) { return selector === ':popover-open' || selector === ':modal' ? open.has(this) : matches.call(this, selector); });
   });
   afterEach(() => { for (const name of ['showPopover', 'hidePopover']) delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name]; });
   const panel = () => { const element = document.createElement('div'); document.body.append(element); return element; };
@@ -196,6 +196,15 @@ describe('openInTopLayer', () => {
   it('[PANEL-20] a panel stays in front of the dialog around it that opens after it', () => {
     const dialog = document.createElement('dialog'); const title = document.createElement('h2'); title.id = 'title'; dialog.setAttribute('aria-labelledby', 'title'); const inner = document.createElement('div'); dialog.append(title, inner); document.body.append(dialog); dialog.showModal = () => { dialog.open = true; shown.push('dialog'); };
     for (const target of [undefined, 'title'] as const) { const close = openInTopLayer(inner); shown = []; openWithFocus(dialog, target); expect(shown).toEqual(['dialog', 'hidden', 'manual']); expect(open.has(inner)).toBe(true); close(); }
+  });
+  it('[PANEL-20] a dialog stays in front of the panel around it that opens after it or once more, with the focus where the reader has it', () => {
+    const outer = panel(); outer.innerHTML = '<dialog aria-labelledby="title"><button>Close</button><h2 id="title">Title</h2><input></dialog>'; const dialog = outer.querySelector('dialog')!; const heard = vi.fn(); dialog.addEventListener('close', heard); const sent: Array<() => void> = [];
+    dialog.showModal = () => { dialog.open = true; open.add(dialog); (dialog.querySelector<HTMLElement>('[autofocus]') ?? dialog.querySelector('button')!).focus(); };
+    // The browser sends the event later, when the dialog is open again.
+    dialog.close = () => { dialog.open = false; open.delete(dialog); (document.activeElement as HTMLElement).blur(); sent.push(() => dialog.dispatchEvent(new Event('close'))); };
+    openWithFocus(dialog, 'title'); const close = openInTopLayer(outer); expect([...open]).toEqual([outer, dialog]); expect(document.activeElement).toBe(dialog.querySelector('h2'));
+    dialog.querySelector('input')!.focus(); close(); const again = openInTopLayer(outer); expect([...open]).toEqual([outer, dialog]); expect(document.activeElement).toBe(dialog.querySelector('input')); expect(dialog.querySelector('[autofocus]')).toBeNull();
+    expect(sent).toHaveLength(2); for (const send of sent.splice(0)) send(); expect(heard).not.toHaveBeenCalled(); dialog.close(); sent.pop()!(); expect(heard).toHaveBeenCalledTimes(1); again();
   });
   it('[PANEL-20] tolerates a panel that the browser or the framework has taken away', () => {
     const element = panel(); const close = openInTopLayer(element); open.delete(element); element.remove(); close(); expect(shown).toEqual(['manual']); expect(element.hasAttribute('popover')).toBe(false);

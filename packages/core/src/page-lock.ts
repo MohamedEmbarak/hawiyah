@@ -67,7 +67,10 @@ export function lockPageScroll(dialog: HTMLDialogElement): () => void {
     record.before = root.getAttribute(LOCKED);
     root.setAttribute(LOCKED, view.innerWidth > root.clientWidth ? 'gutter' : '');
   }
-  released.delete(dialog); const lock = { dialog, behind: new Set(modalsOfApplication(document)) }; order.push(lock); orderChanged(document, record);
+  released.delete(dialog); const lock = { dialog, behind: new Set(modalsOfApplication(document)) };
+  // One that opens at once with a dialog inside it opens after that one and stands behind it, as `openWithFocus` arranges it.
+  const isInside = (other: ModalLock) => other.dialog !== dialog && dialog.contains(other.dialog);
+  order.splice(0, order.length, ...order.filter(other => !isInside(other)), lock, ...order.filter(isInside)); orderChanged(document, record);
   return () => {
     const index = order.indexOf(lock); if (index < 0) return;
     order.splice(index, 1);

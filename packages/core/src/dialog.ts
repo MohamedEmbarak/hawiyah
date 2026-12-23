@@ -1,5 +1,6 @@
-import { raiseOpenPanels } from './panel.js';
+import { focusedBeside } from './browser-view.js';
 import { warnInDevelopment } from './text.js';
+import { enterTopLayer } from './top-layer.js';
 
 /**
  * A dialog is about to close because the reader pressed Escape, the area beside it or a close button, or swiped it away.
@@ -17,9 +18,6 @@ export interface CloseRequest {
 /** Where the focus goes when a dialog opens or has closed: an element, or a function that is asked at that moment. */
 export type FocusTarget = HTMLElement | null | (() => HTMLElement | null);
 
-/** The element that has the focus in the tree of `node`, which can be a shadow tree. */
-export const focusedBeside = (node: Element) => (node.getRootNode() as Document | ShadowRoot).activeElement;
-
 /** The element inside the dialog that names it. */
 function titleOf(dialog: HTMLDialogElement): HTMLElement | undefined {
   const ids = dialog.getAttribute('aria-labelledby')?.split(/\s+/) ?? [];
@@ -36,20 +34,13 @@ function lendFocus(title: HTMLElement): () => void {
   return takeBack;
 }
 
-/**
- * Opens `dialog` with `showModal()` and puts the focus on `target`, or on the title for `'title'`. During that call the
- * target alone has the attribute `autofocus`, so the browser goes to it directly and a screen reader does not hear the close
- * button first. Without a target the browser decides, and honours an `autofocus` of the content. A target that is missing or
- * outside the dialog leaves the choice to the browser too and warns once in development. What `showModal()` throws reaches
- * the caller. Nothing happens where the method does not exist.
- */
-export function openWithFocus(dialog: HTMLDialogElement, target?: FocusTarget | 'title'): void {
-  if (typeof dialog.showModal !== 'function') return;
+/** Calls `showModal()` and puts the focus on the target. */
+function show(dialog: HTMLDialogElement, target: FocusTarget | 'title' | undefined): void {
   const wanted = target === 'title' ? titleOf(dialog) : typeof target === 'function' ? target() : target;
   if (!wanted || !dialog.contains(wanted)) {
     const problem = wanted ? 'lies outside the dialog' : target === 'title' ? 'is the title, but aria-labelledby names no element inside the dialog' : 'does not exist';
     if (target !== undefined) warnInDevelopment(`openWithFocus\u0000${problem}`, `Hawiyah: the element that takes the focus when a dialog opens ${problem}. The browser chooses one instead.`);
-    dialog.showModal(); raiseOpenPanels(dialog); return;
+    dialog.showModal(); return;
   }
   const takeBack = target === 'title' ? lendFocus(wanted) : undefined;
   // The browser takes the first element with the attribute, so every other one gives it up for the moment.
@@ -60,7 +51,38 @@ export function openWithFocus(dialog: HTMLDialogElement, target?: FocusTarget | 
     wanted.removeAttribute('autofocus');
     for (const { element, value } of marked) if (value !== null) element.setAttribute('autofocus', value);
   }
-  raiseOpenPanels(dialog);
   if (focusedBeside(wanted) !== wanted) wanted.focus();
   if (focusedBeside(wanted) !== wanted) takeBack?.();
+}
+
+const isModal = (dialog: HTMLDialogElement) => { try { return dialog.matches(':modal'); } catch { return false; } };
+
+/** Takes an open dialog out of the top layer for a moment, which only its closing does. For everybody else it stays open, so
+ * nobody hears the event that the browser sends for that closing later. */
+function closeUnheard(dialog: HTMLDialogElement): void {
+  const hold = (event: Event) => { if (event.target !== dialog) return; dialog.removeEventListener('close', hold, true); event.stopImmediatePropagation(); };
+  dialog.addEventListener('close', hold, true); dialog.close();
+}
+
+/**
+ * Opens `dialog` with `showModal()` and puts the focus on `target`, or on the title for `'title'`. During that call the
+ * target alone has the attribute `autofocus`, so the browser goes to it directly and a screen reader does not hear the close
+ * button first. Without a target the browser decides, and honours an `autofocus` of the content. A target that is missing or
+ * outside the dialog leaves the choice to the browser too and warns once in development. The panels and dialogs that are open
+ * inside it already are in front of it, and keep the focus. What `showModal()` throws reaches the caller. Nothing happens
+ * where the method does not exist.
+ */
+export function openWithFocus(dialog: HTMLDialogElement, target?: FocusTarget | 'title'): void {
+  if (typeof dialog.showModal !== 'function') return;
+  const enter = () => show(dialog, target);
+  enterTopLayer(dialog, enter, () => {
+    if (!isModal(dialog)) return undefined;
+    closeUnheard(dialog);
+    return focused => {
+      // The title has given back what lets it take the focus, so it is asked for like the first time.
+      if (!focused || focused === titleOf(dialog)) { enter(); return; }
+      // The dialog itself is the target for a moment, so that nothing in it scrolls. A field keeps the place of the caret.
+      show(dialog, dialog); focused.focus();
+    };
+  });
 }

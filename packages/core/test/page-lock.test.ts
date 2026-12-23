@@ -73,6 +73,10 @@ describe('getOpenModal', () => {
     // A dialog of the library above both, and what is left when it closes.
     application = [above, below, dialog]; const last = add(); application.push(last); const releaseLast = lock(last); expect(getOpenModal(document)).toBe(last); releaseLast(); expect(getOpenModal(document)).toBe(above); application = [below]; release(); expect(getOpenModal(document)).toBe(below);
   });
+  it('[MODAL-03] puts a dialog behind the one inside it that was locked first, because the effects of a child run first', () => {
+    const outer = add(); const inner = add(outer); const before = add(); lock(inner); lock(before); const release = lock(outer); expect(getOpenModal(document)).toBe(inner); expect(covered(before, outer, inner)).toEqual([true, true, false]);
+    lock(outer)(); expect(getOpenModal(document)).toBe(inner); release(); expect(getOpenModal(document)).toBe(inner);
+  });
   it('[MODAL-03] counts a dialog again that the library has released and the application opens itself', async () => {
     const dialog = add(); application = [dialog]; lock(dialog)(); expect(getOpenModal(document)).toBeNull(); dialog.open = false; application = []; await Promise.resolve(); dialog.open = true; application = [dialog]; expect(getOpenModal(document)).toBe(dialog);
   });

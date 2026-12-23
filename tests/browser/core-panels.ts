@@ -111,7 +111,7 @@ export function corePanelCases() {
       const inner = '<button id="trigger">Open</button><div id="panel" class="panel" hidden><button id="entry">Entry</button><div style="height:80px">Panel</div></div>';
       await open(page, around === 'dialog' ? `<dialog id="around" style="width:400px;height:300px">${inner}</dialog>` : `<button id="outside">Outside</button><div id="around" class="panel" style="inline-size:400px" hidden><div style="height:300px">${inner}</div></div>`);
       // A framework changes the page first, then the effects run, those of a child before those of its parent. So the focus is in
-      // the panel already when the element around it opens.
+      // the panel already when the panel around it opens. A dialog holds no focus before it opens: there the entry is its target.
       const focus = await page.evaluate(around => {
         document.querySelector<HTMLElement>('#around')!.hidden = false;
         const close = (name: string, end: () => void) => { const stop = window.core.watchCloseRequest(document.querySelector(name)!, () => { window.log.push(name); stop(); end(); }); }; close('#panel', window.show('#panel', '#trigger')); document.querySelector<HTMLElement>('#entry')!.focus();
@@ -119,6 +119,17 @@ export function corePanelCases() {
       }, around);
       await settle(page); expect(focus).toBe('entry'); await expect(page.locator('#entry')).toBeFocused(); expect(await onTop(page.locator('#panel'))).toBe(true); expect((await box(page.locator('#panel'))).top).toBeCloseTo((await box(page.locator('#trigger'))).bottom + 8, 1);
       await page.keyboard.press('Escape'); expect((await log(page))[0]).toBe('#panel'); await expect(page.locator('#panel')).toBeHidden();
+    });
+
+    test('[PANEL-33] a dialog stays in front of the panel around it that opens after it, or once more while the reader is in the dialog', async ({ page }) => {
+      await open(page, '<button id="trigger">Open</button><div id="around" class="panel" style="inline-size:420px;background:gold" hidden><p style="height:400px">Around</p><dialog id="dialog" aria-labelledby="title" style="width:300px;height:160px;overflow:auto;background:white"><h2 id="title">Title</h2><div style="height:400px"></div><input id="field" value="abcdef" style="width:80px"><div style="height:400px"></div></dialog></div>'); const field = page.locator('#field');
+      /** What is painted in the dialog where the panel lies too. A press, and so elementFromPoint, passes over what is inert. */
+      const painted = async () => { await settle(page); return (await page.screenshot({ clip: { x: 400, y: 340, width: 4, height: 4 } })).toString('base64'); };
+      const [panel, dialog] = [() => { window.undo = window.show('#around', '#trigger'); }, () => { document.querySelector<HTMLElement>('#around')!.hidden = false; const dialog = document.querySelector<HTMLDialogElement>('#dialog')!; dialog.onclose = () => window.log.push(`close ${dialog.open}`); window.core.openWithFocus(dialog, 'title'); }];
+      await page.evaluate(panel); const covered = await painted(); await page.evaluate(dialog); const { left, top, right, bottom } = await box(page.locator('#dialog')); expect(left < 390 && right > 410 && top < 330 && bottom > 350).toBe(true); const inFront = await painted(); expect(inFront).not.toBe(covered); await page.evaluate(() => { document.querySelector<HTMLDialogElement>('#dialog')!.close(); window.undo(); }); await logged(page, 'close false');
+      await page.evaluate(dialog); await page.evaluate(panel); expect(await painted()).toBe(inFront); await expect(page.locator('#title')).toBeFocused();
+      await field.focus(); await field.evaluate(field => { (field as HTMLInputElement).setSelectionRange(2, 4); window.undo(); window.undo = window.show('#around', '#trigger', { align: 'end' }); }); expect(await painted()).toBe(inFront);
+      expect(await onTop(field)).toBe(true); await page.keyboard.type('X'); await expect(field).toHaveValue('abXef'); expect(await log(page)).toEqual([]);
     });
 
     test('[PANEL-34] without the top layer it is moved beside its trigger, and the page gains no space to scroll', async ({ page }) => {
@@ -215,6 +226,14 @@ export function corePanelCases() {
       // A text that is younger than 150 ms when the regions move is said again with the next one, because nobody can have heard it.
       await page.waitForTimeout(200);
       await page.locator('#lower').evaluate(dialog => { (dialog as HTMLDialogElement).showModal(); window.core.announce('Added'); }); expect(await parent()).toBe('lower'); await expect(status).toHaveText('Added'); await lock(page, '#upper'); expect(await parent()).toBe('upper'); await close(page, '#upper'); expect(await parent()).toBe('lower'); await close(page, '#lower'); expect(await parent()).toBe('body');
+    });
+
+    test('[MODAL-14] a dialog stands in front of the one around it also when both open at once, and closes first', async ({ page }) => {
+      await open(page, '<button id="opener">Open</button><dialog id="outer" class="hw-dialog"><button>Close</button><p style="height:300px">Outer</p><dialog id="inner" class="hw-dialog" aria-labelledby="title" style="width:200px"><button>Close</button><h2 id="title">Inner</h2></dialog></dialog>'); await page.locator('#opener').focus();
+      // As the effects of a framework do it, from the inside out.
+      await page.evaluate(() => { for (const name of ['inner', 'outer']) { const dialog = document.querySelector<HTMLDialogElement>(`#${name}`)!; window.core.openWithFocus(dialog, name === 'inner' ? 'title' : undefined); const release = window.core.lockPageScroll(dialog); dialog.addEventListener('close', () => { window.log.push(`${name} ${dialog.open}`); release(); }); } window.core.announce('Saved'); });
+      await settle(page); expect(await onTop(page.locator('#inner'))).toBe(true); await expect(page.locator('#title')).toBeFocused(); expect([await backdrop(page, '#outer'), await backdrop(page, '#inner') === 'rgba(0, 0, 0, 0)']).toEqual(['rgba(0, 0, 0, 0)', false]); expect(await page.locator('[data-hw-announcer][role="status"]').evaluate(element => element.parentElement!.id)).toBe('inner');
+      await page.keyboard.press('Escape'); await logged(page, 'inner false'); expect(await page.evaluate(() => document.querySelector('#outer')!.contains(document.activeElement))).toBe(true); await page.keyboard.press('Escape'); await logged(page, 'outer false'); await expect(page.locator('#opener')).toBeFocused();
     });
 
     test('[MODAL-13] the keyboard reaches and scrolls the body of a dialog that holds only text', async ({ page }) => {

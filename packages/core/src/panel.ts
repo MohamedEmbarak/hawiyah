@@ -7,6 +7,7 @@ import { pixels, removeProperties, writeProperty } from './custom-properties.js'
 import { createFrameTask } from './frame-task.js';
 import { scrollInside } from './overflow.js';
 import { getOpenModal } from './page-lock.js';
+import { enterTopLayer } from './top-layer.js';
 
 export type PanelPlacement = 'bottom' | 'top' | 'start' | 'end';
 export type PanelAlign = 'start' | 'center' | 'end';
@@ -212,21 +213,14 @@ export function placePanel(panel: HTMLElement, anchor: PanelAnchor, options: Pan
 }
 
 const isInTopLayer = (panel: Element) => { try { return panel.matches(':popover-open'); } catch { return false; } };
-/** The panels that `openInTopLayer` holds there. A popover of the application is never touched. */
-const layered = new WeakSet<Element>();
-
-/** Puts the open panels inside an element in front of it, when it has entered the top layer after them. The effects of a
- * component run after those of its children, so that happens when both open at once. */
-export function raiseOpenPanels(element: Element): void {
-  for (const panel of element.querySelectorAll<HTMLElement>('[popover]')) if (layered.has(panel) && isInTopLayer(panel)) { panel.hidePopover(); panel.showPopover(); }
-}
 
 /**
  * Puts an open panel into the top layer, so that no container cuts it off and nothing covers it: what opened last is in
- * front, also in a modal dialog. Call it after `hidden` has been removed and before `placePanel`. The returned function takes
- * the panel out again, with the attribute `popover` that a closed panel does not have. The value is `manual`, because Escape,
- * the press outside and the focus are the component's own; `auto` would also close the panels of the application. A browser
- * without `showPopover` does nothing, and the panel stays `position: absolute`.
+ * front, also in a modal dialog, and what is open inside the panel is in front of it. Call it after `hidden` has been removed
+ * and before `placePanel`. The returned function takes the panel out again, with the attribute `popover` that a closed panel
+ * does not have. The value is `manual`, because Escape, the press outside and the focus are the component's own; `auto` would
+ * also close the panels of the application. A browser without `showPopover` does nothing, and the panel stays
+ * `position: absolute`.
  *
  * A panel that is still seen while it closes, because it fades out, ends this call and that of `placePanel` when the movement
  * is over: its place goes with them.
@@ -236,13 +230,14 @@ export function openInTopLayer(panel: HTMLElement): () => void {
   if (isInTopLayer(panel)) return () => {};
   const authored = panel.getAttribute('popover'); let open = true;
   const takeBack = () => { if (authored === null) panel.removeAttribute('popover'); else panel.setAttribute('popover', authored); };
+  // It stays in place until it enters again: the dialog that opens around it can have its focus target in it.
+  const again = (focused: HTMLElement | null) => { panel.hidePopover(); panel.showPopover(); focused?.focus({ preventScroll: true }); };
   panel.setAttribute('popover', 'manual');
   // A panel that is not in the document cannot open. It keeps the place that the stylesheet gives it.
-  try { panel.showPopover(); } catch { takeBack(); return () => {}; }
-  layered.add(panel); raiseOpenPanels(panel);
+  try { enterTopLayer(panel, () => panel.showPopover(), () => open && isInTopLayer(panel) ? again : undefined); } catch { takeBack(); return () => {}; }
   return () => {
     if (!open) return;
-    open = false; layered.delete(panel); if (isInTopLayer(panel)) panel.hidePopover();
+    open = false; if (isInTopLayer(panel)) panel.hidePopover();
     takeBack();
   };
 }
