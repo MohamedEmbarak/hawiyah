@@ -46,7 +46,37 @@ describe.each(palettes.map(look => [look.name, look] as const))('the look of a c
     card(); expect(at('.hw-card-link', 'background-color', '::before')).toBe(look.token('color-link')); expect(look.ratio(at('.hw-card-link', 'background-color', '::before'), fill())).toBeGreaterThanOrEqual(3);
   });
 
-  it('[card-look-icon] the tile of the icon keeps its size', () => { card(); expect(at('.hw-card-icon', 'flex')).toBe('none'); });
+  it('[card-look-icon] the tile of the icon keeps its size, and the icon can be told from it in every tone and style, also under the pointer', () => {
+    for (const [size, width] of [['md', '2.5rem'], ['lg', '3rem'], ['xl', '3.5rem']] as const) { card(); one('.hw-card-icon').setAttribute('data-size', size); expect([at('.hw-card-icon', 'flex'), at('.hw-card-icon', 'inline-size'), at('.hw-card-icon', 'min-inline-size')], size).toEqual(['none', width, width]); }
+    for (const state of ['', 'data-is="hover"']) for (const tone of ['primary', 'neutral', 'info', 'success', 'warning', 'danger']) for (const style of ['light', 'outline', 'dark']) {
+      card(state); one('.hw-card-icon').setAttribute('data-tone', tone); one('.hw-card-icon').setAttribute('data-style', style);
+      const tile = at('.hw-card-icon', 'background-color'); expect(look.ratio(at('.hw-card-icon', 'color'), tile === 'transparent' ? fill() : tile), `${tone} ${style} ${state}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
+describe.each(palettes.map(look => [look.name, look] as const))('the look of a service card, %s', (_, look) => {
+  const at = (selector: string, property: string) => look.style(one(selector), property), fill = () => at('.hw-card', 'background-color');
+  /** The card of a service with a category and one fact, in one variant and one state. */
+  const service = (variant = '', state = '') => { document.body.innerHTML = `<article class="hw-card hw-card-action hw-service-card" ${variant && `data-variant="${variant}"`} ${state}><header class="hw-card-header"><div class="hw-icon-background hw-card-icon hw-service-card-icon" data-variant="featured" data-size="lg" data-tone="primary" data-style="light"><span class="hw-icon"></span></div><div><span class="hw-badge" data-tone="neutral">Housing</span><h3 class="hw-card-title">Permit</h3></div></header>
+    <div class="hw-card-body"><p>Text</p><dl class="hw-description-list"><div><dt>Fee</dt><dd>None</dd></div></dl></div><footer class="hw-card-footer"><a class="hw-link hw-card-link" href="#permit">Start</a></footer></article>`; };
+
+  it('[service-look-featured] a featured service stands out by its fill and not by a frame, and all of it can be read', () => {
+    service(); const rest = [fill(), at('.hw-card', 'border-width')];
+    for (const state of ['', 'data-is="hover"']) {
+      service('featured', state); expect([fill(), at('.hw-card', 'border-color')], state).toEqual([look.token('color-primary-subtle-hover'), 'transparent']); expect(fill()).not.toBe(rest[0]); expect(at('.hw-card', 'border-width')).toBe(rest[1]);
+      // The tile is the plain fill of a card, so that it is still a tile.
+      expect(at('.hw-card-icon', 'background-color')).toBe(look.token('color-card')); expect(look.ratio(at('.hw-card-icon', 'color'), at('.hw-card-icon', 'background-color'))).toBeGreaterThanOrEqual(3);
+      for (const part of ['.hw-card-title', 'p', 'dt', 'dd', '.hw-card-link']) expect(look.ratio(at(part, 'color'), fill()), `${part} ${state}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('[service-look-text] title and text have the size and the colour that they have in a card', () => {
+    service(); const own = ['.hw-card-title', 'p'].map(part => ['font-size', 'font-weight', 'line-height', 'color'].map(property => at(part, property)));
+    document.body.innerHTML = '<article class="hw-card"><header class="hw-card-header" data-orientation="vertical"><h3 class="hw-card-title">Permit</h3><div class="hw-card-description">Text</div></header></article>';
+    expect(own[0]).toEqual(['font-size', 'font-weight', 'line-height', 'color'].map(property => at('.hw-card-title', property)));
+    expect([own[1]![0], own[1]![2], own[1]![3]]).toEqual(['font-size', 'line-height', 'color'].map(property => at('.hw-card-description', property)));
+  });
 });
 
 describe('the sheet of a card', () => {

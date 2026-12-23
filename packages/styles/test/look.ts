@@ -98,7 +98,8 @@ export function palette(theme: Theme, mode: ColorMode, media: readonly string[] 
     if (value !== undefined && value !== 'inherit') { const resolved = mixed(resolve(element, value, pseudo)); return resolved === 'currentColor' ? style(element, 'color', pseudo) : resolved; }
     if (!value && !inherits(property)) return '';
     if (pseudo) return style(element, property);
-    return element.parentElement ? style(element.parentElement, property) : tokens[property] ?? '';
+    // A token may name another one.
+    return element.parentElement ? style(element.parentElement, property) : resolve(element, tokens[property] ?? '', '');
   }
   return {
     name: `${theme} ${mode}`,

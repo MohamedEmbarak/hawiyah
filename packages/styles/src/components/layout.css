@@ -54,6 +54,8 @@
   align-items: var(--hw-layout-align);
   justify-content: var(--hw-layout-justify);
 }
+/* What stands in an item of a list is as high as its row. A list without markers says role="list", else Safari does not. */
+:is(ul, ol).hw-grid > li { display: grid; }
 .hw-sidebar { display: grid; grid-template-columns: minmax(0, 1fr); align-items: var(--hw-layout-align); }
 .hw-center { --hw-layout-align: center; --hw-layout-justify: center; display: flex; flex-direction: column; align-items: var(--hw-layout-align); justify-content: var(--hw-layout-justify); text-align: center; }
 .hw-spacer { --hw-layout-gap: 0px; flex: 1 1 0%; min-inline-size: var(--hw-layout-current-gap); min-block-size: var(--hw-layout-current-gap); pointer-events: none; }

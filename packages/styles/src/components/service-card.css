@@ -18,6 +18,8 @@
 /* Emphasis without the frame, which belongs to a card that is chosen. */
 .hw-service-card[data-variant='featured'] { --_hw-card-hover: var(--hw-color-primary-subtle-hover); border-color: transparent; background: var(--hw-color-primary-subtle-hover); box-shadow: var(--hw-profile-card-shadow, var(--hw-shadow-sm)); }
 .hw-service-card[data-variant='featured'] .hw-service-card-icon.hw-service-card-icon { background: var(--hw-color-card); }
+/* The muted colour is too weak on this fill. */
+.hw-service-card[data-variant='featured'] .hw-description-list dt { color: inherit; }
 .hw-service-card :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); font-weight: var(--hw-profile-card-heading-weight, var(--hw-weight-semibold)); line-height: var(--hw-profile-card-heading-leading, var(--hw-leading-heading)); }
 .hw-service-card :is(h1, h2, h3, h4, h5, h6) a { color: inherit; text-decoration: none; }
 .hw-service-card :is(h1, h2, h3, h4, h5, h6) a:hover { color: var(--hw-color-primary-text); text-decoration: underline; }

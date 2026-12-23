@@ -1,12 +1,14 @@
 // card: one card of each kind in a grid. The element around each has a data-look, by which a test finds it: a service with a
 // picture, a button that leads to it, another link and a control in the corner; a title that leads somewhere beside a
 // picture; a card that opens; one that cannot be used and says why; a card made of parts with its picture at the bottom; a
-// link without a title of its own; a plain card; and service cards, compact and featured.
+// link without a title of its own; a plain card; service cards, compact and featured; and a list of three cards in one row,
+// whose texts are not equally long.
 import { Component } from '@angular/core';
-import { HwButtonDirective, HwCardActionsDirective, HwCardBodyDirective, HwCardComponent, HwCardDescriptionDirective, HwCardDetailsDirective, HwCardFooterDirective, HwCardHeaderDirective, HwCardIconComponent, HwCardLinkDirective, HwCardMediaDirective, HwCardRootDirective, HwCardTitleDirective, HwIconComponent, HwLinkDirective, HwServiceCardComponent } from '@hawiyah/angular';
+import { HwButtonDirective, HwCardActionsDirective, HwCardBodyDirective, HwCardComponent, HwCardDescriptionDirective, HwCardDetailsDirective, HwCardFooterDirective, HwCardHeaderDirective, HwCardIconComponent, HwCardLinkDirective, HwCardMediaDirective, HwCardRootDirective, HwCardTitleDirective, HwGridComponent, HwIconComponent, HwLinkDirective, HwServiceCardComponent } from '@hawiyah/angular';
 import { Button, Card, CardBody, CardDescription, CardFooter, CardHeader, CardIcon, CardLink, CardMedia, CardRoot, CardTitle, Icon, Link, ServiceCard } from '@hawiyah/react';
+import { layoutStyles } from '@hawiyah/core';
 import { enhance } from '@hawiyah/vanilla';
-import { Button as VueButton, Card as VueCard, CardBody as VueCardBody, CardDescription as VueCardDescription, CardFooter as VueCardFooter, CardHeader as VueCardHeader, CardIcon as VueCardIcon, CardLink as VueCardLink, CardMedia as VueCardMedia, CardRoot as VueCardRoot, CardTitle as VueCardTitle, Icon as VueIcon, Link as VueLink, ServiceCard as VueServiceCard } from '@hawiyah/vue';
+import { Button as VueButton, Card as VueCard, CardBody as VueCardBody, CardDescription as VueCardDescription, CardFooter as VueCardFooter, CardHeader as VueCardHeader, CardIcon as VueCardIcon, CardLink as VueCardLink, CardMedia as VueCardMedia, CardRoot as VueCardRoot, CardTitle as VueCardTitle, Grid as VueGrid, Icon as VueIcon, Link as VueLink, ServiceCard as VueServiceCard } from '@hawiyah/vue';
 import { h as vh } from 'vue';
 import { h, html, mountAngular, mountReact, mountVue, type FixtureCase, type FixtureContext } from '../host';
 
@@ -37,6 +39,12 @@ const texts = (t: FixtureContext['t']) => ({
   category: t('Housing', 'الإسكان'),
   metadata: [{ term: t('Fee', 'الرسوم'), description: t('No fee', 'بلا رسوم') }],
   alt: t('The town hall', 'مبنى الأمانة'),
+  group: t('Places of the city', 'أماكن المدينة'),
+  places: [
+    { id: 'libraries', title: t('Libraries', 'المكتبات'), text: t('Opening hours.', 'أوقات العمل.') },
+    { id: 'museums', title: t('Museums', 'المتاحف'), text: t('Opening hours, exhibitions, prices and the way to each of the museums of the city, with a plan of every building.', 'أوقات العمل والمعارض والأسعار والطريق إلى كل متحف من متاحف المدينة، مع مخطط لكل مبنى.') },
+    { id: 'markets', title: t('Markets of the quarters and of the harbour', 'أسواق الأحياء والميناء'), text: t('Days and goods.', 'الأيام والبضائع.') },
+  ],
 });
 type Texts = ReturnType<typeof texts>;
 
@@ -64,6 +72,7 @@ const fixture: FixtureCase = {
       <div data-look="plain"><article class="hw-card"><div class="hw-card-body">${text.plain}</div></article></div>
       <div data-look="compact">${service(text, 'compact')}</div>
       <div data-look="featured">${service(text, 'featured')}</div>
+      <div data-look="group"><h2 id="vanilla-group">${text.group}</h2><ul class="hw-grid" role="list" aria-labelledby="vanilla-group" style="--hw-layout-columns: 3">${text.places.map((place) => `<li><article class="hw-card hw-card-action"><header class="hw-card-header" data-orientation="vertical"><h3 class="hw-card-title" id="vanilla-${place.id}-title">${place.title}</h3><div class="hw-card-description">${place.text}</div></header><footer class="hw-card-footer"><a class="hw-button hw-card-link" id="vanilla-${place.id}-action" data-variant="secondary" href="#${place.id}" aria-labelledby="vanilla-${place.id}-action vanilla-${place.id}-title">${text.open}</a></footer></article></li>`).join('')}</ul></div>
     </div>`);
     return enhance(root);
   },
@@ -79,6 +88,7 @@ const fixture: FixtureCase = {
       item('speaking', h(Card, { header: h('h3', null, text.news), href: '#news' })),
       item('plain', h(Card, null, text.plain)),
       ...(['compact', 'featured'] as const).map((variant) => item(variant, h(ServiceCard, { variant, icon, title: text.events, category: text.category, description: text.eventsText, metadata: text.metadata, href: `#${variant}`, actionLabel: text.start }))),
+      item('group', [h('h2', { key: 'title', id: 'react-group' }, text.group), h('ul', { key: 'cards', className: 'hw-grid', role: 'list', 'aria-labelledby': 'react-group', style: layoutStyles({ columns: 3 }) }, text.places.map((place) => h('li', { key: place.id }, h(Card, { title: place.title, description: place.text, href: `#${place.id}`, actionLabel: text.open }))))]),
     ]));
   },
   vue(root, { t }) {
@@ -93,6 +103,7 @@ const fixture: FixtureCase = {
       item('speaking', vh(VueCard, { href: '#news' }, { header: () => vh('h3', text.news) })),
       item('plain', vh(VueCard, () => text.plain)),
       ...(['compact', 'featured'] as const).map((variant) => item(variant, vh(VueServiceCard, { variant, title: text.events, category: text.category, description: text.eventsText, metadata: text.metadata, href: `#${variant}`, actionLabel: text.start }, { icon: () => vh(VueIcon, { name: 'building-03' }) }))),
+      vh('div', { 'data-look': 'group' }, [vh('h2', { id: 'vue-group' }, text.group), vh(VueGrid, { as: 'ul', columns: 3, role: 'list', 'aria-labelledby': 'vue-group' }, () => text.places.map((place) => vh('li', { key: place.id }, [vh(VueCard, { title: place.title, description: place.text, href: `#${place.id}`, actionLabel: text.open })])))]),
     ]) });
   },
   angular(root, { t }) {
@@ -100,7 +111,7 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-card',
       standalone: true,
-      imports: [HwButtonDirective, HwCardActionsDirective, HwCardBodyDirective, HwCardComponent, HwCardDescriptionDirective, HwCardDetailsDirective, HwCardFooterDirective, HwCardHeaderDirective, HwCardIconComponent, HwCardLinkDirective, HwCardMediaDirective, HwCardRootDirective, HwCardTitleDirective, HwIconComponent, HwLinkDirective, HwServiceCardComponent],
+      imports: [HwButtonDirective, HwCardActionsDirective, HwCardBodyDirective, HwCardComponent, HwCardDescriptionDirective, HwCardDetailsDirective, HwCardFooterDirective, HwCardHeaderDirective, HwCardIconComponent, HwCardLinkDirective, HwCardMediaDirective, HwCardRootDirective, HwCardTitleDirective, HwGridComponent, HwIconComponent, HwLinkDirective, HwServiceCardComponent],
       template: `<div class="hw-grid">
         <div data-look="service"><hw-card [title]="text.permit" [description]="text.permitText" href="#permit" [actionLabel]="text.start"><img hwCardMedia ratio="16/9" [src]="picture" [alt]="text.alt"><button hwCardActions hwButton type="button" variant="ghost" size="sm">{{ text.save }}</button>{{ text.time }}<a hwCardFooter hwLink href="#guide">{{ text.guide }}</a></hw-card></div>
         <div data-look="title"><hw-card mediaPlacement="start" variant="outlined" icon="building-03" [title]="text.events" [description]="text.eventsText" href="#events"><img hwCardMedia [src]="picture" [alt]="text.alt"></hw-card></div>
@@ -110,6 +121,7 @@ const fixture: FixtureCase = {
         <div data-look="speaking"><hw-card href="#news"><h3 hwCardHeader>{{ text.news }}</h3></hw-card></div>
         <div data-look="plain"><hw-card>{{ text.plain }}</hw-card></div>
         @for (variant of variants; track variant) {<div [attr.data-look]="variant"><hw-service-card [variant]="variant" [title]="text.events" [category]="text.category" [description]="text.eventsText" [metadata]="text.metadata" [href]="'#' + variant" [actionLabel]="text.start"><hw-icon hwServiceIcon name="building-03" /></hw-service-card></div>}
+        <div data-look="group"><h2 id="angular-group">{{ text.group }}</h2><ul hwGrid [columns]="3" role="list" aria-labelledby="angular-group">@for (place of text.places; track place.id) {<li><hw-card [title]="place.title" [description]="place.text" [href]="'#' + place.id" [actionLabel]="text.open" /></li>}</ul></div>
       </div>`,
     })
     class FixtureCard {

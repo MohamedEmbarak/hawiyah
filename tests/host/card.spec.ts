@@ -36,7 +36,7 @@ for (const adapter of ADAPTERS) {
     expect(await links('speaking')).toEqual(['News of the city']); expect(await links('featured')).toEqual([`Start the service ${events}`]); expect(await links('plain')).toEqual([]);
     await expect(link(page, adapter, 'closed')).toHaveAccessibleDescription('Your account has no company yet.');
     // Neither the card nor its icon is anything else.
-    await expect(section(page, adapter).getByRole('article')).toHaveCount(9); await expect(card(page, adapter, 'title').getByRole('img')).toHaveCount(1);
+    await expect(section(page, adapter).getByRole('article')).toHaveCount(12); await expect(card(page, adapter, 'title').getByRole('img')).toHaveCount(1);
   });
 
   for (const dir of ['ltr', 'rtl'] as const) test(`card ${adapter} [card-start] a picture at the start stands beside the text at 480 and 900px of card width and above it at 280px (${dir})`, async ({ page }) => {
@@ -88,6 +88,14 @@ for (const adapter of ADAPTERS) {
     }
   });
 
+  test(`card ${adapter} [card-group] cards in a list are as high as their row, their buttons stand on one line, and each button is read with its title`, async ({ page }) => {
+    await openCase(page, 'card', { adapters: [adapter] }); const list = section(page, adapter).getByRole('list', { name: 'Places of the city' }), items = list.getByRole('listitem');
+    await expect(items).toHaveCount(3); const cards = await Promise.all([0, 1, 2].map(async (at) => ({ item: await box(items.nth(at)), card: await box(items.nth(at).getByRole('article')), button: await box(items.nth(at).getByRole('link')) })));
+    for (const { item, card: own, button } of cards) { expect([own.top, own.bottom, own.width]).toEqual([item.top, item.bottom, item.width]); expect(item.height).toBe(cards[0]!.item.height); expect([button.top, own.bottom - button.bottom]).toEqual([cards[0]!.button.top, 18]); }
+    expect(new Set(cards.map(({ item }) => item.left)).size).toBe(3);
+    await expect(list.getByRole('link')).toHaveCount(3); for (const title of ['Libraries', 'Museums', 'Markets of the quarters and of the harbour']) await expect(list.getByRole('link', { name: `Open the page ${title}`, exact: true })).toBeVisible();
+  });
+
   test(`card ${adapter} [card-opens] the button opens the details and keeps the focus; a search of the browser finds and opens them`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' }); await openCase(page, 'card', { adapters: [adapter] });
     const area = card(page, adapter, 'opens'), details = area.locator('.hw-card-details'), before = (await box(area)).height;
@@ -132,11 +140,29 @@ for (const adapter of ADAPTERS) {
     for (const name of ['service', 'title', 'plain', 'featured']) { const style = await computed(card(page, adapter, name), ['border-top-style', 'border-top-width', 'border-top-color']); expect([style['border-top-style'], style['border-top-width']], name).toEqual(['solid', '1px']); }
     expect((await computed(card(page, adapter, 'closed'), ['border-top-color']))['border-top-color']).not.toBe((await computed(card(page, adapter, 'service'), ['border-top-color']))['border-top-color']);
     const arrow = await computed(link(page, adapter, 'title'), ['background-color', 'inline-size', 'mask-image'], '::before'); expect(arrow['inline-size']).toBe('20px'); expect(arrow['mask-image']).toContain('url('); expect(arrow['background-color']).not.toBe('rgba(0, 0, 0, 0)');
+    // The tile of an icon has lost its fill, so it has an edge.
+    for (const name of ['title', 'featured']) expect((await computed(card(page, adapter, name).locator('.hw-card-icon'), ['outline-style']))['outline-style'], name).toBe('solid');
   });
 }
 
+test('card [card-rhythm] a service card has one distance from its category to its link, and its icon keeps its size beside a long title', async ({ page }) => {
+  await openCase(page, 'card', { adapters: ['vanilla'] });
+  for (const [name, foot] of [['compact', 8], ['featured', 16]] as const) {
+    const [badge, title, head, body, text, facts, action] = await Promise.all(['.hw-badge', '.hw-card-title', '.hw-card-header', '.hw-card-body', '.hw-card-body p', 'dl', '.hw-card-link'].map((part) => box(card(page, 'vanilla', name).locator(part))));
+    expect([title!.top - badge!.bottom, body!.top - head!.bottom, facts!.top - text!.bottom, action!.top - body!.bottom].map(Math.round), name).toEqual([8, 8, 16, foot]);
+    expect(await computed(card(page, 'vanilla', name).locator('.hw-card-title'), ['font-size', 'line-height', 'font-weight'])).toEqual({ 'font-size': '18px', 'line-height': '28px', 'font-weight': '700' });
+    expect(await computed(card(page, 'vanilla', name).locator('.hw-card-body p'), ['font-size', 'line-height'])).toEqual({ 'font-size': '16px', 'line-height': '24px' });
+  }
+  for (const name of ['title', 'parts', 'compact', 'featured']) {
+    await wide(page, 'vanilla', name, 280); const tile = await box(card(page, 'vanilla', name).locator('.hw-card-icon')), title = await box(card(page, 'vanilla', name).locator('.hw-card-title'));
+    expect([tile.width, tile.height], name).toEqual([48, 48]); if (name !== 'parts') expect(title.height).toBeGreaterThanOrEqual(4 * 28);
+    // Above the title of a card, beside that of a service.
+    if (name === 'title' || name === 'parts') expect(title.top - tile.bottom).toBe(12); else expect(title.left).toBeGreaterThan(tile.right);
+  }
+});
+
 for (const dir of ['ltr', 'rtl'] as const) test(`card [card-arrow] the arrow stands at the end of the first line of the title and points onwards (${dir})`, async ({ page }) => {
-  await openCase(page, 'card', { adapters: ['vanilla'], dir }); const title = link(page, 'vanilla', 'title');
+  await openCase(page, 'card', { adapters: ['vanilla'], dir }); await wide(page, 'vanilla', 'title', 600); const title = link(page, 'vanilla', 'title');
   await expect.poll(async () => (await computed(title, ['transform'], '::before'))['transform']).toBe(dir === 'ltr' ? 'matrix(1, 0, 0, 1, 0, 0)' : 'matrix(-1, 0, 0, 1, 0, 0)');
   // The last 20px of the first line, 4px below its upper edge, are drawn in the green of a link, as thin as a line of the icon.
   await title.scrollIntoViewIfNeeded(); const place = await box(title), drawn = await middleRow(page, await page.screenshot({ clip: { x: dir === 'ltr' ? place.right - 20 : place.left, y: place.top + 4, width: 20, height: 20 } }));
