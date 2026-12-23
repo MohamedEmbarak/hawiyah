@@ -40,7 +40,7 @@ export function createPagination(root: HTMLElement, options: PaginationOptions =
   const scope = createCleanup();
   const initiallyDisabled = new Map(authored.map(node => [node, isDisabled(node)]));
   authored.forEach(node => remember(scope, node, ['aria-current', 'aria-disabled', 'disabled']));
-  remember(scope, root, ['hidden']);
+  remember(scope, root, ['hidden', 'data-disabled']);
   if (container) {
     const children = [...container.childNodes];
     scope.add(() => container.replaceChildren(...children));
@@ -72,6 +72,7 @@ export function createPagination(root: HTMLElement, options: PaginationOptions =
     return button;
   };
   const render = () => {
+    if (options.disabled || isDisabled(root)) root.dataset.disabled = 'true'; else delete root.dataset.disabled;
     if (container) {
       written = [];
       const fragment = root.ownerDocument.createDocumentFragment();
@@ -114,8 +115,9 @@ export function createPagination(root: HTMLElement, options: PaginationOptions =
       // At the first or last page the arrow keeps focus: aria-disabled only.
       const unavailable = blocked() || !!initiallyDisabled.get(node);
       const bound = target === 'previous' ? page === 1 : target === 'next' ? page === total : false;
-      node.setAttribute('aria-disabled', String(unavailable || bound));
-      if (node.localName === 'button') node.toggleAttribute('disabled', unavailable);
+      const native = node.localName === 'button' && unavailable;
+      node.setAttribute('aria-disabled', String(!native && (unavailable || bound)));
+      if (node.localName === 'button') node.toggleAttribute('disabled', native);
     }
     if (options.hideOnSinglePage ?? root.dataset.hwHideSingle === 'true') root.hidden = total === 1;
   };

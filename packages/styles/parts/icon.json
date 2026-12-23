@@ -1,0 +1,30 @@
+{
+  "name": "Icon",
+  "parts": [
+    {
+      "class": "hw-icon",
+      "element": "span, hw-icon",
+      "description": "An icon in the colour of the text; `data-icon` is its name.",
+      "attributes": {
+        "data-icon": [],
+        "data-size": ["sm", "md", "lg", "xl", "2xl"],
+        "data-directional": ["true"]
+      },
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-icon-size",
+      "default": "1.5rem",
+      "description": "Width and height; in a button 1.25rem, in a small one 1rem.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-icon-image",
+      "default": "none",
+      "description": "The picture of an own icon: `url(…)` of a one-colour SVG or PNG.",
+      "since": "0.2.0"
+    }
+  ]
+}

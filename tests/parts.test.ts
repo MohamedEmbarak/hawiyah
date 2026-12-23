@@ -1,0 +1,135 @@
+import '@angular/compiler';
+import { readFileSync, readdirSync } from 'node:fs';
+import { beforeAll, describe, expect, it } from 'vitest';
+import * as angular from '../packages/angular/dist/fesm2022/hawiyah-angular.mjs';
+import * as react from '../packages/react/src/index';
+import * as vanilla from '../packages/vanilla/src/index';
+import * as vue from '../packages/vue/src/index';
+import { readParts, readme, withTables } from '../scripts/parts.mjs';
+import { stubNativeDialog } from './helpers/native-dialog';
+import { adapters, compared, isState, render, rendered, type Adapter, type Fixture, type Libraries, type Rendered } from './parts/support';
+
+type Attributes = Record<string, string[]>;
+interface Part { class: string; element: string; description: string; attributes?: Attributes; authored?: Attributes; recipe?: true; hook?: true; note?: string; since: string }
+interface Property { name: string; default: string; description: string; note?: string; since: string }
+const files = readParts() as Record<string, { name: string; note?: string; parts: Part[]; properties?: Property[] }>;
+const parts = Object.values(files).flatMap(file => file.parts), byClass = new Map(parts.map(part => [part.class, part]));
+const listed = new Set(parts.flatMap(part => Object.keys(part.attributes ?? {})));
+
+const fixtures = Object.fromEntries(Object.entries(import.meta.glob<Fixture>(['./parts/*.ts', '!./parts/support.ts'], { eager: true, import: 'default' })).map(([path, fixture]) => [path.slice('./parts/'.length, -'.ts'.length), fixture]));
+const names: Record<Adapter, string> = { vanilla: 'HTML', react: 'React', vue: 'Vue', angular: 'Angular' };
+/** The components of React that a fixture has asked for. */
+const asked = new Set<string>();
+const libraries = { vanilla, react: new Proxy(react, { get: (all, name) => { asked.add(String(name)); return Reflect.get(all, name); } }), vue, angular } as unknown as Libraries;
+const cache = new Map<string, Promise<Rendered[]>>();
+const rendering = (id: string, adapter: Adapter) => {
+  const key = `${adapter} ${id}`;
+  if (!cache.has(key)) cache.set(key, render(fixtures[id]!, adapter, libraries, root => rendered(root, listed)));
+  return cache.get(key)!;
+};
+/** Everything that one adapter renders in all fixtures. */
+const everything = async (adapter: Adapter) => { const all: Rendered[] = []; for (const id of Object.keys(fixtures)) all.push(...await rendering(id, adapter)); return all; };
+
+/** States that the stylesheet draws and that are not listed, because the four adapters do not write them alike yet. */
+const unsettled: Record<string, string> = {
+  'hw-calendar-day[aria-disabled]': 'in a calendar that only shows, Angular writes it and the others do not',
+  'hw-calendar-day[data-outside]': 'in part `data-outside=""`, in part `"true"`', 'hw-calendar-day[data-selected]': 'the same', 'hw-calendar-day[aria-selected]': 'on the cell of the day in all four',
+  'hw-pagination-gap-trigger[aria-disabled]': 'in a disabled fieldset, where the pagination without a framework has no such button',
+  'hw-menu[data-side]': 'no component writes it, and no page explains it', 'hw-popover[data-side]': 'the same',
+};
+const css = ['packages/styles/src', 'packages/styles/src/components'].flatMap(folder => readdirSync(folder).filter(file => file.endsWith('.css')).map(file => readFileSync(`${folder}/${file}`, 'utf8'))).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+beforeAll(() => {
+  stubNativeDialog();
+  const Observer = class { observe() {} unobserve() {} disconnect() {} };
+  Object.assign(globalThis, { ResizeObserver: Observer, IntersectionObserver: Observer });
+  window.matchMedia ??= (query => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) as typeof window.matchMedia;
+});
+
+const allows = (attributes: Attributes | undefined, name: string, value?: string) => { const values = attributes?.[name]; return !!values && (value === undefined || !values.length || values.includes(value)); };
+
+/** What an adapter renders and the files do not list. */
+function unlisted(id: string, adapter: Adapter, all: Rendered[]): string[] {
+  const apart = fixtures[id]!.apart ?? {}, where = names[adapter], enter = `Enter it in packages/styles/parts; an inner detail stands under "apart" in tests/parts/${id}.ts.`;
+  return all.flatMap(({ element, classes, attributes }) => {
+    const known = classes.flatMap(name => byClass.get(name) ?? []), node = `<${element} class="${classes.join(' ')}">`;
+    return [
+      ...classes.filter(name => !byClass.has(name) && !(name in apart)).map(name => `${where}: the class ${name} on ${node} is not listed. ${enter}`),
+      ...known.filter(part => part.element !== '*' && !(part.class in apart) && !part.element.split(', ').includes(element)).map(part => `${where}: ${part.class} stands on <${element}>, and the list says ${part.element}.`),
+      ...known.length ? Object.entries(attributes).filter(([name, value]) => !(name in apart) && !known.some(part => allows(part.attributes, name, value))).map(([name, value]) => `${where}: the state ${name}="${value}" on ${node} is not listed. ${enter}`) : [],
+    ];
+  });
+}
+
+describe('The parts of the components', () => {
+  it.each(Object.keys(fixtures))('[PARTS-01] %s: four adapters, one markup, and every class and state of it is listed', async id => {
+    const seen = {} as Record<Adapter, Rendered[]>;
+    for (const adapter of adapters) seen[adapter] = await rendering(id, adapter);
+    expect([...new Set(adapters.flatMap(adapter => unlisted(id, adapter, seen[adapter])))]).toEqual([]);
+    const own = compared(seen.react, fixtures[id]!);
+    // The host of an Angular component is an element of its own; the list names it beside the element of the others.
+    for (const adapter of adapters) expect(compared(seen[adapter], fixtures[id]!).map((node, index) => node.element.includes('-') ? { ...node, element: own[index]?.element ?? node.element } : node), `${names[adapter]} renders what React renders`).toEqual(own);
+  });
+
+  it('[PARTS-02] every listed part and every state of it shows in the four adapters', async () => {
+    const problems: string[] = [];
+    for (const adapter of adapters) {
+      const all = await everything(adapter);
+      for (const part of parts.filter(part => !part.recipe)) {
+        const nodes = all.filter(node => node.classes.includes(part.class));
+        if (!nodes.length) problems.push(`${names[adapter]}: ${part.class}`);
+        else problems.push(...Object.keys(part.attributes ?? {}).filter(name => !nodes.some(node => name in node.attributes)).map(name => `${names[adapter]}: ${part.class}[${name}]`));
+      }
+    }
+    expect(problems, 'listed in packages/styles/parts, and no file of tests/parts shows it').toEqual([]);
+  });
+
+  it('[PARTS-03] every component has a file and shows in a fixture', async () => {
+    await everything('react');
+    const ids = (JSON.parse(readFileSync('components.json', 'utf8')) as { components: { id: string }[] }).components.map(({ id }) => id);
+    expect(ids.filter(id => !(id in files))).toEqual([]);
+    // The provider renders no element.
+    expect(Object.keys(react).filter(name => /^[A-Z]/.test(name) && name !== 'HawiyahProvider' && !asked.has(name))).toEqual([]);
+  });
+
+  it('[PARTS-04] every class of the stylesheet is listed once, and one without a rule of its own is a hook', () => {
+    const styled = new Set([...css.matchAll(/\.(hw-[a-z0-9-]+)/g)].map(match => match[1]!)), inside = new Set(Object.values(fixtures).flatMap(fixture => Object.keys(fixture.apart ?? {})));
+    expect(parts.map(part => part.class).filter((name, index, all) => all.indexOf(name) !== index)).toEqual([]);
+    expect([...styled].filter(name => !byClass.has(name) && !inside.has(name)).sort()).toEqual([]);
+    expect(parts.filter(part => styled.has(part.class) === Boolean(part.hook)).map(part => part.class)).toEqual([]);
+  });
+
+  it('[PARTS-05] every state that the stylesheet draws is listed', async () => {
+    const all: Rendered[] = [], problems = new Set<string>(); for (const adapter of adapters) all.push(...await everything(adapter));
+    for (const [, name, list] of css.matchAll(/\.(hw-[a-z0-9-]+)((?:\[[^\]]+\])+)/g)) for (const [, attribute, value] of list!.matchAll(/\[([\w-]+)(?:[~|^$*]?=['"]?([^'"\]]*)['"]?)?\]/g)) {
+      const part = byClass.get(name!); if (!part || !isState(attribute!) || `${name}[${attribute}]` in unsettled) continue;
+      const beside = new Set(all.filter(node => node.classes.includes(name!)).flatMap(node => node.classes));
+      if (![part, ...[...beside].flatMap(other => byClass.get(other) ?? [])].some(({ attributes, authored }) => allows(attributes, attribute!, value) || allows(authored, attribute!, value))) problems.add(`${name}[${attribute}${value === undefined ? '' : `="${value}"`}]`);
+    }
+    expect([...problems].sort()).toEqual([]);
+  });
+
+  it('[PARTS-06] every property that an application may set has the default of the stylesheet', () => {
+    const flat = (text: string) => text.replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim(), sheet = flat(css), properties = Object.values(files).flatMap(file => file.properties ?? []);
+    // Each once, and none that is private or that names a private one as its default.
+    expect(properties.filter(({ name, default: value }, index) => properties.findIndex(other => other.name === name) !== index || `${name} ${value}`.includes('--_')).map(property => property.name)).toEqual([]);
+    /** The values that a property can have without the application: what a rule gives it, and what stands after it in var(). */
+    const defaults = (name: string, depth = 0): string[] => {
+      const found = [...sheet.matchAll(new RegExp(`(?<![\\w-])${name}: ([^;}]+)`, 'g'))].map(match => match[1]!.trim());
+      for (const match of sheet.matchAll(new RegExp(`var\\(${name}, `, 'g'))) {
+        let end = match.index + match[0].length; const start = end;
+        for (let open = 1; open; end++) open += sheet[end] === '(' ? 1 : sheet[end] === ')' ? -1 : 0;
+        found.push(sheet.slice(start, end - 1).trim());
+      }
+      // A theme and a private name stand between: --hw-tooltip-padding falls back to --hw-profile-tooltip-padding.
+      return depth > 3 ? found : [...found, ...found.flatMap(value => { const next = /^var\((--(?:hw-profile|_hw|hw-icon-context)-[\w-]+)/.exec(value)?.[1]; return next ? defaults(next, depth + 1) : []; })];
+    };
+    expect(properties.filter(property => !defaults(property.name).includes(flat(property.default))).map(property => `${property.name}: ${property.default}, and not one of ${[...new Set(defaults(property.name))].join(' ; ')}`)).toEqual([]);
+  });
+
+  it('[PARTS-07] the tables of the README are written from the files', () => {
+    const text = readFileSync(readme, 'utf8').replaceAll('\r\n', '\n');
+    expect(text === withTables(text, files), 'packages/styles/README.md is behind packages/styles/parts: run node scripts/parts.mjs').toBe(true);
+  });
+});

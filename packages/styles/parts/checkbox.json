@@ -1,0 +1,15 @@
+{
+  "name": "Checkbox",
+  "parts": [
+    {
+      "class": "hw-checkbox",
+      "element": "input",
+      "description": "The native checkbox.",
+      "attributes": {
+        "aria-invalid": ["true"],
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

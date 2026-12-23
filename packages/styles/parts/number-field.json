@@ -1,0 +1,31 @@
+{
+  "name": "Number field",
+  "parts": [
+    {
+      "class": "hw-number-field",
+      "element": "div",
+      "description": "The field; without a label it is the row of the buttons or the input.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-number-field-control",
+      "element": "div",
+      "description": "The input between its two buttons.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-number-field-decrement",
+      "element": "button",
+      "description": "The button that takes a step down.",
+      "hook": true,
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-number-field-increment",
+      "element": "button",
+      "description": "The button that takes a step up.",
+      "hook": true,
+      "since": "1.0.0"
+    }
+  ]
+}

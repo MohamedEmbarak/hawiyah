@@ -1,0 +1,14 @@
+{
+  "name": "Description list",
+  "parts": [
+    {
+      "class": "hw-description-list",
+      "element": "dl",
+      "description": "Names and values.",
+      "attributes": {
+        "data-variant": ["stacked", "horizontal", "compact"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

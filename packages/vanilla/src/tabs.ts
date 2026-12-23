@@ -36,7 +36,7 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
   const manual = (options.activationMode ?? root.dataset.hwActivation) === 'manual';
   const overflowMode = () => (options.overflow ?? root.dataset.hwOverflow) === 'scroll' ? 'scroll' : 'menu';
   const overflowEnabled = () => overflowMode() === 'menu' && list.getAttribute('aria-orientation') !== 'vertical';
-  const bar = root.ownerDocument.createElement('div'); bar.className = 'hw-tab-bar';
+  const bar = root.ownerDocument.createElement('div'); bar.className = 'hw-tab-bar'; bar.dataset.orientation = list.getAttribute('aria-orientation') === 'vertical' ? 'vertical' : 'horizontal';
   const details = root.ownerDocument.createElement('details'); details.className = 'hw-tabs-overflow'; details.hidden = true;
   const summary = root.ownerDocument.createElement('summary'); summary.className = 'hw-tab-overflow-trigger'; summary.textContent = '…';
   const menu = root.ownerDocument.createElement('div'); menu.className = 'hw-tab-overflow-menu';

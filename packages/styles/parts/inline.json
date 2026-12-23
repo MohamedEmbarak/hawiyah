@@ -1,0 +1,11 @@
+{
+  "name": "Inline",
+  "parts": [
+    {
+      "class": "hw-inline",
+      "element": "div, hw-inline",
+      "description": "Items in a row that wraps.",
+      "since": "0.2.0"
+    }
+  ]
+}

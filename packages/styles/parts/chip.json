@@ -1,0 +1,16 @@
+{
+  "name": "Chip",
+  "parts": [
+    {
+      "class": "hw-chip",
+      "element": "span, li, hw-chip",
+      "description": "A short value that can carry a remove button.",
+      "attributes": {
+        "data-tone": ["neutral", "info", "success", "warning", "danger"],
+        "data-variant": ["soft", "outline"],
+        "data-size": ["sm", "md", "lg"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

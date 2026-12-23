@@ -5,7 +5,7 @@ import type { NumberStepRules } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { decorate } from "./field.js";
 import { Icon } from "./icon.js";
-import { appearanceProps, decorationProps, needText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { appearanceProps, decorationProps, isDecorated, needText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
 
 export const NumberField = defineComponent({
   name: "HwNumberField",
@@ -58,11 +58,13 @@ export const NumberField = defineComponent({
       const steps = hasText(props.incrementLabel) || hasText(props.decrementLabel);
       const increment = steps ? needText("NumberField", "incrementLabel", props.incrementLabel, "decrementLabel is given") : undefined;
       const decrement = steps ? needText("NumberField", "decrementLabel", props.decrementLabel, "incrementLabel is given") : undefined;
+      // The class of the component stands on its root: the field, else the row of the buttons, else the input.
+      const own = "hw-number-field", decorated = isDecorated(), stepped = increment && decrement;
       const control = h(
         "input",
         mergeProps(attrs, field.controlAttrs.value, {
           ref: element,
-          class: "hw-input hw-number-field",
+          class: ["hw-input", !decorated && !stepped && own],
           "data-size": props.size,
           "data-variant": props.variant,
           type: "number",
@@ -80,7 +82,8 @@ export const NumberField = defineComponent({
       return decorate(
         props,
         field.id.value,
-        increment && decrement ? h("div", { class: "hw-number-field-control" }, [step("down", decrement), control, step("up", increment)]) : control,
+        stepped ? h("div", { class: ["hw-number-field-control", !decorated && own] }, [step("down", decrement), control, step("up", increment)]) : control,
+        decorated ? own : undefined,
       );
     };
   },

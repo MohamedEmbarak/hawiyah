@@ -1,0 +1,11 @@
+{
+  "name": "Data table",
+  "parts": [
+    {
+      "class": "hw-data-table",
+      "element": "div",
+      "description": "The scrolling box of a table that sorts; the same element as `hw-table-wrap`.",
+      "since": "0.2.0"
+    }
+  ]
+}

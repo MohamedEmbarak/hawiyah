@@ -1,0 +1,17 @@
+{
+  "name": "Empty state",
+  "parts": [
+    {
+      "class": "hw-empty",
+      "element": "div, hw-empty-state",
+      "description": "What stands in the place of missing content.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-empty-icon",
+      "element": "span",
+      "description": "The icon above the title.",
+      "since": "0.3.0"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Tag input",
+  "parts": [
+    {
+      "class": "hw-tag-input",
+      "element": "div",
+      "description": "The chips and the input for the next one.",
+      "since": "0.2.0"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Radio",
+  "parts": [
+    {
+      "class": "hw-radio",
+      "element": "input",
+      "description": "The native radio button.",
+      "attributes": {
+        "aria-invalid": ["true"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

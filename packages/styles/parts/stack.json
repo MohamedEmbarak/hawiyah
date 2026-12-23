@@ -1,0 +1,11 @@
+{
+  "name": "Stack",
+  "parts": [
+    {
+      "class": "hw-stack",
+      "element": "div, hw-stack",
+      "description": "Items under each other.",
+      "since": "0.2.0"
+    }
+  ]
+}

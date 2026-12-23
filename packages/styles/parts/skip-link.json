@@ -1,0 +1,11 @@
+{
+  "name": "Skip link",
+  "parts": [
+    {
+      "class": "hw-skip-link",
+      "element": "a",
+      "description": "The first link of a page, which leads to its content; it stands there while it has the focus.",
+      "since": "0.2.0"
+    }
+  ]
+}

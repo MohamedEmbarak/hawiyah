@@ -1,0 +1,16 @@
+{
+  "name": "Text area",
+  "parts": [
+    {
+      "class": "hw-textarea",
+      "element": "textarea",
+      "description": "A text of several lines.",
+      "attributes": {
+        "data-size": ["sm", "md", "lg"],
+        "data-variant": ["outline", "filled"],
+        "aria-invalid": ["true"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

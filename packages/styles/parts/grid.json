@@ -1,0 +1,11 @@
+{
+  "name": "Grid",
+  "parts": [
+    {
+      "class": "hw-grid",
+      "element": "div, hw-grid",
+      "description": "Items in equal columns; the number can follow the width of an item.",
+      "since": "0.2.0"
+    }
+  ]
+}

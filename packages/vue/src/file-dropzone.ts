@@ -81,7 +81,7 @@ export const FileDropzone = defineComponent({
         {
           ref: root,
           class: "hw-field hw-file-dropzone",
-          "data-state": dragging.value ? "dragging" : rejected.value.length ? "error" : undefined,
+          "data-state": dragging.value ? "dragging" : props.error || rejected.value.length ? "error" : undefined,
           "data-hw-readonly": props.readonly ? "true" : undefined,
           onDragover: (event: DragEvent) => {
             if (!isFileDrag(event.dataTransfer)) return;

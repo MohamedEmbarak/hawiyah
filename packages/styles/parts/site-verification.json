@@ -1,0 +1,66 @@
+{
+  "name": "Site verification",
+  "parts": [
+    {
+      "class": "hw-site-verification",
+      "element": "aside",
+      "description": "The line that says that the site belongs to the government.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-verification-mark",
+      "element": "span",
+      "description": "The flag.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-verification-toggle",
+      "element": "span",
+      "description": "The words that open the explanation.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-verification-content",
+      "element": "div",
+      "description": "The explanation.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-verification-checks",
+      "element": "div",
+      "description": "What a person can check.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-verification-registration",
+      "element": "p",
+      "description": "The registration of the site.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-verification-actions",
+      "element": "div",
+      "description": "The buttons at the end of the line.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-portal-masthead",
+      "element": "div",
+      "description": "The line and the portal header together, with the same side space.",
+      "attributes": {
+        "data-variant": ["sticky"]
+      },
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-portal-gutter",
+      "default": "var(--hw-space-8)",
+      "description": "The space at the sides of `hw-portal-masthead`.",
+      "note": "`var(--hw-space-4)` below 48rem.",
+      "since": "0.2.0"
+    }
+  ]
+}

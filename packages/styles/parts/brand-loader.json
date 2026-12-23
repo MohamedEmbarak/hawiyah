@@ -1,0 +1,48 @@
+{
+  "name": "Brand loader",
+  "parts": [
+    {
+      "class": "hw-brand-loader",
+      "element": "div, span",
+      "description": "The moving wordmark while a page loads, with the status text beside it.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-brand-loader-motion",
+      "element": "img",
+      "description": "The moving image; it is hidden under reduced motion.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-brand-loader-static",
+      "element": "img",
+      "description": "The still image that stands there under reduced motion.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-brand-loader-light",
+      "element": "picture, img, span",
+      "description": "The artwork for light mode.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-brand-loader-dark",
+      "element": "picture, img, span",
+      "description": "The artwork for dark mode.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-brand-loader-size",
+      "default": "4rem",
+      "description": "Width and height of the artwork.",
+      "since": "0.2.0"
+    }
+  ]
+}

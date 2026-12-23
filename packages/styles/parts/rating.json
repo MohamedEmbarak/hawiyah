@@ -1,0 +1,54 @@
+{
+  "name": "Rating",
+  "parts": [
+    {
+      "class": "hw-rating",
+      "element": "fieldset",
+      "description": "The question for a number of stars.",
+      "attributes": {
+        "data-hw-readonly": ["true"],
+        "aria-invalid": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-rating-display",
+      "element": "div",
+      "description": "A score that only shows, also in parts of a star.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-rating-stars",
+      "element": "span",
+      "description": "Its stars.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-rating-star",
+      "element": "span",
+      "description": "One star.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-rating-fill",
+      "element": "span",
+      "description": "The filled part of the star.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-rating-score",
+      "element": "span",
+      "description": "The score in words.",
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-rating-fill",
+      "default": "0%",
+      "description": "How much of a star is filled.",
+      "note": "The component writes it; in HTML it stands in the `style` of the element.",
+      "since": "0.2.0"
+    }
+  ]
+}

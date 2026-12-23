@@ -307,6 +307,8 @@ for (const [file,marker] of [['components.css','.hw-button'],['components.css','
 }
 assert.ok(fs.readFileSync(new URL('../third-party/hijridate-LICENSE.txt',import.meta.resolve('@hawiyah/core')),'utf8').includes('MIT License'));
 assert.ok(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/tokens/tokens.css')),'utf8').includes('--hw-color-primary'));
+const parts = JSON.parse(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/parts.json')),'utf8'));
+for (const { parts: listed } of Object.values(parts)) for (const part of listed) assert.ok(part.hook || flatCss.includes('.'+part.class),part.class);
 assert.ok(JSON.parse(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/tokens/reference/dga-foundations.json')),'utf8')).source);
 const wordmark=fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/assets/hawiyah-wordmark.svg')),'utf8');
 assert.ok(wordmark.includes('<path')); assert.ok(!wordmark.includes('<text'));
