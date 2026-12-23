@@ -1,6 +1,6 @@
 import { formatCalendarDate, getCalendarMonth, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate, observeFormReset, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from '@hawiyah/core';
 import type { CalendarMonth, CalendarSystem, HeadingLevel } from '@hawiyah/core';
-import { createCleanup, hasText, isDisabled, normalizeHeadingLevel } from '@hawiyah/core/internal';
+import { createCleanup, hasText, isDisabled, normalizeHeadingLevel, undoOnError } from '@hawiyah/core/internal';
 import { createTooltip } from './tooltip.js';
 import { calendarSystem, emit, ensureId, eventElement, named, nameRoot, nativeChange, readOnly, remember, requireText, templated, text, writeContent, writeOptional, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
@@ -75,9 +75,11 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
     let drawn: CalendarController | undefined;
     refresh = () => {
       if (!chosen) calendar = calendarSystem(root, options.calendar);
-      if (calendarLocale(root, options.locale, 'Calendar', false) === undefined) return;
+      const late = calendarLocale(root, options.locale, 'Calendar', false); if (late === undefined) return;
+      // Intl refuses a tag with a mistake here, while this calendar can still wait for another one.
+      Intl.getCanonicalLocales(late);
       scope.destroy();
-      drawn = createCalendar(root, Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(options), value: { value }, ...(chosen ? { calendar: { value: calendar } } : {}) }));
+      drawn = undoOnError(() => createCalendar(root, Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(options), value: { value }, ...(chosen ? { calendar: { value: calendar } } : {}) })));
     };
     return {
       get value() { return drawn ? drawn.value : value; }, get calendar() { return drawn ? drawn.calendar : calendar; },

@@ -729,8 +729,9 @@ without JavaScript.
   others start, and `onError(error, { element, name })` gets the error, or else the
   console. A factory checks its markup before it changes it, and registers each
   change in a `createCleanup` scope, so an error that shows later is undone as well.
-  A callback that throws stops the start: everything is released and `enhance`
-  throws that error.
+  A controller that runs and cannot take the texts, the language or the calendar of a
+  later `enhance` is reported in the same way, and the others change. A callback that
+  throws stops the start: everything is released and `enhance` throws that error.
 - With `observe: true`, hooks in content that is added to the root later start, and
   those in content that is removed are released. An element that only moves keeps its
   controller. It is never used on a tree of React, Vue or Angular.
@@ -746,7 +747,8 @@ without "on", and for a state also without "Change" (`onExpandedChange` is
 `onCopyResult` is `detail.copyResult`). The payload is the one the option receives.
 The event is typed for every element and for the document: `HwChangeEvent<Detail>`,
 where `HwChangeDetail` has each key of each controller, all optional, and
-`<Name>ChangeDetail` is the detail of one controller. These types are written from
+`<Name>ChangeDetail` is the detail of one controller. A listener that knows its
+component reads `event.detail as TabsChangeDetail`. These types are written from
 the `on<Name>` options, and a controller sends with `emit<'Tabs'>(root, detail)`, so
 an event without its option does not compile.
 Every controller `create<Name>` returns the exported type `<Name>Controller` and

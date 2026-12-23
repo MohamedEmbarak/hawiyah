@@ -18,8 +18,16 @@ hook in the root, which is the document when it is left out.
 
 | Option | Use |
 | --- | --- |
-| `onError(error, { element, name })` | Called for an element whose controller cannot start, for example because a required part is missing. The element stays as it was written and all others start. Without the option the error goes to the console. A callback that throws ends the start: everything is released and `enhance` throws that error, which suits a test. |
+| `texts`, `locale`, `calendar` | The texts, the language and the calendar that the controllers in the root share; see [Common texts, language and calendar](#common-texts-language-and-calendar). |
+| `onError(error, { element, name })` | Called for an element whose controller cannot start, for example because a required part is missing. The element stays as it was written and all others start. Also called for a controller that runs and cannot take the texts, the language or the calendar of a later `enhance`. Without the option the error goes to the console. A callback that throws ends the start: everything is released and `enhance` throws that error, which suits a test. |
 | `observe: true` | Also starts the hooks in content that a script adds to the root later, and releases those in content that it removes. This is for pages that load parts by script, such as htmx, Turbo or a content system. An element that only moves keeps its controller. A change of the parts inside a running component is not a start: replace the element with its hook. Never use it on a tree of React, Vue or Angular. |
+
+A controller starts from the markup as it was written. A copy of a page on which
+components run also holds what their controllers added, and one that starts from the
+copy adds it again: a calendar then shows its month twice. Turbo and htmx keep such
+copies for the back button. Let them ask the server instead, with
+`<meta name="turbo-cache-control" content="no-cache">` or `hx-history="false"`, or
+release before the copy is made and call `enhance` again afterwards.
 
 `getController(element, name)` returns the controller that `enhance` started on the
 element, with its type, or `undefined`. `enhance` ends it, so do not call its
@@ -28,9 +36,6 @@ element, with its type, or `undefined`. `enhance` ends it, so do not call its
 ```js
 getController(document.querySelector('#request'), 'tabs')?.select('documents');
 ```
-
-A second argument gives the texts, the language and the calendar that the controllers
-in the root share; see [Common texts, language and calendar](#common-texts-language-and-calendar).
 
 See [the behavior contract](../core/API.md) for exact markup and direct typed
 controllers. Repeated `enhance` calls are reference counted; the final cleanup
@@ -82,9 +87,21 @@ document.addEventListener('hw:change', event => {
 });
 ```
 
-`event.detail` has each key of each controller, all optional. The detail of one
-controller is `<Name>ChangeDetail`, and `HwChangeEvent<TabsChangeDetail>` the event
-with it.
+`event.detail` has each key of each controller, all optional, because a listener
+receives the event of every component. One that knows its component names the detail of
+that controller, `<Name>ChangeDetail`:
+
+```ts
+import type { TabsChangeDetail } from '@hawiyah/vanilla';
+
+document.querySelector('#request')?.addEventListener('hw:change', event => {
+  const { value } = event.detail as TabsChangeDetail;
+  showPart(value);
+});
+```
+
+`HwChangeEvent<TabsChangeDetail>` is the event with that detail, for a function that
+takes it.
 
 ## Scope
 
