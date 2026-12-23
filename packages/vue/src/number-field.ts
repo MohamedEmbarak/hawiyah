@@ -3,30 +3,28 @@ import type { PropType } from "vue";
 import { hasText, isNumberStepLimit, stepNumberInput } from "@hawiyah/core/internal";
 import type { NumberStepRules } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
-import { decorate } from "./field.js";
+import { controlAttributes, fieldAppearanceProps, fieldDecorationProps, fieldStateProps, renderField, useFieldControl } from "./field.js";
+import { controlHandle, needText, useFormReset, useValue } from "./shared.js";
 import { Icon } from "./icon.js";
-import { appearanceProps, decorationProps, needText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
 
 export const NumberField = defineComponent({
   name: "HwNumberField",
   inheritAttrs: false,
   props: {
-    ...decorationProps,
-    ...appearanceProps,
+    ...fieldDecorationProps,
+    ...fieldAppearanceProps,
     /** The empty value is null: an empty field, or text that is not a number yet. */
     modelValue: { type: Number as PropType<number | null>, default: undefined },
     defaultValue: { type: Number as PropType<number | null>, default: null },
-    disabled: Boolean,
-    readonly: Boolean,
+    ...fieldStateProps,
     /** Accessible names of the step buttons, which are rendered while both are given. */
     incrementLabel: String,
     decrementLabel: String,
   },
   emits: { "update:modelValue": (_value: number | null) => true },
-  setup(props, { attrs, emit, expose }) {
-    const field = useField(props, attrs);
+  setup(props, { attrs, slots, emit, expose }) {
     const element = ref<HTMLInputElement>();
-    useFailedSubmission(element, field.failed);
+    const field = useFieldControl(props, attrs, { element });
     const model = useValue(
       () => props.modelValue,
       props.defaultValue,
@@ -39,16 +37,16 @@ export const NumberField = defineComponent({
     useFormReset(element, () => model.set(props.defaultValue), () => {
       if (element.value) element.value.value = shown();
     });
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     const step = (direction: "up" | "down", label: string) =>
       h(
         Button,
         {
           class: `hw-number-field-${direction === "up" ? "increment" : "decrement"}`,
           variant: "secondary",
-          size: props.size,
-          disabled: props.disabled,
-          "aria-disabled": props.readonly || isNumberStepLimit(held(), direction, attrs as NumberStepRules) || undefined,
+          size: field.value.size,
+          disabled: field.value.disabled,
+          "aria-disabled": field.value.readOnly || isNumberStepLimit(held(), direction, attrs as NumberStepRules) || undefined,
           "aria-label": label,
           onClick: () => { if (element.value) stepNumberInput(element.value, direction); },
         },
@@ -60,27 +58,26 @@ export const NumberField = defineComponent({
       const decrement = steps ? needText("NumberField", "decrementLabel", props.decrementLabel, "incrementLabel is given") : undefined;
       const control = h(
         "input",
-        mergeProps(attrs, field.controlAttrs.value, {
+        mergeProps(attrs, controlAttributes(field.value), {
           ref: element,
           class: "hw-input hw-number-field",
-          "data-size": props.size,
-          "data-variant": props.variant,
+          "data-size": field.value.size,
+          "data-variant": field.value.variant,
           type: "number",
-          disabled: props.disabled,
-          readonly: props.readonly,
           value: shown(),
           onInput: (event: Event) => {
-            if (props.disabled || props.readonly) return;
+            if (field.value.disabled || field.value.readOnly) return;
             model.set(read(event.target as HTMLInputElement));
             // A refused change leaves the bound value as it was, so no render writes it back.
             void nextTick(() => { if (element.value && read(element.value) !== held()) element.value.value = shown(); });
           },
         }),
       );
-      return decorate(
-        props,
-        field.id.value,
+      return renderField(
+        field.value,
+        slots,
         increment && decrement ? h("div", { class: "hw-number-field-control" }, [step("down", decrement), control, step("up", increment)]) : control,
+        { bare: true },
       );
     };
   },

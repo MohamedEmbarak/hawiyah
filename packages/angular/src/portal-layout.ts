@@ -28,7 +28,7 @@ export interface HwPortalLayoutFooterProps {
  * cookies, a notice for the whole site. Each part is a landmark with a name. The region is always rendered, because
  * projection cannot be detected; the stylesheet takes it away while it is empty. The skip link is the first element of
  * the page. */
-@Component({selector: 'hw-portal-layout', standalone: true, imports: [HwPortalHeaderComponent, HwPortalFooterComponent, HwBreadcrumbComponent, HwSecondaryNavComponent], template: `
+@Component({selector: 'hw-portal-layout', exportAs: 'hwPortalLayout', standalone: true, imports: [HwPortalHeaderComponent, HwPortalFooterComponent, HwBreadcrumbComponent, HwSecondaryNavComponent], template: `
   <div class="hw-portal-layout" [attr.dir]="dir || null">
     <a class="hw-skip-link" [attr.href]="fragment(mainId)">{{ texts.need('skipLabel', skipLabel) }}</a>
     <div class="hw-portal-layout-top"><ng-content select="[hwPortalTop]" /></div>

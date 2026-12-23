@@ -1,7 +1,7 @@
-import { defineComponent, h, mergeProps, ref } from "vue";
+import { computed, defineComponent, h, mergeProps, ref } from "vue";
 import type { PropType } from "vue";
 import { Button } from "./button.js";
-import { rootLabel } from "./shared.js";
+import { controlHandle, rootLabel } from "./shared.js";
 
 export const IconButton = defineComponent({
   name: "HwIconButton",
@@ -19,8 +19,8 @@ export const IconButton = defineComponent({
     loading: Boolean,
   },
   setup(props, { attrs, slots, expose }) {
-    const button = ref<{focus: () => void}>();
-    expose({focus: () => button.value?.focus()});
+    const button = ref<{ element: HTMLButtonElement | undefined }>();
+    expose(controlHandle(computed(() => button.value?.element)));
     return () =>
       h(
         Button,

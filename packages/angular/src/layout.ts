@@ -60,31 +60,31 @@ export abstract class HwLayout extends HwLayoutElement {
 // template is the projected content alone. class, id, aria-* and data-* written on the element therefore
 // sit on the element the stylesheet styles. The attribute selectors place the same box on a native element.
 /** The width of the page with the space at its sides. */
-@Component({selector: 'hw-container, [hwContainer]', standalone: true, host: {class: 'hw-container', '[style]': 'styles'}, template: `<ng-content />`})
+@Component({selector: 'hw-container, [hwContainer]', exportAs: 'hwContainer', standalone: true, host: {class: 'hw-container', '[style]': 'styles'}, template: `<ng-content />`})
 export class HwContainerComponent extends HwLayout {
   /** `narrow` is a width for reading (52rem), `default` the width of the theme (80rem), `fluid` the whole width without space at the sides. */
   @Input() size: NonNullable<LayoutOwnProps['size']> = 'default';
 }
 /** Children below each other, or side by side with `direction`. */
-@Component({selector: 'hw-stack, [hwStack]', standalone: true, host: {class: 'hw-stack', '[style]': 'styles'}, template: `<ng-content />`})
+@Component({selector: 'hw-stack, [hwStack]', exportAs: 'hwStack', standalone: true, host: {class: 'hw-stack', '[style]': 'styles'}, template: `<ng-content />`})
 export class HwStackComponent extends HwLayout {
   /** A line in the middle of each gap. The lines are decoration and are not read. A row with lines does not wrap. */
   @Input({transform: booleanAttribute}) dividers = false;
   override ngDoCheck(): void { checkLayoutProps('hw-stack', this); super.ngDoCheck(); }
 }
 /** Children in a row that wraps, centred on each other. */
-@Component({selector: 'hw-inline, [hwInline]', standalone: true, host: {class: 'hw-inline', '[style]': 'styles'}, template: `<ng-content />`})
+@Component({selector: 'hw-inline, [hwInline]', exportAs: 'hwInline', standalone: true, host: {class: 'hw-inline', '[style]': 'styles'}, template: `<ng-content />`})
 export class HwInlineComponent extends HwLayout {
   /** A line in the middle of each gap. The lines are decoration and are not read. A row with lines does not wrap. */
   @Input({transform: booleanAttribute}) dividers = false;
   override ngDoCheck(): void { checkLayoutProps('hw-inline', this); super.ngDoCheck(); }
 }
 /** Columns of equal width: a number for each step, or `minItemWidth` for as many as fit. */
-@Component({selector: 'hw-grid, [hwGrid]', standalone: true, host: {class: 'hw-grid', '[style]': 'styles'}, template: `<ng-content />`})
+@Component({selector: 'hw-grid, [hwGrid]', exportAs: 'hwGrid', standalone: true, host: {class: 'hw-grid', '[style]': 'styles'}, template: `<ng-content />`})
 export class HwGridComponent extends HwLayout {}
 /** A cell of a grid that takes several columns or begins in one of them. A directive, so that a layout can be the cell itself:
  * `<hw-stack hwGridItem [span]="2">`. */
-@Directive({selector: 'hw-grid-item, [hwGridItem]', standalone: true, host: {class: 'hw-grid-item', '[style]': 'styles'}})
+@Directive({selector: 'hw-grid-item, [hwGridItem]', exportAs: 'hwGridItem', standalone: true, host: {class: 'hw-grid-item', '[style]': 'styles'}})
 export class HwGridItemDirective extends HwLayoutElement {
   /** Columns that the item takes, 1 without a value. In a grid that has fewer it takes all of them; "full" is the whole row. */
   @Input() span?: LayoutItemProps['span'];
@@ -93,7 +93,7 @@ export class HwGridItemDirective extends HwLayoutElement {
   protected get styles(): Record<string, string> { return layoutItemStyles(this); }
 }
 /** Columns of equal width, or a main column with a narrower one beside it. */
-@Component({selector: 'hw-columns, [hwColumns]', standalone: true, host: {class: 'hw-columns', '[style]': 'styles'}, template: `<ng-content />`})
+@Component({selector: 'hw-columns, [hwColumns]', exportAs: 'hwColumns', standalone: true, host: {class: 'hw-columns', '[style]': 'styles'}, template: `<ng-content />`})
 export class HwColumnsComponent extends HwLayout {
   /** `main-aside` and `aside-main` are one wide and one narrow column (2 to 1) for exactly two children, in the order of the document. */
   @Input() template: NonNullable<LayoutOwnProps['template']> = 'equal';
@@ -104,26 +104,26 @@ export class HwColumnsComponent extends HwLayout {
   override ngDoCheck(): void { checkLayoutProps('hw-columns', this); super.ngDoCheck(); }
 }
 /** The element marked hwSidebar and the one content element are the two children of the host grid, sidebar first. */
-@Component({selector: 'hw-sidebar, [hwSidebarLayout]', standalone: true, host: {class: 'hw-sidebar', '[style]': 'styles'}, template: `<ng-content select="[hwSidebar]" /><ng-content />`})
+@Component({selector: 'hw-sidebar, [hwSidebarLayout]', exportAs: 'hwSidebar, hwSidebarLayout', standalone: true, host: {class: 'hw-sidebar', '[style]': 'styles'}, template: `<ng-content select="[hwSidebar]" /><ng-content />`})
 export class HwSidebarComponent extends HwLayout {
   /** The side of the narrow column; `start` without it. */
   @Input() side?: 'start' | 'end';
   /** The step from which the two columns stand side by side; `md` without it. */
   @Input() collapseAt?: 'sm' | 'md' | 'lg';
 }
-@Component({selector: 'hw-center, [hwCenter]', standalone: true, host: {class: 'hw-center', '[style]': 'styles'}, template: `<ng-content />`})
+@Component({selector: 'hw-center, [hwCenter]', exportAs: 'hwCenter', standalone: true, host: {class: 'hw-center', '[style]': 'styles'}, template: `<ng-content />`})
 export class HwCenterComponent extends HwLayout {}
 /** Free space between two children of a row or a column. It has no content and is not read. */
-@Component({selector: 'hw-spacer', standalone: true, host: {class: 'hw-spacer', 'aria-hidden': 'true', '[style]': 'styles'}, template: ''})
+@Component({selector: 'hw-spacer', exportAs: 'hwSpacer', standalone: true, host: {class: 'hw-spacer', 'aria-hidden': 'true', '[style]': 'styles'}, template: ''})
 export class HwSpacerComponent extends HwLayout {}
 /** A box of a fixed ratio for one picture, video or map, 16 to 9 without `ratio`. */
-@Component({selector: 'hw-aspect-ratio, [hwAspectRatio]', standalone: true, host: {class: 'hw-aspect-ratio', '[style]': 'styles'}, template: `<ng-content />`})
+@Component({selector: 'hw-aspect-ratio, [hwAspectRatio]', exportAs: 'hwAspectRatio', standalone: true, host: {class: 'hw-aspect-ratio', '[style]': 'styles'}, template: `<ng-content />`})
 export class HwAspectRatioComponent extends HwLayout {
   /** `cover` fills the box and cuts the picture, `contain` shows all of it, for a document or a logo. */
   @Input() fit: NonNullable<LayoutOwnProps['fit']> = 'cover';
 }
 /** A part of the page with space around its content. */
-@Component({selector: 'hw-section, [hwSection]', standalone: true, host: {class: 'hw-section', '[style]': 'styles'}, template: `<ng-content />`})
+@Component({selector: 'hw-section, [hwSection]', exportAs: 'hwSection', standalone: true, host: {class: 'hw-section', '[style]': 'styles'}, template: `<ng-content />`})
 export class HwSectionComponent extends HwLayout {
   /** Optional name of the section. On hw-section it also makes the host a region; a native section needs no role. With a
    * heading `aria-labelledby` is better. */

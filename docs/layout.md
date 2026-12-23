@@ -163,7 +163,7 @@ for the Tab key. Text that only the eye should miss has the class `hw-sr-only`.
 Every function and every text exists at every width, and nothing is written twice: with two
 copies one of them is forgotten. No component tells the width to a script, because a server
 could only guess it. The rare script that needs it asks after the first render:
-`matchMedia(\`(min-width: ${layoutBreakpoints.md})\`)`.
+``matchMedia(`(min-width: ${layoutBreakpoints.md})`)``.
 
 ## Lines between the children
 

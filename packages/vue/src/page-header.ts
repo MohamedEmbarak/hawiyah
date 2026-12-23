@@ -3,7 +3,7 @@ import type { PropType } from "vue";
 import { layoutStyles } from "@hawiyah/core";
 import type { HeadingLevel } from "@hawiyah/core";
 import { getLayoutAttributes } from "@hawiyah/core/internal";
-import { hasContent, headingTag, needText } from "./shared.js";
+import { controlHandle, hasContent, headingTag, needText } from "./shared.js";
 import { layoutProps } from "./layout.js";
 
 /** The head of a page. The slots: breadcrumb, title, meta (state and facts between the title and the description), actions
@@ -23,14 +23,15 @@ export const PageHeader = defineComponent({
     narrowLayout: String as PropType<"wrap" | "stack">,
   },
   setup(props, { attrs, slots, expose }) {
-    const generated = `hw-${useId()}`, titleNode = ref<HTMLElement>();
-    expose({ focus: (options?: FocusOptions) => titleNode.value?.focus(options) });
+    const generated = `hw-${useId()}`, element = ref<HTMLElement>(), titleNode = ref<HTMLElement>();
+    expose(controlHandle(element, () => titleNode.value));
     return () => {
       const own = slots.title?.(), title = hasContent(own) ? own : needText("PageHeader", "title", props.title);
       const meta = slots.meta?.(), actions = slots.actions?.();
       return h(
         "header",
         mergeProps({ class: "hw-page-header", style: layoutStyles(props) }, attrs, {
+          ref: element,
           "data-narrow-layout": props.narrowLayout === "stack" ? "stack" : undefined,
           ...getLayoutAttributes({ hideBelow: props.hideBelow, hideFrom: props.hideFrom, queryContainer: props.queryContainer }),
         }),

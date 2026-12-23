@@ -2,8 +2,8 @@ import { defineComponent, h, mergeProps, ref } from "vue";
 import type { PropType } from "vue";
 import { isDisabled } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
-import { decorate } from "./field.js";
-import { appearanceProps, needText, sharedText, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { controlAttributes, fieldAppearanceProps, renderField, useFieldControl } from "./field.js";
+import { controlHandle, needText, sharedText, showHeldText, useFormReset, useValue } from "./shared.js";
 import { textProps } from "./value-props.js";
 
 export const PasswordField = defineComponent({
@@ -11,7 +11,7 @@ export const PasswordField = defineComponent({
   inheritAttrs: false,
   props: {
     ...textProps,
-    ...appearanceProps,
+    ...fieldAppearanceProps,
     showLabel: String,
     hideLabel: String,
     toggleVariant: { type: String as PropType<'icon' | 'text'>, default: 'icon' },
@@ -23,10 +23,9 @@ export const PasswordField = defineComponent({
     "update:modelValue": (_value: string) => true,
     "update:visible": (_visible: boolean) => true,
   },
-  setup(props, { attrs, emit, expose }) {
-    const field = useField(props, attrs);
+  setup(props, { attrs, slots, emit, expose }) {
     const element = ref<HTMLInputElement>();
-    useFailedSubmission(element, field.failed);
+    const field = useFieldControl(props, attrs, { element });
     const shown = useValue(() => props.visible, props.defaultVisible, (value) => emit("update:visible", value));
     const model = useValue(
       () => props.modelValue,
@@ -37,11 +36,11 @@ export const PasswordField = defineComponent({
       if (element.value) { element.value.value = model.value.value; element.value.type = shown.value.value ? "text" : "password"; }
     });
     const heldText = showHeldText(element, () => model.value.value);
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     return () =>
-      decorate(
-        props,
-        field.id.value,
+      renderField(
+        field.value,
+        slots,
         h(
           "div",
           {
@@ -50,17 +49,15 @@ export const PasswordField = defineComponent({
           [
             h(
               "input",
-              mergeProps(attrs, field.controlAttrs.value, {
+              mergeProps(attrs, controlAttributes(field.value), {
                 ref: element,
                 class: "hw-input",
-                "data-size": props.size,
-                "data-variant": props.variant,
+                "data-size": field.value.size,
+                "data-variant": field.value.variant,
                 type: shown.value.value ? "text" : "password",
                 value: model.value.value,
-                disabled: props.disabled,
-                readonly: props.readonly,
                 onInput: (event: Event) => {
-                  if (!props.disabled && !props.readonly)
+                  if (!field.value.disabled && !field.value.readOnly)
                     model.set((event.target as HTMLInputElement).value);
                 },
               }, heldText),
@@ -70,14 +67,14 @@ export const PasswordField = defineComponent({
                   {
                     variant: "ghost",
                     class: "hw-password-toggle",
-                    size: props.size,
+                    size: field.value.size,
                     "data-toggle-variant": props.toggleVariant,
-                    disabled: props.disabled,
+                    disabled: field.value.disabled,
                     "aria-label": shown.value.value
                       ? needText("PasswordField", "hideLabel", props.hideLabel)
                       : needText("PasswordField", "showLabel", props.showLabel),
                     "aria-pressed": shown.value.value,
-                    "aria-controls": field.id.value,
+                    "aria-controls": field.value.id,
                     onClick: () => {
                       if (element.value && !isDisabled(element.value)) shown.set(!shown.asked());
                     },
@@ -86,6 +83,7 @@ export const PasswordField = defineComponent({
                 )
           ],
         ),
+        { bare: true },
       );
   },
 });

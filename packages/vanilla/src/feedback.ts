@@ -1,7 +1,8 @@
 import type { FeedbackValue } from '@hawiyah/core';
 import { observeFormReset, sameValue } from '@hawiyah/core';
 import { createCleanup, isDisabled, requireText } from '@hawiyah/core/internal';
-import { emit, eventElement, nativeChange, readOnly, remember, text, ownItems, buttonType, blocked, watchDisabled } from './dom.js';
+import { emit, eventElement, focusOn, nativeChange, readOnly, remember, text, ownItems, buttonType, blocked, watchDisabled } from './dom.js';
+import type { FocusableController } from './value-controller.js';
 export type { FeedbackValue } from '@hawiyah/core';
 
 export interface FeedbackOptions {
@@ -16,7 +17,7 @@ export interface FeedbackOptions {
 /** Reasons are optional authored fieldsets inside [data-hw-feedback-comment], marked data-hw-feedback-reasons="yes" or "no" and
  * holding checkboxes: the one for the current answer is shown. While either is authored the value carries `reasons`, the
  * values of its checked boxes in document order, emptied when the answer changes. */
-export interface FeedbackController { readonly value: FeedbackValue; select(helpful: boolean): void; setComment(comment: string): void; setReasons(reasons: string[]): void; submit(): void; destroy(): void }
+export interface FeedbackController extends FocusableController { readonly value: FeedbackValue; select(helpful: boolean): void; setComment(comment: string): void; setReasons(reasons: string[]): void; submit(): void; destroy(): void }
 export function createFeedback(root: HTMLElement, options: FeedbackOptions = {}): FeedbackController {
   const scope = createCleanup(); const buttons = ownItems<HTMLButtonElement>(root, 'button[data-hw-value]');
   const yes = buttons.find(button => button.dataset.hwValue === 'yes'); const no = buttons.find(button => button.dataset.hwValue === 'no');
@@ -103,5 +104,5 @@ export function createFeedback(root: HTMLElement, options: FeedbackOptions = {})
     scope.add(() => reset.destroy());
   }
   watchDisabled(scope, root, render); render();
-  return { get value() { return copy(value); }, select, setComment, setReasons, submit, destroy: () => scope.destroy() };
+  return { get value() { return copy(value); }, select, setComment, setReasons, submit, focus: focusOn(scope, () => choices.find(button => !button.disabled)), destroy: () => scope.destroy() };
 }

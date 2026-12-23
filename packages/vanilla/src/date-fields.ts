@@ -2,9 +2,10 @@ import { observeFieldValue, observeFormReset, parseDateFields } from '@hawiyah/c
 import type { CalendarSystem, DateFieldPart, DateFieldParts, DateFieldsViolation } from '@hawiyah/core';
 import { bindGroupLabel, createCleanup, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, observeFailedSubmission, observeFieldFocus, rewriteInputText, setOwnValidity, splitDateMessage } from '@hawiyah/core/internal';
 import type { DateFieldsDraft } from '@hawiyah/core/internal';
-import { calendarSystem, emit, ensureId, named, nameRoot, remember, rememberValidity, required as find, requireText, text, validityMessage, writeText } from './dom.js';
+import { calendarSystem, emit, ensureId, focusOn, named, nameRoot, remember, rememberValidity, required as find, requireText, text, validityMessage, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
 import { createFieldMessage } from './field-message.js';
+import type { FocusableController } from './value-controller.js';
 
 /** Each text is also read from `data-hw-<kebab-name>` on the root. */
 export interface DateFieldsOptions {
@@ -29,7 +30,7 @@ export interface DateFieldsOptions {
   unsupportedMessage?: string;
   onValueChange?: (value: string) => void;
 }
-export interface DateFieldsController {
+export interface DateFieldsController extends FocusableController {
   /** The submitted value: the ISO date, '' while the inputs are empty or hold no valid date. */
   readonly value: string; readonly calendar: CalendarSystem;
   /** Neither method reports the value it was given. */
@@ -167,6 +168,6 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
   return {
     get value() { return read().value; }, get calendar() { return system; },
     setValue(value) { if (scope.destroyed) return; held = notified = value; draft = undefined; committed = ''; render(); },
-    setCalendar, destroy: () => scope.destroy(),
+    setCalendar, focus: focusOn(scope, () => inputs.day), destroy: () => scope.destroy(),
   };
 }
