@@ -37,7 +37,7 @@ Status: public 0.3 source preview under Apache-2.0. Seven packages support 85 ca
 ## Implementation rules
 
 - Packages: @hawiyah/tokens, @hawiyah/styles, @hawiyah/core, @hawiyah/vanilla, @hawiyah/react, @hawiyah/vue, @hawiyah/angular.
-- Import from the package entries only. @hawiyah/core/internal is shared by the adapters of one version and has no promise between versions. @hawiyah/styles exports styles.css, reset.css, fonts.css and the part files its README names, not one file per component.
+- Import from the package entries only. @hawiyah/core/internal is shared by the adapters of one version and has no promise between versions. @hawiyah/styles exports styles.css, reset.css, fonts.css and the part files its README names, not one file per component. A page without a build step uses @hawiyah/styles/styles.min.css and @hawiyah/vanilla/browser/hawiyah.min.js (global Hawiyah, data-hw-auto starts it), not an import from a CDN.
 - Use public exports, hw- CSS classes, and --hw- tokens. Do not invent exports or edit generated dist files.
 - @hawiyah/styles/parts.json lists the public classes of each component with their elements, state attributes and custom properties (source: packages/styles/parts/<id>.json; tables in packages/styles/README.md). A class or property that is not in it is private, also with the prefix hw-.
 - Default foundation is dga; use data-hw-theme="dga" explicitly or data-hw-theme="hawiyah" for the opt-in Signature theme. Custom overrides are application-owned. Mode: data-hw-mode="light|dark". Density: data-hw-density="comfortable|compact|mobile".

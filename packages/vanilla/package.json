@@ -4,7 +4,9 @@
   "private": true,
   "description": "JavaScript controllers for Hawiyah, a UI library built to comply with the DGA Platforms Code",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/browser/hawiyah.min.js"
+  ],
   "files": [
     "dist",
     "README.md",
@@ -20,6 +22,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./browser/hawiyah.min.js": "./dist/browser/hawiyah.min.js",
     "./package.json": "./package.json"
   },
   "dependencies": {

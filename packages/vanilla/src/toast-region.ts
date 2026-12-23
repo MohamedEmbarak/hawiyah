@@ -1,4 +1,4 @@
-import { createCleanup, isDisabled, prepareToastDismissFocus } from '@hawiyah/core/internal';
+import { createCleanup, hasText, isDisabled, prepareToastDismissFocus } from '@hawiyah/core/internal';
 import { emit, eventElement, named, remember, requireText, templated, text, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
 
@@ -29,7 +29,7 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
   };
   if (options.variant) root.dataset.variant = options.variant;
   if (options.position) root.dataset.position = options.position;
-  if (options.label !== undefined || !named(root)) writeText(root, 'aria-label', 'ToastRegion', 'label', text(root, 'label', options.label));
+  if (hasText(options.label) || !named(root)) writeText(root, 'aria-label', 'ToastRegion', 'label', text(root, 'label', options.label));
   const dismissLabel = templated(root, 'getDismissLabel', options.getDismissLabel, (toast: HTMLElement) => ({ title: toastTitle(toast) }));
   if (!root.hasAttribute('tabindex')) root.tabIndex = -1;
 
@@ -108,7 +108,7 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
     const recover = prepareToastDismissFocus(root, toast);
     toast.hidden = true;
     const id = toast.id || toast.dataset.hwToast || '';
-    try { emit(root, {dismiss: id}); options.onDismiss?.(id); } finally { recover(); }
+    try { emit<'ToastRegion'>(root, {dismiss: id}); options.onDismiss?.(id); } finally { recover(); }
   };
   scope.listen(root, 'click', event => {
     const button = eventElement(event)?.closest<HTMLElement>('[data-hw-dismiss]');

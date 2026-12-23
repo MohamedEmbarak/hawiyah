@@ -68,7 +68,7 @@ export function createIdentifierField(root: HTMLElement, options: IdentifierFiel
       const form = input.getAttribute('form'); if (form) canonical.setAttribute('form', form); else canonical.removeAttribute('form');
     }
   };
-  const notify = () => { if (notified === current) return; notified = current; emit(root, { value: current }); options.onValueChange?.(current); };
+  const notify = () => { if (notified === current) return; notified = current; emit<'IdentifierField'>(root, { value: current }); options.onValueChange?.(current); };
   const type = () => {
     if (!composing) rewriteInputText(input, normalize);
     // A browser fills the field without focus: then the value is shown in groups at once.
@@ -85,7 +85,7 @@ export function createIdentifierField(root: HTMLElement, options: IdentifierFiel
   scope.add(() => focus.destroy());
   const submission = observeFailedSubmission(input, next => { if (next !== failed) { failed = next; render(); } });
   scope.add(() => submission.destroy());
-  const resets = observeFormReset(input, () => { if (scope.destroyed) return; current = initial; committed = false; failed = false; render(); notify(); });
+  const resets = observeFormReset(input, () => { if (scope.destroyed) return; current = initial; committed = false; render(); notify(); });
   scope.add(() => resets.destroy());
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) {

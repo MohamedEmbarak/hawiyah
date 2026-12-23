@@ -35,7 +35,7 @@ export function createNumberField(root: HTMLElement, options: NumberFieldOptions
   const changed = () => {
     render(); const value = read();
     if (sameValue(value, previous)) return;
-    previous = value; emit(root, { value }); options.onValueChange?.(value);
+    previous = value; emit<'NumberField'>(root, { value }); options.onValueChange?.(value);
   };
   for (const { button, name, direction } of buttons) {
     if (!button) { if (increment || decrement) requireText('NumberField', name, undefined, 'the other step button is present'); continue; }

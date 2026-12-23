@@ -4,7 +4,7 @@ All roots below use `data-hw` and the matching `.hw-*` class. `enhance(root)`
 discovers them; direct `create{Name}` controllers return idempotent `destroy()`.
 Every option `on<Name>` has a bubbling `hw:change` event whose `detail` key is
 `<name>` (a state without "Change": `onValueChange` is `detail.value`, `onAction`
-is `detail.action`). Supply visible
+is `detail.action`); its type is `{Name}ChangeDetail`. Supply visible
 labels, hint/error IDs, native input names and disabled/required state.
 Static/native recipes at the end require no enhancement.
 

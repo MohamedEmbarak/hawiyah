@@ -1,7 +1,7 @@
 import { missingTextWarnings } from './fixtures/texts';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { HwCheckboxGroupComponent } from '@hawiyah/angular';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -88,6 +88,21 @@ it('[cg-controlled] shows the value the application writes, and the old one when
   const { click, checked, update } = formView(control);
   await click('sms'); expect(control.value).toEqual(['mail']); expect(checked()).toEqual(['mail']); await click('app'); expect(control.value).toEqual(['mail', 'app']); refuse.unsubscribe();
   control.reset(); update(); expect(checked()).toEqual(['mail']); control.setValue(null as unknown as string[]); update(); expect(checked()).toEqual([]);
+});
+it('[cg-given-list] takes a read-only list, leaves it as it is and reports lists of its own, after a reset too', async () => {
+  const given: HwCheckboxGroupComponent['value'] = Object.freeze(['mail']), changed = vi.fn();
+  const { click, reset, checked } = view(`<form><hw-checkbox-group ${attributes} [value]="given" (valueChange)="changed($event)" /></form>`, { given, changed });
+  await click('sms'); await reset(); expect(changed.mock.calls).toEqual([[['mail', 'sms']], [['mail']]]); expect(changed.mock.calls[1]![0]).not.toBe(given); expect(given).toEqual(['mail']); expect(checked()).toEqual(['mail']);
+});
+it('[cg-form-model] a form of Angular Forms is sent with an empty required group: required is an error of the form model, which the application shows through error', async () => {
+  const control = new FormControl<string[]>([], { nonNullable: true }), sent = vi.fn();
+  class Host { options = options; model = new FormGroup({ channels: control }); send() { control.markAsTouched(); sent(control.errors); } get error() { return control.touched && control.hasError('required') ? 'اختر قناة واحدة على الأقل' : ''; } }
+  Component({ standalone: true, imports: [ReactiveFormsModule, HwCheckboxGroupComponent], template: `<form [formGroup]="model" (ngSubmit)="send()"><hw-checkbox-group ${attributes} formControlName="channels" required requiredMessage="Choose one" [error]="error" /></form>` })(Host);
+  const fixture = TestBed.createComponent(Host), root = fixture.nativeElement as HTMLElement; document.body.append(root); fixture.detectChanges();
+  const { group, form, submit, click } = helpers({ root, update: () => fixture.detectChanges() });
+  expect(form().noValidate).toBe(true); expect(group().hasAttribute('aria-invalid')).toBe(false);
+  submit(); expect(sent.mock.calls).toEqual([[{ required: true }]]); expect(root.querySelector('.hw-error')!.textContent).toBe('اختر قناة واحدة على الأقل'); expect(group().getAttribute('aria-invalid')).toBe('true');
+  await click('app'); expect(control.value).toEqual(['app']); expect(control.errors).toBeNull(); expect(group().hasAttribute('aria-invalid')).toBe(false);
 });
 it('[cg-required] an empty required group blocks submission on its first enabled checkbox, which holds the message', async () => {
   const onSubmit = vi.fn((event: Event) => { event.preventDefault(); }); const { boxes, group, messages, submit, click, box } = view(`<form ngNoForm (submit)="onSubmit($event)"><hw-checkbox-group ${attributes} required requiredMessage="Choose one" /></form>`, { onSubmit });
