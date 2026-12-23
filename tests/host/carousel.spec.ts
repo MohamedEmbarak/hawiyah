@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { qualityCases } from './quality';
 import { ADAPTERS, box, computed, openCase, section, type Adapter } from './support';
 
+// The empty header and footer of an Angular card, which the stylesheet hides, are no difference.
 qualityCases('carousel');
 
 const row = (page: Page, adapter: Adapter, id: string) => section(page, adapter).locator(`[data-row="${id}"] .hw-carousel`);
@@ -40,6 +41,50 @@ for (const adapter of ADAPTERS) {
     expect(await root.evaluate(async (node) => { document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 7, pointerType: 'touch' })); await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); }); return Math.round(node.querySelector('.hw-carousel-slide')!.getBoundingClientRect().left * 10) / 10; })).toBe(start.left);
   });
 }
+
+for (const adapter of ADAPTERS) {
+  for (const lang of ['en', 'ar'] as const) test(`carousel ${adapter} [carousel-slides-per-view] as many slides stand side by side as there is room for, and the pages start at 0, 3 and 4 (${lang})`, async ({ page }) => {
+    await openCase(page, 'carousel', { adapters: [adapter], lang, viewport: { width: 1280, height: 900 } });
+    const root = row(page, adapter, 'many'), slides = root.locator('.hw-carousel-slide'), area = root.locator('.hw-carousel-viewport'), next = root.locator('[data-hw-next]'), status = root.getByRole('status'), name = (at: number, pages: number) => lang === 'ar' ? `الصفحة ${at} من ${pages}` : `Page ${at} of ${pages}`;
+    const usable = () => slides.evaluateAll((items) => items.flatMap((item, index) => (item as HTMLElement).inert ? [] : [index])), shown = () => painted(page, adapter, 'many');
+    /** The slides in view stand in the row from its start to its end, a gap apart, and are as wide and as high as each other. */
+    const laid = async (first: number, count: number) => {
+      await expect.poll(async () => { const edge = await box(area), slide = await box(slides.nth(first)); return Math.abs(lang === 'ar' ? slide.right - edge.right : slide.left - edge.left); }).toBeLessThanOrEqual(0.5);
+      const edge = await box(area), boxes = await Promise.all(Array.from({ length: count }, (_, index) => box(slides.nth(first + index)))), last = boxes.at(-1)!;
+      expect(Math.abs(lang === 'ar' ? last.left - edge.left : last.right - edge.right)).toBeLessThanOrEqual(0.5); for (const slide of boxes) { expect(Math.abs(slide.width - (edge.width - 16 * (count - 1)) / count)).toBeLessThanOrEqual(0.5); expect(slide.height).toBe(last.height); }
+      const cards = await Promise.all(Array.from({ length: count }, (_, index) => box(slides.nth(first + index).locator('.hw-card')))); expect(new Set(cards.map(({ height }) => height)).size).toBe(1);
+    };
+    await expect(status).toHaveText(name(1, 3)); expect(await usable()).toEqual([0, 1, 2]); expect(await shown()).toEqual([0, 1, 2]); await laid(0, 3);
+    await next.click(); await expect(status).toHaveText(name(2, 3)); await laid(3, 3); expect(await usable()).toEqual([3, 4, 5]); await expect.poll(shown).toEqual([3, 4, 5]); await next.click(); await expect(status).toHaveText(name(3, 3)); await laid(4, 3); expect(await usable()).toEqual([4, 5, 6]); await expect(next).toHaveAttribute('aria-disabled', 'true');
+    // The page becomes narrow and wide again: the first slide in view stays.
+    await page.setViewportSize({ width: 800, height: 900 }); await expect(status).toHaveText(name(3, 4)); await laid(4, 2); await page.setViewportSize({ width: 500, height: 900 }); await expect(status).toHaveText(lang === 'ar' ? 'الشريحة 5 من 7' : 'Slide 5 of 7'); await laid(4, 1); await expect(root.locator('.hw-carousel-dot:not([hidden])')).toHaveCount(7);
+    await next.click(); await next.click(); await expect.poll(usable).toEqual([6]); await page.setViewportSize({ width: 1280, height: 900 }); await expect(status).toHaveText(name(3, 3)); await laid(4, 3); expect(await usable()).toEqual([4, 5, 6]);
+    // The pages turn under a finger too, and where every slide has room nothing turns at all.
+    await drag(page, adapter, 'many', lang === 'ar' ? -400 : 400); await expect(status).toHaveText(name(2, 3)); await expect(row(page, adapter, 'fits').locator('.hw-carousel-controls')).toBeHidden(); expect(await painted(page, adapter, 'fits')).toEqual([0, 1]);
+    await page.setViewportSize({ width: 500, height: 900 }); await expect(row(page, adapter, 'fits').locator('.hw-carousel-controls')).toBeVisible(); await expect.poll(() => painted(page, adapter, 'fits')).toEqual([0]);
+  });
+
+  for (const lang of ['en', 'ar'] as const) test(`carousel ${adapter} [carousel-slides-per-view] the start of the next slide shows at the end of the row, and a press on it turns a page (${lang})`, async ({ page }) => {
+    await openCase(page, 'carousel', { adapters: [adapter], lang, viewport: { width: 900, height: 900 } });
+    const root = row(page, adapter, 'peek'), slides = root.locator('.hw-carousel-slide'), area = await box(root.locator('.hw-carousel-viewport')), status = root.getByRole('status'), name = (at: number) => lang === 'ar' ? `الصفحة ${at} من 3` : `Page ${at} of 3`;
+    /** How much of a slide lies in the row. */
+    const part = async (index: number) => { const { left, right } = await box(slides.nth(index)); return Math.round(Math.min(right, area.right) - Math.max(left, area.left)); };
+    expect(await painted(page, adapter, 'peek')).toEqual([0, 1, 2]); expect(await part(2)).toBe(24); await expect(slides.nth(2)).toHaveAttribute('inert', ''); await expect(slides.nth(2)).toHaveAttribute('aria-hidden', 'true');
+    const strip = { x: lang === 'ar' ? area.left + 12 : area.right - 12, y: (area.top + area.bottom) / 2 }; await page.mouse.click(strip.x, strip.y); await expect(status).toHaveText(name(2)); await expect.poll(() => painted(page, adapter, 'peek')).toEqual([2, 3, 4]); await expect.poll(() => part(4)).toBe(24);
+    // After the last page nothing stands there, and a press does nothing.
+    await page.mouse.click(strip.x, strip.y); await expect(status).toHaveText(name(3)); await expect.poll(() => painted(page, adapter, 'peek')).toEqual([4, 5]); await page.mouse.click(strip.x, strip.y); await expect(status).toHaveText(name(3));
+  });
+}
+
+test('[carousel-slides-per-view] where no script runs the row has the same layout', async ({ page, browser, baseURL }) => {
+  await openCase(page, 'carousel', { viewport: { width: 1280, height: 900 } }); const source = await page.content();
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL }), still = await context.newPage(); await still.route('**/still.html', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: source })); await still.goto('/still.html');
+  for (const [width, count] of [[1280, 3], [800, 2], [500, 1]] as const) {
+    await still.setViewportSize({ width, height: 900 });
+    for (const adapter of ADAPTERS) { const area = await box(row(still, adapter, 'many').locator('.hw-carousel-viewport')), slide = await box(row(still, adapter, 'many').locator('.hw-carousel-slide').first()); expect.soft(Math.abs(slide.width - (area.width - 16 * (count - 1)) / count), `${adapter} ${width}`).toBeLessThanOrEqual(0.5); expect.soft(slide.left, `${adapter} ${width}`).toBe(area.left); await expect.soft(row(still, adapter, 'fits').locator('.hw-carousel-controls'), `${adapter} ${width}`).toBeVisible({ visible: count === 1 }); }
+  }
+  await context.close();
+});
 
 test.describe('touch', () => {
   test.use({ hasTouch: true }); test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium lets a test move a finger');

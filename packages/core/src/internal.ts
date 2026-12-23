@@ -70,8 +70,8 @@ export { getErrorTarget, getErrorSummaryEntries, focusErrorSummary, cancelMissin
 export { getSummaryListActions, prepareSummaryListFocus, checkLabelInName, checkDistinctName } from './summary-list.js';
 export { bindSwipeDismiss, createSwipe } from './swipe.js';
 export type { SwipeDismissOptions, SwipeOptions } from './swipe.js';
-export { bindCarousel, getCarouselState } from './carousel.js';
-export type { CarouselMotionOptions, CarouselState } from './carousel.js';
+export { bindCarousel, getCarouselState, getCarouselVisible } from './carousel.js';
+export type { CarouselMotion, CarouselMotionOptions, CarouselState } from './carousel.js';
 export { confirmationIcons } from './confirmation-panel.js';
 export { getStepProgressState } from './step-progress.js';
 export type { StepProgressState } from './step-progress.js';

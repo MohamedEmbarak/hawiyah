@@ -8,8 +8,8 @@ const title = (page: Page, adapter: Adapter) => list(page, adapter).locator('.hw
 const entries = (page: Page, adapter: Adapter) => list(page, adapter).locator('.hw-content-nav-list');
 const link = (page: Page, adapter: Adapter, id: string) => list(page, adapter).locator(`[data-hw-section="${adapter}-${id}"]`);
 const target = (page: Page, adapter: Adapter, id: string) => page.locator(`#${adapter}-${id}`);
-/** The page has come to rest with the section below the 80px of the header. */
-const stands = async (page: Page, adapter: Adapter, id: string) => { await expect.poll(async () => Math.round((await box(target(page, adapter, id))).top), `${adapter} ${id}`).toBe(80); };
+/** The page has come to rest with the section below the 80px of the header. WebKit scrolls by whole pixels. */
+const stands = async (page: Page, adapter: Adapter, id: string) => { await expect.poll(async () => Math.abs((await box(target(page, adapter, id))).top - 80), `${adapter} ${id}`).toBeLessThanOrEqual(1); };
 
 // Below 1200px the list is open while the checks run, so its links count too.
 qualityCases('content-navigation', { prepare: async (page, adapter) => { if (await toggle(page, adapter).isVisible()) await toggle(page, adapter).click(); } });

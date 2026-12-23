@@ -124,7 +124,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/content-navigation.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/content-navigation.spec.ts tests/host/carousel.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: chromium }
       - name: Report
         if: always()
@@ -148,7 +148,7 @@ jobs:
         run: pnpm exec playwright install --with-deps firefox > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/content-navigation.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/content-navigation.spec.ts tests/host/carousel.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: firefox }
       - name: Report
         if: always()
@@ -172,7 +172,7 @@ jobs:
         run: pnpm exec playwright install --with-deps webkit > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/content-navigation.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/content-navigation.spec.ts tests/host/carousel.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: webkit }
       - name: Report
         if: always()
@@ -197,7 +197,7 @@ jobs:
       - run: node scripts/prepare-demo.mjs
       - name: Run
         run: |
-          pnpm exec playwright test --reporter=line tests/browser/nic-content-navigation.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --reporter=line tests/browser/nic-content-navigation.spec.ts tests/browser/nic-carousel.spec.ts 2>&1 | tee try.log
       - name: Report
         if: always()
         run: node .github/try-report.mjs browser

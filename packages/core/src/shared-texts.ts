@@ -236,7 +236,8 @@ const textValues: Readonly<Record<string, (...args: never[]) => TextValues>> = {
   getMarkReadLabel: (item: { title: unknown }) => ({ title: item.title }),
   getNextLabel: (step: { label: unknown; value: string }) => ({ label: step.label, value: step.value }),
   getOverflowLabel: (count: number) => ({ count }),
-  getPageLabel: (page: number) => ({ page }),
+  // A carousel hands over the number of its pages too, which a pagination does not.
+  getPageLabel: (page: number, pages?: number) => pages === undefined ? { page } : { page, pages },
   // StepProgress hands over the place and the number of steps, FileUploadList the name of the file.
   getProgressLabel: (position: number | string, total?: number) => typeof position === 'string' ? { label: position } : { position, total },
   getRangeLabel: (lower: number | string, upper: number | string) => ({ lower, upper }),

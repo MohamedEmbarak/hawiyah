@@ -53,9 +53,9 @@ export function observeContentNavigation(options: ContentNavigationOptions): Con
   // Where that scroll arrived. The target stays current until the position changes.
   let settled: { id: string; position: number } | undefined;
   let idle: number | undefined;
-  // The page whose address was written here, and the section to which Back or Forward leads until the page stands there.
+  // The page whose address was written here, and the section to which Back or Forward has just led, '' for none.
   let page: string | undefined;
-  let returned: { id: string; moved: boolean } | undefined;
+  let returned: string | undefined;
   const takeover = ['wheel', 'touchmove', 'keydown'] as const;
   const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
   // Browsers without scrollend end the hold after a short pause in scroll events; with it the pause is only a safety net.
@@ -63,7 +63,7 @@ export function observeContentNavigation(options: ContentNavigationOptions): Con
   const position = () => scrollRoot?.scrollTop ?? view.scrollY ?? 0;
   const maxScroll = () => Math.max(0, (scrollRoot?.scrollHeight ?? Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0)) - (scrollRoot?.clientHeight ?? view.innerHeight ?? 0));
   /** Where the page has to stand to show an element below the offset. */
-  const topOf = (element: HTMLElement) => Math.max(0, element.getBoundingClientRect().top - (scrollRoot ? scrollRoot.getBoundingClientRect().top + scrollRoot.clientTop : 0) + position() - offset());
+  const topOf = (element: HTMLElement, inset = offset()) => Math.max(0, element.getBoundingClientRect().top - (scrollRoot ? scrollRoot.getBoundingClientRect().top + scrollRoot.clientTop : 0) + position() - inset);
   const observed = new Set<Element>();
   const focusCleanups = new Map<HTMLElement, () => void>();
   const offset = () => { const value = options.offset(); return Number.isFinite(value) ? Math.max(0, value) : 80; };
@@ -136,7 +136,6 @@ export function observeContentNavigation(options: ContentNavigationOptions): Con
   const armIdle = (confirmed = false) => { clearIdle(); idle = view.setTimeout(() => { idle = undefined; release(); }, idleDelay(confirmed)); };
   function onTakeover(event: Event) { if (event.type !== 'keydown' || scrollKeys.has((event as KeyboardEvent).key)) release(); }
   function onScroll() {
-    if (returned) returned.moved = true;
     if (hold) {
       const distance = Math.abs(position() - hold.top);
       // Arrived, or moving away from the target: the reader dragged the scrollbar or another script scrolled.
@@ -167,13 +166,8 @@ export function observeContentNavigation(options: ContentNavigationOptions): Con
     const entries = targets();
     syncObserved(entries.map(item => item.element));
     if (hold) { if (entries.some(item => item.id === hold!.id)) return; endHold(); }
+    const back = returned; returned = undefined;
     if (!entries.length) { settled = undefined; updateCurrent(''); return; }
-    if (returned) {
-      // A short section near the end never reaches the top. Back leads to it all the same, not to the last one.
-      const target = entries.find(item => item.id === returned!.id)?.element;
-      if (target && Math.abs(position() - Math.min(topOf(target), maxScroll())) <= 1) { settled = { id: returned.id, position: position() }; returned = undefined; }
-      else if (returned.moved) returned = undefined;
-    }
     if (settled) {
       if (Math.abs(position() - settled.position) <= 1 && entries.some(item => item.id === settled!.id)) { updateCurrent(settled.id); return; }
       settled = undefined;
@@ -185,8 +179,13 @@ export function observeContentNavigation(options: ContentNavigationOptions): Con
     const threshold = viewportTop + offset() + 20;
     const passed = positioned.filter(item => item.top <= threshold);
     const active = atBottom ? positioned[positioned.length - 1]! : passed[passed.length - 1] ?? positioned[0]!;
-    // Not for the first section after the start: nobody has moved yet.
-    if (current && current !== active.id) writeAddress('replaceState', active.id);
+    // By now the browser has put the page back where the reader left it. Chrome leads to the section itself instead, behind
+    // a header that stays in view, and near the end of the page the last section would count in place of a short one.
+    const target = back ? entries.find(item => item.id === back)?.element : undefined;
+    const bare = target && topOf(target, Number.parseFloat(view.getComputedStyle(target).scrollMarginTop) || 0);
+    if (target && (active.id !== back || Math.abs(position() - Math.min(bare!, limit)) <= 1)) { navigate(back!, false, false); return; }
+    // Not for the first section after the start or after Back: the reader has not moved yet.
+    if (current && current !== active.id && back === undefined) writeAddress('replaceState', active.id);
     updateCurrent(active.id);
   };
   function refresh() {
@@ -231,14 +230,14 @@ export function observeContentNavigation(options: ContentNavigationOptions): Con
     updateCurrent(id, smooth);
     return true;
   };
-  // Back and Forward inside the page. The browser puts the page back where it was, but it knows no scroll area of the
-  // application, and a router can have turned it off: then the section of the address comes into view here.
+  // Back and Forward inside the page. The browser moves the window before the next frame, see measure(). It knows no scroll
+  // area of the application, and a router can have turned it off: then the section of the address comes into view here.
   const onPopState = () => {
     if (!options.updateHash?.() || withoutFragment(view.location.href) !== page) return;
     const id = getFragmentId(view.location.hash);
-    endHold(); settled = undefined;
-    if (!scrollRoot && view.history.scrollRestoration !== 'manual') { returned = { id, moved: false }; refresh(); return; }
-    if (id) navigate(id, false, false); else scrollRoot?.scrollTo?.({ top: 0, behavior: 'instant' });
+    endHold(); settled = undefined; returned = id;
+    if (scrollRoot || view.history.scrollRestoration === 'manual') { if (id) navigate(id, false, false); else scrollRoot?.scrollTo?.({ top: 0, behavior: 'instant' }); }
+    refresh();
   };
   view.addEventListener('popstate', onPopState);
   const isUnfolded = () => { const button = options.fold?.button(); return Boolean(button && options.fold!.isOpen() && view.getComputedStyle(button).display !== 'none'); };
