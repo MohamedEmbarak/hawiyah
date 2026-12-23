@@ -98,11 +98,13 @@ describe('Angular native component behavior', () => {
     expect(input.checkValidity()).toBe(true); expect(fixture.componentInstance.city).toBe('riyadh');
   });
 
-  it('navigates RTL tabs with disabled skipping and manual activation', () => {
+  it('navigates RTL tabs with manual activation, also through an unavailable one', () => {
     class Host { tab = 'one'; }
     const fixture = host(Host, `<hw-tabs ${withText.tabs} label="Sections" dir="rtl" activationMode="manual" [(value)]="tab"><hw-tab value="one" label="One">First</hw-tab><hw-tab value="two" label="Two" [disabled]="true">Second</hw-tab><hw-tab value="three" label="Three">Third</hw-tab></hw-tabs>`);
     const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]') as NodeListOf<HTMLButtonElement>;
     tabs[0]!.focus(); key(tabs[0]!, 'ArrowLeft'); fixture.detectChanges();
+    expect(fixture.nativeElement.ownerDocument.activeElement).toBe(tabs[1]); tabs[1]!.click(); fixture.detectChanges();
+    expect(fixture.componentInstance.tab).toBe('one'); key(tabs[1]!, 'ArrowLeft'); fixture.detectChanges();
     expect(fixture.nativeElement.ownerDocument.activeElement).toBe(tabs[2]);
     expect(fixture.componentInstance.tab).toBe('one');
     tabs[2]!.click(); fixture.detectChanges();

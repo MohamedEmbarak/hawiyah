@@ -346,7 +346,9 @@ attributes. An item with a toggle or `aria-expanded` and no child item after it
 gives one development warning, since its child has usually lost its `aria-level`.
 
 `createTabs` looks for each panel inside its root, so a root may be enhanced
-before it is inserted into the document; a panel outside the root is rejected.
+before it is inserted into the document; a panel outside the root is rejected. The arrow
+keys reach a disabled tab, so the controller writes `aria-disabled="true"` in place of its
+`disabled` until `destroy()`. An unavailable item of `createTreeView` can be reached too.
 
 **ToggleGroup.** Single mode: `label > input[type=radio] + text` per option
 (no class, span or `data-selected`), empty value `''`, `required` on the radios.

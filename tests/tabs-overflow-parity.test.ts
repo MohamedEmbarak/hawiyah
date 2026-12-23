@@ -58,12 +58,12 @@ for(const adapter of ['react','vue','angular']){
     const summary=m.root().querySelector<HTMLElement>('summary')!,details=m.root().querySelector<HTMLDetailsElement>('details')!;
     expect(summary.getAttribute('aria-label')).toBe('More tabs');expect(details.hidden).toBe(false);
     expect(m.root().querySelectorAll('[role="tab"][tabindex="0"]')).toHaveLength(1);
-    const choices=m.root().querySelectorAll<HTMLButtonElement>('.hw-tab-overflow-item');expect(choices[0]!.disabled).toBe(true);
+    const choices=m.root().querySelectorAll<HTMLButtonElement>('.hw-tab-overflow-item');expect(choices[0]!.getAttribute('aria-disabled')).toBe('true');
     await m.run(()=>{details.open=true;choices[1]!.click();});expect(selected(m.root())).toBe('Tab d');expect(m.changed).toHaveBeenLastCalledWith('d');expect(details.open).toBe(false);expect(document.activeElement).toBe(summary);expect(summary.dataset.active).toBe('true');
     const panel=m.root().querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])')!;expect(panel.textContent).toBe('Panel d');expect(document.getElementById(panel.getAttribute('aria-labelledby')!)?.textContent).toBe('Tab d');
     expect([...m.root().querySelectorAll<HTMLButtonElement>('button')].every(button=>button.type==='button')).toBe(true);
   });
-  it(`${adapter}: Escape and outside click dismiss without selection, while manual RTL keys skip overflowed and disabled originals`,async()=>{
+  it(`${adapter}: Escape and outside click dismiss without selection, while manual RTL keys skip overflowed originals`,async()=>{
     const m=await mount(adapter,{activationMode:'manual'});m.host.dir='rtl';const tabs=m.root().querySelectorAll<HTMLButtonElement>('[role="tab"]');
     await m.run(()=>{tabs[0]!.focus();tabs[0]!.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));});expect(document.activeElement).toBe(tabs[1]);expect(selected(m.root())).toBe('Tab a');expect(m.changed).not.toHaveBeenCalled();
     await m.run(()=>tabs[1]!.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true,cancelable:true})));expect(document.activeElement).toBe(tabs[1]);
@@ -82,7 +82,7 @@ for(const adapter of ['react','vue','angular']){
     const m=await mount(adapter);m.state.overflow='scroll';await m.sync();expect(m.root().querySelector('.hw-tab-bar')!.getAttribute('data-hw-overflow')).toBe('scroll');expect(hiddenTabs(m.root())).toEqual([]);
     m.state.overflow='menu';m.state.orientation='vertical';await m.sync();expect(hiddenTabs(m.root())).toEqual([]);
     m.state.orientation='horizontal';m.state.items=[...m.state.items,{value:'f',label:'Tab f',content:'Panel f',disabled:false}];await m.sync();expect(hiddenTabs(m.root())).toEqual(['Tab c','Tab d','Tab e','Tab f']);
-    m.state.items=m.state.items.map(item=>({...item,disabled:true}));await m.sync();expect(m.root().querySelector('[role="tab"][aria-selected="true"]')).toBeNull();expect(m.root().querySelectorAll('[role="tab"][tabindex="0"]')).toHaveLength(0);expect([...m.root().querySelectorAll<HTMLButtonElement>('button')].every(button=>button.disabled)).toBe(true);
+    m.state.items=m.state.items.map(item=>({...item,disabled:true}));await m.sync();expect(m.root().querySelector('[role="tab"][aria-selected="true"]')).toBeNull();expect(m.root().querySelectorAll('[role="tab"][tabindex="0"]')).toHaveLength(0);expect([...m.root().querySelectorAll('button')].every(button=>button.getAttribute('aria-disabled')==='true')).toBe(true);
     m.state.items=[];await m.sync();expect(m.root().querySelectorAll('[role="tab"]')).toHaveLength(0);expect(m.root().querySelector('details')!.hidden).toBe(true);
   });
   it(`${adapter}: partial resizing retains a focused disclosure destination or moves focus to its visible original`,async()=>{

@@ -35,7 +35,7 @@ export function testUnavailableTreeItems(mount: (given: { disabled?: boolean }) 
     // A child of an open branch, and a closed branch that a letter finds.
     await run(() => item('Requests').focus()); expect(await go('ArrowRight')).toBe('Draft'); expect(await go('l')).toBe('Locked'); expect(await go('ArrowRight')).toBe('Locked'); expect(opened).toEqual([]); expect(item('Locked').getAttribute('aria-expanded')).toBe('false');
     // The focus leaves the tree: Tab enters again at an item that can be chosen, the chosen one first.
-    await run(() => item('Locked').blur()); expect(enter()).toEqual(['Old']); await run(() => item('Sent').click()); expect(chosen).toEqual(['sent']); await run(() => press('ArrowDown')); expect(enter()).toEqual(['Locked']); await run(() => item('Locked').blur()); expect(enter()).toEqual(['Sent']);
+    await run(() => item('Locked').blur()); expect(enter()).toEqual(['Old']); await run(() => { item('Sent').focus(); item('Sent').click(); }); expect(chosen).toEqual(['sent']); await run(() => press('ArrowDown')); expect(enter()).toEqual(['Locked']); await run(() => item('Locked').blur()); expect(enter()).toEqual(['Sent']);
   });
 
   it('[tabs-disabled-focusable] a tree that is unavailable as a whole stays out of the way of Tab', async () => {

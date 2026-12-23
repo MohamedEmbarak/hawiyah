@@ -42,12 +42,14 @@ describe('native field integration', () => {
 
 describe('tabs', () => {
   const items = [{ value: 'a', label: 'First', content: 'A' }, { value: 'disabled', label: 'Unavailable', content: 'Disabled', disabled: true }, { value: 'c', label: 'Last', content: 'C' }];
-  it('follows RTL arrow direction, skips disabled tabs and maintains roving focus', async () => {
+  it('follows RTL arrow direction, reaches a disabled tab without choosing it and maintains roving focus', async () => {
     const changed = vi.fn();
     await render(<Tabs dir="rtl" label="Sections" overflowLabel="More tabs" items={items} onValueChange={changed} />);
     const tabs = [...container.querySelectorAll<HTMLButtonElement>('[role=tab]')];
     await act(async () => tabs[0]!.focus());
     await key(tabs[0]!, 'ArrowLeft');
+    expect(document.activeElement).toBe(tabs[1]); expect(changed).not.toHaveBeenCalled();
+    await key(tabs[1]!, 'ArrowLeft');
     expect(document.activeElement).toBe(tabs[2]);
     expect(tabs[2]!.getAttribute('aria-selected')).toBe('true');
     expect(changed).toHaveBeenLastCalledWith('c');

@@ -101,6 +101,17 @@
 /* The Angular hw-tab element wraps its own panel; it generates no box of its own. */
 .hw-tabs > hw-tab { display: contents; }
 
+/* A row that scrolls fades out at each edge behind which it goes on. It follows the scroll position, so it needs no script. */
+@supports (animation-timeline: scroll()) {
+  .hw-tab-list { animation: hw-tab-fade linear both; animation-timeline: scroll(self inline); }
+  .hw-tab-list[aria-orientation='vertical'], .hw-tab-bar[data-truncated='true'] > .hw-tab-list { animation: none; }
+}
+@keyframes hw-tab-fade {
+  0% { mask-image: linear-gradient(calc(-90deg * var(--_hw-inline-sign, 1)), transparent, black 24px); }
+  0.1%, 99.9% { mask-image: linear-gradient(calc(90deg * var(--_hw-inline-sign, 1)), transparent, black 24px, black calc(100% - 24px), transparent); }
+  100% { mask-image: linear-gradient(calc(90deg * var(--_hw-inline-sign, 1)), transparent, black 24px); }
+}
+
 /* Tabs that do not fill their row. One that is too long begins at its first tab all the same. Stretched tabs would look as
    if they fitted when there is room for more, so none is stretched while some stand in the menu. */
 :is(.hw-tabs[data-align='center'], .hw-tabs[data-align='center'] > .hw-tab-bar) > .hw-tab-list { justify-content: safe center; }
@@ -166,9 +177,11 @@
 .hw-tabs[data-variant='pills'] :is(.hw-tab-bar, .hw-tab-list)::after, .hw-tabs[data-variant='pills']::before { display: none; }
 @media (prefers-reduced-motion: reduce) { .hw-tab, .hw-tab-overflow-trigger, .hw-tab-overflow-item { transition: none; } }
 @media (forced-colors: active) {
+  .hw-tab-list { animation: none; }
   .hw-tabs::before, .hw-tab-list::after, .hw-tab-bar::after { background: GrayText; }
   :is(.hw-tab, .hw-tab-overflow-item):is(:disabled, [aria-disabled='true']) { color: GrayText; }
   .hw-tab[aria-selected='true']::after, .hw-tab-overflow-trigger[data-active='true']::after { background: Highlight; }
-  .hw-tab-overflow-item[aria-pressed='true'] { outline: 1px solid Highlight; outline-offset: -1px; }
+  /* Fills and shadows are taken away here. The ring of the focus is wider and stands in place of this line. */
+  .hw-tab-overflow-item[aria-pressed='true']:not(:focus-visible), .hw-tabs[data-variant='pills'] .hw-tab[aria-selected='true']:not(:focus) { outline: 1px solid Highlight; outline-offset: -1px; }
   .hw-tab-overflow-menu { border-color: CanvasText; }
 }

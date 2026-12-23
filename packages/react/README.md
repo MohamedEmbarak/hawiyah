@@ -272,7 +272,7 @@ tables, and the look does not change with the level.
 | `RadioGroup` | One choice from a visible list, as native radios in a fieldset. `options: Option[]`, whose `description` is shown under the label of the option and describes its radio; `label` (the legend; required unless `aria-label`, `aria-labelledby` or a surrounding `Field` names the group), `labelHidden` (hides the legend visually; it stays the name), hint/error, `required`, `orientation="vertical\|horizontal"` (default `vertical`), `name` (generated without one), `form`, `disabled`, `readOnly`; `value`/`defaultValue` (`''` while nothing is chosen), `onValueChange(value)`. Every other attribute and the ref reach `fieldset.hw-field.hw-radio-group`. |
 | `CheckboxGroup` | Any number of choices: the props of `RadioGroup` with `string[]` values, reported in the order of the options. `required` means at least one and then needs `requiredMessage`, the validation text of a group without a choice, which the first enabled checkbox holds. The checkboxes share `name`, which is not generated: a form submits one entry for each checked option that is enabled. |
 | `Switch` | Native checkbox with `role="switch"`, label/hint/error. |
-| `Tabs` | `items: {value,label,icon?,content,disabled?}[]`, where `icon` stands before the label and in the menu; the tab list is named by `label`, or by an `aria-label` / `aria-labelledby` prop, which is written on the tab list and not on `div.hw-tabs` (one of them is required; a missing name warns in development), `value`/`defaultValue`, `onValueChange`, `orientation`, `activationMode`, `overflow: menu/scroll` (default menu); `overflowLabel` names the overflow disclosure and is required unless `overflow="scroll"`. Horizontal compact containers move excess labels into a keyboard-accessible disclosure. With `orientation="vertical"` the tabs stand in a column beside their panel from a page width of 40rem and above it on a narrower page, and none moves into a menu. |
+| `Tabs` | `items: {value,label,icon?,content,disabled?}[]`, where `icon` stands before the label and in the menu, and `label` is what the tab shows and is called: text, and what belongs to it, such as `<Badge>12<span className="hw-sr-only"> unread</span></Badge>`, never a link, a button or a field; the tab list is named by `label`, or by an `aria-label` / `aria-labelledby` prop, which is written on the tab list and not on `div.hw-tabs` (one of them is required; a missing name warns in development), `value`/`defaultValue`, `onValueChange`, `orientation`, `activationMode`, `overflow: menu/scroll` (default menu); `overflowLabel` names the overflow disclosure and is required unless `overflow="scroll"`; `align: start/center/end/fill` (default start) for a row that is wider than its tabs, `actions` for one or two quiet buttons at the end of the row, `mount: all/visited/active` (default all) for when the content of a panel is rendered. Horizontal compact containers move excess labels into a keyboard-accessible disclosure; a row that scrolls keeps the selected tab in view. With `orientation="vertical"` the tabs stand in a column beside their panel from a page width of 40rem and above it on a narrower page, and none moves into a menu. |
 | `Dialog` | Required `title` (`headingLevel` 2) and `closeLabel` (name of the close button); `description`, `trigger`, `open`/`defaultOpen`, `onOpenChange`, `closeOnBackdrop`, `initialFocus`; children/footer can render from `{close}`. |
 | `Combobox` | Single selection from `Option[]`; label/hint/error, `size` and `variant` as for `TextField`, required `emptyMessage` and `getResultsMessage(count)`, `requiredMessage` with `required`, `value`/`defaultValue`, `onValueChange(value, option?)`, `onQueryChange(query)` (typed text only), `open`/`defaultOpen`, `onOpenChange`, native form attributes. |
 | `Accordion` | `items: {value,title,content,open?}[]`; the state is the array of open item values: `expanded`/`defaultExpanded`, `onExpandedChange(values)` (an item's `open` counts only while neither is given). `exclusive` uses a native details name group: opening an item reports once, with the one open item. |
@@ -315,10 +315,15 @@ are exported. Option values and item values must be unique stable strings.
 />
 ```
 
-Arrows wrap and skip disabled items; Home/End move to the first/last enabled tab.
+Arrows wrap, Home/End move to the first/last tab, and all of them reach a disabled
+tab too, which has `aria-disabled` and is not selected there.
 Automatic activation (default) selects while moving focus. Manual activation
 selects through the native button's Enter/Space/click behavior. Inactive panels
-stay mounted with `hidden`, preserving their form state. The first enabled tab
+stay mounted with `hidden`, preserving their form state. `mount="visited"` renders the
+content of a panel when its tab is first selected and keeps it, `mount="active"` removes
+it on leaving; go with `activationMode="manual"` there, since the arrow keys would
+otherwise render every panel that they pass. The panels themselves always exist, and the
+server renders the selected one. The first enabled tab
 is the default and the fallback if the supplied selection is unavailable.
 
 ### Dialog

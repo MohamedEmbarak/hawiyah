@@ -453,6 +453,8 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwSummaryListComponent
     HwSwitchComponent
     HwTabComponent
+  HwTabContentDirective
+  HwTabLabelDirective
     HwTableComponent
     HwTabsComponent
     HwTagInputComponent

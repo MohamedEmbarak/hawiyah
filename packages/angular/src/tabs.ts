@@ -13,12 +13,12 @@ import { HwNamedRoot } from './root-name';
  * `hw-tab`. It names the tab, and holds no link, button or field. */
 @Directive({ selector: 'ng-template[hwTabLabel]', standalone: true })
 export class HwTabLabelDirective {
-  readonly template = inject<TemplateRef<{ $implicit: boolean }>>(TemplateRef);
+  /** @internal */ readonly template = inject<TemplateRef<{ $implicit: boolean }>>(TemplateRef);
   static ngTemplateContextGuard(_directive: HwTabLabelDirective, context: unknown): context is { $implicit: boolean } { return true; }
 }
 /** Content of a panel that is rendered when `mount` of the tabs says so: `<ng-template hwTabContent>` inside `hw-tab`. */
 @Directive({ selector: 'ng-template[hwTabContent]', standalone: true })
-export class HwTabContentDirective { readonly template = inject<TemplateRef<unknown>>(TemplateRef); }
+export class HwTabContentDirective { /** @internal */ readonly template = inject<TemplateRef<unknown>>(TemplateRef); }
 
 /** Renders its own panel, so projected content stays in the view that declares it and
  * the tabset can be hydrated after server rendering. */

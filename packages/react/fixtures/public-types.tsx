@@ -1,7 +1,7 @@
 // Type fixture for react.public-surface.test.tsx. It is compiled, never run: a line under @ts-expect-error must be an
 // error (an unused marker is itself an error), and every other line must compile.
 import { createRef, useState } from 'react';
-import { ConfirmationPanel, CopyButton, Field, FileDropzone, MultiSelect, Pagination, SummaryList, ToggleGroup, TreeView } from '@hawiyah/react';
+import { ConfirmationPanel, CopyButton, Field, FileDropzone, MultiSelect, Pagination, SummaryList, Tabs, ToggleGroup, TreeView } from '@hawiyah/react';
 import type * as library from '@hawiyah/react';
 
 const text = (value: unknown) => String(value), options = [{ value: 'a', label: 'A' }], given: readonly string[] = ['a'];
@@ -30,6 +30,11 @@ export type HeaderBase = library.PortalHeaderBaseProps;
 export type FooterContent = library.PortalFooterContentProps;
 // @ts-expect-error ToggleGroupProps with `multiple` is the type of a multiple group.
 export type Multiple = library.MultipleToggleGroupProps;
+
+// What a tab shows, what stands at the end of the row and what a panel holds are nodes.
+export const tabs = <Tabs label="Request" overflowLabel="More sections" align="fill" mount="visited" actions={<button type="button">Print</button>} items={[{ value: 'files', label: <>Files <b>3</b></>, content: null }]} />;
+// @ts-expect-error The tabs stand at the start, in the center, at the end or over the whole width.
+export const tabsBetween = <Tabs label="Request" overflowLabel="More sections" align="between" items={[]} />;
 
 // Pages are buttons with a page state, or links to addresses. Both know how many pages there are, or whether one follows.
 const pages = { label: 'Pages', previousLabel: 'Previous page', nextLabel: 'Next page', getPageLabel: 'Page {page}', getGapLabel: 'Pages {start} to {end}', jumpLabel: 'Page', goLabel: 'Go' };

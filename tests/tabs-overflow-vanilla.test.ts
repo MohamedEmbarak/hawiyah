@@ -27,13 +27,13 @@ it('preserves active panels and selects an omitted tab with one event and summar
  expect(root.querySelector('#p-four')!.hasAttribute('hidden')).toBe(false);expect(root.querySelector('#p-four')!.getAttribute('aria-labelledby')).toBe(tabs(root)[3]!.id);expect(summary(root).dataset.active).toBe('true');expect(items(root)[1]!.getAttribute('aria-pressed')).toBe('true');
  expect(tabs(root)[0]!.tabIndex).toBe(0);controller.select('four');expect(callback).toHaveBeenCalledTimes(1);
 });
-it('excludes overflowed and disabled tabs from roving arrows in automatic and manual activation',async()=>{
+it('excludes overflowed tabs from roving arrows with manual activation, and a disabled entry of the menu from a choice',async()=>{
  const root=mount('dir="rtl"','disabled'),callback=vi.fn();const controller=enhance(root,{activationMode:'manual',onValueChange:callback});await hide([2,3]);
  tabs(root)[0]!.focus();key(tabs(root)[0]!,'ArrowLeft');expect(document.activeElement).toBe(tabs(root)[1]);expect(controller.value).toBe('one');
  key(tabs(root)[1]!,'Enter');expect(controller.value).toBe('two');expect(callback).toHaveBeenCalledExactlyOnceWith('two');
  key(tabs(root)[1]!,'End');expect(document.activeElement).toBe(tabs(root)[1]);key(tabs(root)[1]!,'Home');expect(document.activeElement).toBe(tabs(root)[0]);
  const modified=new KeyboardEvent('keydown',{key:'End',ctrlKey:true,bubbles:true,cancelable:true});tabs(root)[0]!.dispatchEvent(modified);expect(modified.defaultPrevented).toBe(false);expect(document.activeElement).toBe(tabs(root)[0]);
- expect(items(root)[0]!.disabled).toBe(true);items(root)[0]!.click();expect(controller.value).toBe('two');
+ expect(items(root)[0]!.getAttribute('aria-disabled')).toBe('true');items(root)[0]!.click();expect(controller.value).toBe('two');
 });
 it('closes on Escape and outside press, and returns focus when a resize moves controls',async()=>{
  const root=mount();enhance(root);await hide([]);tabs(root)[3]!.focus();await hide([2,3]);expect(document.activeElement).toBe(summary(root));
@@ -60,7 +60,7 @@ it('leaves the overflow disclosure unnamed when the application supplies no labe
 });
 it('honors fieldset disabled changes and the first-legend exception without emitting',async()=>{
  const root=mount(),fieldset=document.createElement('fieldset');root.before(fieldset);fieldset.append(root);const callback=vi.fn(),controller=enhance(root,{onValueChange:callback});await hide([2,3]);details(root).open=true;
- fieldset.disabled=true;await Promise.resolve();expect(details(root).open).toBe(false);expect(summary(root).getAttribute('aria-disabled')).toBe('true');expect(items(root).every(item=>item.disabled)).toBe(true);controller.select('four');expect(callback).not.toHaveBeenCalled();
+ fieldset.disabled=true;await Promise.resolve();expect(details(root).open).toBe(false);expect(summary(root).getAttribute('aria-disabled')).toBe('true');expect(items(root).every(item=>item.getAttribute('aria-disabled')==='true')).toBe(true);controller.select('four');expect(callback).not.toHaveBeenCalled();
  fieldset.disabled=false;await Promise.resolve();expect(summary(root).hasAttribute('aria-disabled')).toBe(false);controller.select('two');expect(controller.value).toBe('two');
  const legend=document.createElement('legend');fieldset.prepend(legend);legend.append(root);fieldset.disabled=true;await Promise.resolve();expect(tabs(root)[0]!.matches(':disabled')).toBe(false);expect(summary(root).hasAttribute('aria-disabled')).toBe(false);controller.select('four');expect(controller.value).toBe('four');
 });
