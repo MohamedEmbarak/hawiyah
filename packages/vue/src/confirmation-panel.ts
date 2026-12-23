@@ -3,9 +3,8 @@ import type { PropType } from 'vue';
 import { confirmationIcons, hasText } from '@hawiyah/core/internal';
 import type { ConfirmationTone } from '@hawiyah/core';
 import { CopyButton } from './copy-button.js';
-import { controlHandle, Icon } from './icon.js';
-import { needText, optionalText } from './shared.js';
-import { headingTag } from './shared.js';
+import { Icon } from './icon.js';
+import { controlHandle, headingTag, needText, optionalText } from './shared.js';
 
 export type { ConfirmationTone } from '@hawiyah/core';
 

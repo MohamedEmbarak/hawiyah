@@ -2,8 +2,8 @@ import { defineComponent, h, mergeProps, onBeforeUnmount, ref } from 'vue';
 import type { PropType } from 'vue';
 import { copyFeedbackIcons, createCopyFeedback } from '@hawiyah/core/internal';
 import type { CopyFeedbackState, CopyResult } from '@hawiyah/core';
-import { controlHandle, Icon } from './icon.js';
-import { needText } from './shared.js';
+import { Icon } from './icon.js';
+import { controlHandle, needText } from './shared.js';
 
 export const CopyButton = defineComponent({
   name: 'HwCopyButton', inheritAttrs: false,

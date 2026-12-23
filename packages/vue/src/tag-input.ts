@@ -3,8 +3,8 @@ import type { PropType } from "vue";
 import { prepareRemovalFocus } from "@hawiyah/core";
 import { isDisabled, setOwnValidity } from "@hawiyah/core/internal";
 import { decorate } from "./field.js";
-import { controlHandle, Icon } from "./icon.js";
-import { textOf, useFailedSubmission, useField, useFormReset, useSettings, useValue, validity } from "./shared.js";
+import { Icon } from "./icon.js";
+import { controlHandle, textOf, useFailedSubmission, useField, useFormReset, useSettings, useValue, validity } from "./shared.js";
 import { arrayProps } from "./value-props.js";
 
 export const TagInput = defineComponent({

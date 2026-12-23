@@ -2,8 +2,8 @@ import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, re
 import type { PropType } from "vue";
 import { getDirection } from "@hawiyah/core";
 import { createTypeahead, getNextEnabledIndex, isTypeaheadKey } from "@hawiyah/core/internal";
-import { controlHandle, Icon } from "./icon.js";
-import { cssValue, rootLabel, textOf, useValue } from "./shared.js";
+import { Icon } from "./icon.js";
+import { controlHandle, cssValue, rootLabel, textOf, useValue } from "./shared.js";
 
 export interface TreeNode {
   id: string;

@@ -4,8 +4,8 @@ import type { AppliedFilterItem } from '@hawiyah/core';
 import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
 import { Chip } from './chip.js';
 import { Button } from './button.js';
-import { controlHandle, Icon } from './icon.js';
-import { listener, listens, nativeToggle, needText, rootLabel, textOf, useValue } from './shared.js';
+import { Icon } from './icon.js';
+import { controlHandle, listener, listens, nativeToggle, needText, rootLabel, textOf, useValue } from './shared.js';
 
 export type { AppliedFilterItem } from '@hawiyah/core';
 

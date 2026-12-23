@@ -208,16 +208,16 @@ export const Calendar = defineComponent({
       focusDate(candidate);
     }
     return () => {
-      const { name, form, ...root } = attrs;
+      const { name, form, ...own } = attrs;
       // No built-in locale: without the application's locale nothing that Intl would produce is rendered (no toolbar, weekdays or grid).
-      if (!needText(owner, "locale", props.locale)) return h("div", mergeProps(root, { ref: root, class: "hw-calendar" }), [h("input", { ref: hidden, type: "hidden", name, form, value: submitted(), disabled: props.disabled })]);
+      if (!needText(owner, "locale", props.locale)) return h("div", mergeProps(own, { ref: root, class: "hw-calendar" }), [h("input", { ref: hidden, type: "hidden", name, form, value: submitted(), disabled: props.disabled })]);
       const hijri = system.value === "islamic-umalqura";
       const unsupportedText = hijri ? needText(owner, "unsupportedMessage", props.unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined;
       const rangeText = hijri ? needText(owner, "rangeLabel", props.rangeLabel, "calendar is 'islamic-umalqura'") : undefined;
       const previousText = needText(owner, "previousLabel", props.previousLabel), nextText = needText(owner, "nextLabel", props.nextLabel);
       const previousAllowed = page.value.hasPrevious;
       const nextAllowed = page.value.hasNext;
-      return h("div", mergeProps(root, { ref: root, class: "hw-calendar" }), [
+      return h("div", mergeProps(own, { ref: root, class: "hw-calendar" }), [
         h("input", {
           ref: hidden,
           type: "hidden",
