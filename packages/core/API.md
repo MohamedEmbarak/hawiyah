@@ -428,8 +428,11 @@ link, identified by `data-hw-section`.
 
 An activated link scrolls only the configured viewport, uses the offset (80px for a
 value that is not finite) and respects reduced motion, even when the application
-declares smooth scrolling in CSS. It does not modify the URL or history. A keyboard
-activation also focuses the destination, with a temporary `tabindex="-1"` when needed.
+declares smooth scrolling in CSS. It focuses the destination, with a temporary `tabindex="-1"` when needed.
+It does not modify the URL or history, unless `updateHash` asks for it: the address then gets
+an entry in the history before the page scrolls, so Back returns to the section before, and a
+section that scrolls into view replaces the address. A list that is folded behind a button
+closes before the scroll is measured, because the sections below it move up.
 
 One activation reports one change. While the scroll of an activation is in
 progress, the target stays current and measured updates wait, so a smooth scroll

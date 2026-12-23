@@ -104,7 +104,9 @@ boundary, not a simulated implementation.
 - ContentNavigation: semantic nested section links with scroll-following current
   state, a configurable offset and an optional bounded scroll root. Keep IDs and
   content application-owned. Ordinary selection scrolls locally without changing
-  the host route; disabled items, keyboard focus and reduced motion are preserved.
+  the host route and moves focus to the section; with `updateHash` it adds an entry to the
+  history. Disabled items and reduced motion are preserved. `collapsible` folds the list
+  below 1200px behind a button with its title.
   Framework adapters own their DOM and observer cleanup.
 - DataTable: native table with sortable column headers and aria-sort. Columns
   {key,label,cell?,sortable?,rowHeader?}; rows record values; the sort state is

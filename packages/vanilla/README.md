@@ -410,8 +410,9 @@ Packaged in-page links keep `href="#id"` in markup. `createSkipLink(link)`
 interaction the href resolves to the current document under any `<base href>`,
 and a plain activation scrolls to the target and moves focus to it without
 writing the URL fragment. `createContentNavigation` accepts `updateHash`
-(`data-hw-update-hash="true"`) to write the resolved URL with
-`history.replaceState`. A skip link inside `[data-hw="portal-header"]` is bound
+(`data-hw-update-hash="true"`): a followed link then adds an entry to the history,
+so Back returns to the section before, and scrolling to another section replaces
+the address. A skip link inside `[data-hw="portal-header"]` is bound
 by the header and shares one binding with `enhance()`. In
 `createContentNavigation` an activation reports one change; the marker does not
 step through the sections a smooth scroll passes.
