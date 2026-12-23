@@ -112,7 +112,10 @@ sortable table, feedback and consent controls. These are real DOM enhancements;
 static content and native controls use ordinary semantic HTML recipes.
 
 Native buttons, fields, select, file input, progress, and details/summary accordions
-work without this package. Tabs, single-select combobox, tooltip, and pagination
+work without this package. The title of an accordion item is a heading inside its
+summary (`<h3 class="hw-accordion-heading">`), one level below the heading before the
+accordion; `aria-disabled="true"` on a summary keeps the reader from opening or closing
+the item once `createAccordion` runs. Tabs, single-select combobox, tooltip, and pagination
 enhance explicit `data-hw` hooks. A native `<dialog>` supplies modality, its top
 layer, Escape handling, and focus containment through `showModal()`/`close()`.
 Supply accessible names and every other text in markup, root attributes or

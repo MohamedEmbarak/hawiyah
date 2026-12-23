@@ -1,8 +1,10 @@
 import { booleanAttribute, Component, Directive, ElementRef, EventEmitter, HostListener, Input, Output, QueryList, TemplateRef, ViewChildren, inject } from '@angular/core';
 import type { AfterViewChecked, AfterViewInit, OnChanges, OnDestroy } from '@angular/core';
-import { createAccordionMotion } from '@hawiyah/core/internal';
+import { createAccordionMotion, normalizeHeadingLevel } from '@hawiyah/core/internal';
 import type { AccordionMotion } from '@hawiyah/core/internal';
+import type { HeadingLevelOption } from '@hawiyah/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { headingTemplate } from './heading-template';
 import { injectIsBrowser } from './platform';
 import { injectId } from './ids';
 import { forwardedAriaHost } from './host-attributes';
@@ -59,7 +61,17 @@ export class HwAccordionMotionDirective implements AfterViewChecked, AfterViewIn
   @HostListener('toggle') protected toggle() { this.motion?.nativeToggle(); }
   ngOnDestroy() { this.motion?.destroy(); }
 }
-@Component({selector: 'hw-accordion', standalone: true, imports: [HwAccordionMotionDirective, NgTemplateOutlet], host: forwardedAriaHost, template: `<div class="hw-accordion" [attr.role]="ariaLabel || ariaLabelledby ? 'group' : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (item of items; track item.value; let index = $index) {<details class="hw-accordion-item" [hwAccordionOpen]="current.includes(item.value)" [hwAccordionGroup]="exclusive ? groupName : undefined" (hwAccordionOpenChange)="request(item.value, $event)"><summary class="hw-accordion-trigger" [attr.aria-disabled]="disabled || item.disabled || null">@if (titleTemplate) {<ng-container [ngTemplateOutlet]="titleTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.title }}</ng-container>}</summary><div class="hw-accordion-content">@if (contentTemplate) {<ng-container [ngTemplateOutlet]="contentTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.content }}</ng-container>}</div></details>}<ng-content /></div>`})
+const title = '<ng-container [ngTemplateOutlet]="heading" [ngTemplateOutletContext]="{$implicit: item, index: index}" />';
+@Component({selector: 'hw-accordion', standalone: true, imports: [HwAccordionMotionDirective, NgTemplateOutlet], host: forwardedAriaHost, template: `<ng-template #heading let-item let-index="index">@if (titleTemplate) {<ng-container [ngTemplateOutlet]="titleTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.title }}</ng-container>}</ng-template>
+<div class="hw-accordion" [attr.role]="ariaLabel || ariaLabelledby ? 'group' : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">
+  @for (item of items; track item.value; let index = $index) {
+    <details class="hw-accordion-item" [hwAccordionOpen]="current.includes(item.value)" [hwAccordionGroup]="exclusive ? groupName : undefined" (hwAccordionOpenChange)="request(item.value, $event)">
+      <summary class="hw-accordion-trigger" [attr.aria-disabled]="disabled || item.disabled || null">@if (titleLevel) {${headingTemplate('titleLevel', title, ' class="hw-accordion-heading"')}} @else {${title}}</summary>
+      <div class="hw-accordion-content">@if (contentTemplate) {<ng-container [ngTemplateOutlet]="contentTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.content }}</ng-container>}</div>
+    </details>
+  }
+  <ng-content />
+</div>`})
 export class HwAccordionComponent {
   @Input() items: readonly HwAccordionItem[] = [];
   /** Displays the title of each item in its summary; it must render text, which names the summary. */
@@ -74,6 +86,9 @@ export class HwAccordionComponent {
   @Input({transform: booleanAttribute}) exclusive = false;
   /** `disabled` for every item. */
   @Input({transform: booleanAttribute}) disabled = false;
+  /** Level of the titles, 1 to 6: one below the heading before the accordion. `false` prints them as plain text. */
+  @Input() headingLevel: HeadingLevelOption = 3;
+  protected get titleLevel() { return this.headingLevel !== false && normalizeHeadingLevel(this.headingLevel, 3); }
   @Input() groupName = injectId('hw-accordion');
   /** Values of the open items. Until it is given or an item is toggled, the items with `open` are open. */
   @Input() expanded?: readonly string[];

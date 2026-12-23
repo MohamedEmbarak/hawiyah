@@ -26,7 +26,7 @@ export const page = `
   <li class="hw-tree-item" role="treeitem" aria-level="1" aria-expanded="true" data-hw-value="documents"><button class="hw-tree-toggle" type="button" data-hw-tree-toggle></button><span data-hw-tree-label>${files.items[0]!.label}</span></li>
   <li class="hw-tree-item" role="treeitem" aria-level="2" data-hw-value="form"><span data-hw-tree-label>${files.items[0]!.children[0]!.label}</span></li>
 </ul>
-<div class="hw-accordion" data-hw="accordion">${questions.map(({ value, title, content }) => `<details class="hw-accordion-item" data-hw-value="${value}"><summary class="hw-accordion-trigger">${title}</summary><div class="hw-accordion-content">${content}</div></details>`).join('')}</div>
+<div class="hw-accordion" data-hw="accordion">${questions.map(({ value, title, content }) => `<details class="hw-accordion-item" data-hw-value="${value}"><summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading">${title}</h3></summary><div class="hw-accordion-content">${content}</div></details>`).join('')}</div>
 ${button(dialog.title, 'data-hw-dialog-open="new-request"')}
 <dialog class="hw-dialog" id="new-request" data-hw="dialog" aria-labelledby="new-request-title"><header class="hw-dialog-header"><h2 id="new-request-title">${dialog.title}</h2>${button(dialog.closeLabel, 'data-hw-dialog-close')}</header><div class="hw-dialog-body">${dialogText}</div></dialog>
 <div class="hw-menu" data-hw="menu">${button(menuTrigger, 'data-hw-trigger')}<div class="hw-menu-content" role="menu" aria-label="${menu.label}" data-hw-panel hidden>${menu.items.map(({ value, label }) => `<button class="hw-menu-item" type="button" role="menuitem" data-hw-value="${value}">${label}</button>`).join('')}</div></div>

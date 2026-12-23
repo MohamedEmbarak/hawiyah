@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 
 export interface AccordionItem { value: string; title: string; content: string; open?: boolean; disabled?: boolean }
-export interface AccordionProps { items?: AccordionItem[]; exclusive?: boolean; disabled?: boolean; expanded?: string[] }
+export interface AccordionProps { items?: AccordionItem[]; exclusive?: boolean; disabled?: boolean; expanded?: string[]; headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | false }
 export interface AccordionView {
   root: HTMLElement;
   /** The states that the component reported, in their order. */
@@ -55,5 +55,16 @@ export function accordionCases(mount: MountAccordion): void {
     for (const title of titles) await view.act(() => title.click()); expect(open(view)).toEqual([]);
     await view.update({ disabled: false }); expect(titles.map(title => title.hasAttribute('aria-disabled'))).toEqual([false, false, false]);
     await view.act(() => titles[0]!.click()); expect(open(view)).toEqual(['Fees']); expect(view.changes).toEqual([['fees']]);
+  });
+}
+
+/** Cases about markup that the application writes itself in vanilla. */
+export function accordionMarkupCases(mount: MountAccordion): void {
+  it('[acc-heading] a title is a heading inside its summary, and a press on the heading opens the item; headingLevel false prints plain text', async () => {
+    const view = await mount({}); const read = () => parts(view).titles.map(title => [...title.children].map(child => `${child.localName}.${child.className} ${child.textContent}`));
+    expect(read()).toEqual(accordionItems.map(item => [`h3.hw-accordion-heading ${item.title}`]));
+    await view.act(() => view.root.querySelector<HTMLElement>('.hw-accordion-heading')!.click()); expect(open(view)).toEqual(['Fees']); expect(view.changes).toEqual([['fees']]);
+    await view.update({ headingLevel: false }); expect(read()).toEqual([[], [], []]); expect(parts(view).titles.map(title => title.textContent)).toEqual(accordionItems.map(item => item.title));
+    await view.act(() => parts(view).titles[0]!.click()); expect(view.changes).toEqual([['fees'], []]);
   });
 }

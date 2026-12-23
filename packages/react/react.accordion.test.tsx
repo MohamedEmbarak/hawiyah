@@ -2,7 +2,7 @@ import { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Accordion } from './src/accordion.js';
-import { accordionCases, accordionItems } from '../core/test/fixtures/accordion.js';
+import { accordionCases, accordionItems, accordionMarkupCases, type MountAccordion } from '../core/test/fixtures/accordion.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const roots: ReturnType<typeof createRoot>[] = [];
@@ -50,11 +50,13 @@ it('removes the previous group when exclusive changes from true to false', async
   expect([...container.querySelectorAll('details')].every(item => !item.hasAttribute('name'))).toBe(true);
 });
 
-accordionCases(async props => {
+const mount: MountAccordion = async props => {
   const container = document.createElement('div'); document.body.append(container);
   const root = createRoot(container); roots.push(root);
   const changes: string[][] = []; let current = { items: accordionItems, ...props };
   const render = () => act(async () => root.render(<Accordion {...current} onExpandedChange={next => { changes.push(next); }} />));
   await render();
   return { root: container.querySelector<HTMLElement>('.hw-accordion')!, changes, act: run => act(async () => run()), update: async next => { current = { ...current, ...next }; await render(); } };
-});
+};
+accordionCases(mount);
+accordionMarkupCases(mount);

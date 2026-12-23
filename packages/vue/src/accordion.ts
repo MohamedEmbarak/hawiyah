@@ -1,8 +1,9 @@
 import { computed, defineComponent, h, mergeProps, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { createAccordionMotion } from '@hawiyah/core/internal';
 import type { AccordionMotion } from '@hawiyah/core/internal';
+import type { HeadingLevelOption } from '@hawiyah/core';
 import type { PropType, VNodeChild } from 'vue';
-import { useValue } from './shared.js';
+import { headingTag, useValue } from './shared.js';
 
 export interface AccordionItem {
   value: string; title: string; content?: VNodeChild;
@@ -12,7 +13,7 @@ export interface AccordionItem {
   disabled?: boolean;
 }
 const AccordionDetail = defineComponent({
-  props: { title: { type: String, required: true }, open: Boolean, name: String, disabled: Boolean },
+  props: { open: Boolean, name: String, disabled: Boolean },
   emits: { change: (_open?: boolean) => true },
   setup(props, { slots, emit }) {
     const details = ref<HTMLDetailsElement>();
@@ -33,7 +34,7 @@ const AccordionDetail = defineComponent({
     onBeforeUnmount(() => motion?.destroy());
     return () => h('details', { ref: details, class: 'hw-accordion-item', name: props.name, open: initialOpen, onToggle: () => motion?.nativeToggle() }, [
       // A link, button or form control inside a rich title acts on its own and does not toggle the item.
-      h('summary', { class: 'hw-accordion-trigger', 'aria-disabled': props.disabled || undefined, onClick: (event: MouseEvent) => { if ((event.target as Element).closest('a,button,input,select,textarea')) return; event.preventDefault(); if (!props.disabled) change(); } }, slots.title?.() ?? props.title),
+      h('summary', { class: 'hw-accordion-trigger', 'aria-disabled': props.disabled || undefined, onClick: (event: MouseEvent) => { if ((event.target as Element).closest('a,button,input,select,textarea')) return; event.preventDefault(); if (!props.disabled) change(); } }, slots.title?.()),
       h('div', { ref: content, class: 'hw-accordion-content' }, slots.default?.()),
     ]);
   },
@@ -49,6 +50,8 @@ export const Accordion = defineComponent({
     defaultExpanded: Array as PropType<readonly string[]>,
     /** `disabled` for every item. */
     disabled: Boolean,
+    /** Level of the titles, 1 to 6: one below the heading before the accordion. `false` prints them as plain text. */
+    headingLevel: { type: [Number, Boolean] as PropType<HeadingLevelOption>, default: 3 },
   },
   emits: { 'update:expanded': (_value: string[]) => true },
   setup(props, { attrs, slots, emit }) {
@@ -63,6 +66,10 @@ export const Accordion = defineComponent({
       const values = shown(model.asked()), opened = values.includes(value);
       if (open !== opened) model.set(opened ? values.filter(other => other !== value) : props.exclusive ? [value] : [...values, value]);
     };
-    return () => h('div', mergeProps(attrs, { class: 'hw-accordion' }), props.items.map((item, index) => h(AccordionDetail, { key: item.value, title: item.title, name: props.exclusive ? group : undefined, open: current.value.includes(item.value), disabled: props.disabled || item.disabled, onChange: (next?: boolean) => request(item.value, next) }, { default: () => slots.content?.({ item, index }) ?? item.content, ...(slots.title ? { title: () => slots.title!({ item, index }) } : {}) })));
+    const title = (item: AccordionItem, index: number) => {
+      const content = slots.title?.({ item, index }) ?? item.title;
+      return props.headingLevel === false ? content : h(headingTag(props.headingLevel, 3), { class: 'hw-accordion-heading' }, content);
+    };
+    return () => h('div', mergeProps(attrs, { class: 'hw-accordion' }), props.items.map((item, index) => h(AccordionDetail, { key: item.value, name: props.exclusive ? group : undefined, open: current.value.includes(item.value), disabled: props.disabled || item.disabled, onChange: (next?: boolean) => request(item.value, next) }, { title: () => title(item, index), default: () => slots.content?.({ item, index }) ?? item.content })));
   },
 });

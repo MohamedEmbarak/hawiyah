@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { HwAccordionComponent } from '@hawiyah/angular';
-import { accordionCases, accordionItems } from '../../core/test/fixtures/accordion';
+import { accordionCases, accordionItems, accordionMarkupCases, type MountAccordion } from '../../core/test/fixtures/accordion';
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
 afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren(); });
@@ -38,10 +38,12 @@ it('coordinates exclusive peers without duplicate delayed toggle events', () => 
   expect(changed.mock.calls).toEqual([[['two']]]);
 });
 
-accordionCases(async props => {
+const mount: MountAccordion = async props => {
   const fixture = TestBed.createComponent(HwAccordionComponent); document.body.append(fixture.nativeElement);
   const changes: string[][] = []; fixture.componentInstance.expandedChange.subscribe(next => changes.push(next));
   const update = async (next: object) => { for (const [name, value] of Object.entries(next)) fixture.componentRef.setInput(name, value); fixture.detectChanges(); };
   await update({ items: accordionItems, ...props });
   return { root: fixture.nativeElement.querySelector('.hw-accordion') as HTMLElement, changes, act: async run => { run(); fixture.detectChanges(); }, update };
-});
+};
+accordionCases(mount);
+accordionMarkupCases(mount);

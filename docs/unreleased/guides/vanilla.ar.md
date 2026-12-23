@@ -6,7 +6,7 @@ source:
   without-a-build-step: 2350e542f1c2
   markup-written-by-the-application: 2b18c42d3e22
   components-with-a-controller: ff619564f1dd
-  enhancing-and-undoing: 2c74daaf5dc2
+  enhancing-and-undoing: 66faf8128d32
   one-owner-for-each-subtree: faac552601d3
   text-locale-and-warnings: a65c6dc72fe1
   sources: a148bdae39b5
@@ -240,15 +240,15 @@ document.querySelector('#request')?.addEventListener('hw:change', event => {
 ```html live example=sections static
 <div class="hw-accordion" data-hw="accordion">
   <details class="hw-accordion-item" data-hw-value="who">
-    <summary class="hw-accordion-trigger">من يحق له تقديم الطلب</summary>
+    <summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading">من يحق له تقديم الطلب</h3></summary>
     <div class="hw-accordion-content">يحق للمتقدم، أو لمن يمثّله بموجب تفويض موقّع، تقديم الطلب.</div>
   </details>
   <details class="hw-accordion-item" data-hw-value="documents">
-    <summary class="hw-accordion-trigger">المستندات المطلوبة</summary>
+    <summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading">المستندات المطلوبة</h3></summary>
     <div class="hw-accordion-content">أرفق صورة من وثيقة الهوية وإثباتًا واحدًا للعنوان.</div>
   </details>
   <details class="hw-accordion-item" data-hw-value="duration">
-    <summary class="hw-accordion-trigger">مدة دراسة الطلب</summary>
+    <summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading">مدة دراسة الطلب</h3></summary>
     <div class="hw-accordion-content">تستغرق دراسة الطلب عادةً خمسة أيام عمل من تاريخ تقديمه.</div>
   </details>
 </div>

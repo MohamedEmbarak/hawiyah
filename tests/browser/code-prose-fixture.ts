@@ -67,7 +67,7 @@ export const components:[string,string][]=[
   ['alert',alert],
   ['card',`<article class="hw-card"><div class="hw-card-header"><h3>Card heading</h3></div><div class="hw-card-body"><p>Card text with <a href="#c">a link</a>.</p><blockquote>Quoted</blockquote><ol><li>First</li></ol><pre>pre in a card</pre><kbd>K</kbd><hr><table><thead><tr><th>Head</th></tr></thead><tbody><tr><td>Cell</td></tr></tbody></table></div></article>`],
   ['table',`<div class="hw-table-wrap" tabindex="0" role="region" aria-label="Wide table"><table class="hw-table"><caption>Caption</caption><thead><tr><th>Name</th><th>Value</th></tr></thead><tbody><tr><td>One</td><td><a href="#t">Link</a></td></tr><tr><td>Two</td><td><code>2</code></td></tr></tbody></table></div>`],
-  ['accordion',`<div class="hw-accordion"><details class="hw-accordion-item" open><summary class="hw-accordion-trigger">Question</summary><div class="hw-accordion-content"><p>Answer with <a href="#q">a link</a>.</p><ul><li>Point</li></ul></div></details></div>`],
+  ['accordion',`<div class="hw-accordion"><details class="hw-accordion-item" open><summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading">Question</h3></summary><div class="hw-accordion-content"><p>Answer with <a href="#q">a link</a>.</p><ul><li>Point</li></ul></div></details></div>`],
   ['breadcrumb',`<nav class="hw-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="#h">Home</a></li><li><a href="#s">Section</a></li><li><span aria-current="page">Page</span></li></ol></nav>`],
   ['list',`<ul class="hw-list-icon"><li>Icon item <a href="#l">link</a></li><li>Second<ul><li>Nested</li></ul></li></ul>`],
   ['type',`<p class="hw-type" data-scale="body-sm" data-tone="muted">Muted caption <a href="#m">link</a> <small>small</small></p>`],

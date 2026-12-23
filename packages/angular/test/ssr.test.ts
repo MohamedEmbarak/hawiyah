@@ -311,7 +311,7 @@ describe('Angular server rendering', () => {
     expect(tables.html.replace(/<!--.*?-->/g, '')).toContain('<th scope="row"><a href="https://example.org/R-1">1. R-1</a></th><td>Beta</td>');
     expect(hostsOf(tables.html, 'hw-data-table')[0]!.content).toMatch(/<a href="https:\/\/example.org\/R-1">1\. R-1<\/a>.*<a href="https:\/\/example.org\/R-2">2\. R-2<\/a>/s);
     const accordion = await render(named('accordion and collapsible'));
-    expect(canonical(accordion.html)).toMatch(/<div[^>]*aria-label="Questions"[^>]*role="group"[^>]*>.*<summary class="hw-accordion-trigger"><span[^>]*data-icon="link-04"[^>]*><\/span>1\. First question <a href="https:\/\/example.org\/help">Help<\/a><\/summary><div class="hw-accordion-content"><p>First answer<\/p><a href="https:\/\/example.org\/more">More<\/a><\/div>/s);
+    expect(canonical(accordion.html)).toMatch(/<div[^>]*aria-label="Questions"[^>]*role="group"[^>]*>.*<summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading"><span[^>]*data-icon="link-04"[^>]*><\/span>1\. First question <a href="https:\/\/example.org\/help">Help<\/a><\/h3><\/summary><div class="hw-accordion-content"><p>First answer<\/p><a href="https:\/\/example.org\/more">More<\/a><\/div>/s);
     expect(accordion.html).toMatch(/<summary[^>]*aria-disabled="true"[^>]*>Unavailable<\/summary>/);
     const shell = await render(named('portal header open, brand without a link and page header level'));
     expect(shell.errors).toEqual([]);

@@ -24,7 +24,8 @@ conversion or an arithmetic Hijri fallback for the reference provider.
 - `.hw-badge` data-tone=neutral|success|warning|danger|info data-variant=soft|outline|dot; optional `.hw-badges` wrapping group
 - `.hw-alert` data-tone=neutral|info|success|warning|danger
 - `.hw-table-wrap`, `.hw-table`, `.hw-pagination`, `.hw-breadcrumb`
-- `.hw-accordion`, `.hw-accordion-item` (details), `.hw-accordion-trigger` (summary)
+- `.hw-accordion`, `.hw-accordion-item` (details), `.hw-accordion-trigger` (summary),
+  `.hw-accordion-heading` (the title inside the summary)
 - `.hw-progress`, `.hw-skeleton`, `.hw-spinner`, `.hw-avatar`, `.hw-divider`
 - `.hw-toolbar`, `.hw-chip`, `.hw-empty`, `.hw-stepper`, `.hw-step`, `.hw-timeline`
 - `.hw-upload`, `.hw-tooltip`, `.hw-sr-only`, `.hw-stack`, `.hw-cluster`, `.hw-container`
@@ -441,7 +442,11 @@ heading take the option or `data-hw-heading-level`.
   NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation, ErrorSummary,
   PortalHeader (the groups of a branch), PortalFooter, SiteVerification,
   CookieConsent, NotificationList, ResultsView and ServiceDetails; 3 for EmptyState, Timeline,
-  ServiceCard, SummaryCard, Calendar (the month) and the slide titles of the Angular Carousel.
+  ServiceCard, SummaryCard, Calendar (the month), Accordion (the titles of its items) and the
+  slide titles of the Angular Carousel.
+- The heading of an Accordion item stands inside its `summary`, because a heading around
+  `details` is not valid HTML. `headingLevel` also takes `false` there, which prints the
+  titles as plain text: in a form, a filter or a menu.
 - A heading under another one of the same component is one level below it: the
   items of NotificationList, the requirements of ServiceDetails, the month of
   DatePicker, the empty message of ResultsView. No level passes 6.
@@ -634,6 +639,10 @@ A control's own activation never drops keyboard focus to the document body.
   carries `aria-disabled="true"`, stays focusable with a visible focus
   indicator, keeps its name and ignores activation. The `disabled` attribute
   remains for unavailability the reader did not cause on that control.
+- A section that is `disabled` (an item of Accordion, a Collapsible) keeps its `summary`
+  in the tab order with `aria-disabled="true"`, so a reader finds it and hears that it
+  is unavailable. Neither a press nor the browser opens or closes it; the application
+  still can.
 - A control that its own activation removes (the remove button of a chip or a
   tag, the dismiss button of a notification, the remove button of a file) hands
   focus to the same control of the next item, else of the previous item, else to

@@ -2,8 +2,9 @@
 import { useId, useLayoutEffect, useRef } from 'react';
 import { createAccordionMotion } from '@hawiyah/core/internal';
 import type { AccordionMotion } from '@hawiyah/core/internal';
+import type { HeadingLevelOption } from '@hawiyah/core';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { cx, useControllable } from './shared.js';
+import { cx, headingTag, useControllable } from './shared.js';
 
 export interface AccordionItem {
   value: string; title: ReactNode; content: ReactNode;
@@ -20,8 +21,10 @@ export interface AccordionProps extends ComponentPropsWithRef<'div'> {
   expanded?: readonly string[]; defaultExpanded?: readonly string[]; onExpandedChange?: (expanded: string[]) => void;
   /** `disabled` for every item. */
   disabled?: boolean;
+  /** Level of the titles, 1 to 6: one below the heading before the accordion. `false` prints them as plain text. */
+  headingLevel?: HeadingLevelOption;
 }
-function AccordionDetail({ item, name, open, disabled, setOpen }: { item: AccordionItem; name?: string; open: boolean; disabled: boolean; setOpen: (open?: boolean) => void }) {
+function AccordionDetail({ item, name, open, disabled, headingLevel, setOpen }: { item: AccordionItem; name?: string; open: boolean; disabled: boolean; headingLevel: HeadingLevelOption; setOpen: (open?: boolean) => void }) {
   const details = useRef<HTMLDetailsElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const motion = useRef<AccordionMotion | undefined>(undefined);
@@ -37,14 +40,15 @@ function AccordionDetail({ item, name, open, disabled, setOpen }: { item: Accord
   }, [name]);
   useLayoutEffect(() => { motion.current?.setOpen(open); }, [open]);
   useLayoutEffect(() => { motion.current?.refresh(); }, [disabled]);
+  const Heading = headingLevel === false ? undefined : headingTag(headingLevel, 3);
   return <details ref={details} className="hw-accordion-item" name={name} open={initialOpen.current} onToggle={() => motion.current?.nativeToggle()}>
     <summary className="hw-accordion-trigger" aria-disabled={disabled || undefined} onClick={event => {
       if ((event.target as Element).closest('a,button,input,select,textarea')) return;
       event.preventDefault(); if (!disabled) setOpen();
-    }}>{item.title}</summary><div ref={content} className="hw-accordion-content">{item.content}</div>
+    }}>{Heading ? <Heading className="hw-accordion-heading">{item.title}</Heading> : item.title}</summary><div ref={content} className="hw-accordion-content">{item.content}</div>
   </details>;
 }
-export function Accordion({ items, exclusive, expanded, defaultExpanded, onExpandedChange, disabled = false, className, ...props }: AccordionProps) {
+export function Accordion({ items, exclusive, expanded, defaultExpanded, onExpandedChange, disabled = false, headingLevel = 3, className, ...props }: AccordionProps) {
   const group = useId();
   const [stored, setExpanded] = useControllable<readonly string[] | undefined>(expanded, defaultExpanded, next => onExpandedChange?.([...next!]));
   // Until an item is toggled, the items with `open` are open, also those that arrive later.
@@ -57,5 +61,5 @@ export function Accordion({ items, exclusive, expanded, defaultExpanded, onExpan
     if (open === opened) return held;
     return opened ? values.filter(other => other !== value) : exclusive ? [value] : [...values, value];
   });
-  return <div {...props} className={cx('hw-accordion', className)}>{items.map(item => <AccordionDetail key={item.value} item={item} name={exclusive ? group : undefined} open={current.includes(item.value)} disabled={disabled || Boolean(item.disabled)} setOpen={open => request(item.value, open)} />)}</div>;
+  return <div {...props} className={cx('hw-accordion', className)}>{items.map(item => <AccordionDetail key={item.value} item={item} name={exclusive ? group : undefined} open={current.includes(item.value)} disabled={disabled || Boolean(item.disabled)} headingLevel={headingLevel} setOpen={open => request(item.value, open)} />)}</div>;
 }

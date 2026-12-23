@@ -41,7 +41,7 @@ describe('hw-accordion', () => {
     const { root } = page(`<hw-accordion [items]="items" /><hw-accordion [items]="[{value: 'only', title: 'Only'}]" />`, { items });
     const [plain, bare] = [...root.querySelectorAll('hw-accordion')];
     expect([...plain!.querySelectorAll('details')].map(details => [details.querySelector('summary')!.textContent, details.querySelector('.hw-accordion-content')!.textContent, details.open])).toEqual([['Fees', 'No fee.', true], ['Time', 'Three days.', false]]);
-    expect(contentOf(plain!.querySelector('summary')!).map(node => node.nodeType)).toEqual([Node.TEXT_NODE]);
+    expect(contentOf(plain!.querySelector('summary > h3.hw-accordion-heading')!).map(node => node.nodeType)).toEqual([Node.TEXT_NODE]);
     expect(bare!.querySelector('.hw-accordion-content')!.textContent).toBe('');
   });
 

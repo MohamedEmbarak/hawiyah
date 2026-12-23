@@ -2,7 +2,7 @@
 source:
   summary: d82a74a7b407
   example: aab1bb0776e0
-  variants-and-states: f707aaf2bc9c
+  variants-and-states: 9f8662f9c610
   api: 674bb18fbb8c
   accessibility: a8cdd28b0716
   rtl-and-localisation: 385df42b8538
@@ -214,7 +214,7 @@ template: `<div class="hw-stack">
   </div>
   <div class="hw-accordion" data-hw="accordion">
     <details class="hw-accordion-item">
-      <summary class="hw-accordion-trigger">الوثائق</summary>
+      <summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading">الوثائق</h3></summary>
       <div class="hw-accordion-content">
         <fieldset class="hw-field hw-checkbox-group" id="closed-section-documents" data-hw="checkbox-group" data-orientation="vertical" aria-describedby="closed-section-documents-error" aria-invalid="true">
           <legend class="hw-label">ما الوثائق التي ستحضرها معك؟</legend>

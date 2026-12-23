@@ -38,6 +38,7 @@ const printed: { name: string; level: number; titles: string[]; nested?: string[
   { name: 'Calendar', level: 3, titles: ['October 2026'], tag: `hw-calendar label="Date" ${month} value="2026-10-20"` },
   { name: 'DatePicker', level: 2, titles: ['Choose a date'], nested: ['October 2026'], tag: `hw-date-picker label="Date" ${picker} value="2026-10-20"` },
   { name: 'SummaryCard', level: 3, titles: ['Applicant'], tag: 'hw-summary-card title="Applicant"' },
+  { name: 'Accordion', level: 3, titles: ['Fees', 'Time'], tag: `hw-accordion [items]="[{value: 'a', title: 'Fees', content: 'None'}, {value: 'b', title: 'Time', content: 'A day'}]"` },
   { name: 'ConfirmationPanel', level: 1, titles: ['Request sent'], tag: 'hw-confirmation-panel title="Request sent"' },
   { name: 'ResultsView', level: 2, titles: ['Requests'], nested: ['No requests'], tag: 'hw-results-view title="Requests" status="empty" emptyTitle="No requests"' },
 ];

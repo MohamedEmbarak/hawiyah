@@ -10,6 +10,7 @@ import { resetTextWarnings } from '@hawiyah/core';
 import { focusPath, stubNativeDialog } from '../../../tests/helpers/native-dialog';
 import { Calendar, ContentNavigation, CookieConsent, DatePicker, DescriptionList, Dialog, Drawer, EmptyState, MobileTopBar, NavigationDrawer, NotificationList, PageHeader, PortalFooter, PortalHeader, PortalLayout, ServiceCard, ServiceDetails, SiteVerification, Tabs, Timeline, type HeadingLevel } from '../src/index.js';
 import { ConfirmationPanel, ResultsView, SummaryCard } from '../src/index.js';
+import { Accordion } from '../src/index.js';
 import { calendarText, datePickerText } from './texts';
 
 let app: App | undefined; let host: HTMLElement; let warn: ReturnType<typeof vi.spyOn>;
@@ -50,6 +51,7 @@ const printed: { name: string; level: HeadingLevel; titles: string[]; nested?: s
   { name: 'Calendar', level: 3, titles: ['October 2026'], node: level => h(Calendar, { ...calendarText, defaultValue: '2026-10-20', ...level }) },
   { name: 'DatePicker', level: 2, titles: ['Choose a date'], nested: ['October 2026'], node: level => h(DatePicker, { label: 'Date', ...datePickerText, defaultValue: '2026-10-20', ...level }) },
   { name: 'SummaryCard', level: 3, titles: ['Applicant'], node: level => h(SummaryCard, { title: 'Applicant', ...level }) },
+  { name: 'Accordion', level: 3, titles: ['Fees', 'Time'], node: level => h(Accordion, { items: [{ value: 'a', title: 'Fees', content: 'None' }, { value: 'b', title: 'Time', content: 'A day' }], ...level }) },
   { name: 'ConfirmationPanel', level: 1, titles: ['Request sent'], node: level => h(ConfirmationPanel, { title: 'Request sent', ...level }) },
   { name: 'ResultsView', level: 2, titles: ['Requests'], nested: ['No requests'], node: level => h(ResultsView, { title: 'Requests', status: 'empty', emptyTitle: 'No requests', ...level }) },
 ];

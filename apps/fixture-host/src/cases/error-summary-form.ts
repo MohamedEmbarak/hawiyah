@@ -59,7 +59,7 @@ const fixture: FixtureCase = {
         <div class="hw-error-summary" id="vanilla-errors" hidden><h2 class="hw-error-summary-title">${text.title}</h2><p>${text.intro}</p><ul class="hw-error-summary-list"></ul></div>
         ${field('name')}${group('delivery', 'radio')}${group('documents', 'checkbox')}
         <div class="hw-field"><label class="hw-label" id="vanilla-reason-label" for="vanilla-reason">${text.reason.label}</label>${group('reason', 'radio', ' aria-labelledby="vanilla-reason-label"')}</div>
-        <div class="hw-accordion" data-hw="accordion"><details class="hw-accordion-item"><summary class="hw-accordion-trigger">${text.section}</summary><div class="hw-accordion-content">${field('phone')}</div></details></div>
+        <div class="hw-accordion" data-hw="accordion"><details class="hw-accordion-item"><summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading">${text.section}</h3></summary><div class="hw-accordion-content">${field('phone')}</div></details></div>
         <div class="hw-cluster"><button class="hw-button" data-variant="primary" type="submit">${text.submit}</button><button class="hw-button" data-variant="secondary" type="reset">${text.reset}</button></div>
       </form><div style="min-block-size: ${below.minBlockSize}"></div>`);
     const stop = enhance(root), form = root.querySelector('form')!, summary = createErrorSummary(root.querySelector<HTMLElement>('.hw-error-summary')!);

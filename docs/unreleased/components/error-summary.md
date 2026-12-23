@@ -204,7 +204,7 @@ A link opens the closed `details` around its field before it moves focus, so an 
   </div>
   <div class="hw-accordion" data-hw="accordion">
     <details class="hw-accordion-item">
-      <summary class="hw-accordion-trigger">Documents</summary>
+      <summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading">Documents</h3></summary>
       <div class="hw-accordion-content">
         <fieldset class="hw-field hw-checkbox-group" id="closed-section-documents" data-hw="checkbox-group" data-orientation="vertical" aria-describedby="closed-section-documents-error" aria-invalid="true">
           <legend class="hw-label">Which documents will you bring?</legend>

@@ -79,11 +79,11 @@ describe('tooltip', () => {
 });
 
 describe('accordion', () => {
-  const accordion = () => mount('<div class="hw-accordion" data-hw="accordion"><details class="hw-accordion-item" data-hw-value="fees"><summary class="hw-accordion-trigger"><span class="hw-icon" aria-hidden="true"></span>Fees <a href="#fees-policy">policy</a></summary><div class="hw-accordion-content"><p>No fee applies. <a href="#more">More</a></p></div></details><details class="hw-accordion-item" data-hw-value="time" open><summary class="hw-accordion-trigger">Time</summary><div class="hw-accordion-content"><p>Three days.</p></div></details></div>');
+  const accordion = () => mount('<div class="hw-accordion" data-hw="accordion"><details class="hw-accordion-item" data-hw-value="fees"><summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading"><span class="hw-icon" aria-hidden="true"></span>Fees <a href="#fees-policy">policy</a></h3></summary><div class="hw-accordion-content"><p>No fee applies. <a href="#more">More</a></p></div></details><details class="hw-accordion-item" data-hw-value="time" open><summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading">Time</h3></summary><div class="hw-accordion-content"><p>Three days.</p></div></details></div>');
   it('[RICH-01] [SHAPE-01] rich title and content stay inside the trigger and the content; the open state follows the fixture', () => {
     const root = accordion(); const controller = createAccordion(root);
     const [fees, time] = [...root.querySelectorAll('details')];
-    expect(fees!.querySelector('summary.hw-accordion-trigger > .hw-icon')).not.toBeNull(); expect(fees!.querySelector('summary.hw-accordion-trigger > a')!.textContent).toBe('policy');
+    expect(fees!.querySelector('summary.hw-accordion-trigger > .hw-accordion-heading > .hw-icon')).not.toBeNull(); expect(fees!.querySelector('summary.hw-accordion-trigger > .hw-accordion-heading > a')!.textContent).toBe('policy');
     expect(fees!.querySelector('div.hw-accordion-content > p > a')!.textContent).toBe('More');
     expect([fees!.open, time!.open]).toEqual([false, true]); expect([...root.querySelectorAll('summary')].map(node => node.textContent!.trim())).toEqual(['Fees policy', 'Time']); controller.destroy();
   });

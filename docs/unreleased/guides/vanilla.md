@@ -227,15 +227,15 @@ The [Accordion](../components/accordion.md) below is one component of the table.
 ```html live example=sections static
 <div class="hw-accordion" data-hw="accordion">
   <details class="hw-accordion-item" data-hw-value="who">
-    <summary class="hw-accordion-trigger">Who can submit a request</summary>
+    <summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading">Who can submit a request</h3></summary>
     <div class="hw-accordion-content">An applicant, or a representative who holds a signed authorisation, can submit a request.</div>
   </details>
   <details class="hw-accordion-item" data-hw-value="documents">
-    <summary class="hw-accordion-trigger">Which documents are needed</summary>
+    <summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading">Which documents are needed</h3></summary>
     <div class="hw-accordion-content">Attach a copy of the identity document and one proof of address.</div>
   </details>
   <details class="hw-accordion-item" data-hw-value="duration">
-    <summary class="hw-accordion-trigger">How long a review takes</summary>
+    <summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading">How long a review takes</h3></summary>
     <div class="hw-accordion-content">A review usually takes five working days from the date of submission.</div>
   </details>
 </div>

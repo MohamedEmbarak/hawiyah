@@ -1,7 +1,7 @@
 /** Markup that the controller of each hook accepts, for the tests that go through the list of hooks. `id` keeps ids and
  * names apart when the markup is repeated on one page. A new hook gets its line here. */
 export const hookMarkup: Record<string, (id: string) => string> = {
-  accordion: () => '<div class="hw-accordion" data-hw="accordion"><details class="hw-accordion-item" data-hw-value="a"><summary class="hw-accordion-trigger">Fees</summary><div class="hw-accordion-content">No fees</div></details></div>',
+  accordion: () => '<div class="hw-accordion" data-hw="accordion"><details class="hw-accordion-item" data-hw-value="a"><summary class="hw-accordion-trigger"><h3 class="hw-accordion-heading">Fees</h3></summary><div class="hw-accordion-content">No fees</div></details></div>',
   'applied-filters': () => '<div class="hw-applied-filters" data-hw="applied-filters" data-hw-label="Applied filters" data-hw-remove-label="Remove {label}"><ul role="list"><li data-hw-value="a"><span class="hw-chip">Approved<button type="button"></button></span></li></ul></div>',
   calendar: () => '<div class="hw-calendar" data-hw="calendar" aria-label="Date" data-hw-locale="en-GB" data-hw-value="2026-10-28" data-hw-previous-label="Previous month" data-hw-next-label="Next month" data-hw-range-label="Supported dates"></div>',
   carousel: () => '<section data-hw="carousel" aria-label="Services" data-hw-slide-label="{position} of {total}" data-hw-empty-label="No services"><div><article data-hw-slide>First</article><article data-hw-slide>Second</article></div><button type="button" data-hw-previous>Previous</button><span data-hw-carousel-status role="status"></span><button type="button" data-hw-next>Next</button></section>',
