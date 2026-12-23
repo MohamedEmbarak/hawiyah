@@ -213,14 +213,14 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
   <div class="hw-button-group"><button class="hw-button" type="button" data-hw-consent="accepted">قبول الملفات الاختيارية</button><button class="hw-button" type="button" data-hw-consent="rejected">رفض الملفات الاختيارية</button></div>
 </section>`,
     apiDescriptions: [
-      'الخيارات: open الاختيارية وonOpenChange(open) وonConsent(choice). يوفّر المتحكّم open وsetOpen(open) وchoose(choice) وdestroy().',
-      'يخفي الاختيار الصحيح اللوحة ويصدر الحدث المتصاعد hw:change مع {consent: choice} ثم مع {open: false}.',
+      'الخيارات: open وonOpenChange(open) وonConsent(choice) وstatus وloadingMessage وsuccessMessage وerrorMessage وonUndo() وfinalFocus، وكلها اختيارية. يوفّر المتحكّم open وsetOpen(open) وstatus وsetStatus(status, message?) وchoose(choice) وdestroy().',
+      'يصدر الاختيار الصحيح الحدث المتصاعد hw:change مع {consent: choice}. ثم تُغلق اللوحة ويصدر {open: false}، أو تعرض اللوحة رسالتها إن احتوت على ‎.hw-cookie-consent-message، ومعها زرّا data-hw-consent-undo ‏({undo: true}) وdata-hw-consent-hide.',
       'يثبّت اللوحة أسفل مساحة العرض. تحقّق من أنها لا تغطي الإجراءات المهمة أو العناصر المركّز عليها.',
     ],
-    lifecycle: ['اعرض اللوحة قبل بدء التتبع الاختياري. يقرأ التطبيق الاختيار المحفوظ ويعرض اللوحة ما دام الاختيار مطلوبًا فقط.', 'يبلّغ القبول أو الرفض بالقرار ويخفي الواجهة. اربط الحدث بتحميل السكربتات وحفظ التفضيلات اللذين يديرهما التطبيق.', 'وفّر إجراءً دائمًا باسم «تفضيلات ملفات الارتباط» للعودة إلى القرار؛ فالمتحكّم الأساسي لا يوفّر مركز تفضيلات كاملًا.', 'تزيل destroy() المستمعين وتستعيد سمة hidden الأولية. ولا تمحو موافقة التطبيق المحفوظة.'],
+    lifecycle: ['اعرض اللوحة قبل بدء التتبع الاختياري. يقرأ التطبيق الاختيار المحفوظ ويعرض اللوحة ما دام الاختيار مطلوبًا فقط.', 'يبلّغ القبول أو الرفض بالقرار. اربط الحدث بتحميل السكربتات وحفظ التفضيلات اللذين يديرهما التطبيق، واعرض رسالة تبيّن ما اختاره المستفيد مع زر لإخفائها وزر للتراجع عن الاختيار.', 'وفّر إجراءً دائمًا باسم «تفضيلات ملفات الارتباط» للعودة إلى القرار؛ فالمتحكّم الأساسي لا يوفّر مركز تفضيلات كاملًا.', 'تزيل destroy() المستمعين وتستعيد سمة hidden الأولية. ولا تمحو موافقة التطبيق المحفوظة.'],
     accessibility: ['اجعل كلا الخيارين واضحًا ومسمّى وقابلًا للوصول بلوحة المفاتيح.', 'استخدم قسمًا أو منطقة مسمّاة. اللوحة غير حوارية ولا تحصر التركيز داخلها.'],
     variants: ['لوحة ضمن الصفحة', 'شريط ثابت'],
-    frameworkNotes: 'تفصل كل المحوّلات الظهور عن القرار: في React الخصائص open/defaultOpen/onOpenChange وonConsent، وفي Vue الربط v-model:open والحدث @consent، وفي Angular الربط [(open)] والمخرج (consent)، وكلها بالقيمتين "accepted" | "rejected"؛ ويبقى preferences إجراءً مستقلًا. يأتي زر القبول قبل زر الرفض. لا تحفظ مكوّنات الأطر التفضيلات تلقائيًا.',
+    frameworkNotes: 'تفصل كل المحوّلات الظهور عن القرار: في React الخصائص open/defaultOpen/onOpenChange وonConsent، وفي Vue الربط v-model:open والحدث @consent، وفي Angular الربط [(open)] والمخرج (consent)، وكلها بالقيمتين "accepted" | "rejected"؛ ويبقى preferences إجراءً مستقلًا. تعرض successMessage مع hideLabel، وundoLabel مع onUndo أو ‎@undo أو (undone)، النتيجة مكان السؤال؛ وتُستخدم status بالقيم idle وloading وsuccess وerror عندما يحفظ خادم التطبيق الاختيار. يأتي زر القبول قبل زر الرفض. لا تحفظ مكوّنات الأطر التفضيلات تلقائيًا.',
     limitations: ['هذه واجهة لاختيار التفضيلات، وليست منصة لإدارة الموافقات أو ضمانًا للامتثال القانوني. يظل حجب السكربتات وتسجيل إصدارات السياسة وسحب الموافقة من مسؤوليات التطبيق.'],
   }),
   'notification-list': localize('notification-list', {

@@ -60,7 +60,7 @@ export { NotificationList } from './notification-list.js';
 export type { PortalNavLink, PortalNavItem } from './portal-header.js';
 export type { PortalFooterLink, PortalFooterGroup } from './portal-footer.js';
 export type { FeedbackValue } from './feedback.js';
-export type { ConsentChoice } from './cookie-consent.js';
+export type { ConsentChoice, ConsentStatus } from './cookie-consent.js';
 export type { NotificationItem } from './notification-list.js';
 export { Container, Stack, Inline, Grid, Columns, Sidebar, Center, Spacer, AspectRatio, Section } from './layout.js';
 export { AppShell } from './app-shell.js';

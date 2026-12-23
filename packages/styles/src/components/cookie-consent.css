@@ -1,7 +1,29 @@
+/* CookieConsent: the question about optional cookies. One markup in the four adapters; in Angular the region is the host
+   hw-cookie-consent with role="region".
+   <section class="hw-cookie-consent" data-variant="banner" aria-labelledby="cookies-title">
+     <h2 id="cookies-title">Cookies on this service</h2>
+     <p>We use optional cookies to measure how the service is used.</p>
+     <a class="hw-link" href="/cookies">Cookie policy</a>
+     content of the application
+     <p class="hw-error" role="alert">Your choice was not saved. Try again.</p>
+     <div class="hw-button-group">three .hw-button: accept, reject and the preferences</div>
+   </section>
+   The error stands there while saving has failed. While the choice is being saved the buttons are aria-disabled and the
+   pressed one is aria-busy too. After it, when there is a message, the title is hidden, because it still names the region,
+   and this stands in the place of the rest:
+     <p class="hw-cookie-consent-message" tabindex="-1">You rejected the optional cookies.</p>
+     <div class="hw-button-group">two .hw-button of the variant secondary: undo and hide</div>
+   In vanilla the page holds both sets and the controller shows one of them: the buttons of the question carry
+   data-hw-consent="accepted" and "rejected", those of the answer data-hw-consent-undo and data-hw-consent-hide. */
 .hw-cookie-consent { display: grid; gap: var(--hw-space-3); padding: var(--hw-space-5); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface-raised); box-shadow: var(--hw-shadow-md); }
 .hw-cookie-consent :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); }
-.hw-cookie-consent p { margin: 0; max-inline-size: 75ch; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
+/* The error keeps its own colour. */
+.hw-cookie-consent p:where(:not(.hw-error)) { margin: 0; max-inline-size: 75ch; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
 .hw-cookie-consent > .hw-button-group { margin-block-start: var(--hw-space-2); }
+.hw-cookie-consent > .hw-cookie-consent-message { color: var(--hw-color-text); overflow-wrap: anywhere; }
+/* The component puts the focus on the message, and on the title after "undo"; a reader who came by pointer sees no frame. */
+.hw-cookie-consent > :is(.hw-cookie-consent-message, h1, h2, h3, h4, h5, h6):focus { outline: none; }
+.hw-cookie-consent > :is(.hw-cookie-consent-message, h1, h2, h3, h4, h5, h6):focus-visible { border-radius: var(--hw-radius-xs); outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
 .hw-cookie-consent[data-variant='banner'] { position: fixed; z-index: var(--hw-z-toast); inset-inline: var(--hw-space-4); inset-block-end: var(--hw-space-4); max-inline-size: var(--hw-content-max); margin-inline: auto; }
 @media (max-width: 39.999rem) {
   .hw-cookie-consent .hw-button-group { display: grid; inline-size: 100%; }

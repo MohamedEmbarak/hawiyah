@@ -105,7 +105,7 @@ field); `evaluateFileSelection`, `matchesFileAccept`, `fileUploadProgress` (file
 `prepareRemovalFocus` (focus after a control removes its own item);
 `focusErrorTarget` (focus on a field with an error); `getDateViolation`, `parseDateFields`,
 `getIdentifierViolation` and `normalizePinInput` (values that a server checks again); the
-types `FeedbackValue` and `ConsentChoice`. `packages/core/API.md` specifies them.
+types `FeedbackValue`, `ConsentChoice` and `ConsentStatus`. `packages/core/API.md` specifies them.
 
 Internal, from `@hawiyah/core/internal`: what only the adapters call, such as
 `getNextEnabledIndex(current, key, items, direction?, orientation?, wrap = true): number` where
@@ -581,6 +581,7 @@ Something that happened in the component is a past participle.
 | `dismissed` | `hw-alert`, `hw-toast-region`, `hw-notification-list` | nothing; the id of the message or notification |
 | `markedRead` | `hw-notification-list` | the id of the notification |
 | `preferencesRequested` | `hw-cookie-consent` | nothing |
+| `undone` | `hw-cookie-consent` | nothing; the reader took the choice back |
 | `cancelled` | `hw-dialog`, `hw-drawer` | nothing; the reader pressed Escape |
 | `closed` | `hw-dialog`, `hw-drawer` | the `returnValue` of the native dialog, whoever closed it |
 
@@ -595,7 +596,7 @@ An action with a name of its own has the same noun in every adapter.
 
 The optional actions of "Text and localisation" are rendered only while their
 output is bound: `cleared`, `removed`, `retried`, `dismissed`, `markedRead`,
-`preferencesRequested` and the `action` of SummaryList.
+`preferencesRequested`, `undone` and the `action` of SummaryList.
 
 ## Triggers and panels
 
@@ -641,8 +642,10 @@ A control's own activation never drops keyboard focus to the document body.
   `prepareRemovalFocus`), also when the application removes the item later: after
   a server has answered, or after a dialog has asked for confirmation, in which
   case focus moves once that dialog has closed. A component
-  that is itself removed by the application (Alert, CookieConsent) moves no
-  focus; the application places it.
+  that is itself removed by the application (Alert) moves no
+  focus; the application places it. The question about cookies takes the
+  element from the application, `finalFocus`, and uses it only when the
+  focus was in the region that goes.
 - A popup that closes returns focus to its trigger only when focus was inside
   it. When focus moves to an element outside a non-modal popup, the popup
   closes without moving focus.

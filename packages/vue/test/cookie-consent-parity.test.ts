@@ -91,7 +91,7 @@ it('[STATE-05][R04] server render open and closed equals the first client render
 
 it('[RENAME-02][R04] Vue: @accept and @reject are replaced by @consent with the core ConsentChoice', () => {
   expectTypeOf<ConsentChoice>().toEqualTypeOf<CoreConsentChoice>();
-  expect(Object.keys(CookieConsent.emits as object)).toEqual(['update:open', 'consent', 'preferences']);
+  expect(Object.keys(CookieConsent.emits as object)).toEqual(['update:open', 'consent']);
   const accept = vi.fn();
   const host = mount(() => h(CookieConsent, { ...texts, onAccept: accept } as never));
   button(host, 'Accept').click();

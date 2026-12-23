@@ -4,8 +4,11 @@
 export { prepareAnnouncer } from './announce.js';
 export { createCleanup, undoOnError } from './cleanup.js';
 export type { CleanupScope } from './cleanup.js';
+export { createConsentFocus, getConsentView, getCookieSelection } from './consent.js';
+export type { ConsentFocus, ConsentView } from './consent.js';
 export { openWithFocus } from './dialog.js';
 export { isDisabled, restoreFocus, restoreFocusAfterClose } from './focus.js';
+export { focusText } from './focus.js';
 export { hasText, requireText, formatTextTemplate, warnInDevelopment } from './text.js';
 export { groupClasses } from './group-classes.js';
 export { findText, needText, fillText, inheritSettings } from './shared-texts.js';

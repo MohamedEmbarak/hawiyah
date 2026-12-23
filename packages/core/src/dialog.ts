@@ -26,7 +26,7 @@ function titleOf(dialog: HTMLDialogElement): HTMLElement | undefined {
 }
 
 /** Lets a heading take the focus for once: it is no stop for Tab, and no longer focusable when the focus has moved on. */
-function lendFocus(title: HTMLElement): () => void {
+export function lendFocus(title: HTMLElement): () => void {
   if (title.hasAttribute('tabindex')) return () => {};
   const takeBack = () => { title.removeAttribute('tabindex'); title.removeEventListener('blur', left); };
   // A reader who changes to another window comes back to the title: only then does it stay the active element.

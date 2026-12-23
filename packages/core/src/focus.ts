@@ -1,3 +1,5 @@
+import { focusedBeside, lendFocus } from './dialog.js';
+
 export function isDisabled(element: Element): boolean {
   return element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true' || element.hasAttribute('disabled');
 }
@@ -6,6 +8,16 @@ export function restoreFocus(element: HTMLElement | null | undefined): boolean {
   if (!element?.isConnected || isDisabled(element) || element.closest('[hidden], [inert]')) return false;
   element.focus({ preventScroll: true });
   return element.ownerDocument.activeElement === element;
+}
+
+/** Puts the focus on a text, such as a heading or a message, so that a screen reader reads it and Tab goes on from there. The text
+ * can take the focus only for as long as it has it, unless it has a `tabindex` of its own. */
+export function focusText(element: HTMLElement): boolean {
+  const takeBack = lendFocus(element);
+  element.focus();
+  const focused = focusedBeside(element) === element;
+  if (!focused) takeBack();
+  return focused;
 }
 
 /**

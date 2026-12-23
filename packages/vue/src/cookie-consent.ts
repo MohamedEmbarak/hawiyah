@@ -2,16 +2,18 @@ import { defineComponent, h, mergeProps, useId } from "vue";
 import type { PropType } from "vue";
 import type { ConsentChoice, HeadingLevel } from "@hawiyah/core";
 import { Button } from "./button.js";
+import { consentFlowProps, useConsentFlow } from "./consent-flow.js";
 import { Link } from "./link.js";
-import { headingTag, listener, listens, needText, optionalText, useValue } from "./shared.js";
-export type { ConsentChoice } from "@hawiyah/core";
+import { headingTag, listener, listens, needText, optionalText } from "./shared.js";
+export type { ConsentChoice, ConsentStatus } from "@hawiyah/core";
 
+/** Accept or Reject emits `consent`; nothing is stored. Then the region closes, or it shows `successMessage` until the reader
+ * hides it or takes the choice back. The application places the focus after it closes, or names it with `finalFocus`. */
 export const CookieConsent = defineComponent({
   name: "HwCookieConsent",
   inheritAttrs: false,
   props: {
-    open: { type: Boolean, default: undefined },
-    defaultOpen: { type: Boolean, default: true },
+    ...consentFlowProps,
     title: { type: String, required: true },
     description: { type: String, required: true },
     acceptLabel: { type: String, required: true },
@@ -25,45 +27,47 @@ export const CookieConsent = defineComponent({
     // The preferences action is rendered only while @preferences is bound.
     onPreferences: listener<[]>(),
   },
+  // Without preferences and undo: Vue does not update a component when only a listener named here is bound or removed.
   emits: {
     "update:open": (_value: boolean) => true,
     consent: (_choice: ConsentChoice) => true,
-    preferences: () => true,
   },
   setup(props, { attrs, slots, emit }) {
     const id = useId();
-    const model = useValue(
-      () => props.open,
-      props.defaultOpen,
-      (v) => emit("update:open", v),
-    );
-    // Nothing is stored; the application places focus once the region closes.
-    const choose = (choice: ConsentChoice) => { emit("consent", choice); model.set(false); };
+    const flow = useConsentFlow("CookieConsent", props, emit);
+    // The keys keep the elements apart: a button of the question never becomes one of the answer, with the focus on it.
+    const question = () => {
+      const description = needText("CookieConsent", "description", props.description);
+      return [
+        description && h("p", { key: "description" }, description),
+        props.policyHref && h(Link, { key: "policy", href: props.policyHref }, () => needText("CookieConsent", "policyLabel", props.policyLabel, "policyHref is set")),
+        slots.default?.(),
+        flow.error(),
+        h("div", { key: "question", class: "hw-button-group" }, [
+          h(Button, flow.button("accept", () => emit("consent", "accepted")), () => needText("CookieConsent", "acceptLabel", props.acceptLabel)),
+          h(Button, { variant: "secondary", ...flow.button("reject", () => emit("consent", "rejected")) }, () => needText("CookieConsent", "rejectLabel", props.rejectLabel)),
+          listens(props.onPreferences) && h(
+            Button,
+            { variant: "ghost", ...flow.other(() => (emit as (event: string) => void)("preferences")) },
+            () => needText("CookieConsent", "preferencesLabel", props.preferencesLabel, "a preferences listener is bound"),
+          ),
+        ]),
+      ];
+    };
     return () => {
       const title = needText("CookieConsent", "title", props.title);
-      const description = needText("CookieConsent", "description", props.description);
       return h(
         "section",
         mergeProps(attrs, {
+          ref: flow.region,
           class: "hw-cookie-consent",
           "aria-labelledby": attrs["aria-labelledby"] ?? (title && !optionalText(attrs["aria-label"]) ? `${id}-title` : undefined),
           "data-variant": props.variant ?? attrs["data-variant"],
-          hidden: !model.value.value,
+          hidden: flow.hidden(),
         }),
         [
-          title && h(headingTag(props.headingLevel, 2), { id: `${id}-title` }, title),
-          description && h("p", {}, description),
-          props.policyHref && h(Link, { href: props.policyHref }, () => needText("CookieConsent", "policyLabel", props.policyLabel, "policyHref is set")),
-          slots.default?.(),
-          h("div", { class: "hw-button-group" }, [
-            h(Button, { onClick: () => choose("accepted") }, () => needText("CookieConsent", "acceptLabel", props.acceptLabel)),
-            h(Button, { variant: "secondary", onClick: () => choose("rejected") }, () => needText("CookieConsent", "rejectLabel", props.rejectLabel)),
-            listens(props.onPreferences) && h(
-              Button,
-              { variant: "ghost", onClick: () => emit("preferences") },
-              () => needText("CookieConsent", "preferencesLabel", props.preferencesLabel, "a preferences listener is bound"),
-            ),
-          ]),
+          title && h(headingTag(props.headingLevel, 2), { key: "title", id: `${id}-title`, hidden: flow.answered() || undefined }, title),
+          ...(flow.answered() ? flow.answer() : question()),
         ],
       );
     };

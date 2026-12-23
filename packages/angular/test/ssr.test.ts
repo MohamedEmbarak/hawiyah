@@ -470,6 +470,10 @@ describe('Angular server rendering', () => {
     expect(regions[0]!.content).toMatch(/<div class="hw-button-group"><button class="hw-button" data-size="md" data-variant="primary" type="button">Accept optional cookies<\/button><button class="hw-button" data-size="md" data-variant="secondary" type="button">Reject optional cookies<\/button><\/div>$/);
     expect(regions[1]!.attributes).toContain(' aria-label="Cookie choices"'); expect(regions[1]!.attributes).not.toMatch(/\saria-labelledby=/); expect(regions[1]!.attributes).toContain(' data-variant="banner"');
     expect(regions[1]!.content).toMatch(/<a class="hw-link" href="https:\/\/example.org\/cookies">Cookie policy<\/a><div class="hw-button-group">.*<button class="hw-button" data-size="md" data-variant="ghost" type="button">Manage preferences<\/button><\/div>$/);
+    // The message is there without a script, and so are the button that takes the choice back and the one that hides it.
+    const [answered, failed] = hostsOf((await render(named('consent after the choice'))).html, 'hw-cookie-consent');
+    expect(answered!.attributes).not.toMatch(/ hidden=""/); expect(answered!.content).toMatch(/^<h2 hidden="" id="[^"]+">Cookies<\/h2><p class="hw-cookie-consent-message" tabindex="-1">You rejected the optional cookies\.<\/p><div class="hw-button-group"><button class="hw-button" data-size="md" data-variant="secondary" type="button">Undo<\/button><button class="hw-button" data-size="md" data-variant="secondary" type="button">Hide<\/button><\/div>$/);
+    expect(failed!.content).toContain('<p class="hw-error" role="alert">Your choice was not saved.</p><div class="hw-button-group">');
     const [list, archive] = hostsOf(lists.html, 'hw-notification-list');
     const title = /^<section aria-labelledby="([^"]+)" class="hw-notification-list" tabindex="-1"><h2 id="\1">Notifications<\/h2><ul>/.exec(list!.content);
     expect(title).not.toBeNull();

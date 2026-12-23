@@ -34,9 +34,12 @@ export async function markup(page: Page, adapter: Adapter, ignore: readonly stri
     const visit = (node: Element, depth: number) => {
       const own = classes(node);
       const box = generic.has(node.localName) || node.localName.includes('-');
+      // The host of an Angular component is a region by its role, where the others have a section.
+      const region = box && node.getAttribute('role') === 'region';
       const attributes: string[] = [];
       for (const { name, value } of [...node.attributes].sort((a, b) => a.name.localeCompare(b.name))) {
         if (!kept.test(name) || ignored.includes(name) || (quietWhenFalse.has(name) && value === 'false')) continue;
+        if (region && name === 'role') continue;
         if (name === 'tabindex' && value === '0' && node.matches('a[href], button, input, select, textarea, summary')) continue;
         if (node.localName === 'input' && ((name === 'type' && value === 'text') || (name === 'value' && value === ''))) continue;
         // A reference to the control's own label says nothing that the label does not.
@@ -53,7 +56,7 @@ export async function markup(page: Page, adapter: Adapter, ignore: readonly stri
       if (hiddenRegion || node.matches('input[type="hidden"]')) return;
       // The element of an Angular component without a class of its own carries the component's inputs, not markup.
       const wrapper = !own.length && !text && (node.localName.includes('-') || (box && !attributes.length));
-      if (!wrapper) lines.push(`${'  '.repeat(depth)}${box ? 'box' : node.localName}${own.map((name) => `.${name}`).join('')}${attributes.length ? ` [${attributes.join(', ')}]` : ''}${text ? ` ${text}` : ''}`);
+      if (!wrapper) lines.push(`${'  '.repeat(depth)}${region ? 'section' : box ? 'box' : node.localName}${own.map((name) => `.${name}`).join('')}${attributes.length ? ` [${attributes.join(', ')}]` : ''}${text ? ` ${text}` : ''}`);
       if (node.localName === 'svg') return;
       for (const child of node.children) visit(child, wrapper ? depth : depth + 1);
     };

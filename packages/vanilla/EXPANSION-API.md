@@ -480,11 +480,34 @@ CookieConsent is a section labelled by its h2 with Accept (primary), Reject
 application) inside `div.hw-button-group`. Accept or Reject reports
 `onConsent(choice)` and `hw:change` `{ consent }`, then closes: the root gets
 `hidden`, `onOpenChange(false)` and `hw:change` `{ open: false }`. The controller
-has `open`, `setOpen(open)`, `choose(choice)` and `destroy()`; `options.open`
+has `open`, `setOpen(open)`, `status`, `setStatus(status, message?)`, `choose(choice)`
+and `destroy()`; `options.open`
 (default true) is the initial state. It does not enable scripts or store
 consent: the application stores the choice, and passes `open: false` or renders
-no banner while it has one. After it closes, send focus to
-the element the page continues with, such as the main heading.
+no banner while it has one. `finalFocus` (an element or a function), or the
+selector in `data-hw-final-focus`, names the element the page continues with, such
+as the main heading: it receives the focus when the region closes while the focus
+is in it.
+
+A region that holds a `.hw-cookie-consent-message` stays open after the choice.
+Author the message and the group with its two buttons `hidden`, beside the question:
+
+```html
+<p class="hw-cookie-consent-message" tabindex="-1" hidden>Your choice was saved.</p>
+<div class="hw-button-group" hidden><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-consent-undo>Undo</button><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-consent-hide>Hide</button></div>
+```
+
+The message takes the place of the question and the focus. The hide button closes
+the region; the undo button shows the question again and reports `onUndo()` and
+`hw:change` `{ undo: true }`, whereupon the application takes back what it stored.
+The message should say what was chosen: call
+`setStatus('success', message)` in `onConsent`. For a choice that a server saves,
+call `setStatus('loading')` there, and `setStatus('success', message)` or
+`setStatus('error')` when it has answered. While the status is `loading` the buttons
+report nothing and `loadingMessage` (`data-hw-loading-message`) is said to screen
+readers; with `error` the authored `<p class="hw-error" hidden>` above the buttons
+shows its text, or `errorMessage`. The option `status` is the status at the start:
+with it, for example `idle`, the controller never shows the message by itself.
 
 DataTable header buttons can include `<span class="hw-table-sort-icon" aria-hidden="true"></span>`
 for a visible unsorted/ascending/descending indicator. CSS follows the native
