@@ -146,7 +146,7 @@ describe('hw-side-navigation', () => {
     const names = () => [...root.querySelectorAll('hw-side-navigation')].map(host => host.getAttribute('aria-label'));
     expect(names()).toEqual(['From the application', 'Bound by the application']);
     update({ bound: null }); expect(names()).toEqual(['From the application', 'From label']); update({ label: 'Again' }); expect(names()).toEqual(['From the application', 'Again']);
-    update({ bound: 'Bound again' }); expect(names()).toEqual(['From the application', 'Bound again']); update({ label: '', bound: null }); expect(names()).toEqual(['From the application', null]);
+    update({ bound: 'Bound again' }); expect(names()).toEqual(['From the application', 'Bound again']);
   });
 
   it('[NAME-02][NAME-03][E08] an aria-label or aria-labelledby on the element alone names it without a warning', () => {

@@ -656,6 +656,8 @@ A control's own activation never drops keyboard focus to the document body.
   non-modal popup close it without moving focus. `close(true)` and
   `close(false)` of the vanilla controllers and the Angular components decide it
   for one call.
+- SideNavigation with `collapsible` folds behind its button on Escape and when a
+  link was followed, and returns focus that is inside it to that button.
 - A Menu that opens focuses its first enabled item, or the last one after
   ArrowUp, whoever opened it. One that is open on the first render leaves focus
   where it is.
@@ -666,6 +668,47 @@ A control's own activation never drops keyboard focus to the document body.
   `autofocus` in the content (`autoFocus` in React), else the first control,
   which is the close button. React also takes `initialFocus`, a ref to the
   element, which wins over `autoFocus`.
+
+## Refs and focus
+
+A component with a control has `focus(options?: FocusOptions)`, which moves the
+focus to that control. Every other component gives its root element.
+
+- React: `ref` is a native element: the control of a button, a link or a field (the
+  text field of DatePicker), the `dialog` of Dialog and Drawer, and the root of
+  everything else. Where the root is not the control, its `focus()` is the one of
+  the component. ConfirmationPanel has a handle with `focus()` and the root as
+  `element`.
+- Vue: a template ref has `element`, which is what `ref` is in React, and `focus()`.
+- Angular: the class has `focus()`. Every component and directive has `exportAs`, the
+  name of its selector in camel case, so `#city="hwCombobox"` reads it in a template.
+- Vanilla: the controller has `focus()` where its root is not the control.
+
+Where it goes:
+
+- a group: the checked radio, else the first enabled control; the filter input of
+  MultiSelect, the day of DateFields, the first answer of Feedback;
+- Calendar, TreeView and Tabs: the day, row or tab in the tab order;
+- Popover and Menu: the trigger; Collapsible and FilterGroup: the summary;
+- PageHeader, ResultsView and ConfirmationPanel: the title, which is no tab stop;
+  ErrorSummary: the summary itself.
+
+What holds for all of them:
+
+- On a disabled control `focus()` does nothing. A control that is read-only, or that
+  carries `aria-disabled` and stays in the tab order, takes the focus.
+- `focus()` never opens a list. Combobox and SearchField open when the reader reaches
+  the input with Tab or a click, not when a script moves the focus there: the
+  application, a form library or a link of an ErrorSummary. The state `open`
+  opens the list of Combobox (`show()` in Vue and vanilla).
+- The library moves the focus itself only in the cases that this contract names: a
+  removal, a dialog or a popup that closes, a navigation that folds, an error summary,
+  an in-page link.
+- Core has the parts in `@hawiyah/core/internal`: `getGroupControl`, `focusContent`,
+  `replaceFocus` and `observeScriptFocus`.
+- The focus test of each adapter (`react.focus.test.tsx`, `focus.test.ts`) names every
+  component: a new one gets a row with its control, or a place in the list of those
+  that have none.
 
 ## In-page links
 

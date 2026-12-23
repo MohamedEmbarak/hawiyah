@@ -1,6 +1,6 @@
 import { normalizePinInput, observeFieldValue, observeFormReset } from '@hawiyah/core';
 import { createCleanup, isDisabled, observeFailedSubmission } from '@hawiyah/core/internal';
-import { emit, remember, required } from './dom.js';
+import { emit, focusOn, remember, required } from './dom.js';
 import type { ValueController } from './value-controller.js';
 
 export interface PinInputOptions {
@@ -36,5 +36,5 @@ export function createPinInput(root: HTMLElement, options: PinInputOptions = {})
   const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
   const reset = observeFormReset(input, () => { if (scope.destroyed) return; incomplete = false; render(true); });
   scope.add(() => reset.destroy());
-  render(); return { get value() { return input.value; }, destroy: () => scope.destroy() };
+  render(); return { get value() { return input.value; }, focus: focusOn(scope, () => input), destroy: () => scope.destroy() };
 }

@@ -3,8 +3,7 @@ import type { PropType } from 'vue';
 import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@hawiyah/core';
 import type { IdentifierFormat } from '@hawiyah/core';
 import { getIdentifierInputMode, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
-import { decorationProps, joinIds, needText, optionalText, requiredMarker, useField, useFieldFocus, useFormReset, useValue } from './shared.js';
-import { appearanceProps, useFailedSubmission } from './shared.js';
+import { appearanceProps, controlHandle, decorationProps, joinIds, needText, optionalText, requiredMarker, useFailedSubmission, useField, useFieldFocus, useFormReset, useValue } from './shared.js';
 
 /** An identity, registration or account number of a known format. Attributes reach the input. */
 export const IdentifierField = defineComponent({
@@ -69,7 +68,7 @@ export const IdentifierField = defineComponent({
     }, { flush: 'post' });
     // The reader did not commit a value that the application gives.
     watch(current, value => { if (value !== typed) { typed = value; committed.value = false; } });
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     return () => {
       const { 'aria-describedby': describedBy, 'aria-invalid': invalid, ...control } = field.controlAttrs.value;
       const named = optionalText(attrs['aria-label']) || optionalText(attrs['aria-labelledby']) || (!props.label && control['aria-labelledby']);

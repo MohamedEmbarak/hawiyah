@@ -5,7 +5,7 @@ import { HwTexts } from './text';
 
 /** Three regions are always rendered and the stylesheet hides an empty one: projection cannot be detected.
  * The banner and contentinfo landmarks come from what the application projects. */
-@Component({selector: 'hw-app-shell', standalone: true, imports: [HwSkipLinkComponent], host: {class: 'hw-app-shell', '[style]': 'styles', '[attr.data-side]': 'side'}, template: `<a hwSkipLink [targetId]="mainId">{{ texts.need('skipLabel', skipLabel) }}</a><div class="hw-app-shell-header"><ng-content select="[hwShellHeader]" /></div><aside class="hw-app-shell-sidebar"><ng-content select="[hwShellSidebar]" /></aside><main class="hw-app-shell-main" [id]="mainId" tabindex="-1"><ng-content /></main><div class="hw-app-shell-footer"><ng-content select="[hwShellFooter]" /></div>`})
+@Component({selector: 'hw-app-shell', exportAs: 'hwAppShell', standalone: true, imports: [HwSkipLinkComponent], host: {class: 'hw-app-shell', '[style]': 'styles', '[attr.data-side]': 'side'}, template: `<a hwSkipLink [targetId]="mainId">{{ texts.need('skipLabel', skipLabel) }}</a><div class="hw-app-shell-header"><ng-content select="[hwShellHeader]" /></div><aside class="hw-app-shell-sidebar"><ng-content select="[hwShellSidebar]" /></aside><main class="hw-app-shell-main" [id]="mainId" tabindex="-1"><ng-content /></main><div class="hw-app-shell-footer"><ng-content select="[hwShellFooter]" /></div>`})
 export class HwAppShellComponent extends HwLayout {
   @Input() mainId = 'main-content';
   /** Visible text of the skip link, which is always rendered. */
