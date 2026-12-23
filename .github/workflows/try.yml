@@ -1,0 +1,24 @@
+name: Try
+on: { push: { branches: ['feature/try-**'] } }
+permissions: { contents: read }
+concurrency: { group: 'try-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build:packages 2>&1 | tee try.log
+      - name: Run
+        run: |
+          (pnpm typecheck:fixtures && pnpm typecheck:playground) 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs types
+        env: { OUTCOME: '${{ job.status }}' }
