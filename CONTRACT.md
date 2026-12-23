@@ -391,6 +391,18 @@ prevented, so the browser's own report remains.
   CheckboxGroup, ToggleGroup with `multiple`, DateFields), the message is
   `requiredMessage`, which is required under that condition.
 
+## Names of a size
+
+Every `size` takes its names from one row: `2xs`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`; never a
+number and never `small`. `md` is one of them in every component and names the size that the
+component has without the prop: `data-size="md"` looks like the element without the attribute.
+A component takes only the names that it has a look for. Where the Platforms Code has names of
+its own, the page of the component holds the table; Avatar alone also takes the four pixel
+sizes `40`, `64`, `80` and `120`. An Icon without `size` follows the component around it, so
+its `md` is a size of its own (20px). The height of a control and of a chip comes from
+`--hw-control-height`, `-sm` or `-lg`, so it follows the density in every size.
+`tests/size-names.test.ts` reads the types of the four packages.
+
 ## Field size and variant
 
 TextField, Textarea, Select and the fields built on them (PasswordField,
