@@ -9,8 +9,9 @@ import { AnswerStep, useSending } from './sending.js';
 import type { SendingProps } from './sending.js';
 import { cx, text, useControllable, useRootRef } from './shared.js';
 import type { FieldName } from './shared.js';
-export type { FeedbackStatus, FeedbackValue } from '@hawiyah/core';
+export type { FeedbackValue } from '@hawiyah/core';
 
+export type { FeedbackStatus } from '@hawiyah/core';
 interface FeedbackBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue'>, SendingProps { value?: FeedbackValue; defaultValue?: FeedbackValue; onValueChange?: (value: FeedbackValue) => void; onFeedback?: (value: FeedbackValue) => void; yesLabel?: string; noLabel?: string; commentLabel?: string; submitLabel?: string; disabled?: boolean; choiceVariant?: 'text' | 'icon' | 'icon-text';
   /** Optional reasons offered after each answer, as checkboxes before the comment field. While either list is given the value carries `reasons`. */
   yesReasons?: readonly Option[]; noReasons?: readonly Option[];

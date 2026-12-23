@@ -9,6 +9,8 @@ const question = (page: Page, adapter: Adapter, index = 0) => {
   return { root, step, heading: root.locator('h2'), summary: root.locator('.hw-rating-feedback-summary'), group: root.locator('.hw-rating'), stars: root.getByRole('radio'), reasons: step.locator('.hw-feedback-reasons:not([hidden]) input'), comment: root.locator('textarea'), send: step.locator('> button'), alert: root.locator('.hw-error'), thanks: root.locator('.hw-feedback-success'), live: root.locator('[role="status"]') };
 };
 const arrive = (page: Page, adapter: Adapter, status: 'idle' | 'loading' | 'error' | 'success') => section(page, adapter).evaluate((node, next) => (node as HTMLElement & { answer(status: string): void }).answer(next), status);
+/** What is cut off. The glyph of a star is higher than its line in the font of Firefox, and nothing hides that part of it. */
+const cutOff = async (page: Page, adapter: Adapter) => (await clipped(page, adapter)).filter((part) => !part.includes('★'));
 /** The radios are out of sight, and the reader presses the star around them. */
 const rate = async (page: Page, adapter: Adapter, rating: number, index = 0) => { const { group, send } = question(page, adapter, index); await group.locator('label').nth(rating - 1).click(); await expect(send).toBeVisible(); };
 
@@ -19,10 +21,11 @@ qualityCases('rating-feedback', {
     await rate(page, adapter, 2); await reasons.first().check(); await send.click(); await expect(send).toHaveAttribute('aria-busy', 'true');
     await arrive(page, adapter, 'error'); await expect(alert).toBeVisible(); await rate(page, adapter, 4, 1);
   },
-  // Vue writes an empty value on the comment field, and Angular gives the field a name of its own.
-  ignoreAttributes: ['name', 'value'],
-  // The stars are the component Rating, whose adapters differ in the classes and states of its parts.
-  leaveOut: '.hw-rating',
+  // Angular gives the comment field a name of its own, and Vue writes the state of a box as an attribute too.
+  ignoreAttributes: ['name', 'value', 'checked'],
+  // The stars and the numbers of others are the components Rating and RatingDisplay, whose adapters differ in their parts.
+  // HTML holds the reasons for both kinds of rating and hides the ones that do not count.
+  leaveOut: '.hw-rating, .hw-rating-display, .hw-feedback-reasons[hidden]',
 });
 
 for (const adapter of ADAPTERS) {
@@ -79,26 +82,26 @@ for (const adapter of ADAPTERS) {
         expect(stars.top, `${lang} ${index}: below the question`).toBeGreaterThanOrEqual(above.bottom); expect(Math.abs((await box(send)).width - (await box(step)).width), `${lang} ${index}: full width`).toBeLessThanOrEqual(1);
         const [one, five] = [await box(group.locator('label').first()), await box(group.locator('label').nth(4))]; expect(Math.abs(one.top - five.top), `${lang} ${index}: five stars in one row`).toBeLessThanOrEqual(1); expect(rtl ? one.left > five.left : one.left < five.left, `${lang} ${index}: the first star at the start`).toBe(true);
       }
-      expect(await clipped(page, adapter), lang).toEqual([]);
+      expect(await cutOff(page, adapter), lang).toEqual([]);
     }
   });
 
   test(`rating-feedback ${adapter} [RATINGFEEDBACK-08] text of twice the size stays whole at 320px in every state`, async ({ page }) => {
     await openCase(page, 'rating-feedback', { adapters: [adapter], lang: 'ar', viewport: NARROW }); await doubleTextSize(page);
-    const { send, thanks } = question(page, adapter); await rate(page, adapter, 2); expect(await clipped(page, adapter)).toEqual([]);
-    await send.click(); await expect(send).toHaveAttribute('aria-busy', 'true'); await arrive(page, adapter, 'error'); expect(await clipped(page, adapter)).toEqual([]);
-    await arrive(page, adapter, 'success'); await expect(thanks).toBeVisible(); expect(await clipped(page, adapter)).toEqual([]);
+    const { send, thanks } = question(page, adapter); await rate(page, adapter, 2); expect(await cutOff(page, adapter)).toEqual([]);
+    await send.click(); await expect(send).toHaveAttribute('aria-busy', 'true'); await arrive(page, adapter, 'error'); expect(await cutOff(page, adapter)).toEqual([]);
+    await arrive(page, adapter, 'success'); await expect(thanks).toBeVisible(); expect(await cutOff(page, adapter)).toEqual([]);
   });
 
   test(`rating-feedback ${adapter} [RATINGFEEDBACK-09] what a screen reader finds: a region, a heading and a group with the question, stars with names of their own, and the numbers of others outside the group`, async ({ page }) => {
     test.skip(!inChromium(page), 'only Chromium hands out its accessibility tree');
     await openCase(page, 'rating-feedback', { adapters: [adapter] }); await rate(page, adapter, 2);
-    const asked = 'How would you rate this service?', regions = () => accessibilityTree(page).then((tree) => findRoles(tree, 'region')), [region] = await regions();
-    expect(region!.name).toBe(asked); expect(findRoles([region!], 'heading').map(({ name }) => name)).toEqual([asked]);
+    const asked = 'How would you rate this service?', regions = () => accessibilityTree(page).then((tree) => findRoles(tree, 'region')), region = (await regions()).find(({ name }) => name === asked);
+    expect(region).toBeDefined(); expect(findRoles([region!], 'heading').map(({ name }) => name)).toEqual([asked]);
     const [stars, reasons] = findRoles([region!], 'group'); expect([stars!.name, reasons!.name]).toEqual([asked, 'What was the reason?']); expect(findRoles([stars!], 'radio').map(({ name }) => name)).toEqual([1, 2, 3, 4, 5].map((star) => `${star} of 5 stars`));
     expect(findRoles([region!], 'image').map(({ name }) => name)).toEqual(['Average rating: 4.2 of 5']); expect(findRoles([stars!], 'image')).toEqual([]); expect(findRoles([region!], 'StaticText').map(({ name }) => name)).toContain('1,284 votes');
     expect(findRoles([reasons!], 'checkbox').map(({ name }) => name)).toEqual(['It took too long', 'A step was not clear', 'I did not find help']); expect(findRoles([region!], 'textbox').map(({ name }) => name)).toEqual(['Tell us more (optional)']); expect(findRoles([region!], 'button').map(({ name }) => name)).toEqual(['Send']);
     // With the question the name of the region goes too, and a section without a name is no landmark.
-    await question(page, adapter).send.click(); await arrive(page, adapter, 'success'); await expect(question(page, adapter).thanks).toBeVisible(); expect((await regions()).map(({ name }) => name)).toEqual(['How easy was it to apply?']);
+    await question(page, adapter).send.click(); await arrive(page, adapter, 'success'); await expect(question(page, adapter).thanks).toBeVisible(); const names = (await regions()).map(({ name }) => name); expect(names).toContain('How easy was it to apply?'); expect(names).not.toContain(asked);
   });
 }

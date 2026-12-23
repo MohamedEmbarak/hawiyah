@@ -7,7 +7,7 @@ import { useFormReset } from './expanded-shared.js';
 import { Rating } from './rating.js';
 import { AnswerStep, useSending } from './sending.js';
 import type { SendingProps } from './sending.js';
-import { cx, descriptionIds, headingTag, text, useControllable, useRootRef } from './shared.js';
+import { cx, headingTag, text, useControllable, useRootRef } from './shared.js';
 export type { RatingFeedbackValue } from '@hawiyah/core';
 
 export interface RatingFeedbackProps extends Omit<ComponentPropsWithRef<'section'>, 'onChange' | 'defaultValue'>, SendingProps {
@@ -58,7 +58,7 @@ export function RatingFeedback({ label, headingLevel, description, summary, valu
     {asks && hasText(description) && <p className="hw-rating-feedback-description" id={`${id}-description`}>{description}</p>}
     {hasText(summary) && <div className="hw-rating-feedback-summary">{summary}</div>}
     {/* A form reset is applied to the whole answer above, so the stars have nothing of their own to go back to. */}
-    {asks && <Rating label={question} aria-describedby={descriptionIds(hasText(description) ? `${id}-description` : undefined)} value={current.rating} defaultValue={current.rating} onValueChange={rate} max={max} name={name} getRatingLabel={optionLabel ?? unnamed} disabled={disabled} readOnly={sending.busy} />}
+    {asks && <Rating label={question} aria-describedby={hasText(description) ? `${id}-description` : undefined} value={current.rating} defaultValue={current.rating} onValueChange={rate} max={max} name={name} getRatingLabel={optionLabel ?? unnamed} disabled={disabled} readOnly={sending.busy} />}
     {asks && current.rating > 0 && <AnswerStep component="RatingFeedback" className="hw-rating-feedback-comment" value={current} change={setCurrent} reasons={getReasons?.(current.rating)} reasonsLabel={reasonsLabel} commentLabel={copy.comment} submitLabel={copy.submit} disabled={disabled} sending={sending} onSend={() => sending.send(() => onFeedback?.(current))} />}
     {children}
   </section>;
