@@ -23,6 +23,12 @@ it('[sl-markup] names the actions from the template and leaves the visible label
   expect(root.isEqualNode(before)).toBe(true); expect(warn).not.toHaveBeenCalled(); list.destroy();
 });
 
+it('[sl-list-focus] a list of links takes no focus; one whose buttons come later does', () => {
+  const root = setup(markup('data-hw-action-label="{label}: {term}"').replace(/<button.*?<\/button>/u, '')); const list = createSummaryList(root); expect(root.hasAttribute('tabindex')).toBe(false);
+  root.querySelector('.hw-summary-actions')!.insertAdjacentHTML('beforeend', '<button type="button" data-hw-action="remove">Remove</button>'); root.querySelector('button')!.click(); expect(root.getAttribute('tabindex')).toBe('-1');
+  list.destroy(); expect(root.hasAttribute('tabindex')).toBe(false);
+});
+
 it('[sl-name] the option receives the action and the item and wins over the template; an authored name is kept', () => {
   const root = setup(); const link = root.querySelector('a')!; link.innerHTML = 'Change<span class="hw-sr-only"> full name</span>';
   const getActionLabel = vi.fn((action: { label: string }, item: { term: string }) => `${action.label} ${item.term.toLowerCase()}`);

@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { AfterViewChecked, Component, DoCheck, EventEmitter, Input, Output, TemplateRef, signal } from '@angular/core';
+import { AfterViewChecked, Component, DoCheck, ElementRef, EventEmitter, inject, Input, Output, TemplateRef, signal } from '@angular/core';
 import type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
 import { checkDistinctName, checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core/internal';
 import { forwardedAriaHost } from './host-attributes';
@@ -74,5 +74,8 @@ export class HwSummaryCardComponent {
   protected get titleLevel() { return normalizeHeadingLevel(this.headingLevel, 3); }
   protected readonly texts = new HwTexts('hw-summary-card');
   protected readonly hasText = hasText;
-  protected readonly titleId = injectId('hw-summary-card') + '-title';
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly generatedId = injectId('hw-summary-card');
+  /** An id on the host stays there and gives the heading its own, so that a page can name it. */
+  protected get titleId(): string { return `${this.host.id || this.generatedId}-title`; }
 }

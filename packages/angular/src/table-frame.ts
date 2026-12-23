@@ -1,6 +1,6 @@
 // What hw-table and hw-data-table share: the inputs, the columns, the rows and their groups, and the scrolling area.
 // Internal: only the types are exported from public-api.ts.
-import { booleanAttribute, DestroyRef, Directive, ElementRef, EventEmitter, inject, Input, numberAttribute, Output, Renderer2, RendererStyleFlags2, signal, TemplateRef, ViewChild } from '@angular/core';
+import { afterNextRender, booleanAttribute, DestroyRef, Directive, ElementRef, EventEmitter, inject, Input, numberAttribute, Output, Renderer2, RendererStyleFlags2, signal, TemplateRef, ViewChild } from '@angular/core';
 import type { AfterViewChecked, DoCheck } from '@angular/core';
 import { bindRowLinks, sameValue } from '@hawiyah/core';
 import type { RowLinks } from '@hawiyah/core';
@@ -157,7 +157,11 @@ export abstract class HwTableFrame<Row extends object> implements DoCheck, After
   private links?: RowLinks;
   private members: Record<string, readonly Row[]> = {};
   private readonly contexts = new Map<string, HwTableCellContext<Row>>();
-  constructor() { inject(DestroyRef).onDestroy(() => { this.observer?.destroy(); this.links?.destroy(); }); }
+  constructor() {
+    // Once the page is drawn: a table inside @if is checked before the component around it hides or shows its place.
+    afterNextRender(() => { this.observer = observeTableArea(this.area!.nativeElement, edges => this.edges.set(edges)); });
+    inject(DestroyRef).onDestroy(() => { this.observer?.destroy(); this.links?.destroy(); });
+  }
 
   ngDoCheck(): void {
     checkTableVariant(this.component, this.variant);
@@ -166,7 +170,6 @@ export abstract class HwTableFrame<Row extends object> implements DoCheck, After
   }
   ngAfterViewChecked(): void {
     if (!this.browser) return;
-    this.observer ??= observeTableArea(this.area!.nativeElement, edges => this.edges.set(edges));
     if (this.clickableRows) this.links ??= bindRowLinks(this.table!.nativeElement); else { this.links?.destroy(); this.links = undefined; }
   }
 

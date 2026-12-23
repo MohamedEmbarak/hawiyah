@@ -356,7 +356,8 @@ opened it, and that control has gone.
 - The returned function does nothing unless focus was on the control at
   activation, the control is now gone, disabled or `aria-disabled`, and focus
   is on the document body or inside the removed item. Focus placed elsewhere in
-  the meantime is left alone.
+  the meantime is left alone. Safari does not focus a button that is clicked:
+  when nothing else has the focus at activation, the control takes it.
 - Focus then goes to the control of the next item, else of the previous ones,
   nearest first, skipping controls that are disconnected, disabled,
   `aria-disabled` or inside `[hidden]` or `[inert]`; else to `fallback` when it

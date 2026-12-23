@@ -23,10 +23,10 @@ for(const locale of ['ar','en'])test(`table galleries expose all ready variants 
     await expect(examples.last().locator('tbody td')).toHaveText(locale==='ar'?'لا توجد طلبات':'No requests found');
     expect((await new AxeBuilder({page}).include('#component-examples .component-preview').analyze()).violations).toEqual([]);
     if(component==='data-table'){
-      await expect(examples.first().locator('.hw-table-sort-icon')).toHaveCount(2);
+      await expect(examples.first().locator('thead .hw-icon')).toHaveCount(2);
       await examples.first().locator('thead button').last().click();
       await expect(examples.first().locator('tbody tr').first().locator('td')).toHaveText('1');
-      expect(await examples.first().locator('.hw-table-sort-icon').last().evaluate(sortIcon)).toBe('ascending');
+      expect(await examples.first().locator('thead .hw-icon').last().evaluate(sortIcon)).toBe('ascending');
       await expect(page).toHaveURL(/#component\/data-table$/);
       await page.setViewportSize({width:1543,height:1100});
       await examples.first().scrollIntoViewIfNeeded();
@@ -70,10 +70,13 @@ for(const locale of ['ar','en'])test(`NIC table source geometry, variants and sc
   await table.locator('thead button').nth(1).press('Enter');
   await expect(table.locator('tbody tr').first().locator('td').last()).toHaveText('1');
   await expect(table.locator('thead th').nth(1)).toHaveAttribute('aria-sort','ascending');
-  const indicator=table.locator('.hw-table-sort-icon').last();await expect(indicator).toHaveAttribute('aria-hidden','true');
+  const indicator=table.locator('thead .hw-icon').last();await expect(indicator).toHaveAttribute('aria-hidden','true');
   expect(await indicator.evaluate(sortIcon)).toBe('ascending');
   await table.locator('thead button').nth(1).press('Enter');
   expect(await indicator.evaluate(sortIcon)).toBe('descending');
+  // Markup of an earlier version has a span that follows the heading by the stylesheet alone.
+  await table.locator('thead button').nth(1).evaluate(button=>button.insertAdjacentHTML('beforeend','<span class="hw-table-sort-icon" aria-hidden="true"></span>'));
+  const older=table.locator('.hw-table-sort-icon');expect(await older.evaluate(sortIcon)).toBe('descending');await older.evaluate(span=>span.remove());
   await expect(table.locator('tbody th[scope="row"]')).toHaveCount(3);
   expect((await new AxeBuilder({page}).include('.guide-demo .hw-table-wrap').analyze()).violations).toEqual([]);
   await page.setViewportSize({width:390,height:844});

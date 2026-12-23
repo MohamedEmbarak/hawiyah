@@ -14,9 +14,9 @@ export const arrowDirection = (element: Element, pseudo = '::before') => {
   return right !== flipped ? '"→"' : '"←"';
 };
 
-/** Which DGA sort icon a pseudo-element mask shows. */
+/** Which DGA sort icon an element shows. An icon has a mask of its own; the span of earlier markup has it on its pseudo-element. */
 export const sortIcon = (element: Element) => {
-  const raw = getComputedStyle(element, '::before').maskImage;
+  const raw = getComputedStyle(element, element.matches('.hw-icon') ? null : '::before').maskImage;
   const inner = raw.match(/url\((["']?)(.*)\1\)/)?.[2] ?? raw;
   const base64 = inner.match(/^data:[^,]*;base64,(.*)$/);
   const encoded = inner.match(/^data:[^,]*,(.*)$/);

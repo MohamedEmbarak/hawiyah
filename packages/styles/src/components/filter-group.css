@@ -6,7 +6,7 @@
 .hw-filter-group-summary::-webkit-details-marker { display: none; }
 .hw-filter-group-summary::after { content: ''; flex: none; inline-size: 1.25rem; block-size: 1.25rem; background: currentColor; mask: url('../assets/icons/arrow-down-01.svg') center / contain no-repeat; }
 .hw-filter-group[open] > .hw-filter-group-summary::after { rotate: 180deg; }
-.hw-filter-group-summary:focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; }
+.hw-filter-group-summary:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
 .hw-filter-group-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-3); min-inline-size: 0; padding-block: var(--hw-space-2) var(--hw-space-3); }
 @media (forced-colors: active) {
   .hw-filter-group-summary::after { background: CanvasText; forced-color-adjust: none; }
