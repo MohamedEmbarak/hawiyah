@@ -4,6 +4,7 @@ import type { ChangeDetails } from './change-details.js';
 export type AccordionChangeDetail = ChangeDetails['Accordion'];
 export type AppliedFiltersChangeDetail = ChangeDetails['AppliedFilters'];
 export type CalendarChangeDetail = ChangeDetails['Calendar'];
+export type CardChangeDetail = ChangeDetails['Card'];
 export type CarouselChangeDetail = ChangeDetails['Carousel'];
 export type CheckboxGroupChangeDetail = ChangeDetails['CheckboxGroup'];
 export type ComboboxChangeDetail = ChangeDetails['Combobox'];
