@@ -159,6 +159,11 @@
 .hw-indicator-mark.hw-indicator-mark[data-tone='success'] { --_hw-mark: var(--hw-color-badge-success-text); }
 .hw-indicator-mark.hw-indicator-mark[data-tone='warning'] { --_hw-mark: var(--hw-color-badge-warning-text); }
 .hw-indicator-mark.hw-indicator-mark[data-dot] { min-inline-size: 0; inline-size: .625rem; block-size: .625rem; padding: 0; }
+/* Without :has(), as in Firefox 120, the mark would leave a parent that nothing else positions for a corner of the page. It
+   stands in the line there, beside its icon. A button is positioned by its own sheet. */
+@supports not selector(:has(*)) {
+  :not(.hw-button) > .hw-indicator-mark.hw-indicator-mark { position: static; margin-inline-start: .25rem; transform: none; }
+}
 @media (forced-colors: active) {
   .hw-indicator-mark.hw-indicator-mark { border: 1px solid ButtonText; }
 }

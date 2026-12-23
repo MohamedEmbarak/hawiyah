@@ -13,7 +13,7 @@ export interface IconProps extends Omit<ComponentPropsWithRef<'span'>, 'children
   /** What the icon says to assistive technology. Beside a text that says the same leave it out: the icon is then hidden. */
   label?: string;
   /** Whether the icon turns in a right-to-left page. The arrows to the left, to the right and out of the page do so without
-   * it; `false` is for a direction that is meant physically. */
+   * it; `false` is for a direction that is meant physically, `true` for an arrow of the application. */
   directional?: boolean;
 }
 /** An icon with a name is an image. Without one it is decoration, and hidden from assistive technology. */

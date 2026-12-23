@@ -160,7 +160,7 @@ export function createPagination(root: HTMLElement, options: PaginationOptions =
     const focus = !!container?.contains(document.activeElement);
     page = nextPage; close(); render();
     if (focus) container?.querySelector<HTMLElement>(`[data-hw-page="${page}"]`)?.focus();
-    emit(root, {page}); options.onPageChange?.(page);
+    emit<'Pagination'>(root, {page}); options.onPageChange?.(page);
   };
   /** The page in the field beside `target`, or undefined. */
   const jumpPage = (input: HTMLInputElement) => getPaginationJump(input.value, { start: Number(input.min), end: Number(input.max) });

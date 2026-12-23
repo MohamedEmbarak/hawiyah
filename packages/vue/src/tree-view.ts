@@ -3,7 +3,7 @@ import type { PropType } from "vue";
 import { getDirection } from "@hawiyah/core";
 import { createTypeahead, getNextEnabledIndex, isTypeaheadKey } from "@hawiyah/core/internal";
 import { Icon } from "./icon.js";
-import { rootLabel, textOf, useValue } from "./shared.js";
+import { cssValue, rootLabel, textOf, useValue } from "./shared.js";
 
 export interface TreeNode {
   id: string;
@@ -127,7 +127,7 @@ export const TreeView = defineComponent({
               "aria-selected": model.value.value === row.node.id,
               "aria-disabled": props.disabled || row.node.disabled || undefined,
               tabindex: !props.disabled && active === row.node.id ? 0 : -1,
-              style: { "--hw-tree-depth": row.depth - 1 },
+              ...cssValue("--hw-tree-depth", row.depth - 1),
               onFocus: () => {
                 focused.value = row.node.id;
               },

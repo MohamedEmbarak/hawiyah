@@ -22,8 +22,8 @@ export class HwDatePickerComponent extends HwExpandedValueControl<string> implem
   protected get monthLevel() { return normalizeHeadingLevel(this.headingLevel, 2, 1); }
   protected readonly texts = new HwTexts('hw-date-picker');
   protected get system(): CalendarSystem { return this.texts.shared('calendar', this.calendar) ?? 'gregory'; }
-  // As a change of an input does. Not while the view of the application is being rendered: its form reads the new state in the next render.
-  constructor() { super(); this.texts.watch(() => queueMicrotask(() => { this.syncValidity(); this.changeDetector.markForCheck(); })); }
+  // Not while the view of the application is being rendered: its form reads the new state in the next render. Another language is no news for the form.
+  constructor() { super(); this.texts.watch(calendar => queueMicrotask(() => { this.syncValidity(calendar && !this.calendar); this.changeDetector.markForCheck(); })); }
   /** Field label. Required unless aria-label, aria-labelledby or a surrounding hw-field names the input. */
   @Input() override label = '';
   override ngDoCheck() { super.ngDoCheck(); if (!this.named) this.texts.need('label', this.label); }
@@ -81,10 +81,10 @@ export class HwDatePickerComponent extends HwExpandedValueControl<string> implem
     return this.violation ? {calendarDate: {actual: this.draft, min: this.min, max: this.max}} : null;
   }
   registerOnValidatorChange(fn: () => void): void { this.validatorChanged = fn; }
-  private syncValidity(): void {
+  private syncValidity(rules = true): void {
     setConstraintValidity(this.dateInput?.nativeElement, !this.disabled && !!this.violation, this.validationMessage);
     this.dialog?.dialog?.nativeElement.setAttribute('id', `${this.controlId}-dialog`);
-    this.validatorChanged();
+    if (rules) this.validatorChanged();
     if (this.submissionInvalid && this.dateInput?.nativeElement.validity.valid) this.submissionInvalid = false;
   }
   protected override afterReset() { this.draft = this.value; this.editing = false; this.dialog?.close(); this.syncValidity(); }

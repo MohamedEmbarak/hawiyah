@@ -37,7 +37,7 @@ export function createFileUploadList(root: HTMLElement, options: FileUploadListO
     if (!button || id === undefined || isDisabled(button)) return;
     const retry = button.hasAttribute('data-hw-retry');
     pending = prepareRemovalFocus(list, button, { item: ':scope > li', control: retry ? '[data-hw-retry]' : '[data-hw-remove]', fallback: list });
-    if (retry) { emit(root, { retry: id }); options.onRetry?.(id); } else { emit(root, { remove: id }); options.onRemove?.(id); }
+    if (retry) { emit<'FileUploadList'>(root, { retry: id }); options.onRetry?.(id); } else { emit<'FileUploadList'>(root, { remove: id }); options.onRemove?.(id); }
   });
   render();
   const Observer = doc.defaultView?.MutationObserver;

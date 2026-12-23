@@ -85,6 +85,19 @@ describe('createRovingFocus', () => {
     field.style.direction = 'rtl'; field.focus(); field.setSelectionRange(3, 3); expect(path('ArrowLeft')).toEqual(['c']);
   });
 
+  it('[ROVING-04] leaves a read-only text field at once, because Safari moves no caret in it', () => {
+    bar('<button id="a">A</button><input id="t" value="abc" readonly><button id="c">C</button>'); const field = element('t') as HTMLInputElement;
+    field.focus(); field.setSelectionRange(0, 3); expect(path('ArrowRight')).toEqual(['c']); field.focus(); field.setSelectionRange(1, 1); expect(path('ArrowLeft')).toEqual(['a']);
+  });
+
+  it('[ROVING-04] leaves a number field its keys while it holds text that is no number, and Up and Down also while it is empty', () => {
+    const options: RovingFocusOptions = {}; bar('<button id="a">A</button><input id="n" type="number"><button id="c">C</button>', options); const field = element('n') as HTMLInputElement;
+    // The value of a field with "1e" is empty.
+    Object.defineProperty(field, 'validity', { configurable: true, value: { badInput: true } }); field.focus(); expect(path('ArrowLeft')).toEqual(['n']);
+    delete (field as Partial<HTMLInputElement>).validity; expect(path('ArrowLeft')).toEqual(['a']);
+    options.orientation = 'vertical'; field.focus(); expect(path('ArrowUp', 'ArrowDown')).toEqual(['n', 'n']);
+  });
+
   it('[ROVING-04] knows the controls that use arrow keys themselves, and those that are pressed', () => {
     bar('<input id="email" type="email" value="a@b.sa"><input id="range" type="range"><div id="edit" contenteditable="true" tabindex="0">x</div><input id="check" type="checkbox"><select id="choice"><option>1</option></select><textarea id="area">ab</textarea>');
     for (const id of ['email', 'range', 'edit']) { element(id).focus(); expect(path('ArrowRight', 'Home'), id).toEqual([id, id]); }
@@ -121,6 +134,15 @@ describe('createRovingFocus', () => {
     element('a').hidden = true; element('c').setAttribute('inert', ''); expect(path('ArrowRight', 'ArrowRight')).toEqual(['b', 'd']);
     await noticed(); expect(element('a').hasAttribute('tabindex')).toBe(false);
     element('a').hidden = false; await noticed(); expect(element('a').getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('[ROVING-06] notices a control that has moved into a menu, and one that comes back', async () => {
+    bar(three); element('c').focus(); element('after').focus();
+    const moved = { 'data-hw-overflow-hidden': 'true', 'aria-hidden': 'true', tabindex: '-1' };
+    for (const [name, value] of Object.entries(moved)) element('c').setAttribute(name, value);
+    await noticed(); expect(stops()).toEqual(['b']); element('b').focus(); expect(path('ArrowRight')).toEqual(['a']);
+    for (const name of Object.keys(moved)) element('c').removeAttribute(name);
+    await noticed(); expect(element('c').getAttribute('tabindex')).toBe('-1'); expect(path('ArrowLeft')).toEqual(['c']);
   });
 
   it.each([

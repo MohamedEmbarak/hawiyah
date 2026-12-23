@@ -1,7 +1,4 @@
 import { createSearchField } from './search-field.js';
-import { markFailedSubmission } from './failed-submission.js';
-import { observeFieldValue, type FieldValueElement } from '@hawiyah/core';
-import { observeReadonlyChoice } from '@hawiyah/core/internal';
 import { createTabs } from './tabs.js';
 import { createBreadcrumb } from './breadcrumb.js';
 export { createBreadcrumb };
@@ -121,94 +118,85 @@ import { createErrorSummary } from './error-summary.js';
 export { createErrorSummary };
 export type { ErrorSummaryOptions, ErrorSummaryController, ErrorSummaryItem } from './error-summary.js';
 
-import { provideSettings, type EnhanceOptions } from './provider.js';
-export type { EnhanceOptions } from './provider.js';
+import { enhanceWith, runningController, type Controller, type EnhanceOptions } from './enhance.js';
+export type { EnhanceOptions };
 export type { HawiyahCommonTexts, HawiyahSettings, HawiyahTexts } from '@hawiyah/core';
 
-type Controller = { destroy(): void };
-const registry = new WeakMap<HTMLElement, { controller: Controller; references: number }>();
-const factories: Record<string, (element: HTMLElement) => Controller> = {
-  breadcrumb: createBreadcrumb,
-  'content-navigation': createContentNavigation,
-  'summary-list': createSummaryList,
-  'step-progress': createStepProgress,
-  stepper: element => createStepper(element as HTMLOListElement),
+// The controllers that enhance() starts, one line for each: the name written in data-hw and the factory. A new controller
+// adds its line, and is started, observed and typed by it. The guides read these names from the built file, so the table
+// keeps its name and its place and holds nothing else.
+const factories = {
   accordion: createAccordion,
-  'navigation-drawer': element => createNavigationDrawer(element as HTMLDialogElement),
-  'side-navigation': createSideNavigation, 'copy-button': createCopyButton,
-  'filter-panel': element => createFilterPanel(element as HTMLFormElement), 'applied-filters': createAppliedFilters,
-  'results-view': createResultsView,
-  'portal-header': createPortalHeader,
-  'skip-link': element => createSkipLink(element as HTMLAnchorElement),
-  tabs: createTabs, dialog: element => createDialog(element as HTMLDialogElement), combobox: createCombobox,
-  'search-field': createSearchField, tooltip: createTooltip, pagination: createPagination, 'password-field': createPasswordField,
-  'number-field': createNumberField, 'file-upload-list': createFileUploadList, 'file-upload': createFileUpload,
-  'range-slider': createRangeSlider, rating: createRating, 'pin-input': createPinInput, 'tag-input': createTagInput,
-  'multi-select': createMultiSelect, 'file-dropzone': createFileDropzone,
-  popover: createPopover, menu: createMenu, drawer: element => createDrawer(element as HTMLDialogElement),
-  'toast-region': createToastRegion,
-  calendar: createCalendar, 'date-picker': createDatePicker,
-  'toggle-group': createToggleGroup, feedback: createFeedback, 'cookie-consent': createCookieConsent,
-  'tree-view': createTreeView, carousel: createCarousel, 'data-table': createDataTable,
-  'date-fields': createDateFields,
-  'identifier-field': createIdentifierField,
-  'radio-group': createRadioGroup,
+  'applied-filters': createAppliedFilters,
+  breadcrumb: createBreadcrumb,
+  calendar: createCalendar,
+  carousel: createCarousel,
   'checkbox-group': createCheckboxGroup,
+  combobox: createCombobox,
+  'content-navigation': createContentNavigation,
+  'cookie-consent': createCookieConsent,
+  'copy-button': createCopyButton,
+  'data-table': createDataTable,
+  'date-fields': createDateFields,
+  'date-picker': createDatePicker,
+  dialog: createDialog,
+  drawer: createDrawer,
   'error-summary': createErrorSummary,
-};
-const selector = Object.keys(factories).map(name => `[data-hw="${name}"]`).join(', ');
+  feedback: createFeedback,
+  'file-dropzone': createFileDropzone,
+  'file-upload': createFileUpload,
+  'file-upload-list': createFileUploadList,
+  'filter-panel': createFilterPanel,
+  'identifier-field': createIdentifierField,
+  menu: createMenu,
+  'multi-select': createMultiSelect,
+  'navigation-drawer': createNavigationDrawer,
+  'number-field': createNumberField,
+  pagination: createPagination,
+  'password-field': createPasswordField,
+  'pin-input': createPinInput,
+  popover: createPopover,
+  'portal-header': createPortalHeader,
+  'radio-group': createRadioGroup,
+  'range-slider': createRangeSlider,
+  rating: createRating,
+  'results-view': createResultsView,
+  'search-field': createSearchField,
+  'side-navigation': createSideNavigation,
+  'skip-link': createSkipLink,
+  'step-progress': createStepProgress,
+  stepper: createStepper,
+  'summary-list': createSummaryList,
+  tabs: createTabs,
+  'tag-input': createTagInput,
+  'toast-region': createToastRegion,
+  'toggle-group': createToggleGroup,
+  tooltip: createTooltip,
+  'tree-view': createTreeView,
+} satisfies Record<string, (element: never, options?: never) => Controller>;
+/** The hooks whose controller shows a failed submission itself: enhance() leaves the native controls inside it alone. */
+const ownValidity = ['checkbox-group', 'combobox', 'date-fields', 'date-picker', 'file-dropzone', 'identifier-field', 'multi-select', 'pin-input', 'radio-group', 'range-slider', 'rating', 'tag-input', 'toggle-group'] satisfies (keyof typeof factories)[];
 
-/** Controllers that expose a failed submission themselves, on the root of a group or together with their own constraint. */
-const ownValidity = ['checkbox-group', 'combobox', 'date-fields', 'date-picker', 'file-dropzone', 'identifier-field', 'multi-select', 'pin-input', 'radio-group', 'range-slider', 'rating', 'tag-input', 'toggle-group'].map(name => `[data-hw="${name}"]`).join(', ');
-const nativeControls = '.hw-input, .hw-textarea, .hw-select, .hw-checkbox, .hw-radio, .hw-switch, .hw-slider';
+/** The controller of each hook: `HwControllerMap['tabs']` is `TabsController`. */
+export type HwControllerMap = { [Name in keyof typeof factories]: ReturnType<(typeof factories)[Name]> };
 
-/** Enhance existing semantic HTML; call the returned function before removing it. The options give the common texts, the
+/** Enhance existing semantic HTML; call the returned function before removing it. The options also give the common texts, the
  * language and the calendar once for every controller in the root. */
-export function enhance(root?: ParentNode, options: EnhanceOptions = {}): () => void {
-  const target = root ?? (typeof document === 'undefined' ? undefined : document);
-  if (!target) return () => {};
-  const elements = [...target.querySelectorAll<HTMLElement>(selector)];
-  if ('matches' in target && typeof target.matches === 'function' && target.matches(selector)) elements.unshift(target as HTMLElement);
-  const acquired: HTMLElement[] = [];
-  const fields: { destroy(): void }[] = [];
-  const withdraw = provideSettings(target, options);
-  let destroyed = false;
-  const release = () => {
-    if (destroyed) return;
-    destroyed = true;
-    for (const field of fields) field.destroy();
-    let failed = false;
-    let firstError: unknown;
-    for (const element of acquired.reverse()) {
-      const entry = registry.get(element);
-      if (!entry || --entry.references > 0) continue;
-      registry.delete(element);
-      try { entry.controller.destroy(); } catch (error) { if (!failed) firstError = error; failed = true; }
-    }
-    withdraw();
-    if (failed) throw firstError;
-  };
-  try {
-    for (const element of elements) {
-      const existing = registry.get(element);
-      if (existing) { existing.references++; acquired.push(element); continue; }
-      const factory = factories[element.dataset.hw || ''];
-      if (!factory) continue;
-      const controller = factory(element);
-      registry.set(element, { controller, references: 1 });
-      acquired.push(element);
-    }
-    const inputs = [...target.querySelectorAll<FieldValueElement>('.hw-input, .hw-textarea, .hw-select')];
-    if ('matches' in target && typeof target.matches === 'function' && target.matches('.hw-input, .hw-textarea, .hw-select')) inputs.unshift(target as FieldValueElement);
-    for (const input of inputs) fields.push(observeFieldValue(input));
-    const choices = [...target.querySelectorAll<HTMLInputElement>('.hw-checkbox, .hw-radio, .hw-switch')];
-    if ('matches' in target && typeof target.matches === 'function' && target.matches('.hw-checkbox, .hw-radio, .hw-switch')) choices.unshift(target as HTMLInputElement);
-    for (const input of choices) fields.push(observeReadonlyChoice(input));
-    const controls = [...target.querySelectorAll<HTMLElement>(nativeControls)];
-    if ('matches' in target && typeof target.matches === 'function' && target.matches(nativeControls)) controls.unshift(target as HTMLElement);
-    for (const control of controls) if (!control.closest(ownValidity)) fields.push(markFailedSubmission(control));
-  } catch (error) { release(); throw error; }
-  return release;
+export function enhance(root?: ParentNode, options?: EnhanceOptions): () => void {
+  return enhanceWith(factories, ownValidity, root, options);
+}
+
+/** The controller that `enhance` started on the element for this hook. `enhance` ends it, so do not call its `destroy`. */
+export function getController<Name extends keyof HwControllerMap>(element: Element, name: Name): HwControllerMap[Name] | undefined {
+  return runningController(element, name) as HwControllerMap[Name] | undefined;
+}
+
+export type * from './change-event.js';
+import type { HwChangeEvent } from './change-event.js';
+declare global {
+  // Every element, so that a listener on what document.querySelector returns is typed too.
+  interface ElementEventMap { 'hw:change': HwChangeEvent }
+  interface DocumentEventMap { 'hw:change': HwChangeEvent }
 }
 
 import { createFileUploadList } from './file-upload-list.js';

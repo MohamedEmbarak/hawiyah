@@ -33,7 +33,7 @@ export function createFileDropzone(root: HTMLElement, options: FileDropzoneOptio
   const selectedMessage = templated(root, 'getSelectedMessage', options.getSelectedMessage, (files: readonly File[]) => ({ count: files.length }));
   const rejectedMessage = templated(root, 'getRejectedMessage', options.getRejectedMessage, (files: readonly File[]) => ({ count: files.length }));
   const restricted = () => !!input.accept || Number.isFinite(maxSize());
-  if (status) requireText('FileDropzone', 'getSelectedMessage', options.getSelectedMessage ?? root.getAttribute('data-hw-selected-message'), 'a selection status is rendered');
+  if (status) requireText('FileDropzone', 'getSelectedMessage', text(root, 'getSelectedMessage', options.getSelectedMessage), 'a selection status is rendered');
   if (status) requireText('FileDropzone', 'unsupportedDropMessage', text(root, 'unsupportedDropMessage', options.unsupportedDropMessage), 'a selection status is rendered');
   if (restricted()) requireText('FileDropzone', 'getRejectedMessage', text(root, 'getRejectedMessage', options.getRejectedMessage), 'accept or maxSize is set');
   let rejected: readonly File[] = []; bindSettings(scope, root, 'FileDropzone', () => { if (rejection) showError(rejected); });
@@ -68,8 +68,8 @@ export function createFileDropzone(root: HTMLElement, options: FileDropzoneOptio
       status.textContent = !rejected && files.length > 0 && requireText('FileDropzone', 'getSelectedMessage', message, 'a selection status is rendered') ? message! : '';
     }
     // The rejection is reported before the emptied selection, in every adapter.
-    if (rejected) { emit(root, { reject: rejectedFiles }); options.onReject?.(rejectedFiles); }
-    if (changed) { emit(root, { files }); options.onFilesChange?.(files); }
+    if (rejected) { emit<'FileDropzone'>(root, { reject: rejectedFiles }); options.onReject?.(rejectedFiles); }
+    if (changed) { emit<'FileDropzone'>(root, { files }); options.onFilesChange?.(files); }
   };
   const reject = (files: File[]) => { input.value = ''; presence.refresh(); showError(files); announce(files); };
   const blocked = () => isDisabled(input) || readOnly(root);
@@ -94,7 +94,7 @@ export function createFileDropzone(root: HTMLElement, options: FileDropzoneOptio
   const reset = observeFormReset(input, () => {
     if (scope.destroyed) return;
     clearError(); if (status) status.textContent = '';
-    const files = [...(input.files || [])]; if (!sameValue(held, files)) { held = files; emit(root, { files }); options.onFilesChange?.(files); }
+    const files = [...(input.files || [])]; if (!sameValue(held, files)) { held = files; emit<'FileDropzone'>(root, { files }); options.onFilesChange?.(files); }
   });
   scope.add(() => reset.destroy());
   const authoredDisabled = input.getAttribute('aria-disabled');

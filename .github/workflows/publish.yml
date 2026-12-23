@@ -62,3 +62,33 @@ jobs:
           if [ -n "$DIST_TAG" ]; then args+=(--tag "$DIST_TAG"); fi
           if [ "$PUBLISH" = "true" ]; then args+=(--publish); fi
           node scripts/publish-packages.mjs "${args[@]}"
+      # hawiyah-<version>.zip, made from the same verified packages.
+      - name: Keep the archive for teams without npm
+        uses: actions/upload-artifact@v7
+        with:
+          name: hawiyah-archive
+          path: .artifacts/package-check/hawiyah-*.zip
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  # Adds the archive to the release of the tag. Where the tag has none yet, this
+  # creates a draft, which a person publishes.
+  archive:
+    needs: publish
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # the release; this job runs no code of the repository
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: hawiyah-archive
+      - name: Add the archive to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null || gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes ''
+          gh release upload "$GITHUB_REF_NAME" hawiyah-*.zip --clobber

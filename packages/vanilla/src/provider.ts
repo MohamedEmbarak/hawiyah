@@ -4,10 +4,6 @@ import type { HawiyahSettings } from '@hawiyah/core';
 import { inheritSettings } from '@hawiyah/core/internal';
 import type { CleanupScope } from '@hawiyah/core/internal';
 
-/** What `enhance` gives to every controller in its root. A value it does not get stays that of the `enhance` around it.
- * A later `enhance` on the same root with other values updates the controllers in place, so that a dialog stays open. */
-export interface EnhanceOptions extends HawiyahSettings {}
-
 /** The settings of each root, the latest first. */
 const given = new WeakMap<Node, readonly HawiyahSettings[]>();
 /** The controllers on each root: the key of the component in `texts.components`, and what writes its texts again. */
@@ -41,9 +37,11 @@ export function bindSettings(scope: CleanupScope, root: Element, component: stri
   return step => { steps.push(step); step(); };
 }
 
-/** Holds the options of an `enhance` for its root and updates the controllers that are already there. Returns what takes them back. */
-export function provideSettings(target: ParentNode, { texts, locale, calendar }: EnhanceOptions): () => void {
-  if (texts === undefined && locale === undefined && calendar === undefined) return () => {};
+/** Holds the options of an `enhance` for its root until `scope` ends, and updates the controllers that are already there. One
+ * that cannot take them, such as a calendar that gets a language tag with a mistake, goes to `failed` with the name of its
+ * hook, and the others still change. */
+export function provideSettings(scope: CleanupScope, target: ParentNode, { texts, locale, calendar }: HawiyahSettings, failed: (error: unknown, context: { element: HTMLElement; name: string }) => void): void {
+  if (texts === undefined && locale === undefined && calendar === undefined) return;
   const own: HawiyahSettings = { texts, locale, calendar };
   // The elements of a fragment leave it for the page, so they hold the settings themselves.
   const holders = target.nodeType === 11 && !('host' in target) ? [...target.children] : [target];
@@ -51,9 +49,11 @@ export function provideSettings(target: ParentNode, { texts, locale, calendar }:
     for (const holder of holders) {
       const before = settingsOf(holder); given.set(holder, edit(given.get(holder) ?? [])); const after = settingsOf(holder);
       if (before?.texts === after?.texts && before?.locale === after?.locale && before?.calendar === after?.calendar) continue;
-      for (const element of [holder as Element, ...holder.querySelectorAll('*')]) for (const { update } of controllers.get(element) ?? []) update();
+      for (const element of [holder as HTMLElement, ...holder.querySelectorAll<HTMLElement>('*')]) for (const { component, update } of controllers.get(element) ?? [])
+        try { update(); } catch (error) { failed(error, { element, name: component.replace(/\B[A-Z]/gu, '-$&').toLowerCase() }); }
     }
   };
+  // Before the change, because `failed` can throw.
+  scope.add(() => change(settings => settings.filter(other => other !== own)));
   change(settings => [own, ...settings]);
-  return () => change(settings => settings.filter(other => other !== own));
 }
