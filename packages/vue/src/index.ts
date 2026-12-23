@@ -85,6 +85,8 @@ export type { ContentNavigationItem } from './content-navigation.js';
 export { FileUploadList } from './file-upload-list.js';
 export { SummaryList, SummaryCard } from './summary-list.js';
 export { CodeSnippet } from './code-snippet.js';
+export { ResultList } from './result-list.js';
+export type { ResultListDetail, ResultListItem, ResultListSection } from './result-list.js';
 export type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from './summary-list.js';
 export type { ConfirmationTone } from './confirmation-panel.js';
 export { StepProgress } from './step-progress.js';

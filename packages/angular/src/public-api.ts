@@ -84,6 +84,8 @@ export type { HwTimelineItem } from './timeline';
 export { HwCopyButtonComponent } from './copy-button';
 export type { CopyResult, CopyStatus } from './copy-button';
 export { HwCodeSnippetComponent } from './code-snippet';
+export { HwResultListComponent } from './result-list';
+export type { HwResultListDetail, HwResultListItem, HwResultListSection } from './result-list';
 export { HwSiteVerificationComponent } from './site-verification';
 export { HwSummaryCardComponent, HwSummaryListComponent } from './summary-list';
 export type { HwSummaryListAction, HwSummaryListActionEvent, HwSummaryListItem } from './summary-list';

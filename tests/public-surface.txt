@@ -214,6 +214,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     RangeSlider
     Rating
     RatingDisplay
+    ResultList
     ResultsView
     SearchField
     SecondaryNav
@@ -321,6 +322,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     RangeSlider
     Rating
     RatingDisplay
+    ResultList
     ResultsView
     SearchField
     SecondaryNav
@@ -434,6 +436,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwRangeSliderComponent
     HwRatingComponent
     HwRatingDisplayComponent
+    HwResultListComponent
     HwResultsViewComponent
     HwSearchFieldComponent
     HwSecondaryNavComponent

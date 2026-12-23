@@ -50,3 +50,31 @@ export function giveListing(code: number, area = 300): { code: number; area: num
   for (const [name, read] of [['clientWidth', () => size.area], ['scrollWidth', () => Math.max(size.code, size.area)], ['clientHeight', () => 100], ['scrollHeight', () => 100]] as const) vi.spyOn(HTMLPreElement.prototype, name, 'get').mockImplementation(read);
   return size;
 }
+
+/** Results of a search: one with every part of a page, a document with an icon, and one with a title alone. */
+export const searchResults = {
+  label: 'Search results', query: 'LICENCE renew',
+  items: [
+    { id: 'renew', title: 'Renew a driving licence', href: '/renew', description: 'Renew it before it expires.', category: 'Service', metadata: [{ value: '27 October 2026', dateTime: '2026-10-27' }, { label: 'Duration', value: '2 days' }], image: { src: '/licence.png', alt: '' }, icon: 'file-01' },
+    { id: 'form', title: 'Application form', description: 'For a new licence', metadata: [{ value: 'PDF' }], icon: 'file-01' },
+    { id: 'fees', title: 'Fees', href: '/fees' },
+  ],
+} as const;
+const match = (text: string) => `<mark class="hw-result-match">${text}</mark>`;
+const result = (level: number, title: string, rest = '', before = '', after = '') => `<li class="hw-result">${before}<div class="hw-result-body"><h${level} class="hw-result-title">${title}</h${level}>${rest}</div>${after}</li>`;
+const fileIcon = '<span aria-hidden="true" class="hw-result-icon"><span aria-hidden="true" class="hw-icon" data-icon="file-01"></span></span>';
+/** The entries of `searchResults` at a heading level; `mark` marks the places of the words. */
+const results = (level: number, mark: (text: string) => string = text => text) => ({
+  renew: result(level, `<a class="hw-link" href="/renew">${mark('Renew')} a driving ${mark('licence')}</a>`, `<p class="hw-result-description">${mark('Renew')} it before it expires.</p><ul class="hw-result-metadata" role="list"><li><span class="hw-badge" data-tone="neutral">Service</span></li><li><bdi><time datetime="2026-10-27">27 October 2026</time></bdi></li><li><span class="hw-result-label">Duration</span> <bdi>2 days</bdi></li></ul>`, '', '<img alt="" class="hw-result-image" loading="lazy" src="/licence.png"></img>'),
+  form: result(level, 'Application form', `<p class="hw-result-description">For a new ${mark('licence')}</p><ul class="hw-result-metadata" role="list"><li><bdi>PDF</bdi></li></ul>`, fileIcon),
+  fees: result(level, '<a class="hw-link" href="/fees">Fees</a>'),
+});
+const [plain, marked] = [results(3), results(4, match)];
+export const searchResultsMarkup = {
+  list: `<ul aria-label="Search results" class="hw-result-list" role="list">${plain.renew}${plain.form}${plain.fees}</ul>`,
+  /** By section, with the words of the search marked. The section without entries is left out. */
+  sections: `<div aria-label="Search results" class="hw-result-sections" id="found" role="group"><section aria-labelledby="found-section-1" class="hw-result-section"><h3 class="hw-result-section-title" id="found-section-1">Services</h3><ul class="hw-result-list" role="list">${marked.renew}${marked.fees}</ul></section><section aria-labelledby="found-section-3" class="hw-result-section"><h3 class="hw-result-section-title" id="found-section-3">Documents</h3><ul class="hw-result-list" role="list">${marked.form}</ul></section></div>`,
+} as const;
+export const searchSections = [
+  { id: 'services', title: 'Services', items: [searchResults.items[0], searchResults.items[2]] }, { id: 'news', title: 'News', items: [] }, { id: 'documents', title: 'Documents', items: [searchResults.items[1]] },
+] as const;
