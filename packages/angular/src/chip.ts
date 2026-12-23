@@ -7,7 +7,7 @@ import { HwTexts } from './text';
 
 /** The host is the chip. The remove button is rendered while a (removed) listener is bound; the application removes the chip.
  * A chip removed while its button had focus hands focus to the remove button of the next chip beside it, else of the previous one. */
-@Component({selector: 'hw-chip', standalone: true, imports: [HwIconComponent], host: {class: 'hw-chip', '[attr.data-tone]': 'tone', '[attr.data-variant]': 'variant', '[attr.data-size]': 'size'}, template: `<ng-content />@if (hasRemoveListener()) {<button type="button" [disabled]="disabled" [attr.aria-label]="texts.need('removeLabel', removeLabel, 'a removed listener is bound')" (click)="remove($event)"><hw-icon name="cancel-01" size="md" /></button>}`})
+@Component({selector: 'hw-chip', exportAs: 'hwChip', standalone: true, imports: [HwIconComponent], host: {class: 'hw-chip', '[attr.data-tone]': 'tone', '[attr.data-variant]': 'variant', '[attr.data-size]': 'size'}, template: `<ng-content />@if (hasRemoveListener()) {<button type="button" [disabled]="disabled" [attr.aria-label]="texts.need('removeLabel', removeLabel, 'a removed listener is bound')" (click)="remove($event)"><hw-icon name="cancel-01" size="md" /></button>}`})
 export class HwChipComponent implements OnDestroy {
   @Input() tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info' = 'neutral'; @Input() variant?: 'soft' | 'outline'; @Input() size?: 'sm' | 'md' | 'lg';
   @Input({transform: booleanAttribute}) disabled = false;

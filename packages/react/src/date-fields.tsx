@@ -6,7 +6,7 @@ import type { CalendarSystem, DateFieldPart, DateFieldsViolation } from '@hawiya
 import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, rewriteInputText, setOwnValidity, splitDateMessage } from '@hawiyah/core/internal';
 import type { DateFieldsDraft } from '@hawiyah/core/internal';
 import { useFieldFocus, useFormReset } from './expanded-shared.js';
-import { assignRef, cx, descriptionIds, requiredMarker, sharedText, text, useControllable, useFailedSubmission, useFieldControl, useFieldId, useFieldValueRef } from './shared.js';
+import { cx, descriptionIds, requiredMarker, sharedText, text, useControllable, useFailedSubmission, useFieldControl, useFieldId, useFieldValueRef, useRootRef } from './shared.js';
 import type { FieldDecoration, FieldName } from './shared.js';
 import type { FieldAppearance } from './shared.js';
 
@@ -50,7 +50,8 @@ export function DateFields({ value, defaultValue = '', onValueChange, label, lab
     incomplete: text('DateFields', 'incompleteMessage', incompleteMessage), invalid: text('DateFields', 'invalidMessage', invalidMessage),
     unsupported: calendar === 'islamic-umalqura' ? text('DateFields', 'unsupportedMessage', unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined,
   };
-  const group = useRef<HTMLFieldSetElement | null>(null); const inputs = useRef<Record<DateFieldPart, HTMLInputElement | null>>({ day: null, month: null, year: null }); const day = useRef<HTMLInputElement | null>(null);
+  const inputs = useRef<Record<DateFieldPart, HTMLInputElement | null>>({ day: null, month: null, year: null }); const day = useRef<HTMLInputElement | null>(null);
+  const [group, assign] = useRootRef(ref, (_group, options) => day.current?.focus(options));
   const composing = useRef(false);
   const [held, hold] = useControllable(value, defaultValue, onValueChange);
   const [draft, setDraft] = useState<DateFieldsDraft>();
@@ -81,7 +82,7 @@ export function DateFields({ value, defaultValue = '', onValueChange, label, lab
   useEffect(() => { if (draft && state.parts === draft.parts && state.value !== held) write(draft.parts, state.value); }, [calendar, min, max]);
   // A layout effect: useFailedSubmission reads the validity in an effect of the same render.
   useLayoutEffect(() => { for (const part of DATE_FIELD_PARTS) setOwnValidity(inputs.current[part], state.part === part ? message ?? ' ' : ''); }, [state.part, message]);
-  return <fieldset {...props} ref={node => { group.current = node; assignRef(ref, node); }} id={id} className={cx('hw-field hw-date-fields', className)}
+  return <fieldset {...props} ref={assign} id={id} className={cx('hw-field hw-date-fields', className)}
     data-size={size} data-variant={variant}
     aria-labelledby={props['aria-labelledby'] ?? (legend !== undefined ? undefined : field['aria-labelledby'])}
     aria-describedby={descriptionIds(field['aria-describedby'], hint ? `${decoration}-hint` : undefined, shownError ? `${decoration}-error` : undefined)}

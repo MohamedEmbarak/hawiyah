@@ -14,7 +14,7 @@ export type { ConfirmationTone } from '@hawiyah/core';
  * hwConfirmationActions renders last; the stylesheet hides either region while nothing is projected into it. The panel
  * never takes focus by itself: call focus() after navigation or after the panel replaced the form. */
 @Component({
-  selector: 'hw-confirmation-panel', standalone: true, imports: [HwCopyButtonComponent, HwIconComponent], host: { ...forwardedAriaHost, '[attr.title]': 'null' },
+  selector: 'hw-confirmation-panel', exportAs: 'hwConfirmationPanel', standalone: true, imports: [HwCopyButtonComponent, HwIconComponent], host: { ...forwardedAriaHost, '[attr.title]': 'null' },
   template: `<section class="hw-confirmation" [attr.data-tone]="tone" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby ?? (!ariaLabel && hasText(title) ? titleId : null)" [attr.aria-describedby]="ariaDescribedby"><span class="hw-confirmation-icon"><hw-icon [name]="icons[tone]" /></span>@if (texts.need('title', title); as text) {@switch (titleLevel) {@case (2) {<h2 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h2>}@case (3) {<h3 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h3>}@case (4) {<h4 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h4>}@case (5) {<h5 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h5>}@case (6) {<h6 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h6>}@default {<h1 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h1>}}}@if (hasText(description)) {<p class="hw-confirmation-description">{{ description }}</p>}@if (referenceValue; as value) {<p class="hw-confirmation-reference">@if (texts.need('referenceLabel', referenceLabel, 'reference is given'); as label) {<span>{{ label }}</span>&ngsp;}<bdi class="hw-confirmation-reference-value">{{ value }}</bdi>@if (copyable) {<hw-copy-button [text]="value" [label]="copyLabel" [copiedMessage]="texts.shared('copiedMessage', copiedMessage) ?? ''" [failedMessage]="texts.shared('failedMessage', failedMessage) ?? ''" />}</p>}<div class="hw-confirmation-content"><ng-content /></div><div class="hw-confirmation-actions"><ng-content select="[hwConfirmationActions]" /></div></section>`,
 })
 export class HwConfirmationPanelComponent {
@@ -46,5 +46,5 @@ export class HwConfirmationPanelComponent {
     return copied && failed;
   }
   /** Focuses the heading, so that the outcome is read first. */
-  focus(): void { this.heading?.nativeElement.focus(); }
+  focus(options?: FocusOptions): void { this.heading?.nativeElement.focus(options); }
 }

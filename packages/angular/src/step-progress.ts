@@ -10,7 +10,7 @@ import { HW_TEXT_OWNER, HwTexts } from './text';
  * nothing by itself. The host is the root. `label`, or an aria-label or aria-labelledby written on the host, names the
  * list and the group of the radial view, one of which is displayed. */
 @Component({
-  selector: 'hw-step-progress', standalone: true, imports: [HwStepperComponent], viewProviders: [{ provide: HW_TEXT_OWNER, useValue: 'hw-step-progress' }],
+  selector: 'hw-step-progress', exportAs: 'hwStepProgress', standalone: true, imports: [HwStepperComponent], viewProviders: [{ provide: HW_TEXT_OWNER, useValue: 'hw-step-progress' }],
   host: { ...forwardedAriaHost, class: 'hw-stepper-responsive', '[attr.data-display]': 'display', '[attr.data-tone]': 'tone' },
   template: `@if (state; as state) {<hw-stepper [items]="items" [current]="current" [activeIndex]="activeIndex" [completeLabel]="texts.need('completeLabel', completeLabel) ?? ''" [upcomingLabel]="texts.need('upcomingLabel', upcomingLabel) ?? ''" [aria-label]="rootName" [aria-labelledby]="ariaLabelledby" [aria-describedby]="ariaDescribedby" /><div class="hw-stepper-mobile" role="group" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby"><span class="hw-stepper-ring" aria-hidden="true" [style.--hw-step-progress]="state.progress + '%'">{{ print(state.position) }}/{{ print(state.total) }}</span><div class="hw-stepper-summary">@if (texts.call('getProgressLabel', getProgressLabel, [state.position, state.total]); as text) {<p class="hw-stepper-position">{{ text }}</p>}@if (state.current) {<strong>{{ state.current.label }}</strong>}@if (state.next && texts.own('getNextLabel', getNextLabel, [state.next]); as text) {<p class="hw-stepper-next">{{ text }}</p>}</div></div>}`,
 })

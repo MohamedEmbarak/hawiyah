@@ -4,7 +4,7 @@ import { normalizePinInput } from '@hawiyah/core';
 import { controlAria, fieldEnd, fieldLabel } from './field-templates';
 import { HwExpandedValueControl } from './value-control';
 
-@Component({selector: 'hw-pin-input', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwPinInputComponent), multi: true}], template: `<div class="hw-field hw-pin-input">${fieldLabel}<input #input class="hw-input" type="text" inputmode="numeric" autocomplete="one-time-code" [attr.pattern]="'[0-9]{' + normalizedLength + '}'" [id]="controlId" [name]="name" [attr.form]="form" [value]="normalizedValue" [disabled]="disabled" [readOnly]="readOnly" [required]="required" ${controlAria} (input)="inputChanged($event)" (focus)="focusEvents.emit($event)" (blur)="blurred($event)">${fieldEnd}</div>`})
+@Component({selector: 'hw-pin-input', exportAs: 'hwPinInput', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwPinInputComponent), multi: true}], template: `<div class="hw-field hw-pin-input">${fieldLabel}<input #input class="hw-input" type="text" inputmode="numeric" autocomplete="one-time-code" [attr.pattern]="'[0-9]{' + normalizedLength + '}'" [id]="controlId" [name]="name" [attr.form]="form" [value]="normalizedValue" [disabled]="disabled" [readOnly]="readOnly" [required]="required" ${controlAria} (input)="inputChanged($event)" (focus)="focusEvents.emit($event)" (blur)="blurred($event)">${fieldEnd}</div>`})
 export class HwPinInputComponent extends HwExpandedValueControl<string> {
   override value = ''; protected emptyValue() { return ''; } @Input() length = 6;
   @ViewChild('input') private input?: ElementRef<HTMLInputElement>;
