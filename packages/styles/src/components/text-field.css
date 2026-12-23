@@ -1,0 +1,53 @@
+/* What stands in the box of a field beside its text. The four adapters render this element around the input when the
+   application gives an icon, and a field without one keeps the plain input:
+   <div class="hw-input-control">
+     <span class="hw-icon hw-input-icon" data-icon="…" data-size="md" data-position="start" aria-hidden="true"></span>
+     <input class="hw-input">
+     <span class="hw-icon hw-input-icon" data-icon="…" data-size="md" data-position="end" aria-hidden="true"></span>
+   </div>
+   A password field has its icon in .hw-password-control, whose end holds the toggle. */
+.hw-input-control { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); inline-size: 100%; min-inline-size: 0; }
+/* The room beside the text is measured here, where the direction is that of the page, and given to the input as left and
+   right: an input can have a direction of its own, as one for an account number has, while its icons stay in their places. */
+:is(.hw-input-control, .hw-password-control) {
+  --_hw-input-icon: 1.25rem;
+  --_hw-input-start: var(--hw-profile-field-padding-start, var(--hw-space-3));
+  --_hw-input-end: var(--hw-profile-field-padding-end, var(--hw-space-3));
+  --_hw-room-start: var(--_hw-input-start);
+  --_hw-room-end: var(--_hw-input-end);
+  --_hw-room-left: var(--_hw-rtl-only) var(--_hw-room-end);
+  --_hw-room-right: var(--_hw-rtl-only) var(--_hw-room-start);
+}
+:is(.hw-input-control, .hw-password-control):has(> .hw-input[data-size='sm']) { --_hw-input-icon: 1rem; }
+:is(.hw-input-control, .hw-password-control):has(> .hw-input[data-size='lg']) {
+  --_hw-input-start: var(--hw-profile-field-padding-start, var(--hw-space-4));
+  --_hw-input-end: var(--hw-profile-field-padding-end, var(--hw-space-4));
+}
+:is(.hw-input-control, .hw-password-control):has(> .hw-input-icon[data-position='start']) { --_hw-room-start: calc(var(--_hw-input-start) + var(--_hw-input-icon) + var(--hw-space-2)); }
+.hw-input-control:has(> .hw-input-icon[data-position='end']) { --_hw-room-end: calc(var(--_hw-input-end) + var(--_hw-input-icon) + var(--hw-space-2)); }
+@supports not selector(:has(*)) {
+  /* Which parts there are cannot be told here, so both sides stay free: no text runs under an icon. */
+  .hw-input-control {
+    --_hw-room-start: calc(var(--_hw-input-start) + var(--_hw-input-icon) + var(--hw-space-2));
+    --_hw-room-end: calc(var(--_hw-input-end) + var(--_hw-input-icon) + var(--hw-space-2));
+  }
+}
+:is(.hw-input-control, .hw-password-control) > .hw-input {
+  padding-left: var(--_hw-room-left, var(--_hw-room-start));
+  padding-right: var(--_hw-room-right, var(--_hw-room-end));
+}
+/* The icon lies over the input, where the text of a field without one begins, and lets a press through to it. */
+.hw-input-icon {
+  --hw-icon-size: var(--_hw-input-icon);
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--_hw-input-start) + 1px);
+  margin-block: auto;
+  color: var(--hw-color-field-helper, var(--hw-color-text-muted));
+  pointer-events: none;
+}
+.hw-input-icon[data-position='end'] { inset-inline: auto calc(var(--_hw-input-end) + 1px); }
+:is(.hw-input-control, .hw-password-control):has(> .hw-input:disabled) > .hw-input-icon { color: var(--hw-color-on-disabled); }
+@media (forced-colors: active) {
+  :is(.hw-input-control, .hw-password-control):has(> .hw-input:disabled) > .hw-input-icon { background-color: GrayText; }
+}

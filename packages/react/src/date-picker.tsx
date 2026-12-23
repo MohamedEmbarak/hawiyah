@@ -6,13 +6,13 @@ import { isDisabled, normalizeHeadingLevel, reportViolation, setOwnValidity } fr
 import { Button } from './button.js';
 import { controlAttributes, FieldLayout, InputControl, splitDecoration, useFieldControl } from './field.js';
 import type { FieldName } from './field.js';
-import type { TextFieldProps } from './text-field.js';
+import type { InputFieldProps } from './text-field.js';
 import { DialogPanel } from './dialog.js';
 import { assignRef, cx, sharedText, text, useControllable } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 import { dateMessage, CalendarPanel } from './calendar.js';
 
-interface DatePickerBaseProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'label'> { value?: string; defaultValue?: string; onValueChange?: (value: string) => void; min?: string; max?: string; locale?: string; /** Controlled. */ calendar?: CalendarSystem; /** The first calendar; without it the one of HawiyahProvider, else the Gregorian. */ defaultCalendar?: CalendarSystem; onCalendarChange?: (calendar: CalendarSystem) => void; rangeLabel?: string; weekStartsOn?: number; calendarLabel?: string; openLabel?: string; previousLabel?: string; nextLabel?: string; closeLabel?: string; unsupportedMessage?: string; invalidMessage: string; getDayLabel?: string | ((value: string) => string); /** Level of the dialog title, 1 to 6 (default 2); the month heading is one level below it. */ headingLevel?: HeadingLevel }
+interface DatePickerBaseProps extends Omit<InputFieldProps, 'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'label'> { value?: string; defaultValue?: string; onValueChange?: (value: string) => void; min?: string; max?: string; locale?: string; /** Controlled. */ calendar?: CalendarSystem; /** The first calendar; without it the one of HawiyahProvider, else the Gregorian. */ defaultCalendar?: CalendarSystem; onCalendarChange?: (calendar: CalendarSystem) => void; rangeLabel?: string; weekStartsOn?: number; calendarLabel?: string; openLabel?: string; previousLabel?: string; nextLabel?: string; closeLabel?: string; unsupportedMessage?: string; invalidMessage: string; getDayLabel?: string | ((value: string) => string); /** Level of the dialog title, 1 to 6 (default 2); the month heading is one level below it. */ headingLevel?: HeadingLevel }
 /** The calendar switch and its three texts, which are required unless `calendarSwitchable` is false. */
 type DatePickerSwitch = { calendarSwitchable?: boolean; calendarSystemLabel?: string; gregorianLabel?: string; hijriLabel?: string };
 /** `unavailableMessage` is required with `isDateDisabled`. */

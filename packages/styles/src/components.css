@@ -71,6 +71,7 @@
 @import './components/field.css';
 @import './components/file-upload.css';
 @import './components/field-control.css';
+@import './components/text-field.css';
 @import './components/textarea.css';
 @import './components/select.css';
 @import './components/file-dropzone.css';

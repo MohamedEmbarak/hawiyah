@@ -5,11 +5,11 @@ import { isDisabled, setOwnValidity } from '@hawiyah/core/internal';
 import { controlAttributes, FieldLayout, InputControl, splitDecoration, useFieldControl } from './field.js';
 import type { FieldAppearance } from './field.js';
 import { Icon } from './icon.js';
-import type { TextFieldProps } from './text-field.js';
+import type { InputFieldProps } from './text-field.js';
 import { assignRef, text, useControllable } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
-interface TagInputBaseProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | 'onChange' | 'required' | keyof FieldAppearance> { value?: readonly string[]; defaultValue?: readonly string[]; onValueChange?: (value: string[]) => void; /** Names the remove button of a tag, `{tag}` in a string. */ getRemoveLabel?: string | ((tag: string) => string) }
+interface TagInputBaseProps extends Omit<InputFieldProps, 'type' | 'value' | 'defaultValue' | 'onChange' | 'required' | keyof FieldAppearance> { value?: readonly string[]; defaultValue?: readonly string[]; onValueChange?: (value: string[]) => void; /** Names the remove button of a tag, `{tag}` in a string. */ getRemoveLabel?: string | ((tag: string) => string) }
 /** `requiredMessage` is the custom validity message of a required tag input without tags. */
 export type TagInputProps = TagInputBaseProps & { required?: boolean; requiredMessage?: string };
 export function TagInput(all: TagInputProps) {

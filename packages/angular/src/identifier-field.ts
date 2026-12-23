@@ -1,9 +1,12 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, forwardRef, Input, ViewChild, type AfterViewChecked, type OnChanges, type SimpleChanges } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ValidationErrors, type Validator } from '@angular/forms';
-import { formatIdentifier, getIdentifierViolation, normalizeIdentifier, type IdentifierFormat, type IdentifierViolation } from '@hawiyah/core';
+import { formatIdentifier, getIdentifierViolation, normalizeIdentifier, type IconName, type IdentifierFormat, type IdentifierViolation } from '@hawiyah/core';
 import { getIdentifierInputMode, observeFieldFocus, reportViolation, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core/internal';
 import { HwExpandedValueControl } from './value-control';
 import { controlAria, controlFocus, HwFieldFrameComponent } from './field';
+import { HwIconComponent } from './icon';
+import { inputBox, needsBox } from './input-box';
 import { observeHost, setConstraintValidity } from './platform';
 import { HwTexts } from './text';
 
@@ -11,12 +14,12 @@ export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
 /** An identity, registration or account number of a known format. The value is the canonical identifier: Latin digits,
  * upper-case letters, no separators. It can be incomplete or invalid; as a validator it then reports `identifier`. */
 @Component({
-  selector: 'hw-identifier-field', exportAs: 'hwIdentifierField', standalone: true, imports: [HwFieldFrameComponent],
+  selector: 'hw-identifier-field', exportAs: 'hwIdentifierField', standalone: true, imports: [HwFieldFrameComponent, HwIconComponent, NgTemplateOutlet],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwIdentifierFieldComponent), multi: true }, { provide: NG_VALIDATORS, useExisting: forwardRef(() => HwIdentifierFieldComponent), multi: true }],
   template: `@let field = frame;<div class="hw-field" [hw-field-frame]="field">
-    <input #input class="hw-input hw-identifier-field" [attr.data-size]="field.size" [attr.data-variant]="field.variant" type="text" dir="ltr" spellcheck="false" [id]="controlId" [attr.inputmode]="mode" [attr.autocapitalize]="mode === 'text' ? 'characters' : 'off'" [attr.name]="grouped ? null : name || null" [attr.form]="form" [value]="shown" [disabled]="disabled" [readOnly]="readOnly" [required]="required" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null"
+    ${inputBox(`<input #input class="hw-input hw-identifier-field" [attr.data-size]="field.size" [attr.data-variant]="field.variant" type="text" dir="ltr" spellcheck="false" [id]="controlId" [attr.inputmode]="mode" [attr.autocapitalize]="mode === 'text' ? 'characters' : 'off'" [attr.name]="grouped ? null : name || null" [attr.form]="form" [value]="shown" [disabled]="disabled" [readOnly]="readOnly" [required]="required" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null"
       ${controlAria}
-      (input)="type($any($event.target))" ${controlFocus} (compositionstart)="composing = true" (compositionend)="composing = false; type($any($event.target))">
+      (input)="type($any($event.target))" ${controlFocus} (compositionstart)="composing = true" (compositionend)="composing = false; type($any($event.target))">`)}
     @if (grouped && name) {<input type="hidden" [name]="name" [attr.form]="form" [disabled]="disabled" [value]="current">}
   </div>`,
 })
@@ -34,6 +37,13 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
   @Input() autocomplete = '';
   @Input() override size?: 'sm' | 'md' | 'lg';
   @Input() override variant?: 'outline' | 'filled';
+  /** An icon at the start of the field, beside its text: a packaged one, or a name of the application for which a CSS rule
+   * sets `--hw-icon-image`. It is decoration, because the label says what the field is for. An action or a unit stands in
+   * hw-input-group. */
+  @Input() icon?: IconName;
+  /** An icon at the end of the field. */
+  @Input() iconEnd?: IconName;
+  protected boxed = false;
   @ViewChild('input') private input?: ElementRef<HTMLInputElement>;
   protected readonly texts = new HwTexts('hw-identifier-field');
   protected composing = false;
@@ -85,6 +95,7 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
     this.changeDetector.detectChanges();
   }
   ngOnChanges(changes: SimpleChanges): void {
+    this.boxed ||= needsBox(changes);
     if (changes['value']) {
       // Held canonical, so that a form reset restores, compares and reports the canonical value.
       this.value = this.current;

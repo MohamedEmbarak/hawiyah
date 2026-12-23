@@ -5,11 +5,11 @@ import { evaluateFileSelection } from '@hawiyah/core';
 import { isDisabled, isFileDrag, reportViolation } from '@hawiyah/core/internal';
 import { controlAttributes, FieldLayout, InputControl, splitDecoration, useFieldControl } from './field.js';
 import type { FieldAppearance, FieldName } from './field.js';
-import type { TextFieldProps } from './text-field.js';
+import type { InputFieldProps } from './text-field.js';
 import { assignRef, cx, ownText, text } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
-interface FileDropzoneBaseProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | 'label' | 'accept' | 'children' | keyof FieldAppearance> { onFilesChange?: (files: File[]) => void; /** Called with the files of a rejected batch; the selection is then empty. */ onReject?: (files: File[]) => void; /** Visible instruction inside the drop area. The field is named by `label`. */ dropLabel?: ReactNode; /** When given, a visible status after the input shows this text for the selected files; `{count}` in a string is their number. */ getSelectedMessage?: string | ((files: readonly File[]) => string); /** Rendered after the status, for example a FileUploadList. The dropzone renders no file list itself. */ children?: ReactNode }
+interface FileDropzoneBaseProps extends Omit<InputFieldProps, 'type' | 'value' | 'defaultValue' | 'label' | 'accept' | 'children' | keyof FieldAppearance> { onFilesChange?: (files: File[]) => void; /** Called with the files of a rejected batch; the selection is then empty. */ onReject?: (files: File[]) => void; /** Visible instruction inside the drop area. The field is named by `label`. */ dropLabel?: ReactNode; /** When given, a visible status after the input shows this text for the selected files; `{count}` in a string is their number. */ getSelectedMessage?: string | ((files: readonly File[]) => string); /** Rendered after the status, for example a FileUploadList. The dropzone renders no file list itself. */ children?: ReactNode }
 /** `getRejectedMessage` is required with `accept` or `maxSize` (bytes); it receives the rejected files, and `{count}` in a string is their number. */
 export type FileDropzoneProps = FileDropzoneBaseProps & FieldName & { accept?: string; maxSize?: number; getRejectedMessage?: string | ((rejected: readonly File[]) => string) };
 export function FileDropzone(all: FileDropzoneProps) {

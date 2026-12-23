@@ -5,14 +5,16 @@ import type { IdentifierFormat } from '@hawiyah/core';
 import { getIdentifierInputMode, reportViolation, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
 import { controlAttributes, FieldLayout, InputControl, splitDecoration, useFieldControl } from './field.js';
 import type { FieldName } from './field.js';
-import type { TextFieldProps } from './text-field.js';
+import { InputBox } from './input-box.js';
+import type { InputIcons } from './input-box.js';
+import type { InputFieldProps } from './text-field.js';
 import { useFieldFocus, useFormReset } from './expanded-shared.js';
 import { assignRef, cx, text, useControllable } from './shared.js';
 
 export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
 /** The component writes the omitted attributes: the format decides them, and a maxlength would cut a pasted text. */
 type FixedAttributes = 'type' | 'value' | 'defaultValue' | 'onChange' | 'dir' | 'inputMode' | 'spellCheck' | 'autoCapitalize' | 'maxLength' | 'minLength' | 'pattern' | 'min' | 'max' | 'step';
-interface IdentifierFieldBaseProps extends Omit<TextFieldProps, FixedAttributes | 'label'> {
+interface IdentifierFieldBaseProps extends Omit<InputFieldProps, FixedAttributes | 'label'>, InputIcons {
   /** The canonical identifier: Latin digits, upper-case letters, no separators. It can be incomplete or invalid. */
   value?: string; defaultValue?: string; onValueChange?: (value: string) => void;
   /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters, groups and check.
@@ -26,7 +28,7 @@ export type IdentifierFieldProps = IdentifierFieldBaseProps & FieldName;
 
 /** An identity, registration or account number of a known format. */
 export function IdentifierField(all: IdentifierFieldProps) {
-  const [decoration, { value, defaultValue = '', onValueChange, format, invalidMessage, name, ref, className, onCompositionStart, onCompositionEnd, size, variant, ...props }] = splitDecoration(all);
+  const [decoration, { value, defaultValue = '', onValueChange, format, invalidMessage, name, ref, className, onCompositionStart, onCompositionEnd, size, variant, icon: _icon, iconEnd: _iconEnd, ...props }] = splitDecoration(all);
   const input = useRef<HTMLInputElement | null>(null); const composing = useRef(false);
   const frame = useFieldControl(decoration, { ...props, size, variant }, { element: input, component: 'IdentifierField' }); const { disabled, readOnly } = frame;
   const message = text('IdentifierField', 'invalidMessage', invalidMessage);
@@ -58,11 +60,11 @@ export function IdentifierField(all: IdentifierFieldProps) {
   // A layout effect: the frame reads the validity in its effect of the same render.
   useLayoutEffect(() => { setOwnValidity(input.current, violation ? message ?? ' ' : ''); }, [violation, message]);
   return <FieldLayout field={field}>
-    <InputControl {...props} {...controlAttributes(field)} ref={node => { input.current = node; assignRef(ref, node); }} className={cx('hw-identifier-field', className)} type="text" dir="ltr" inputMode={mode} spellCheck={false} autoCapitalize={mode === 'text' ? 'characters' : 'off'}
+    <InputBox given={all}><InputControl {...props} {...controlAttributes(field)} ref={node => { input.current = node; assignRef(ref, node); }} className={cx('hw-identifier-field', className)} type="text" dir="ltr" inputMode={mode} spellCheck={false} autoCapitalize={mode === 'text' ? 'characters' : 'off'}
       data-size={field.size} data-variant={field.variant}
       name={grouped ? undefined : name} value={shown}
       onChange={event => type(event.currentTarget)}
-      onCompositionStart={event => { onCompositionStart?.(event); composing.current = true; }} onCompositionEnd={event => { onCompositionEnd?.(event); composing.current = false; type(event.currentTarget); }} />
+      onCompositionStart={event => { onCompositionStart?.(event); composing.current = true; }} onCompositionEnd={event => { onCompositionEnd?.(event); composing.current = false; type(event.currentTarget); }} /></InputBox>
     {grouped && name && <input type="hidden" name={name} form={props.form} disabled={disabled} value={current} />}
   </FieldLayout>;
 }

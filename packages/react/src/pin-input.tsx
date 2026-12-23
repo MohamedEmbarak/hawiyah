@@ -4,11 +4,11 @@ import { normalizePinInput } from '@hawiyah/core';
 import { reportViolation } from '@hawiyah/core/internal';
 import { controlAttributes, FieldLayout, InputControl, splitDecoration, useFieldControl } from './field.js';
 import type { FieldAppearance } from './field.js';
-import type { TextFieldProps } from './text-field.js';
+import type { InputFieldProps } from './text-field.js';
 import { assignRef, useControllable } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
-export interface PinInputProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | 'onChange' | 'maxLength' | keyof FieldAppearance> { value?: string; defaultValue?: string; onValueChange?: (value: string) => void; /** The reader's change filled the last digit; runs after `onValueChange`. */ onComplete?: (value: string) => void; length?: number; showSlots?: boolean }
+export interface PinInputProps extends Omit<InputFieldProps, 'type' | 'value' | 'defaultValue' | 'onChange' | 'maxLength' | keyof FieldAppearance> { value?: string; defaultValue?: string; onValueChange?: (value: string) => void; /** The reader's change filled the last digit; runs after `onValueChange`. */ onComplete?: (value: string) => void; length?: number; showSlots?: boolean }
 export function PinInput(all: PinInputProps) {
   const [decoration, { value, defaultValue = '', onValueChange, onComplete, length = 6, showSlots = false, ref, onBlur, ...props }] = splitDecoration(all);
   const input = useRef<HTMLInputElement | null>(null); const count = Math.max(1, Math.min(32, Math.floor(length))); const normalize = (text: string, previous?: string, inputType?: string) => normalizePinInput(text, count, previous, inputType); const [stored, setStored] = useControllable(value, normalize(defaultValue), onValueChange); const current = normalize(stored);

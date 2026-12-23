@@ -5,9 +5,9 @@ import { controlAttributes, FieldLayout, InputControl, splitDecoration, useField
 import type { FieldAppearance } from './field.js';
 import { assignRef } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
-import type { TextFieldProps } from './text-field.js';
+import type { InputFieldProps } from './text-field.js';
 
-export interface FileUploadProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | keyof FieldAppearance> {
+export interface FileUploadProps extends Omit<InputFieldProps, 'type' | 'value' | 'defaultValue' | keyof FieldAppearance> {
   onFilesChange?: (files: File[]) => void;
   children?: ReactNode;
 }

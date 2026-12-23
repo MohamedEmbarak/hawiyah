@@ -4,6 +4,7 @@ import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@
 import type { IdentifierFormat } from '@hawiyah/core';
 import { getIdentifierInputMode, reportViolation, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
 import { controlAttributes, fieldAppearanceProps, fieldDecorationProps, fieldStateProps, renderField, useFieldControl } from './field.js';
+import { inputIconProps, useInputBox } from './input-box.js';
 import { controlHandle, needText, useFieldFocus, useFormReset, useValue } from './shared.js';
 
 /** An identity, registration or account number of a known format. Attributes reach the input. */
@@ -12,6 +13,7 @@ export const IdentifierField = defineComponent({
   props: {
     ...fieldDecorationProps,
     ...fieldAppearanceProps,
+    ...inputIconProps,
     /** The canonical identifier: Latin digits, upper-case letters, no separators. It can be incomplete or invalid. */
     modelValue: String,
     defaultValue: { type: String, default: '' },
@@ -69,18 +71,19 @@ export const IdentifierField = defineComponent({
     }, { flush: 'post' });
     // The reader did not commit a value that the application gives.
     watch(current, value => { if (value !== typed) { typed = value; committed.value = false; } });
+    const box = useInputBox(props);
     expose(controlHandle(element));
     return () => {
       const mode = getIdentifierInputMode(props.format), grouped = Boolean(resolveIdentifierFormat(props.format).groups?.length);
       return renderField(field.value, slots, [
-        h('input', mergeProps(attrs, controlAttributes(field.value), {
+        box(h('input', mergeProps(attrs, controlAttributes(field.value), {
           'data-size': field.value.size, 'data-variant': field.value.variant,
           ref: element, class: 'hw-input hw-identifier-field', type: 'text', dir: 'ltr', inputmode: mode, spellcheck: 'false', autocapitalize: mode === 'text' ? 'characters' : 'off',
           name: grouped ? undefined : props.name, form: props.form, value: shown.value,
           onInput: (event: Event) => type(event.target as HTMLInputElement),
           onCompositionstart: () => { composing = true; },
           onCompositionend: (event: Event) => { composing = false; type(event.target as HTMLInputElement); },
-        })),
+        }))),
         grouped && props.name && h('input', { type: 'hidden', name: props.name, form: props.form, disabled: field.value.disabled, value: current.value }),
       ]);
     };

@@ -4,11 +4,11 @@ import { hasText, isNumberStepLimit, stepNumberInput } from '@hawiyah/core/inter
 import { Button } from './button.js';
 import { controlAttributes, FieldLayout, InputControl, splitDecoration, useFieldControl } from './field.js';
 import { Icon } from './icon.js';
-import type { TextFieldProps } from './text-field.js';
+import type { InputFieldProps } from './text-field.js';
 import { assignRef, cx, text, useControllable } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
-export interface NumberFieldProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue'> {
+export interface NumberFieldProps extends Omit<InputFieldProps, 'type' | 'value' | 'defaultValue'> {
   /** The empty value is null. */
   value?: number | null; defaultValue?: number | null;
   /** Called with the number after each change: null while the field is empty or holds text that is not a number yet. */

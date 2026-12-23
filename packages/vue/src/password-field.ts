@@ -3,6 +3,7 @@ import type { PropType } from "vue";
 import { isDisabled } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { controlAttributes, fieldAppearanceProps, renderField, useFieldControl } from "./field.js";
+import { inputIcon, inputIconProps } from "./input-box.js";
 import { controlHandle, needText, sharedText, showHeldText, useFormReset, useValue } from "./shared.js";
 import { textProps } from "./value-props.js";
 
@@ -12,6 +13,7 @@ export const PasswordField = defineComponent({
   props: {
     ...textProps,
     ...fieldAppearanceProps,
+    icon: inputIconProps.icon,
     showLabel: String,
     hideLabel: String,
     toggleVariant: { type: String as PropType<'icon' | 'text'>, default: 'icon' },
@@ -47,6 +49,7 @@ export const PasswordField = defineComponent({
             class: ["hw-password-control", "hw-password-field"],
           },
           [
+            inputIcon(props.icon, "start"),
             h(
               "input",
               mergeProps(attrs, controlAttributes(field.value), {

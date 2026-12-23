@@ -5,10 +5,10 @@ import { Button } from './button.js';
 import { controlAttributes, FieldLayout, InputControl, splitDecoration, useFieldControl } from './field.js';
 import type { FieldName } from './field.js';
 import { text as copy, useControllable, useScriptFocus } from './shared.js';
-import type { TextFieldProps } from './text-field.js';
+import type { InputFieldProps } from './text-field.js';
 import {useFormReset} from './expanded-shared.js';
 
-interface SearchFieldBaseProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | 'onSearch' | 'label'> {
+interface SearchFieldBaseProps extends Omit<InputFieldProps, 'type' | 'value' | 'defaultValue' | 'onSearch' | 'label'> {
   value?: string; defaultValue?: string; onValueChange?: (value: string) => void;
   clearLabel?: string; maxSuggestions?: number; onSearch?: (query: string) => void;
 }

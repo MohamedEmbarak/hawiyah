@@ -3,11 +3,11 @@ import { useRef } from 'react';
 import { isDisabled } from '@hawiyah/core/internal';
 import { controlAttributes, FieldLayout, splitDecoration, useFieldControl } from './field.js';
 import type { FieldAppearance } from './field.js';
-import type { TextFieldProps } from './text-field.js';
+import type { InputFieldProps } from './text-field.js';
 import { assignRef, cx, useControllable } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
-export interface SliderProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | 'onChange' | keyof FieldAppearance> { value?: number; defaultValue?: number; onValueChange?: (value: number) => void; showValue?: boolean; formatValue?: (value: number) => string }
+export interface SliderProps extends Omit<InputFieldProps, 'type' | 'value' | 'defaultValue' | 'onChange' | keyof FieldAppearance> { value?: number; defaultValue?: number; onValueChange?: (value: number) => void; showValue?: boolean; formatValue?: (value: number) => string }
 export function Slider(all: SliderProps) {
   const [decoration, { value, defaultValue, onValueChange, showValue = false, formatValue, min = 0, max = 100, ref, className, onPointerDown, onKeyDown, ...props }] = splitDecoration(all);
   const input = useRef<HTMLInputElement | null>(null); const initial = defaultValue ?? (Number(min) + Number(max)) / 2; const [current, setCurrent] = useControllable(value, initial, onValueChange);
