@@ -26,9 +26,11 @@ The [versioning policy](../../docs/versioning.md) says what may change. The entr
 - `normalizeSearch(string)` folds Unicode compatibility forms, combining marks
   (Arabic diacritics and Latin accents), tatweel, case and redundant whitespace,
   the Arabic letter variants: أ إ آ ٱ to ا, ؤ to و, ئ ى ی to ي, ة to ه and
-  ک to ك, and the Arabic-Indic and Persian digits to 0 to 9. It does not alter
-  displayed text or values. Only these letters and digits are replaced, so other
-  scripts fold as they did before these variants were added.
+  ک to ك, and the Arabic-Indic and Persian digits to 0 to 9. Signs that nobody
+  sees go as well, such as the direction marks that Intl writes into an Arabic
+  date, so a typed 23/12/2026 finds it. It does not alter displayed text or
+  values. Apart from these letters, digits and signs, other scripts fold as they
+  did before these variants were added.
 - `filterOptions<T extends Option>(readonly T[], query): T[]` keeps the options
   whose normalized label, or whose normalized keywords read in order as one run
   of words, contain the normalized query. It preserves option objects, order and
@@ -390,7 +392,9 @@ place, such as a sticky header, is measured and left free, and the page's own
   after which it stays. `active`: only while it is shown, so its local state is lost.
 - `FieldValidationIssue` is what is wrong with a value, by the name the browser gives
   it: `valueMissing`, `typeMismatch`, `patternMismatch`, `tooLong`, `tooShort`,
-  `rangeUnderflow`, `rangeOverflow`, `stepMismatch` or `badInput`.
+  `rangeUnderflow`, `rangeOverflow`, `stepMismatch` or `badInput`. Of several, the
+  first in this order counts, and `badInput` before all of them: a text that cannot
+  be read leaves the value empty, but it is not a missing answer.
 - `NavigationLink<Label = string>` is `{label, href, current?, external?, disabled?,
   icon?, description?, badge?, badgeLabel?, lang?}`, one link of a header, a footer or
   another navigation; `NavigationLinkGroup` is `{label?, links}`. The table of a
@@ -448,8 +452,8 @@ motion) needs no hold.
 ## Local search suggestions
 
 A suggestion of SearchField matches when it contains the query as one text, both as
-`normalizeSearch` folds them: case, vowel marks, tatweel, digits, runs of white space
-and the variants of a letter make no difference. The first match is highlighted in a
+`normalizeSearch` folds them: case, vowel marks, tatweel, digits, direction marks, runs of
+white space and the variants of a letter make no difference. The first match is highlighted in a
 `strong` element, cut as `getOptionSegments` does it, and the suggestion is shown as
 given.
 
