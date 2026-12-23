@@ -141,12 +141,12 @@ describe('hw-side-navigation', () => {
     expect(root.querySelector('.hw-side-navigation .hw-side-navigation')).toBeNull();
   });
 
-  it('[ATTR-02][E08] label is written as aria-label while it is given; without it the application\'s own aria-label returns', () => {
-    const { root, update } = page(`<hw-side-navigation aria-label="From the application" [label]="label" [items]="items" /><hw-side-navigation [attr.aria-label]="bound" [label]="label" [items]="items" />`, { items, label: 'From label', bound: 'Bound by the application' });
-    const [authored, bound] = [...root.querySelectorAll('hw-side-navigation')];
-    expect(authored!.getAttribute('aria-label')).toBe('From label'); expect(bound!.getAttribute('aria-label')).toBe('From label');
-    update({ label: '' }); expect(authored!.getAttribute('aria-label')).toBe('From the application'); expect(bound!.getAttribute('aria-label')).toBe('Bound by the application');
-    update({ label: 'Again' }); expect(authored!.getAttribute('aria-label')).toBe('Again'); expect(bound!.getAttribute('aria-label')).toBe('Again');
+  it('[ATTR-02][E08] an aria-label of the application names the navigation before label does, and label names it again when that one ends', () => {
+    const { root, update } = page(`<hw-side-navigation aria-label="From the application" [label]="label" [items]="items" /><hw-side-navigation [attr.aria-label]="bound" [label]="label" [items]="items" />`, { items, label: 'From label', bound: 'Bound by the application' as string | null });
+    const names = () => [...root.querySelectorAll('hw-side-navigation')].map(host => host.getAttribute('aria-label'));
+    expect(names()).toEqual(['From the application', 'Bound by the application']);
+    update({ bound: null }); expect(names()).toEqual(['From the application', 'From label']); update({ label: 'Again' }); expect(names()).toEqual(['From the application', 'Again']);
+    update({ bound: 'Bound again' }); expect(names()).toEqual(['From the application', 'Bound again']); update({ label: '', bound: null }); expect(names()).toEqual(['From the application', null]);
   });
 
   it('[NAME-02][NAME-03][E08] an aria-label or aria-labelledby on the element alone names it without a warning', () => {

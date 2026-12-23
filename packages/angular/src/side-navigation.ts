@@ -15,9 +15,8 @@ export type HwSideNavigationItem = HwNavigationDrawerItem;
 export class HwSideNavigationComponent extends HwNavigationList {
   /** The same array NavigationDrawer takes. The application marks the current page with `current` on each route change. */
   @Input({ required: true }) override items: readonly HwNavigationDrawerItem[] = [];
-  /** Accessible name of the navigation landmark. Required unless the element itself carries aria-label or aria-labelledby.
-   * While it is given it is the aria-label of the element; give one source of the name. With `collapsible` it is also the
-   * text of the button. */
+  /** Accessible name of the navigation landmark, and with `collapsible` the text of the button. An aria-label or
+   * aria-labelledby on the element names the landmark instead. */
   @Input() label = '';
   private readonly name = injectHostAttribute('aria-label');
   /** From 64rem the navigation stays in view and scrolls inside its own box. */
@@ -53,7 +52,7 @@ export class HwSideNavigationComponent extends HwNavigationList {
   private reveal(): void { if (this.currentShown && !revealNavigationCurrent(this.body?.nativeElement)) revealNavigationCurrent(this.host); }
   override ngDoCheck(): void {
     super.ngDoCheck();
-    this.name.set(this.label || null);
+    this.name.offer(this.label || null);
     if (!this.label && !hostHasName(this.host)) this.texts.need('label', this.label);
     const now = `${getNavigationCurrentId(this.items)} ${this.currentShown} ${this.open}`;
     if (now !== this.revealed) { this.revealed = now; afterNextRender(() => { this.reveal(); }, { injector: this.injector }); }
