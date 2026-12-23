@@ -1,8 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp, defineComponent, h, nextTick, ref, type App } from 'vue';
-import { MultiSelect } from '../src/multi-select.js';
-import { PinInput } from '../src/pin-input.js';
-import { TagInput } from '../src/tag-input.js';
+import { MultiSelect, PinInput, TagInput } from '../src/controls.js';
 import { multiSelectText, tagInputText } from './texts.js';
 let app: App | undefined;
 afterEach(() => { app?.unmount(); document.body.replaceChildren(); });

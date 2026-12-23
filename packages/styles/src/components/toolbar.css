@@ -1,2 +1,0 @@
-.hw-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hw-space-3); }
-.hw-toolbar > .hw-input, .hw-toolbar > .hw-combobox { flex: 1 1 16rem; }

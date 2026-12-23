@@ -3,8 +3,8 @@ import {renderToString as renderReact} from 'react-dom/server';
 import {createSSRApp, h} from 'vue';
 import {renderToString as renderVue} from 'vue/server-renderer';
 import {expect,it} from 'vitest';
-import { PortalFooter as ReactFooter } from '../packages/react/src/portal-footer';
-import { PortalFooter as VueFooter } from '../packages/vue/src/portal-footer';
+import {PortalFooter as ReactFooter} from '../packages/react/src/expanded-content';
+import {PortalFooter as VueFooter} from '../packages/vue/src/patterns';
 import {portalFooterMarkup} from '../apps/playground/src/portal-footer-demo';
 
 const groups=[{title:'Explore',links:[{label:'Services',href:'/services'},{label:'Partner',href:'https://example.test',external:true}]},{title:'Empty',links:[]}];

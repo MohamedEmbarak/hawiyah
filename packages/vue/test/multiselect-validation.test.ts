@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp, defineComponent, h, nextTick, ref, type App } from 'vue';
-import { MultiSelect } from '../src/multi-select.js';
+import { MultiSelect } from '../src/controls.js';
 import { multiSelectText } from './texts.js';
 let app: App | undefined;
 afterEach(() => { app?.unmount(); document.body.replaceChildren(); });

@@ -1,0 +1,117 @@
+/* Rules that several controls share, so that one state looks the same in each of them. They stand after the sheets of
+   the components. A state that one control has alone is in the sheet of that control. */
+
+/* The primary text colour, one step deeper, for a label on the fill of the pointer, which is a step deeper too. It is
+   mixed on the control and is no token, so it follows the brand of an application. */
+:where(.hw-button, .hw-option, .hw-multi-select-options > label, .hw-search-option, .hw-portal-branch > summary, .hw-secondary-nav a) {
+  --_hw-primary-text-deep: color-mix(in srgb, var(--hw-color-text) 20%, var(--hw-color-primary-text));
+}
+
+/* A group of controls is a fieldset without the frame of the browser. Its legend stands above the controls, as the
+   label of a field does. */
+:where(fieldset.hw-field:not(.hw-multi-select, .hw-toggle-group)) { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+:where(fieldset.hw-field:not(.hw-multi-select, .hw-toggle-group) > legend:not(.hw-sr-only)) { padding: 0; margin-block-end: var(--hw-space-2); }
+
+/* A button inside the frame of a field has no room for a ring outside, so its ring runs along its own edge. One
+   adapter gives it a variant, another none, and static markup no .hw-button: the whole ring is set here, and the
+   focus adds no fill. */
+:is(.hw-date-picker-control, .hw-password-control, .hw-search-control) > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):focus-visible {
+  outline: var(--hw-focus-width) solid var(--hw-button-focus-color, var(--hw-color-focus-contrast));
+  outline-offset: calc(-1 * var(--hw-focus-width));
+}
+:is(.hw-date-picker-control, .hw-password-control, .hw-search-control) > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):focus-visible:not(:hover) { background: transparent; }
+:is(.hw-date-picker-control, .hw-password-control, .hw-search-control) > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):not(:disabled) { cursor: pointer; }
+:is(.hw-date-picker-control, .hw-password-control, .hw-search-control) > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):disabled {
+  background: transparent; color: var(--hw-color-on-disabled); cursor: not-allowed;
+}
+
+/* The step buttons of a number field are joined with it: each ring stays inside its own part, and the three parts have
+   one edge, also in a read-only field and in an error. */
+.hw-number-field-control > :is(.hw-input, .hw-button):focus-visible { outline-offset: calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
+.hw-number-field-control:has(> .hw-input[readonly]:not(:disabled)) > .hw-button { --hw-button-disabled-border: var(--hw-color-border-strong); }
+.hw-number-field-control:has(> .hw-input[aria-invalid='true']:not(:disabled)) > .hw-button { --hw-button-border: var(--hw-color-danger); --hw-button-disabled-border: var(--hw-color-danger); }
+@supports selector(:user-invalid) {
+  .hw-number-field-control:has(> .hw-input:user-invalid) > .hw-button { --hw-button-border: var(--hw-color-danger); --hw-button-disabled-border: var(--hw-color-danger); }
+}
+
+/* The name of a chosen file is drawn by the browser. Its button follows the height of the field, so a file field is as
+   high as its neighbours. */
+.hw-input[type='file'] {
+  --_hw-file-button: max(1.5em, calc(var(--hw-field-height) - 0.75rem));
+  padding-block: calc((var(--hw-field-height) - 2px - var(--_hw-file-button)) / 2);
+  font-size: var(--hw-text-sm); line-height: 1.5;
+}
+.hw-input[type='file']::file-selector-button { box-sizing: border-box; block-size: var(--_hw-file-button); padding-block: 0; }
+.hw-input[type='file']:disabled::file-selector-button { background: transparent; color: inherit; cursor: inherit; }
+/* A file field knows no readonly attribute: a read-only one is locked with aria-disabled and keeps its place in the tab order. */
+.hw-input[type='file'][aria-disabled='true']:not(:disabled) { background-color: var(--hw-color-surface-hover); background-size: 0% 2px; cursor: default; }
+.hw-input[type='file'][aria-disabled='true']:not(:disabled, [aria-invalid='true']) { border-color: var(--hw-color-border-strong); }
+.hw-input[type='file'][aria-disabled='true']:not(:disabled)::file-selector-button { background: transparent; color: inherit; cursor: inherit; }
+/* The upload area has a file button with a frame and colours of its own: the field keeps the height of the others and
+   the one look of what is unavailable, and so does the frame of the area. */
+.hw-upload .hw-input[type='file'] { --_hw-file-button: max(1.5em, var(--hw-control-height-sm)); }
+.hw-upload input[type='file']:disabled { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+.hw-upload input[type='file']:disabled::file-selector-button { border-color: var(--hw-color-border); background: transparent; color: inherit; cursor: inherit; }
+:is(.hw-upload, .hw-file-dropzone):has(input[type='file']:disabled) { border-color: var(--hw-color-border); }
+/* A native date or time field is 2px higher than the others in Chromium without this. */
+.hw-input::-webkit-datetime-edit-fields-wrapper { padding-block: 0; }
+/* WebKit pads a select that it draws itself, as in a theme without a chevron. Such a select has no padding of its own
+   above and below: its least height stays, and the browser centres the text in it. */
+select.hw-select:where(:not([multiple]):is(:not([size]), [size='0'], [size='1'])):is(:not([data-size]), [data-size]) {
+  padding-block: var(--hw-dga-on, 0px) var(--hw-dga-off, var(--_hw-field-padding));
+}
+
+/* Autofill. Firefox tints the field with a filter. The other browsers paint colours of their own and remove the
+   background image, which holds the line of focus and validity: one inner shadow brings the fill of the field back,
+   a second one the line. */
+:is(.hw-input, .hw-textarea, .hw-select):is(:autofill, :-webkit-autofill) {
+  --_hw-autofill-fill: var(--hw-color-field-background, var(--hw-color-surface));
+  --_hw-autofill-line: var(--hw-color-field-active);
+  box-shadow: inset 0 0 0 100vmax var(--_hw-autofill-fill);
+  -webkit-text-fill-color: var(--hw-color-text);
+  caret-color: var(--hw-color-text);
+  filter: none;
+  transition-property: border-color;
+}
+:is(.hw-input, .hw-textarea):is(:autofill, :-webkit-autofill):is([data-variant='filled'], [readonly]) { --_hw-autofill-fill: var(--hw-color-surface-hover); }
+:is(.hw-input, .hw-textarea, .hw-select):is(:autofill, :-webkit-autofill):valid { --_hw-autofill-line: var(--hw-color-primary-text); }
+:is(.hw-input, .hw-textarea, .hw-select):is(:autofill, :-webkit-autofill)[aria-invalid='true'] { --_hw-autofill-line: var(--hw-color-danger); }
+@supports selector(:user-invalid) {
+  :is(.hw-input, .hw-textarea, .hw-select):is(:autofill, :-webkit-autofill):user-invalid { --_hw-autofill-line: var(--hw-color-danger); }
+}
+:is(.hw-input, .hw-textarea, .hw-select):is(:autofill, :-webkit-autofill):focus:not(:disabled, [readonly]) {
+  box-shadow: var(--hw-dga-off, inset 0 -2px 0 var(--_hw-autofill-line),) inset 0 0 0 100vmax var(--_hw-autofill-fill);
+}
+/* A group with an addon draws one line under all of its parts. */
+.hw-input-group:has(> .hw-input-addon) > :is(.hw-input, .hw-select):is(:autofill, :-webkit-autofill) { --_hw-autofill-line: transparent; }
+/* The chevron of a select is a background image too, so the arrow of the browser stands in for it. An inner shadow
+   would cover that arrow: the fill of the browser is cut to the letters instead, and the surface below shows through.
+   The filled variant has no fill then and gets the edge of the default one. Firefox keeps the chevron. */
+select.hw-select:is(:autofill, :-webkit-autofill) { --_hw-autofill-fill: transparent; }
+@supports not (-moz-appearance: none) {
+  select.hw-select:is(:autofill, :-webkit-autofill) { appearance: auto; -webkit-background-clip: text; background-clip: text; }
+  select.hw-select:where(:not([multiple])):is(:not([data-size]), [data-size]):is(:autofill, :-webkit-autofill) { padding-block: 0; }
+  select.hw-select:where([data-variant='filled']):is(:autofill, :-webkit-autofill) { border-color: var(--hw-color-border-strong); }
+}
+
+@media (forced-colors: active) {
+  /* Red cannot show an error here, so the edge of every invalid control is dashed, as the edge of a text field is. */
+  .hw-input-group:has(> [aria-invalid='true']) > .hw-input-addon,
+  .hw-number-field-control:has(> [aria-invalid='true']) > .hw-button,
+  .hw-toggle-group[aria-invalid='true'] > :is(button, label),
+  .hw-multi-select[aria-invalid='true'],
+  .hw-tag-input:has([aria-invalid='true']),
+  .hw-pin-input:has(input[aria-invalid='true']) > .hw-pin-slots > span { border-style: dashed; }
+  :is(.hw-checkbox, .hw-radio, .hw-switch, .hw-slider)[aria-invalid='true'],
+  :is(.hw-radio-group, .hw-checkbox-group, .hw-range-slider)[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):not(:disabled) { outline: 1px dashed CanvasText; outline-offset: var(--hw-focus-offset); }
+  .hw-rating[aria-invalid='true'] > label:not(:has(input:focus-visible)) { outline: 1px dashed CanvasText; outline-offset: -1px; }
+  :is(.hw-checkbox, .hw-radio, .hw-switch, .hw-slider)[aria-invalid='true']:focus-visible,
+  :is(.hw-radio-group, .hw-checkbox-group, .hw-range-slider)[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):focus-visible { outline: var(--hw-focus-width) dashed Highlight; }
+  :is(.hw-date-picker-control, .hw-password-control, .hw-search-control) > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):focus-visible { outline-color: Highlight; }
+  .hw-input[type='file']::file-selector-button { border: 1px solid ButtonText; }
+  :is(.hw-input, .hw-upload input)[type='file']:disabled::file-selector-button { border-color: GrayText; }
+  .hw-multi-select:disabled, :is(.hw-upload, .hw-file-dropzone):has(input[type='file']:disabled) { border-color: GrayText; }
+  .hw-multi-select-options > label:has(input:disabled) { color: GrayText; }
+  .hw-tag-input:has(> input:disabled) .hw-chip { --hw-tone: GrayText; }
+  .hw-tag-input:has(input:disabled), .hw-pin-input:has(input:disabled) > .hw-pin-slots > span { border-color: GrayText; color: GrayText; }
+}

@@ -1,0 +1,129 @@
+/* NIC global.css 971–1292. Keep public density sizes; see docs/nic-buttons.md.
+   Color switches resolve at the component, including nested theme boundaries. */
+.hw-button {
+  --hw-button-active: var(--hw-button-hover);
+  --hw-button-active-border: var(--hw-button-border);
+  --hw-button-focus-bg: var(--hw-button-bg);
+  --hw-button-focus-color: var(--hw-color-focus-contrast);
+  --hw-button-disabled-bg: var(--hw-color-disabled);
+  --hw-button-disabled-border: transparent;
+  /* An icon beside the label. Icon-only buttons set their own size in nic-icons.css. */
+  --hw-icon-context-size: 1.25rem;
+}
+.hw-button[data-size='sm'] { --hw-icon-context-size: 1rem; }
+.hw-button:not([data-variant]), .hw-button[data-variant='primary'] {
+  --hw-button-active: var(--hw-color-primary-active);
+}
+.hw-button[data-variant='default'] {
+  --hw-button-bg: var(--hw-color-action-default);
+  --hw-button-fg: var(--hw-color-on-action-default);
+  --hw-button-hover: var(--hw-color-action-default-hover);
+  --hw-button-active: var(--hw-color-action-default-active);
+}
+.hw-button[data-variant='secondary'] {
+  --hw-button-bg: var(--hw-color-action-secondary);
+  --hw-button-fg: var(--hw-color-on-action-secondary);
+  --hw-button-hover: var(--hw-color-action-secondary-hover);
+  --hw-button-border: var(--hw-dga-on, var(--hw-color-border-strong)) var(--hw-dga-off, transparent);
+  --hw-button-disabled-border: var(--hw-dga-on, var(--hw-color-border)) var(--hw-dga-off, transparent);
+}
+.hw-button[data-variant='outline'] {
+  --hw-button-bg: transparent;
+  --hw-button-fg: var(--hw-dga-on, var(--hw-color-primary-text)) var(--hw-dga-off, var(--hw-color-text));
+  --hw-button-border: var(--hw-dga-on, var(--hw-color-primary)) var(--hw-dga-off, var(--hw-color-action-outline-border));
+  --hw-button-hover: var(--hw-color-action-outline-hover);
+  --hw-button-active: var(--hw-color-action-outline-active);
+  --hw-button-active-border: var(--hw-dga-on, var(--hw-color-primary)) var(--hw-dga-off, var(--hw-color-action-outline-border-active));
+  --hw-button-disabled-bg: transparent;
+  --hw-button-disabled-border: var(--hw-color-border);
+}
+.hw-button[data-variant='outline-white'] {
+  --hw-button-bg: transparent;
+  --hw-button-fg: #fff;
+  --hw-button-hover: rgb(255 255 255 / 0.2);
+  --hw-button-active: rgb(255 255 255 / 0.3);
+  --hw-button-focus-color: #fff;
+  --hw-button-border: rgb(255 255 255 / 0.7);
+  --hw-button-disabled-bg: transparent;
+  --hw-button-disabled-border: var(--hw-color-border);
+}
+.hw-button[data-variant='light'] {
+  --hw-button-bg: var(--hw-color-action-light);
+  --hw-button-fg: var(--hw-color-on-action-light);
+  --hw-button-hover: var(--hw-color-action-light-hover);
+  --hw-button-active: var(--hw-color-action-light-active);
+}
+.hw-button[data-variant='danger'] { --hw-button-active: var(--hw-color-danger-active); }
+/* Without a box at rest there is none when the action is unavailable. */
+.hw-button:is([data-variant='ghost'], [data-variant='link']) { --hw-button-disabled-bg: transparent; }
+@media (hover: hover) {
+  .hw-button:is([data-variant='secondary'], [data-variant='light'], [data-variant='danger']):hover { --hw-button-focus-bg: var(--hw-button-hover); }
+  .hw-button[data-variant='soft']:hover:not(:disabled, [aria-disabled='true']) { --hw-button-fg: var(--_hw-primary-text-deep); }
+}
+/* The deeper tint of the pointer and of a press needs the darker green for the label. */
+.hw-button[data-variant='soft']:active:not(:disabled, [aria-disabled='true']) { --hw-button-fg: var(--_hw-primary-text-deep); }
+/* The ring keeps its distance: against the fill alone it cannot be seen on every variant. */
+.hw-button:focus-visible:not(:disabled, [aria-disabled='true']) {
+  outline: var(--hw-focus-width) solid var(--hw-button-focus-color);
+  outline-offset: var(--hw-focus-offset);
+  background: var(--hw-dga-on, var(--hw-button-hover)) var(--hw-dga-off, var(--hw-button-focus-bg));
+}
+.hw-button:not(:disabled, [aria-disabled='true']):active {
+  background: var(--hw-button-active);
+  border-color: var(--hw-button-active-border);
+  box-shadow: var(--hw-dga-on, inset 0 0 0 100px rgb(0 0 0 / 0.06)) var(--hw-dga-off, none);
+}
+.hw-button:is(:disabled, [aria-disabled='true']) {
+  background: var(--hw-button-disabled-bg);
+  border-color: var(--hw-button-disabled-border);
+}
+/* A button that is unavailable through aria-disabled stays in the tab order and keeps a focus indicator. */
+.hw-button[aria-disabled='true']:focus-visible { outline: var(--hw-focus-width) solid var(--hw-button-focus-color); outline-offset: var(--hw-focus-offset); }
+
+/* A pending action keeps the colours of its variant, so it does not read as switched off, and shows a ring.
+   The ring takes the place and the size of the first icon, so neither the width nor the text moves. Without an
+   icon it follows the text. A button that holds its own .hw-spinner shows that one alone. */
+.hw-button[aria-busy='true'] {
+  --_hw-busy-ring: currentColor;
+  --_hw-busy-motion: hw-spin var(--hw-duration-spinner, 0.7s) linear infinite;
+}
+.hw-button[aria-busy='true']:is(:disabled, [aria-disabled='true']) {
+  background: var(--hw-button-bg);
+  border-color: var(--hw-button-border);
+  color: var(--hw-button-fg);
+}
+.hw-button[aria-busy='true']:not(:has(.hw-spinner)) > :is(svg, img, .hw-icon):not(:is(svg, img, .hw-icon) ~ *),
+.hw-button[aria-busy='true']:not(:has(.hw-spinner, > :is(svg, img, .hw-icon))) > span > :is(svg, img, .hw-icon):not(:is(svg, img, .hw-icon) ~ *),
+.hw-button[aria-busy='true']:not(:has(.hw-spinner, > :is(svg, img, .hw-icon), > span > :is(svg, img, .hw-icon)))::after {
+  box-sizing: border-box;
+  flex: none;
+  inline-size: var(--hw-icon-size, var(--hw-icon-context-size));
+  block-size: var(--hw-icon-size, var(--hw-icon-context-size));
+  border: 2px solid var(--_hw-busy-ring);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+  object-position: -100vmax 0;
+  forced-color-adjust: none;
+  transform: none;
+  animation: var(--_hw-busy-motion);
+}
+.hw-button[aria-busy='true']:not(:has(.hw-spinner, > :is(svg, img, .hw-icon), > span > :is(svg, img, .hw-icon)))::after { content: ''; }
+.hw-button[aria-busy='true']:not(:has(.hw-spinner)) > svg:not(:is(svg, img, .hw-icon) ~ *) > *,
+.hw-button[aria-busy='true']:not(:has(.hw-spinner, > :is(svg, img, .hw-icon))) > span > svg:not(:is(svg, img, .hw-icon) ~ *) > * { display: none; }
+/* An icon-only button whose icon is a character has no room for both. */
+.hw-button:is(.hw-icon-button, [data-icon-only])[aria-busy='true']:not(:has(.hw-spinner, > :is(svg, img, .hw-icon), > span > :is(svg, img, .hw-icon))) { font-size: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .hw-button[aria-busy='true'] { --_hw-busy-motion: none; }
+}
+/* Retain a visible keyboard indicator even while the key is held down. */
+@media (forced-colors: active) {
+  .hw-button { border: 1px solid ButtonText; }
+  .hw-button:focus-visible:not(:disabled, [aria-disabled='true']) { outline: var(--hw-focus-width) solid Highlight; outline-offset: var(--hw-focus-offset); }
+  .hw-button:is(:disabled, [aria-disabled='true']) { border-color: GrayText; color: GrayText; }
+  .hw-button[aria-disabled='true']:focus-visible { outline: var(--hw-focus-width) solid Highlight; outline-offset: var(--hw-focus-offset); }
+  .hw-button[aria-busy='true'] { --_hw-busy-ring: ButtonText; }
+  .hw-button[aria-busy='true']:is(:disabled, [aria-disabled='true']) { border-color: ButtonText; color: ButtonText; }
+}

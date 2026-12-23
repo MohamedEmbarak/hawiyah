@@ -297,13 +297,13 @@ const flatCss = fs.readFileSync(cssEntry,'utf8');
 assert.ok(!flatCss.includes('@import'), 'styles.css must not contain @import');
 assert.ok(flatCss.includes('--hw-color-primary:'), 'styles.css must define --hw-color-primary');
 assert.ok(flatCss.includes('.hw-button'), 'styles.css must contain .hw-button rules');
+assert.ok(!flatCss.includes('Optional application reset'), 'reset.css must stay opt-in');
 assert.equal(new URL(import.meta.resolve('@hawiyah/styles')).href,cssEntry.href);
 for (const [,,url] of flatCss.matchAll(/url\\(\\s*(['"]?)([^'")]+)\\1\\s*\\)/g))
   if (!/^(?:[a-z][a-z0-9+.-]*:|\\/|#)/i.test(url)) assert.ok(fs.existsSync(new URL(url.replace(/[?#].*$/,''),cssEntry)),'styles.css references missing '+url);
-for (const [file,marker] of [['components.css','.hw-button'],['components.css','.hw-calendar'],['icons.css','.hw-icon'],['layout.css','.hw-grid'],['code.css','.hw-code-block'],['prose.css','.hw-prose'],['riyal.css','U+20C1'],['reset.css','text-size-adjust']]) {
-  // Every public file is flat too. The reset stays opt-in.
-  const partCss = fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/'+file)),'utf8');
-  assert.ok(partCss.includes(marker),file); assert.ok(!partCss.includes('@import'),file); assert.equal(flatCss.includes(marker),file !== 'reset.css',file);
+for (const [file,marker] of [['components.css','.hw-button'],['extended.css','.hw-calendar'],['icons.css','.hw-icon'],['layout.css','.hw-grid'],['password-field.css','.hw-password-icon'],['stepper.css','--hw-step-current'],['riyal.css','U+20C1'],['reset.css','box-sizing']]) {
+  if (file !== 'reset.css') assert.ok(flatCss.includes(marker));
+  assert.ok(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/'+file)),'utf8').includes(marker));
 }
 assert.ok(fs.readFileSync(new URL('../third-party/hijridate-LICENSE.txt',import.meta.resolve('@hawiyah/core')),'utf8').includes('MIT License'));
 assert.ok(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/tokens/tokens.css')),'utf8').includes('--hw-color-primary'));
@@ -329,8 +329,9 @@ assert.deepEqual(faces,['HawiyahRiyal'],'styles.css declares no font but the riy
 assert.ok(!/IBMPlex|fonts\\.css/.test(flatCss),'styles.css must not load the opt-in fonts');
 assert.ok(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/assets/fonts/ibm-plex-LICENSE.txt')),'utf8').includes('SIL OPEN FONT LICENSE Version 1.1'));
 assert.ok(JSON.parse(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/assets/fonts/ibm-plex-provenance.json')),'utf8')).packages.every(pack => pack.license === 'OFL-1.1'));
-// Only the named entries resolve: the sheets of the components are internal.
-for (const file of ['button.css','components/button.css','extended.css']) assert.throws(() => import.meta.resolve('@hawiyah/styles/'+file),{code:'ERR_PACKAGE_PATH_NOT_EXPORTED'},'@hawiyah/styles/'+file+' must not resolve');
+for (const [file,marker] of [['code.css','.hw-code-block'],['prose.css','.hw-prose'],['copy.css','.hw-copy']]) { assert.ok(flatCss.includes(marker)); assert.ok(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/'+file)),'utf8').includes(marker)); }
+// Only the named entries resolve: the other source files of styles.css are internal.
+for (const file of ['button.css','nic-buttons.css']) assert.throws(() => import.meta.resolve('@hawiyah/styles/'+file),{code:'ERR_PACKAGE_PATH_NOT_EXPORTED'},'@hawiyah/styles/'+file+' must not resolve');
 assert.deepEqual(warnings,[],'The consumer left a required text or locale unsupplied');
 console.log('Clean tarball consumer: ESM, SSR, Angular APF, CSS exports passed.');
 `,

@@ -1,6 +1,6 @@
 import { createApp, h, nextTick, ref, type App } from 'vue';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Combobox } from '../src/combobox.js';
+import { Combobox } from '../src/interactive.js';
 import { comboboxText } from './texts.js';
 const apps: App[]=[];afterEach(()=>{apps.splice(0).forEach(app=>app.unmount());document.body.replaceChildren();});
 const options=[{value:'riyadh',label:'Riyadh'},{value:'jeddah',label:'Jeddah'}];

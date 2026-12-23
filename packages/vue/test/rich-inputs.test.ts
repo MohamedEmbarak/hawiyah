@@ -2,14 +2,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref, type App, type Component } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
-import { FileUpload } from '../src/file-upload.js';
-import { Combobox } from '../src/combobox.js';
-import { FileDropzone } from '../src/file-dropzone.js';
-import { MultiSelect } from '../src/multi-select.js';
-import { PasswordField } from '../src/password-field.js';
-import { PinInput } from '../src/pin-input.js';
-import { SearchField } from '../src/search-field.js';
-import { TagInput } from '../src/tag-input.js';
+import { FileUpload } from '../src/forms.js';
+import { Combobox } from '../src/interactive.js';
+import { FileDropzone, MultiSelect, PasswordField, PinInput, SearchField, TagInput } from '../src/controls.js';
 import { comboboxText, dropzoneText, multiSelectText, tagInputText } from './texts.js';
 
 let app: App | undefined;

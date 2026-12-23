@@ -1,0 +1,53 @@
+/* Compact custom date field. Native input density and focus remain authoritative. */
+.hw-date-picker-control { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; inline-size: 100%; }
+.hw-date-picker-control > .hw-input { inline-size: 100%; min-inline-size: 0; padding-inline-end: 3rem; border-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); }
+.hw-date-picker-control > .hw-date-picker-trigger { display: flex; align-items: center; justify-content: center; position: absolute; inset-inline-end: 0.125rem; inset-block: 0.125rem; inline-size: 2.5rem; min-block-size: 0; padding: 0; margin: 0; border: 0; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text-muted); box-shadow: none; }
+.hw-date-picker-control > .hw-date-picker-trigger:hover:not(:disabled) { background: var(--hw-color-surface-hover); color: var(--hw-color-text); }
+.hw-date-picker-trigger:disabled { cursor: not-allowed; }
+.hw-date-picker-icon { display: inline-block; inline-size: 1.25rem; block-size: 1.25rem; background: currentColor; -webkit-mask: var(--hw-date-picker-icon, url('./assets/icons/calendar-03.svg')) center / contain no-repeat; mask: var(--hw-date-picker-icon, url('./assets/icons/calendar-03.svg')) center / contain no-repeat; }
+.hw-date-picker > .hw-date-picker-control { flex: 0 0 100%; }
+/* The Angular host of the dialog is no row of the field, so the hint and the error keep their distance. */
+.hw-date-picker > hw-dialog { display: contents; }
+
+/* Native radios retain keyboard behavior; the rectangle moves in logical order. */
+.hw-calendar-switch { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; margin-block-end: var(--hw-space-3); border: 1px solid var(--hw-color-border-strong); border-radius: var(--hw-radius-sm); background: var(--hw-color-surface-muted); }
+.hw-calendar-switch::before { content: ''; position: absolute; z-index: -1; inset-block: 4px; inset-inline-start: 4px; inline-size: calc(50% - 4px); background: var(--hw-color-primary); border: 1px solid var(--hw-color-primary); border-radius: var(--hw-radius-sm); transition: inset-inline-start var(--hw-duration-fast) var(--hw-ease-standard); }
+.hw-calendar-switch[data-calendar='islamic-umalqura']::before { inset-inline-start: 50%; }
+.hw-calendar-switch > label { position: relative; display: flex; align-items: center; justify-content: center; min-inline-size: 0; min-block-size: var(--hw-control-height); padding: var(--hw-space-1) var(--hw-space-2); color: var(--hw-color-text); font-size: var(--hw-text-sm); line-height: var(--hw-leading-heading); text-align: center; cursor: pointer; }
+.hw-calendar-switch > label > input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.hw-calendar-switch > label:has(input:checked) { font-weight: var(--hw-weight-semibold); color: var(--hw-color-on-primary); }
+/* The ring lies on the plate of the chosen calendar, so it has the colour of the label. */
+.hw-calendar-switch > label:has(input:focus-visible) { outline: var(--hw-focus-width) solid currentColor; outline-offset: calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); border-radius: var(--hw-radius-sm); }
+.hw-calendar-switch > label:has(input:disabled) { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+.hw-calendar-switch:has(> label > input:checked:disabled)::before { background: var(--hw-color-disabled); border-color: var(--hw-color-border); }
+@media (prefers-reduced-motion: reduce) { .hw-calendar-switch::before { transition: none; } }
+@media (forced-colors: active) {
+  .hw-date-picker-icon { forced-color-adjust: none; background: ButtonText; }
+  .hw-date-picker-trigger:disabled > .hw-date-picker-icon { background: GrayText; }
+  .hw-calendar-switch::before { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+  .hw-calendar-switch > label:has(input:checked) > span { forced-color-adjust: none; color: HighlightText; }
+  .hw-calendar-switch > label:has(input:focus-visible) { outline-color: CanvasText; }
+  .hw-calendar-switch > label:has(input:checked:focus-visible) { outline-color: HighlightText; }
+}
+
+
+/* Compact chrome; retain 44px day targets and six week rows without layout shifts. */
+.hw-date-picker .hw-dialog { inline-size: min(24rem, calc(100vw - 2rem)); }
+.hw-date-picker .hw-dialog-header { padding: var(--hw-space-3) var(--hw-space-4) var(--hw-space-2); gap: var(--hw-space-2); }
+.hw-date-picker .hw-dialog-header > :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); }
+.hw-date-picker .hw-dialog-body { padding: 0 var(--hw-space-4) var(--hw-space-3); }
+.hw-date-picker .hw-dialog-body > .hw-field { margin-block-end: 0; }
+.hw-calendar-options { margin-block-end: var(--hw-space-2); }
+.hw-calendar-options > .hw-calendar-switch { margin: 0; padding: 3px; }
+.hw-calendar-options > .hw-calendar-switch > label { min-block-size: 2.25rem; padding-block: var(--hw-space-1); }
+.hw-calendar :is(.hw-calendar-header, .hw-calendar-toolbar) { margin-block: 0 var(--hw-space-1); }
+.hw-calendar-heading { position: relative; display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--hw-space-1); min-inline-size: 0; }
+.hw-calendar-heading > :is(h1, h2, h3, h4, h5, h6, span:not(.hw-calendar-info)) { margin: 0; font-size: var(--hw-text-md); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
+.hw-calendar-heading .hw-calendar-info { position: static; }
+.hw-calendar-info { flex: none; display: inline-flex; color: var(--hw-color-text-muted); }
+.hw-calendar-info-icon { display: inline-grid; place-items: center; inline-size: 1rem; block-size: 1rem; border: 1px solid currentColor; border-radius: 50%; font: 600 0.6875rem/1 sans-serif; color: var(--hw-color-text-muted); cursor: help; }
+.hw-calendar-info [data-hw-tooltip-trigger] { font-size: 0; border: 0; }
+.hw-calendar-info [data-hw-tooltip-trigger]::before { content: ''; inline-size: 1rem; block-size: 1rem; background: currentColor; mask: url('./assets/icons/information-circle.svg') center / contain no-repeat; }
+.hw-calendar-info .hw-tooltip { inset-block-end: calc(100% + 4px); inset-inline: auto; left: 50%; transform: translateX(-50%); inline-size: 15rem; max-inline-size: calc(100vw - 4rem); white-space: normal; text-align: start; }
+.hw-calendar-info bdi { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hw-calendar-info[hidden] { display: none; }

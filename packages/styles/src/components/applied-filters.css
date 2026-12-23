@@ -1,8 +1,0 @@
-.hw-applied-filters { display: block; min-inline-size: 0; }
-/* The Angular host stays in the document without its class while the list is empty. */
-:where(hw-applied-filters:not(.hw-applied-filters)) { display: none; }
-.hw-applied-filters > ul { display: flex; flex-wrap: wrap; gap: var(--hw-space-2); margin: 0; padding: 0; list-style: none; }
-.hw-applied-filters > ul > li { min-inline-size: 0; max-inline-size: 100%; }
-.hw-applied-filters .hw-chip { overflow-wrap: anywhere; }
-/* A long text wraps before it narrows the target of the button. */
-.hw-applied-filters .hw-chip > button { flex: none; }

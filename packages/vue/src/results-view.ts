@@ -3,9 +3,8 @@ import type { PropType } from 'vue';
 import { prepareRemovalFocus } from '@hawiyah/core';
 import { hasText } from '@hawiyah/core/internal';
 import type { Option } from '@hawiyah/core';
-import { Alert } from './alert.js';
-import { Button } from './button.js';
-import { Select } from './select.js';
+import { Alert } from './display.js';
+import { Button, Select } from './forms.js';
 import { listener, listens, needText, useValue } from './shared.js';
 import { headingTag } from './shared.js';
 

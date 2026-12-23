@@ -227,7 +227,7 @@ describe('date picker parity', () => {
     type(input, '1900-01-01'); controller.setCalendar('islamic-umalqura'); expect(output.textContent).toBe(''); expect(output.hidden).toBe(true); controller.destroy();
   });
   it('[FMT-06] the output is never formatted without dateStyle', () => {
-    const source = ['calendar.ts', 'date-picker.ts'].map(name => readFileSync(join(process.cwd(), 'packages/vanilla/src', name), 'utf8')).join('\n');
+    const source = readFileSync(join(process.cwd(), 'packages/vanilla/src/calendar.ts'), 'utf8');
     expect(source.match(/formatCalendarDate\([^)]*\)/gu)!.filter(call => !call.includes('dateStyle'))).toEqual([]);
   });
   it('[DATE-PICKER-08] getDayLabel names every day button of the picker calendar', () => {

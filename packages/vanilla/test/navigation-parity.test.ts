@@ -32,7 +32,7 @@ describe('menu', () => {
     expect(details.filter(detail => !('open' in (detail as object)))).toEqual([{ action: 'edit' }, { action: 'help' }]); controller.destroy();
   });
   it('[SHAPE-03] [STATE-06] MenuOptions has onAction and onOpenChange and no onSelect; hw:change carries {open}', () => {
-    const declaration = source('menu.ts').match(/export interface MenuOptions \{[^}]*\}/u)![0];
+    const declaration = source('disclosures.ts').match(/export interface MenuOptions \{[^}]*\}/u)![0];
     expect(declaration).toContain('onAction'); expect(declaration).toContain('onOpenChange'); expect(declaration).not.toContain('onSelect');
     const root = menu(); const opened = vi.fn(); const details: unknown[] = []; root.addEventListener('hw:change', event => details.push((event as CustomEvent).detail));
     const controller = createMenu(root, { onOpenChange: opened }); controller.show(); controller.close();
@@ -124,6 +124,28 @@ describe('popover', () => {
   });
 });
 
+describe('focus when a popup closes', () => {
+  /** A field beside a popup whose content holds one control. */
+  const popup = (kind: string) => {
+    const page = mount(`<div><input id="field"><div class="hw-popup"><button type="button" data-hw-trigger>Actions</button><div data-hw-panel ${kind === 'menu' ? 'role="menu"' : ''} aria-label="Actions" hidden><button type="button" ${kind === 'menu' ? 'role="menuitem"' : ''}>Archive</button></div></div></div>`);
+    const root = page.querySelector<HTMLElement>('.hw-popup')!, inside = root.querySelector<HTMLElement>('[data-hw-panel] button')!;
+    const controller = (kind === 'menu' ? createMenu : createPopover)(root);
+    return { controller, inside, field: page.querySelector<HTMLElement>('#field')!, enter: () => { controller.show(); inside.focus(); expect(document.activeElement).toBe(inside); } };
+  };
+  it.each(['menu', 'popover'])('[FOCUS-09] %s: focus inside returns to the trigger, unless close(false) says otherwise', kind => {
+    const { controller, enter } = popup(kind);
+    enter(); controller.close(); expect(controller.open).toBe(false); expect(text()).toBe('Actions');
+    enter(); controller.close(false); expect(text()).toBe('Archive'); enter(); controller.close(true); expect(text()).toBe('Actions'); controller.destroy();
+  });
+  it.each(['menu', 'popover'])('[FOCUS-10] %s: a press outside does not send the reader back to the trigger', kind => {
+    const { controller, enter } = popup(kind); enter(); document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })); expect(controller.open).toBe(false); expect(text()).toBe('Archive'); controller.destroy();
+  });
+  it('[FOCUS-10] popover: focus in another field stays there when the popover closes', () => {
+    const { controller, field } = popup('popover'); field.focus(); controller.show(); controller.close(); expect(controller.open).toBe(false); expect(document.activeElement).toBe(field);
+    controller.show(); controller.close(true); expect(text()).toBe('Actions'); controller.destroy();
+  });
+});
+
 describe('tree view', () => {
   const tree = (attrs = 'data-hw-expand-label="Expand {label}" data-hw-collapse-label="Collapse {label}"', toggleName = '') => mount(`<ul class="hw-tree-view" data-hw="tree-view" role="tree" aria-label="Documents" ${attrs}><li class="hw-tree-item" role="treeitem" data-hw-value="business"><button class="hw-tree-toggle" type="button" data-hw-tree-toggle ${toggleName}><span class="hw-icon" data-icon="add-01" data-size="sm" aria-hidden="true"></span></button><span data-hw-tree-label>Business</span></li><li class="hw-tree-item" role="treeitem" data-hw-value="license" aria-level="2"><span data-hw-tree-label>License</span></li><li class="hw-tree-item" role="treeitem" data-hw-value="lease" aria-level="2"><span data-hw-tree-label>Lease</span></li><li class="hw-tree-item" role="treeitem" data-hw-value="letters"><span data-hw-tree-label>Letters</span></li><li class="hw-tree-item" role="treeitem" data-hw-value="lists"><span data-hw-tree-label>Lists</span></li></ul>`);
   const toggle = (root: HTMLElement) => root.querySelector<HTMLButtonElement>('.hw-tree-toggle')!;
@@ -185,6 +207,6 @@ describe('tree view', () => {
     const controller = createTreeView(root, { expanded: ['business'] });
     expect([...root.querySelectorAll('[role=treeitem]')].map(item => [item.getAttribute('aria-level'), item.getAttribute('aria-posinset'), item.getAttribute('aria-setsize'), item.getAttribute('aria-expanded')])).toEqual([['1', '1', '3', 'true'], ['2', '1', '2', null], ['2', '2', '2', null], ['1', '2', '3', null], ['1', '3', '3', null]]);
     expect(controller.expanded).toEqual(['business']); controller.toggle('business'); expect(details).toEqual([{ expanded: [] }]);
-    expect(source('tree-view.ts').match(/export interface TreeViewOptions \{[\s\S]*?\n\}/u)![0]).not.toContain('expandedValues'); controller.destroy();
+    expect(source('content.ts').match(/export interface TreeViewOptions \{[\s\S]*?\n\}/u)![0]).not.toContain('expandedValues'); controller.destroy();
   });
 });

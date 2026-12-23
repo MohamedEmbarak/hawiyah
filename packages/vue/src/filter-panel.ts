@@ -2,9 +2,9 @@ import { defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, o
 import type { PropType } from 'vue';
 import type { AppliedFilterItem } from '@hawiyah/core';
 import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
-import { Chip } from './chip.js';
-import { Button } from './button.js';
-import { listener, listens, needText, rootLabel, textOf, useValue } from './shared.js';
+import { Chip } from './content.js';
+import { Button } from './forms.js';
+import { listener, listens, nativeToggle, needText, rootLabel, textOf, useValue } from './shared.js';
 
 export type { AppliedFilterItem } from '@hawiyah/core';
 
@@ -96,14 +96,8 @@ export const FilterGroup = defineComponent({
   emits: { 'update:open': (_open: boolean) => true },
   setup(props, { attrs, slots, emit }) {
     const generated = useId();
-    const { value: open, asked, set: setOpen } = useValue(() => props.open, props.defaultOpen, next => emit('update:open', next));
-    // The browser opens details by itself (find in page). When the application keeps its value, the element shows that value again.
-    const toggled = (event: Event) => {
-      const details = event.currentTarget as HTMLDetailsElement;
-      if (details.open === open.value) return;
-      setOpen(details.open);
-      void nextTick(() => { if (details.open !== open.value) details.open = open.value; });
-    };
+    const model = useValue(() => props.open, props.defaultOpen, next => emit('update:open', next));
+    const { value: open, asked, set: setOpen } = model, toggled = nativeToggle(model);
     // Opened, and the layout read, before the render, as in FilterPanel.
     const reveal = (event: Event) => {
       const details = event.currentTarget as HTMLDetailsElement;

@@ -8,8 +8,8 @@ import {act, createElement} from 'react';
 import {createRoot} from 'react-dom/client';
 import {createApp, h, nextTick} from 'vue';
 import {afterEach, beforeAll, expect, it, vi} from 'vitest';
-import { Tooltip as ReactTooltip } from '../packages/react/src/tooltip';
-import { Tooltip as VueTooltip } from '../packages/vue/src/tooltip';
+import {Tooltip as ReactTooltip} from '../packages/react/src/interactive';
+import {Tooltip as VueTooltip} from '../packages/vue/src/interactive';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));

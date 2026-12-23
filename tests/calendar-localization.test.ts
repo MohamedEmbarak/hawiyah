@@ -8,8 +8,8 @@ import { createApp, h, nextTick, shallowRef } from 'vue';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import * as core from '../packages/core/dist/index.js';
 import { resetTextWarnings, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from '../packages/core/dist/index.js';
-import { DatePicker as ReactPicker } from '../packages/react/src/date-picker';
-import { DatePicker as VuePicker } from '../packages/vue/src/date-picker';
+import { DatePicker as ReactPicker } from '../packages/react/src/calendar';
+import { DatePicker as VuePicker } from '../packages/vue/src/calendar';
 import { createCalendar } from '../packages/vanilla/src/calendar';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;

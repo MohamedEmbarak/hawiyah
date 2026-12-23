@@ -1,0 +1,18 @@
+/* Native details remain the no-script fallback. Motion is owned by each adapter. */
+.hw-accordion-item[data-hw-expanded] > .hw-accordion-trigger::after {
+  content: '';
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 0;
+  background: currentColor;
+  mask: url('./assets/icons/arrow-down-01.svg') center / contain no-repeat;
+  transform: rotate(0deg);
+  transition: transform var(--hw-duration-accordion-indicator, 0ms) var(--hw-ease-accordion, ease-in-out);
+}
+.hw-accordion-item[data-hw-expanded='true'] > .hw-accordion-trigger::after { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .hw-accordion-item[data-hw-expanded] > .hw-accordion-trigger::after { transition: none; }
+}
+@media (forced-colors: active) {
+  .hw-accordion-item[data-hw-expanded] > .hw-accordion-trigger::after { background: ButtonText; forced-color-adjust: none; }
+}

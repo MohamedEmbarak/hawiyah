@@ -3,8 +3,8 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import type { ComponentPropsWithRef, SubmitEvent } from 'react';
 import type { AppliedFilterItem } from '@hawiyah/core';
 import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
-import { Chip } from './chip.js';
-import { Button } from './button.js';
+import { Chip } from './expanded-content.js';
+import { Button } from './forms.js';
 import { assignRef, cx, rootLabel, text, useControllable } from './shared.js';
 import type { RootName } from './shared.js';
 

@@ -1,11 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const source = resolve(import.meta.dirname, '../src');
-/** The source of a stylesheet without its comments: of a component, or a public one. */
-export const sheet = (name: string) => readFileSync(existsSync(resolve(source, 'components', name)) ? resolve(source, 'components', name) : resolve(source, name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-/** The names of the sheets in the order in which components.css joins them. */
-export const sheets = [...readFileSync(resolve(source, 'components.css'), 'utf8').matchAll(/@import '\.\/(?:components\/)?([\w-]+\.css)';/g)].map(match => match[1]!);
+/** The source of a stylesheet without its comments. */
+export const sheet = (name: string) => readFileSync(resolve(import.meta.dirname, '../src', name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
 /** The parts of a list, separated by commas outside parentheses. */
 export function list(selectors: string): string[] {

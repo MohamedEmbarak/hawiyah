@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCombobox } from '../src/combobox.js';
-import { createMultiSelect } from '../src/multi-select.js';
+import { createMultiSelect } from '../src/controls.js';
 
 afterEach(() => { vi.restoreAllMocks(); document.body.replaceChildren(); });
 

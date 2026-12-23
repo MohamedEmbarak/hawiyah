@@ -1,5 +1,0 @@
-.hw-skip-link { position: absolute; z-index: var(--hw-z-popover); inset-inline-start: var(--hw-space-4); inset-block-start: var(--hw-space-2); padding: var(--hw-space-2) var(--hw-space-4); transform: translateY(-200%); border-radius: var(--hw-radius-sm); background: var(--hw-color-primary); color: var(--hw-color-on-primary); font-weight: var(--hw-weight-medium); }
-.hw-skip-link:focus { transform: none; }
-/* Moving a skip link above its header does not hide it in an embedded layout.
-   Clip it until focus so it cannot cover preceding content or pointer targets. */
-.hw-skip-link:not(:focus) { inline-size: 1px; block-size: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; transform: none; }

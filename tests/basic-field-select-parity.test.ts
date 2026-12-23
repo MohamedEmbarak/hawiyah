@@ -9,13 +9,8 @@ import {createApp, createSSRApp, h, nextTick, reactive} from 'vue';
 import {renderToString} from 'vue/server-renderer';
 import {afterEach, beforeAll, expect, it} from 'vitest';
 import {Field as ReactField} from '../packages/react/src/shared';
-import { Select as ReactSelect } from '../packages/react/src/select';
-import { Textarea as ReactTextarea } from '../packages/react/src/textarea';
-import { TextField as ReactTextField } from '../packages/react/src/text-field';
-import { Field as VueField } from '../packages/vue/src/field';
-import { Select as VueSelect } from '../packages/vue/src/select';
-import { Textarea as VueTextarea } from '../packages/vue/src/textarea';
-import { TextField as VueTextField } from '../packages/vue/src/text-field';
+import {Select as ReactSelect, Textarea as ReactTextarea, TextField as ReactTextField} from '../packages/react/src/forms';
+import {Field as VueField, Select as VueSelect, Textarea as VueTextarea, TextField as VueTextField} from '../packages/vue/src/forms';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const cleanup: Array<() => void | Promise<void>> = [];

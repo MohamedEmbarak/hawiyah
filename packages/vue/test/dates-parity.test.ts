@@ -3,8 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref, type App } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { formatCalendarDate, resetTextWarnings } from '@hawiyah/core';
-import { Calendar } from '../src/calendar.js';
-import { DatePicker } from '../src/date-picker.js';
+import { Calendar, DatePicker } from '../src/calendar.js';
 import { calendarText, datePickerText } from './texts.js';
 
 let app: App | undefined;
@@ -318,6 +317,11 @@ it('[RESET-09] reset with the dialog open and a malformed draft closes the dialo
   expect(input.value).toBe(formatCalendarDate('2026-10-28', { locale: 'en-US', calendar: 'gregory', dateStyle: 'medium' }));
   trigger.click(); await settle();
   expect(document.activeElement).toBe(day(host, '2026-10-28'));
+});
+
+it('[CALENDAR-15] name and form belong to the hidden input of a calendar, not to its root', () => {
+  const host = mount(() => h('form', { id: 'request' }, [h(Calendar, { ...calendarText, name: 'date', form: 'request', modelValue: '2026-10-30' })])), root = host.querySelector('.hw-calendar')!, hidden = root.querySelector('input[type=hidden]')!;
+  expect([root, hidden].map(node => [node.getAttribute('name'), node.getAttribute('form')])).toEqual([[null, null], ['date', 'request']]);
 });
 
 it('[DATE-PICKER-09][dates-5] the calendar nested in the picker does not notify or change the picker on reset', async () => {

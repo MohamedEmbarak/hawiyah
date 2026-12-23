@@ -27,8 +27,6 @@ function resolveCssImport(specifier, fromDir) {
   return file;
 }
 const isRelativeUrl = (url) => !/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(url);
-// Comments are for the readers of the sources. A string keeps what looks like one, and /*! stays.
-const withoutComments = (css) => css.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\/\*(?!!)[\s\S]*?\*\//g, "$1").replace(/\n(?:[ \t]*\n)+/g, "\n");
 const cssUrls = (css) => [...css.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g)].map((m) => m[2]);
 // Inlines a stylesheet's @import chain into one file so that the published
 // entry loads in a browser without a bundler. Files are inlined in source
@@ -36,7 +34,7 @@ const cssUrls = (css) => [...css.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g)].m
 // dist mirrors; an imported file from elsewhere may only use absolute URLs.
 function flattenCss(file, sourceRoot, stack = []) {
   if (stack.includes(file)) throw new Error(`Circular @import of ${relative(root, file)}`);
-  const css = withoutComments(readFileSync(file, "utf8"));
+  const css = readFileSync(file, "utf8");
   const local = !relative(sourceRoot, file).startsWith("..");
   const imports = [];
   let body = css.replace(/@import\s+(['"])([^'"]+)\1\s*;/g, (_, _quote, specifier) => {
@@ -93,24 +91,21 @@ for (const name of packageNames.filter((name) => !only || only.includes(name))) 
     run("pnpm", ["exec", "tsc", "-p", "tsconfig.json"], cwd);
   if (existsSync(resolve(cwd, "src"))) {
     mkdirSync(resolve(cwd, "dist"), { recursive: true });
-    if (name !== "styles")
-      for (const file of readdirSync(resolve(cwd, "src")))
-        if (file.endsWith(".css"))
-          copyFileSync(resolve(cwd, "src", file), resolve(cwd, "dist", file));
+    for (const file of readdirSync(resolve(cwd, "src")))
+      if (file.endsWith(".css"))
+        copyFileSync(resolve(cwd, "src", file), resolve(cwd, "dist", file));
   }
   if (name === "styles") {
     cpSync(resolve(root, "brand/assets"), resolve(cwd, "dist/assets"), {recursive: true});
     cpSync(resolve(cwd, "src/assets"), resolve(cwd, "dist/assets"), {recursive: true});
-    // The files of src are the public ones; src/components holds one sheet for each
-    // component. Each public file is published as one flat stylesheet that a page can
-    // link directly. Only styles.css includes the tokens.
-    for (const file of readdirSync(resolve(cwd, "src")).filter((name) => name.endsWith(".css"))) {
-      const flat = `/* @hawiyah/styles: generated from src/${file} with every imported file inlined in order. */\n${flattenCss(resolve(cwd, "src", file), resolve(cwd, "src"))}`;
-      for (const url of cssUrls(flat).filter(isRelativeUrl))
-        if (!existsSync(resolve(cwd, "dist", url.replace(/[?#].*$/, ""))))
-          throw new Error(`styles: dist/${file} references missing ${url}`);
-      writeFileSync(resolve(cwd, "dist", file), flat);
-    }
+    // The published entry is one flat stylesheet with the tokens included; the
+    // individual files stay beside it unchanged for existing references.
+    const entry = resolve(cwd, "dist/styles.css");
+    const flat = `/* @hawiyah/styles: generated from src/styles.css with every imported file inlined in order. */\n${flattenCss(resolve(cwd, "src/styles.css"), resolve(cwd, "src"))}`;
+    for (const url of cssUrls(flat).filter(isRelativeUrl))
+      if (!existsSync(resolve(dirname(entry), url.replace(/[?#].*$/, ""))))
+        throw new Error(`styles: dist/styles.css references missing ${url}`);
+    writeFileSync(entry, flat);
   }
   // Record the clean output; scripts/check-packages.mjs packs nothing else.
   mkdirSync(manifestRoot, { recursive: true });

@@ -4,10 +4,9 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { prepareRemovalFocus } from '@hawiyah/core';
 import { hasText } from '@hawiyah/core/internal';
 import type { Option } from '@hawiyah/core';
-import { Alert } from './alert.js';
+import { Alert } from './display.js';
 import { useFormReset } from './expanded-shared.js';
-import { Button } from './button.js';
-import { Select } from './select.js';
+import { Button, Select } from './forms.js';
 import { cx, text, useControllable } from './shared.js';
 import { headingTag } from './shared.js';
 

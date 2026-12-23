@@ -1,9 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { FileDropzone } from './src/file-dropzone.js';
-import { PinInput } from './src/pin-input.js';
-import { TagInput } from './src/tag-input.js';
+import { FileDropzone, PinInput, TagInput } from './src/expanded-controls.js';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const roots: ReturnType<typeof createRoot>[] = [];

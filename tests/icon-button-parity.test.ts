@@ -6,8 +6,8 @@ import {act, createElement as r} from 'react';
 import {createRoot} from 'react-dom/client';
 import {createApp, h, nextTick, reactive} from 'vue';
 import {afterEach, beforeAll, expect, it} from 'vitest';
-import { IconButton as ReactIconButton } from '../packages/react/src/icon-button';
-import { IconButton as VueIconButton } from '../packages/vue/src/icon-button';
+import {IconButton as ReactIconButton} from '../packages/react/src/expanded-content';
+import {IconButton as VueIconButton} from '../packages/vue/src/content';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const cleanup: Array<() => void | Promise<void>> = [];

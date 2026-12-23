@@ -2,8 +2,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, createSSRApp, h, mergeProps, nextTick, ref } from 'vue';
 import type { App } from 'vue';
 import { renderToString } from '@vue/server-renderer';
-import { Dialog } from '../src/dialog.js';
-import { Drawer } from '../src/drawer.js';
+import { Dialog } from '../src/interactive.js';
+import { Drawer } from '../src/expansion-interactive.js';
 import { NavigationDrawer } from '../src/navigation-drawer.js';
 
 const apps: App[] = [];

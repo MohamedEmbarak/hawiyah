@@ -14,7 +14,7 @@ const shape = (root: Element) => [...root.children].map(node => node.localName +
 // The static components have no controller, so their cases test the documents and the stylesheet: the markup is taken from
 // the README example of the component, and every hw- class in it must be a class the package stylesheet styles.
 const readme = readFileSync(join(process.cwd(), 'packages/vanilla/README.md'), 'utf8');
-const stylesheet = readdirSync(join(process.cwd(), 'packages/styles/src'), { encoding: 'utf8', recursive: true }).filter(name => name.endsWith('.css')).map(name => readFileSync(join(process.cwd(), 'packages/styles/src', name), 'utf8')).join('\n');
+const stylesheet = readdirSync(join(process.cwd(), 'packages/styles/src')).filter(name => name.endsWith('.css')).map(name => readFileSync(join(process.cwd(), 'packages/styles/src', name), 'utf8')).join('\n');
 function documented(heading: string): HTMLElement {
   const at = new RegExp(`^#{3,4} ${heading}$`, 'mu').exec(readme); if (!at) throw new Error(`packages/vanilla/README.md has no "${heading}" example`);
   const rest = readme.slice(at.index + at[0].length); const next = /^#{2,4} /mu.exec(rest);

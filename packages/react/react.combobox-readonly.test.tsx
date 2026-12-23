@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Combobox } from './src/combobox.js';
+import { Combobox } from './src/interactive.js';
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const roots: ReturnType<typeof createRoot>[]=[];
 afterEach(async()=>{for(const root of roots.splice(0)) await act(()=>root.unmount());document.body.replaceChildren();});

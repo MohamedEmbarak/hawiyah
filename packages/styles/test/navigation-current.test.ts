@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-const css=readFileSync(fileURLToPath(new URL('../src/components/navigation-drawer.css',import.meta.url)),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+const css=readFileSync(fileURLToPath(new URL('../src/navigation-drawer.css',import.meta.url)),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
 const tokens=JSON.parse(readFileSync(fileURLToPath(new URL('../../tokens/tokens.json',import.meta.url)),'utf8'));
 const declarations=(selector:string)=>{const start=css.indexOf(selector+' {');if(start<0)throw new Error(`no rule for ${selector}`);return css.slice(start,css.indexOf('}',start));};
 const token=(body:string,property:string)=>new RegExp(`(?:^|[;{\\s])${property}:\\s*var\\(--hw-color-([a-z0-9-]+)\\)`).exec(body)?.[1];

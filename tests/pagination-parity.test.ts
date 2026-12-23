@@ -8,8 +8,8 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {createApp, createSSRApp, h, nextTick, reactive} from 'vue';
 import {renderToString} from 'vue/server-renderer';
 import {afterEach, beforeAll, expect, it, vi} from 'vitest';
-import { Pagination as ReactPagination } from '../packages/react/src/pagination';
-import { Pagination as VuePagination } from '../packages/vue/src/pagination';
+import {Pagination as ReactPagination} from '../packages/react/src/display';
+import {Pagination as VuePagination} from '../packages/vue/src/display';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const cleanup: Array<() => void | Promise<void>> = [];

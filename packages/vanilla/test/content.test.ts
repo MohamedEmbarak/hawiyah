@@ -1,11 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createCarousel } from '../src/carousel.js';
-import { createCookieConsent } from '../src/cookie-consent.js';
-import { createDataTable } from '../src/data-table.js';
-import { createFeedback } from '../src/feedback.js';
-import { createToggleGroup } from '../src/toggle-group.js';
-import { createTreeView } from '../src/tree-view.js';
+import { createCarousel, createCookieConsent, createDataTable, createFeedback, createToggleGroup, createTreeView } from '../src/content.js';
 
 afterEach(() => { document.body.innerHTML = ''; localStorage.clear(); vi.restoreAllMocks(); vi.useRealTimers(); });
 function mount(html: string): HTMLElement { document.body.innerHTML = html; return document.body.firstElementChild as HTMLElement; }

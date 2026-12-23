@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { booleanAttribute, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { getNavigationGroupEntries, type HeadingLevel, type NavigationItem } from '@hawiyah/core';
 import { getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen } from '@hawiyah/core/internal';
-import { HwDrawerComponent } from './drawer';
+import { HwDrawerComponent } from './interactions';
 import { injectId } from './ids';
 import { navigationListTemplate } from './navigation-list';
 import { HwTexts } from './text';

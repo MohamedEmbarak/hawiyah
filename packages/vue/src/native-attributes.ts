@@ -1,29 +1,10 @@
 import type {ButtonHTMLAttributes, FieldsetHTMLAttributes, HTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes} from 'vue';
-import { Button as ButtonBase } from './button.js';
-import { Checkbox as CheckboxBase } from './checkbox.js';
-import { Radio as RadioBase } from './radio.js';
-import { Switch as SwitchBase } from './switch.js';
-import { TextField as TextFieldBase } from './text-field.js';
-import { Textarea as TextareaBase } from './textarea.js';
-import { Select as SelectBase } from './select.js';
-import { FileUpload as FileUploadBase } from './file-upload.js';
-import { IconButton as IconButtonBase } from './icon-button.js';
-import { PasswordField as PasswordFieldBase } from './password-field.js';
-import { SearchField as SearchFieldBase } from './search-field.js';
-import { NumberField as NumberFieldBase } from './number-field.js';
-import { Slider as SliderBase } from './slider.js';
-import { PinInput as PinInputBase } from './pin-input.js';
-import { TagInput as TagInputBase } from './tag-input.js';
-import { MultiSelect as MultiSelectBase } from './multi-select.js';
-import { FileDropzone as FileDropzoneBase } from './file-dropzone.js';
-import { Combobox as ComboboxBase } from './combobox.js';
-import { Dialog as DialogBase } from './dialog.js';
-import { Drawer as DrawerBase } from './drawer.js';
-import { Menu as MenuBase } from './menu.js';
-import { Popover as PopoverBase } from './popover.js';
-import { ToggleGroup as ToggleGroupBase } from './toggle-group.js';
-import { Calendar as CalendarBase } from './calendar.js';
-import { DatePicker as DatePickerBase } from './date-picker.js';
+import {Button as ButtonBase, Checkbox as CheckboxBase, Radio as RadioBase, Switch as SwitchBase, TextField as TextFieldBase, Textarea as TextareaBase, Select as SelectBase, FileUpload as FileUploadBase} from './forms.js';
+import {IconButton as IconButtonBase} from './content.js';
+import {PasswordField as PasswordFieldBase, SearchField as SearchFieldBase, NumberField as NumberFieldBase, Slider as SliderBase, Rating as RatingBase, PinInput as PinInputBase, TagInput as TagInputBase, MultiSelect as MultiSelectBase, FileDropzone as FileDropzoneBase} from './controls.js';
+import {Combobox as ComboboxBase, Dialog as DialogBase} from './interactive.js';
+import {Drawer as DrawerBase, Menu as MenuBase, Popover as PopoverBase, ToggleGroup as ToggleGroupBase} from './expansion-interactive.js';
+import {Calendar as CalendarBase, DatePicker as DatePickerBase} from './calendar.js';
 import {NavigationDrawer as NavigationDrawerBase} from './navigation-drawer.js';
 import {CopyButton as CopyButtonBase} from './copy-button.js';
 import {SideNavigation as SideNavigationBase} from './side-navigation.js';
@@ -37,11 +18,16 @@ import {ResultsView as ResultsViewBase} from './results-view.js';
 
 // Vue forwards $attrs at runtime. Describe those native attributes to template
 // checkers without turning them into runtime props or consuming DOM listeners.
-export type WithNativeAttributes<Component extends new (...args: never[]) => {$props: object}, Attributes, Exposed = unknown> =
+// The first type argument is the component itself: the guide follows it to write the table of the props.
+type AnyComponent = new (...args: never[]) => {$props: object};
+export type WithNativeAttributes<Component extends AnyComponent, Attributes, Exposed = unknown, Unused extends string = never> =
   Pick<Component, keyof Component> &
-  (new (...args: ConstructorParameters<Component>) => InstanceType<Component> & Exposed & {
-    $props: InstanceType<Component>['$props'] & Omit<Attributes, keyof InstanceType<Component>['$props']>;
+  (new (...args: ConstructorParameters<Component>) => Offered<Component, Unused> & Exposed & {
+    $props: Offered<Component, Unused>['$props'] & Omit<Attributes, keyof InstanceType<Component>['$props']>;
   });
+/** The instance of a component without the props that only another member of its family has. */
+type Offered<Component extends AnyComponent, Unused extends string> = [Unused] extends [never] ? InstanceType<Component> :
+  Omit<InstanceType<Component>, '$props' | Unused> & { $props: Omit<InstanceType<Component>['$props'], Unused> };
 
 // defineComponent does not type what a component passes to expose(), so these types add it to the instance that a
 // template ref holds. packages/vue/test/public-types.test.ts compares them with the exposed members of each component.
@@ -57,14 +43,16 @@ interface ModalOverlay extends Overlay { readonly element: HTMLDialogElement | n
 type FixedInput = Omit<InputHTMLAttributes, 'type' | 'value'>;
 type CheckedInput = Omit<FixedInput, 'checked'>;
 type FileInput = Omit<FixedInput, 'files'>;
-type NamedControl = Pick<InputHTMLAttributes, 'name'>;
+type NamedControl = Pick<InputHTMLAttributes, 'id' | 'name' | 'form'>;
+/** One in which the reader types. */
+type TypedControl = NamedControl & Pick<InputHTMLAttributes, 'placeholder'>;
 
 export const Button = ButtonBase as unknown as WithNativeAttributes<typeof ButtonBase, ButtonHTMLAttributes, NativeElement<HTMLButtonElement>>;
 export const Checkbox = CheckboxBase as unknown as WithNativeAttributes<typeof CheckboxBase, CheckedInput, NativeElement<HTMLInputElement>>;
-export const Radio = RadioBase as unknown as WithNativeAttributes<typeof RadioBase, CheckedInput, NativeElement<HTMLInputElement>>;
-export const Switch = SwitchBase as unknown as WithNativeAttributes<typeof SwitchBase, CheckedInput, NativeElement<HTMLInputElement>>;
-export const TextField = TextFieldBase as unknown as WithNativeAttributes<typeof TextFieldBase, InputHTMLAttributes, NativeElement<HTMLInputElement>>;
-export const Textarea = TextareaBase as unknown as WithNativeAttributes<typeof TextareaBase, TextareaHTMLAttributes, NativeElement<HTMLTextAreaElement>>;
+export const Radio = RadioBase as unknown as WithNativeAttributes<typeof RadioBase, CheckedInput, NativeElement<HTMLInputElement>, 'indeterminate'>;
+export const Switch = SwitchBase as unknown as WithNativeAttributes<typeof SwitchBase, CheckedInput, NativeElement<HTMLInputElement>, 'indeterminate'>;
+export const TextField = TextFieldBase as unknown as WithNativeAttributes<typeof TextFieldBase, InputHTMLAttributes, NativeElement<HTMLInputElement>, 'options'>;
+export const Textarea = TextareaBase as unknown as WithNativeAttributes<typeof TextareaBase, TextareaHTMLAttributes, NativeElement<HTMLTextAreaElement>, 'options'>;
 export const Select = SelectBase as unknown as WithNativeAttributes<typeof SelectBase, SelectHTMLAttributes, NativeElement<HTMLSelectElement>>;
 export const FileUpload = FileUploadBase as unknown as WithNativeAttributes<typeof FileUploadBase, FileInput, NativeElement<HTMLInputElement>>;
 
@@ -74,14 +62,14 @@ export const PasswordField = PasswordFieldBase as unknown as WithNativeAttribute
 export const SearchField = SearchFieldBase as unknown as WithNativeAttributes<typeof SearchFieldBase, FixedInput, NativeElement<HTMLInputElement>>;
 export const NumberField = NumberFieldBase as unknown as WithNativeAttributes<typeof NumberFieldBase, FixedInput, NativeElement<HTMLInputElement>>;
 export const Slider = SliderBase as unknown as WithNativeAttributes<typeof SliderBase, FixedInput, NativeElement<HTMLInputElement>>;
-export const PinInput = PinInputBase as unknown as WithNativeAttributes<typeof PinInputBase, NamedControl, NativeElement<HTMLInputElement>>;
-export const TagInput = TagInputBase as unknown as WithNativeAttributes<typeof TagInputBase, NamedControl, NativeElement<HTMLInputElement>>;
-export const MultiSelect = MultiSelectBase as WithNativeAttributes<typeof MultiSelectBase, NamedControl>;
+export const PinInput = PinInputBase as unknown as WithNativeAttributes<typeof PinInputBase, TypedControl, NativeElement<HTMLInputElement>>;
+export const TagInput = TagInputBase as unknown as WithNativeAttributes<typeof TagInputBase, TypedControl, NativeElement<HTMLInputElement>>;
+export const MultiSelect = MultiSelectBase as WithNativeAttributes<typeof MultiSelectBase, TypedControl>;
 export const FileDropzone = FileDropzoneBase as unknown as WithNativeAttributes<typeof FileDropzoneBase, NamedControl, NativeElement<HTMLInputElement>>;
 
-export const Combobox = ComboboxBase as unknown as WithNativeAttributes<typeof ComboboxBase, NamedControl, NativeElement<HTMLInputElement> & Overlay>;
+export const Combobox = ComboboxBase as unknown as WithNativeAttributes<typeof ComboboxBase, TypedControl, NativeElement<HTMLInputElement> & Overlay>;
 
-export const DatePicker = DatePickerBase as unknown as WithNativeAttributes<typeof DatePickerBase, Pick<InputHTMLAttributes, 'id' | 'name' | 'form' | 'autocomplete'>, NativeElement<HTMLInputElement>>;
+export const DatePicker = DatePickerBase as unknown as WithNativeAttributes<typeof DatePickerBase, TypedControl & Pick<InputHTMLAttributes, 'autocomplete'>, NativeElement<HTMLInputElement>>;
 
 export const NavigationDrawer = NavigationDrawerBase as unknown as WithNativeAttributes<typeof NavigationDrawerBase, Pick<HTMLAttributes, 'id'>, ModalOverlay>;
 
@@ -98,6 +86,7 @@ export const IdentifierField = IdentifierFieldBase as unknown as WithNativeAttri
 // Every native attribute reaches the fieldset; aria-label or aria-labelledby names it in place of label.
 export const RadioGroup = RadioGroupBase as WithNativeAttributes<typeof RadioGroupBase, FieldsetHTMLAttributes>;
 export const CheckboxGroup = CheckboxGroupBase as WithNativeAttributes<typeof CheckboxGroupBase, FieldsetHTMLAttributes>;
+export const Rating = RatingBase as WithNativeAttributes<typeof RatingBase, FieldsetHTMLAttributes>;
 // Every native attribute reaches the root; title is the heading of the summary, never a tooltip.
 export const ErrorSummary = ErrorSummaryBase as unknown as WithNativeAttributes<typeof ErrorSummaryBase, HTMLAttributes, Focusable>;
 
@@ -105,14 +94,14 @@ export const Dialog = DialogBase as unknown as WithExposed<typeof DialogBase, Mo
 export const Drawer = DrawerBase as unknown as WithExposed<typeof DrawerBase, ModalOverlay>;
 export const Popover = PopoverBase as unknown as WithExposed<typeof PopoverBase, Overlay>;
 export const Menu = MenuBase as unknown as WithExposed<typeof MenuBase, Overlay>;
-export const Calendar = CalendarBase as unknown as WithExposed<typeof CalendarBase, Focusable>;
+export const Calendar = CalendarBase as unknown as WithNativeAttributes<typeof CalendarBase, NamedControl, Focusable>;
 export const ConfirmationPanel = ConfirmationPanelBase as unknown as WithExposed<typeof ConfirmationPanelBase, Focusable>;
 // With `multiple` the value is a list and without it a string, so a strict template takes a string ref or a list ref.
 type Chosen<Multiple extends boolean, List> = Multiple extends true ? List : string;
-type ToggleGroupInstance = InstanceType<typeof ToggleGroupBase>;
-type ToggleGroupProps<Multiple extends boolean> = Omit<ToggleGroupInstance['$props'], 'multiple' | 'modelValue' | 'defaultValue' | 'onUpdate:modelValue'> & {
+type ToggleGroupProps<Multiple extends boolean> = Omit<InstanceType<typeof ToggleGroupBase>['$props'], 'multiple' | 'modelValue' | 'defaultValue' | 'onUpdate:modelValue'> & {
   multiple?: Multiple; modelValue?: Chosen<Multiple, readonly string[]>; defaultValue?: Chosen<Multiple, readonly string[]>; 'onUpdate:modelValue'?: (value: Chosen<Multiple, string[]>) => unknown;
 };
-export const ToggleGroup = ToggleGroupBase as unknown as Pick<typeof ToggleGroupBase, keyof typeof ToggleGroupBase> &
-  (new <Multiple extends boolean = false>(props: ToggleGroupProps<Multiple>, ...rest: ConstructorParameters<typeof ToggleGroupBase>) => Omit<ToggleGroupInstance, '$props'> & { $props: ToggleGroupProps<Multiple> });
+type WithMultiple<Component extends AnyComponent> = Pick<Component, keyof Component> &
+  (new <Multiple extends boolean = false>(props: ToggleGroupProps<Multiple>, ...rest: ConstructorParameters<Component>) => Omit<InstanceType<Component>, '$props'> & { $props: ToggleGroupProps<Multiple> });
+export const ToggleGroup = ToggleGroupBase as unknown as WithMultiple<typeof ToggleGroupBase>;
 export const ResultsView = ResultsViewBase as unknown as WithExposed<typeof ResultsViewBase, { focus(options?: FocusOptions): void }>;

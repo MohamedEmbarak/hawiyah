@@ -1,0 +1,46 @@
+/* State hooks are shared by static HTML and all native adapters. Defaults preserve
+   the original marker treatments; consumers can scope these variables per list. */
+.hw-step {
+  color: var(--hw-step-upcoming-color, var(--hw-color-text-muted));
+  font-weight: var(--hw-step-upcoming-weight, inherit);
+}
+.hw-step::before {
+  border-color: var(--hw-step-upcoming-border, var(--hw-color-border-strong));
+  background: var(--hw-step-upcoming-background, var(--hw-color-surface));
+  color: var(--hw-step-upcoming-marker-color, var(--hw-color-text-muted));
+}
+.hw-step:not(:last-child)::after { background: var(--hw-step-upcoming-connector, var(--hw-color-border)); }
+.hw-step[data-state='complete'] {
+  color: var(--hw-step-complete-color, var(--hw-color-text-muted));
+  font-weight: var(--hw-step-complete-weight, inherit);
+}
+.hw-step[data-state='complete']::before {
+  border-color: var(--hw-step-complete-border, var(--hw-color-primary));
+  background: var(--hw-step-complete-background, var(--hw-color-primary));
+  color: var(--hw-step-complete-marker-color, var(--hw-color-primary-text));
+}
+.hw-step[data-state='complete']:not(:last-child)::after { background: var(--hw-step-complete-connector, var(--hw-color-border)); }
+.hw-step:is([aria-current='step'], [data-state='current']) {
+  color: var(--hw-step-current-color, var(--hw-color-primary-text));
+  font-weight: var(--hw-step-current-weight, var(--hw-weight-semibold));
+}
+.hw-step:is([aria-current='step'], [data-state='current'])::before {
+  border-color: var(--hw-step-current-border, var(--hw-color-primary));
+  background: var(--hw-step-current-background, var(--hw-color-primary));
+  color: var(--hw-step-current-marker-color, var(--hw-color-on-primary));
+  box-shadow: var(--hw-step-current-ring, 0 0 0 4px var(--hw-color-primary-subtle));
+}
+.hw-step:is([aria-current='step'], [data-state='current']):not(:last-child)::after { background: var(--hw-step-current-connector, var(--hw-color-border)); }
+/* The form sidebar retains its filled complete marker and vertical connector. */
+.hw-stepper-responsive .hw-step[data-state='complete']::before {
+  border-color: var(--hw-step-complete-border, var(--hw-color-primary));
+  background: var(--hw-step-complete-background, var(--hw-color-primary));
+  color: var(--hw-step-complete-marker-color, var(--hw-color-on-primary));
+}
+.hw-stepper-responsive .hw-step[data-state='complete']:not(:last-child)::after { background: var(--hw-step-complete-connector, var(--hw-color-primary)); }
+.hw-stepper-responsive .hw-step:is([aria-current='step'], [data-state='current'])::before { box-shadow: var(--hw-step-current-ring, none); }
+@media (forced-colors: active) {
+  .hw-stepper .hw-step::before, .hw-stepper-responsive .hw-stepper .hw-step::before { border-color: CanvasText; }
+  .hw-stepper .hw-step:is([aria-current='step'], [data-state='current'])::before { border: 3px solid Highlight; box-shadow: none; }
+  .hw-stepper-responsive .hw-stepper .hw-step:is([aria-current='step'], [data-state='current'])::before { outline: 2px solid Highlight; outline-offset: 2px; box-shadow: none; }
+}

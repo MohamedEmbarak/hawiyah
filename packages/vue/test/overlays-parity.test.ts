@@ -1,9 +1,8 @@
 // Dialog, Drawer and Tooltip cases shared by the four adapters (milestone 3: overlays-1, overlays-10, overlays-14).
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, defineComponent, h, nextTick, type App } from 'vue';
-import { Dialog } from '../src/dialog.js';
-import { Tooltip } from '../src/tooltip.js';
-import { Drawer } from '../src/drawer.js';
+import { Dialog, Tooltip } from '../src/interactive.js';
+import { Drawer } from '../src/expansion-interactive.js';
 
 let app: App | undefined;
 beforeEach(() => {

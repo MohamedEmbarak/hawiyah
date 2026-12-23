@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { createRangeSlider } from '../src/range-slider.js';
+import { createRangeSlider } from '../src/controls.js';
 
 afterEach(() => document.body.replaceChildren());
 it('announces dynamically read-only ranges without removing focus or submitted values and restores owned attributes', async () => {

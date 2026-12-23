@@ -1,7 +1,7 @@
 import { booleanAttribute, Directive, Input } from '@angular/core';
 import { sameValue, type Option, type Orientation } from '@hawiyah/core';
 import { controlAria, fieldEnd, groupFocus } from './field-templates';
-import { HwValueControl } from './value-control';
+import { HwValueControl } from './forms';
 import { injectIsBrowser } from './platform';
 import type { HwTexts } from './text';
 

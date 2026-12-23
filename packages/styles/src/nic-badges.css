@@ -1,0 +1,56 @@
+/* NIC global.css 3018–3153. See docs/nic-badges.md for measured geometry,
+   the source's overridden badge height and accessible multiline adaptations. */
+:where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
+  --hw-profile-badge-radius: .25rem;
+  --hw-profile-badge-padding: 0 .5rem;
+  --hw-profile-badge-leading: 1.125rem;
+  --hw-profile-badge-min-width: 2rem;
+  --hw-profile-badge-dot: .625rem;
+  --hw-profile-badge-status-gap: .5rem;
+  --hw-profile-badge-status-height: 1.5rem;
+  --hw-profile-badge-status-border: 0px;
+}
+:where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
+  --hw-profile-badge-radius: initial;
+  --hw-profile-badge-padding: initial;
+  --hw-profile-badge-leading: initial;
+  --hw-profile-badge-min-width: initial;
+  --hw-profile-badge-dot: initial;
+  --hw-profile-badge-status-gap: initial;
+  --hw-profile-badge-status-height: initial;
+  --hw-profile-badge-status-border: initial;
+}
+.hw-badges { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.hw-badge {
+  --hw-tone: var(--hw-color-badge-neutral-text);
+  --hw-tone-bg: var(--hw-color-badge-neutral-background);
+  --hw-tone-border: var(--hw-color-badge-neutral-border);
+  --hw-badge-dot-color: var(--hw-color-badge-neutral-dot);
+  box-sizing: border-box; justify-content: center; flex-shrink: 0;
+  min-inline-size: min(100%, var(--hw-profile-badge-min-width, 0px));
+  padding: var(--hw-profile-badge-padding, .125rem var(--hw-space-2));
+  border-color: var(--hw-tone-border);
+  border-radius: var(--hw-profile-badge-radius, var(--hw-radius-full));
+  line-height: var(--hw-profile-badge-leading, 1.65);
+  text-align: center; white-space: normal; overflow-wrap: anywhere;
+}
+.hw-badge[data-tone='info'] { --hw-tone: var(--hw-color-badge-info-text); --hw-tone-bg: var(--hw-color-badge-info-background); --hw-tone-border: var(--hw-color-badge-info-border); --hw-badge-dot-color: currentColor; }
+.hw-badge[data-tone='success'] { --hw-tone: var(--hw-color-badge-success-text); --hw-tone-bg: var(--hw-color-badge-success-background); --hw-tone-border: var(--hw-color-badge-success-border); --hw-badge-dot-color: currentColor; }
+.hw-badge[data-tone='warning'] { --hw-tone: var(--hw-color-badge-warning-text); --hw-tone-bg: var(--hw-color-badge-warning-background); --hw-tone-border: var(--hw-color-badge-warning-border); --hw-badge-dot-color: currentColor; }
+.hw-badge[data-tone='danger'] { --hw-tone: var(--hw-color-badge-danger-text); --hw-tone-bg: var(--hw-color-badge-danger-background); --hw-tone-border: var(--hw-color-badge-danger-border); --hw-badge-dot-color: currentColor; }
+/* The outline variant is an existing Hawiyah extension to the source. */
+.hw-badge[data-variant='outline'] { border-color: currentColor; background: transparent; }
+.hw-badge[data-variant='dot'] {
+  min-inline-size: 0; min-block-size: var(--hw-profile-badge-status-height, 0px);
+  gap: var(--hw-profile-badge-status-gap, var(--hw-space-1));
+  border-width: var(--hw-profile-badge-status-border, 1px);
+  border-radius: var(--hw-radius-full);
+}
+.hw-badge[data-variant='dot']::before {
+  inline-size: var(--hw-profile-badge-dot, .375rem); block-size: var(--hw-profile-badge-dot, .375rem);
+  flex: none; background: var(--hw-badge-dot-color);
+}
+@media (forced-colors: active) {
+  .hw-badge, .hw-badge[data-variant='outline'] { border-color: CanvasText; color: CanvasText; background: Canvas; }
+  .hw-badge[data-variant='dot']::before { background: CanvasText; forced-color-adjust: none; }
+}

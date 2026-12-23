@@ -1,14 +1,8 @@
 import { afterEach, expect, it } from 'vitest';
 import { createApp, defineComponent, h, nextTick, ref, type App, type Component } from 'vue';
-import { Checkbox } from '../src/checkbox.js';
-import { Select } from '../src/select.js';
-import { Switch } from '../src/switch.js';
-import { Textarea } from '../src/textarea.js';
-import { TextField } from '../src/text-field.js';
-import { NumberField } from '../src/number-field.js';
-import { RangeSlider } from '../src/range-slider.js';
-import { Slider } from '../src/slider.js';
-import { ToggleGroup } from '../src/toggle-group.js';
+import { Checkbox, Select, Switch, Textarea, TextField } from '../src/forms.js';
+import { NumberField, RangeSlider, Slider } from '../src/controls.js';
+import { ToggleGroup } from '../src/expansion-interactive.js';
 import { rangeSliderText } from './texts.js';
 
 let app: App | undefined;

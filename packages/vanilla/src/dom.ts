@@ -1,4 +1,4 @@
-import { createCleanup, formatTextTemplate, hasText, isDisabled, requireText, setOwnValidity } from '@hawiyah/core/internal';
+import { formatTextTemplate, hasText, requireText, setOwnValidity } from '@hawiyah/core/internal';
 import type { CleanupScope } from '@hawiyah/core/internal';
 
 let nextId = 0;
@@ -100,16 +100,4 @@ export function readOnly(root: HTMLElement, input?: HTMLInputElement): boolean {
 /** The extra search terms of an option, `data-hw-keywords`, separated by spaces or by Latin or Arabic commas. */
 export function keywords(element: HTMLElement): string[] {
   return (element.dataset.hwKeywords ?? '').split(/[\s,\u060C]+/u).filter(Boolean);
-}
-
-export function blocked(root: HTMLElement): boolean { return isDisabled(root) || root.dataset.hwDisabled === 'true'; }
-export function buttonType(scope: ReturnType<typeof createCleanup>, element: HTMLElement): void {
-  if (element.tagName === 'BUTTON') { remember(scope, element, ['type']); (element as HTMLButtonElement).type = 'button'; }
-}
-export function watchDisabled(scope: ReturnType<typeof createCleanup>, root: HTMLElement, render: () => void): void {
-  const Observer = root.ownerDocument.defaultView?.MutationObserver; if (!Observer) return;
-  const observer = new Observer(render); observer.observe(root, {attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'data-hw-disabled']}); scope.add(() => observer.disconnect());
-}
-export function ownItems<T extends HTMLElement>(root: HTMLElement, selector: string): T[] {
-  return [...root.querySelectorAll<T>(selector)].filter(item => { const owner = item.closest('[data-hw]'); return !owner || owner === root || !root.contains(owner); });
 }

@@ -8,9 +8,9 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createApp, h, nextTick } from 'vue';
 import { afterEach, beforeAll, expect, it } from 'vitest';
-import { SearchField as ReactSearch } from '../packages/react/src/search-field.js';
-import { TextField } from '../packages/react/src/text-field.js';
-import { SearchField as VueSearch } from '../packages/vue/src/search-field.js';
+import { SearchField as ReactSearch } from '../packages/react/src/expanded-controls.js';
+import { TextField } from '../packages/react/src/forms.js';
+import { SearchField as VueSearch } from '../packages/vue/src/controls.js';
 import { createSearchField } from '../packages/vanilla/src/search-field.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;

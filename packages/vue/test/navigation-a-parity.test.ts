@@ -3,8 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, type App } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
-import { Breadcrumb } from '../src/breadcrumb.js';
-import { Stepper } from '../src/stepper.js';
+import { Breadcrumb, Stepper } from '../src/display.js';
 import { stepperText } from './texts.js';
 
 let app: App | undefined;

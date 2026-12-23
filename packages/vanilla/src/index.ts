@@ -48,27 +48,10 @@ import { createDialog } from './dialog.js';
 import { createCombobox } from './combobox.js';
 import { createTooltip } from './tooltip.js';
 import { createPagination } from './pagination.js';
-import { createPasswordField } from './password-field.js';
-import { createNumberField } from './number-field.js';
-import { createRangeSlider } from './range-slider.js';
-import { createRating } from './rating.js';
-import { createPinInput } from './pin-input.js';
-import { createTagInput } from './tag-input.js';
-import { createMultiSelect } from './multi-select.js';
-import { createFileUpload } from './file-upload.js';
-import { createFileDropzone } from './file-dropzone.js';
-import { createPopover } from './popover.js';
-import { createMenu } from './menu.js';
-import { createDrawer } from './drawer.js';
-import { createToastRegion } from './toast-region.js';
-import { createCalendar } from './calendar.js';
-import { createDatePicker } from './date-picker.js';
-import { createToggleGroup } from './toggle-group.js';
-import { createFeedback } from './feedback.js';
-import { createCookieConsent } from './cookie-consent.js';
-import { createTreeView } from './tree-view.js';
-import { createCarousel } from './carousel.js';
-import { createDataTable } from './data-table.js';
+import { createPasswordField, createNumberField, createRangeSlider, createRating, createPinInput, createTagInput, createMultiSelect, createFileUpload, createFileDropzone } from './controls.js';
+import { createPopover, createMenu, createDrawer, createToastRegion } from './disclosures.js';
+import { createCalendar, createDatePicker } from './calendar.js';
+import { createToggleGroup, createFeedback, createCookieConsent, createTreeView, createCarousel, createDataTable } from './content.js';
 
 export { createTabs, createDialog, createCombobox, createTooltip, createPagination };
 export { createSearchField };
@@ -76,33 +59,11 @@ export type { SearchFieldOptions, SearchFieldController } from './search-field.j
 export { createPasswordField, createNumberField, createRangeSlider, createRating, createPinInput, createTagInput, createMultiSelect, createFileUpload, createFileDropzone, createPopover, createMenu, createDrawer, createToastRegion };
 export { createCalendar, createDatePicker };
 export { createToggleGroup, createFeedback, createCookieConsent, createTreeView, createCarousel, createDataTable };
-export type { ToggleGroupOptions, ToggleGroupController } from './toggle-group.js';
-export type { FeedbackOptions, FeedbackController, FeedbackValue } from './feedback.js';
-export type { ConsentChoice, CookieConsentOptions, CookieConsentController } from './cookie-consent.js';
-export type { TreeViewOptions, TreeViewController, TreeViewNode } from './tree-view.js';
-export type { CarouselOptions, CarouselController } from './carousel.js';
-export type { SortDirection, DataTableOptions, DataTableController } from './data-table.js';
-export type { CalendarOptions, CalendarController } from './calendar.js';
-export type { DatePickerOptions, DatePickerController } from './date-picker.js';
-export type { RangeSliderController } from './range-slider.js';
-export type { RatingController } from './rating.js';
-export type { PinInputController } from './pin-input.js';
-export type { TagInputController } from './tag-input.js';
-export type { MultiSelectController } from './multi-select.js';
-export type { ValueController } from './value-controller.js';
-export type { PasswordFieldOptions, PasswordFieldController } from './password-field.js';
-export type { NumberFieldOptions, NumberFieldController } from './number-field.js';
-export type { RangeSliderOptions } from './range-slider.js';
-export type { RatingOptions } from './rating.js';
-export type { PinInputOptions } from './pin-input.js';
-export type { TagInputOptions } from './tag-input.js';
-export type { MultiSelectOptions } from './multi-select.js';
-export type { FileUploadOptions, FileUploadController } from './file-upload.js';
-export type { FileDropzoneOptions } from './file-dropzone.js';
-export type { PopoverOptions, PopoverController } from './popover.js';
-export type { MenuOptions, MenuController } from './menu.js';
-export type { DrawerOptions, DrawerController } from './drawer.js';
-export type { ToastRegionOptions, ToastRegionController } from './toast-region.js';
+export type { ToggleGroupOptions, ToggleGroupController, FeedbackOptions, FeedbackController, FeedbackValue, ConsentChoice, CookieConsentOptions, CookieConsentController, TreeViewOptions, TreeViewController, TreeViewNode, CarouselOptions, CarouselController, SortDirection, DataTableOptions, DataTableController } from './content.js';
+export type { CalendarOptions, CalendarController, DatePickerOptions, DatePickerController } from './calendar.js';
+export type { RangeSliderController, RatingController, PinInputController, TagInputController, MultiSelectController } from './controls.js';
+export type { ValueController, PasswordFieldOptions, PasswordFieldController, NumberFieldOptions, NumberFieldController, RangeSliderOptions, RatingOptions, PinInputOptions, TagInputOptions, MultiSelectOptions, FileUploadOptions, FileUploadController, FileDropzoneOptions } from './controls.js';
+export type { PopoverOptions, PopoverController, MenuOptions, MenuController, DrawerOptions, DrawerController, ToastRegionOptions, ToastRegionController } from './disclosures.js';
 export type { TabsOptions, TabsController } from './tabs.js';
 export type { DialogOptions, DialogController } from './dialog.js';
 export type { ComboboxOptions, ComboboxController } from './combobox.js';
@@ -151,7 +112,8 @@ const factories: Record<string, (element: HTMLElement) => Controller> = {
 const selector = Object.keys(factories).map(name => `[data-hw="${name}"]`).join(', ');
 
 /** Controllers that expose a failed submission themselves, on the root of a group or together with their own constraint. */
-const ownValidity = ['checkbox-group', 'combobox', 'date-fields', 'date-picker', 'file-dropzone', 'identifier-field', 'multi-select', 'pin-input', 'radio-group', 'range-slider', 'rating', 'tag-input', 'toggle-group'].map(name => `[data-hw="${name}"]`).join(', ');
+const ownValidity = ['combobox', 'date-fields', 'date-picker', 'file-dropzone', 'identifier-field', 'multi-select', 'pin-input', 'range-slider', 'rating', 'tag-input', 'toggle-group'].map(name => `[data-hw="${name}"]`)
+  .concat('[data-hw="checkbox-group"] input[type="checkbox"]', '[data-hw="radio-group"] input[type="radio"]').join(', ');
 const nativeControls = '.hw-input, .hw-textarea, .hw-select, .hw-checkbox, .hw-radio, .hw-switch, .hw-slider';
 
 /** Enhance existing semantic HTML; call the returned function before removing it. */

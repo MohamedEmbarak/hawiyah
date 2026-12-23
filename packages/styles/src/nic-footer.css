@@ -1,0 +1,73 @@
+/* NIC global.css 3215–3275; existing DGA footer colors remain semantic.
+   Host-owned routes, social actions and licensed partner artwork are slots. */
+:where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
+  --hw-profile-footer-title-weight: 500;
+  --hw-profile-footer-title-gap: 0.5rem;
+  --hw-profile-footer-title-border: 1px;
+  --hw-profile-footer-link-gap: 0.5rem;
+  --hw-profile-footer-bottom-gap: 3rem;
+  --hw-profile-footer-row-gap: 0px;
+  --hw-profile-footer-link-hover-opacity: 0.8;
+}
+:where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
+  --hw-profile-footer-title-weight: initial;
+  --hw-profile-footer-title-gap: initial;
+  --hw-profile-footer-title-border: initial;
+  --hw-profile-footer-link-gap: initial;
+  --hw-profile-footer-bottom-gap: initial;
+  --hw-profile-footer-row-gap: initial;
+  --hw-profile-footer-link-hover-opacity: initial;
+}
+/* The source's 80% white is too faint on the brighter DGA dark footer.
+   Keep full foreground contrast in dark mode and caller-defined palettes. */
+:where([data-hw-mode='dark'], [data-hw-theme='custom']) { --hw-profile-footer-link-hover-opacity: 1; }
+.hw-portal-footer { row-gap: var(--hw-profile-footer-row-gap, var(--hw-space-8)); }
+.hw-portal-footer .hw-portal-footer-main { margin-inline: auto; max-inline-size: var(--hw-content-max); }
+.hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-support) { display: block; min-inline-size: 0; }
+.hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-support) > :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 var(--hw-profile-footer-title-gap, var(--hw-space-4));
+  padding-block-end: var(--hw-profile-footer-title-gap, 0px);
+  border-block-end: var(--hw-profile-footer-title-border, 0px) solid color-mix(in srgb, currentColor 30%, transparent);
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: var(--hw-profile-footer-title-weight, var(--hw-weight-semibold));
+}
+.hw-portal-footer .hw-portal-footer-links { display: flex; flex-direction: column; align-items: start; gap: var(--hw-profile-footer-link-gap, var(--hw-space-3)); margin: 0; padding: 0; list-style: none; }
+.hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-legal, .hw-portal-footer-support) a:not(.hw-button) {
+  color: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-legal, .hw-portal-footer-support) a:not(.hw-button):hover { color: inherit; text-decoration: underline; opacity: var(--hw-profile-footer-link-hover-opacity, 1); }
+.hw-portal-footer a:focus-visible, .hw-portal-footer button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; opacity: 1; }
+.hw-portal-footer-brand { display: grid; align-content: start; gap: var(--hw-space-4); }
+.hw-portal-footer-brand :is(p, strong) { margin: 0; color: inherit; }
+.hw-portal-footer-brand p { max-inline-size: 38ch; font-size: 0.875rem; line-height: 1.5rem; }
+.hw-portal-footer-brand-marks, .hw-portal-footer-partners { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-4); }
+.hw-portal-footer :is(.hw-portal-footer-brand-marks, .hw-portal-footer-partners) :is(img, svg) { display: block; block-size: 2.625rem; inline-size: auto; max-inline-size: 100%; object-fit: contain; }
+.hw-portal-footer-support-content { display: grid; gap: var(--hw-space-3); }
+.hw-portal-footer-support-content > p { margin: 0; font-size: 0.875rem; line-height: 1.5rem; }
+.hw-portal-footer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--hw-space-2); }
+.hw-portal-footer-actions .hw-button[data-variant='outline-white']:not(:disabled, [disabled], [aria-disabled='true']) { --hw-button-hover: color-mix(in srgb, currentColor 20%, transparent); --hw-button-active: color-mix(in srgb, currentColor 30%, transparent); --hw-button-focus-color: currentColor; color: inherit; border-color: currentColor; }
+:is(.hw-portal-wordmark, .hw-portal-footer-wordmark) { display: inline-block; inline-size: 5.25rem; block-size: 2.625rem; background: currentColor; -webkit-mask: url('./assets/hawiyah-wordmark.svg') center / contain no-repeat; mask: url('./assets/hawiyah-wordmark.svg') center / contain no-repeat; }
+.hw-portal-footer .hw-portal-footer-bottom { margin-block-start: var(--hw-profile-footer-bottom-gap, var(--hw-space-6)); margin-inline: auto; max-inline-size: var(--hw-content-max); border-block-start-color: color-mix(in srgb, currentColor 30%, transparent); }
+.hw-portal-footer .hw-portal-footer-bottom :is(p, small) { color: inherit; }
+.hw-portal-footer .hw-portal-footer-legal > ul { flex-direction: row; flex-wrap: wrap; gap: var(--hw-space-3) var(--hw-space-4); }
+.hw-portal-footer-external { display: inline; margin-inline-start: 0.25em; }
+/* Angular projection containers disappear when their application-owned slot is empty. */
+.hw-portal-footer :is(.hw-portal-footer-brand-marks, .hw-portal-footer-extra, .hw-portal-footer-partners):empty,
+.hw-portal-footer-brand:has(> .hw-portal-footer-brand-marks:empty):not(:has(> strong, > p)),
+.hw-portal-footer-support:has(> .hw-portal-footer-support-content:empty),
+.hw-portal-footer-bottom:not(:has(> small, > p, > nav, > .hw-portal-footer-partners:not(:empty))) { display: none; }
+@media (forced-colors: active) {
+  .hw-portal-footer { background: Canvas; color: CanvasText; --hw-profile-footer-link-hover-opacity: 1; }
+  .hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-support) > :is(h1, h2, h3, h4, h5, h6), .hw-portal-footer .hw-portal-footer-bottom { border-color: CanvasText; }
+  .hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-legal, .hw-portal-footer-support) a:not(.hw-button) { color: LinkText; }
+  .hw-portal-footer a:hover { opacity: 1; }
+  .hw-portal-footer :is(a, button):focus-visible { outline-color: Highlight; }
+  :is(.hw-portal-wordmark, .hw-portal-footer-wordmark) { forced-color-adjust: none; background: CanvasText; }
+}

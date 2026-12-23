@@ -1,0 +1,193 @@
+/* NIC global.css 1294–1386. See docs/nic-segmented.md for cascade,
+   disabled, dark-mode and focus adaptations. Calendar switches are separate. */
+:where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
+  --hw-profile-segment-gap: 0px;
+  --hw-profile-segment-group-padding: 0px 0.5rem;
+  --hw-profile-segment-group-border: 0px;
+  --hw-profile-segment-group-background: transparent;
+  --hw-profile-segment-min-width: 4.75rem;
+  --hw-profile-segment-padding: 0.375rem 0.75rem;
+  --hw-profile-segment-font: 1rem;
+  --hw-profile-segment-leading: 1.5rem;
+  --hw-profile-segment-radius: 0px;
+  --hw-profile-segment-outer-radius: 0.5rem;
+  --hw-profile-segment-border: 0px;
+  --hw-profile-segment-selected-border: transparent;
+  --hw-profile-segment-selected-shadow: none;
+  --hw-profile-segment-separator: 1px;
+  --hw-profile-segment-transition: none;
+  --hw-profile-segment-mobile-height: 3rem;
+  --hw-profile-segment-mobile-padding: 1.25rem;
+  --hw-profile-segment-mobile-width: 100%;
+  --hw-profile-segment-mobile-flex: 1 1 auto;
+}
+:where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
+  --hw-profile-segment-gap: initial;
+  --hw-profile-segment-group-padding: initial;
+  --hw-profile-segment-group-border: initial;
+  --hw-profile-segment-group-background: initial;
+  --hw-profile-segment-min-width: initial;
+  --hw-profile-segment-padding: initial;
+  --hw-profile-segment-font: initial;
+  --hw-profile-segment-leading: initial;
+  --hw-profile-segment-radius: initial;
+  --hw-profile-segment-outer-radius: initial;
+  --hw-profile-segment-border: initial;
+  --hw-profile-segment-selected-border: initial;
+  --hw-profile-segment-selected-shadow: initial;
+  --hw-profile-segment-separator: initial;
+  --hw-profile-segment-transition: initial;
+  --hw-profile-segment-mobile-height: initial;
+  --hw-profile-segment-mobile-padding: initial;
+  --hw-profile-segment-mobile-width: initial;
+  --hw-profile-segment-mobile-flex: initial;
+}
+.hw-toggle-group:not([data-variant='outline']) {
+  --_hw-segment-gap: var(--hw-profile-segment-gap, var(--hw-space-1));
+  gap: var(--_hw-segment-gap);
+  padding: var(--hw-profile-segment-group-padding, var(--hw-space-1));
+  border-width: var(--hw-profile-segment-group-border, 1px);
+  background: var(--hw-profile-segment-group-background, var(--hw-color-surface-muted));
+}
+/* The line between two segments stands just outside the second one, and the group cuts it off where a row begins. */
+.hw-toggle-group:not([data-variant='outline'], [aria-invalid='true']) { clip-path: var(--hw-dga-on, none) var(--hw-dga-off, inset(-100vmax var(--_hw-segment-cut, 0.5rem))); }
+.hw-toggle-group:has(> legend:not(.hw-sr-only)) { --_hw-segment-cut: 0px; }
+/* A group with its label in view is a field in a form: it starts at the edge of the other fields.
+   A theme that draws a box around the segments draws it behind the content of the fieldset. The legend
+   is no part of that content, so the label stands above the box. */
+.hw-toggle-group:not([data-variant='outline']):has(> legend:not(.hw-sr-only)) {
+  --_hw-segment-box: var(--hw-dga-on, calc(var(--hw-space-1) + 1px)) var(--hw-dga-off, 0px);
+  position: relative; isolation: isolate; padding: var(--_hw-segment-box); border-width: 0; background: transparent;
+}
+.hw-toggle-group:not([data-variant='outline']):has(> legend:not(.hw-sr-only))::before {
+  content: var(--hw-dga-on, '') var(--hw-dga-off, none); position: absolute; inset: 0; z-index: -1;
+  border: 1px solid var(--hw-color-border); border-radius: inherit; background: var(--hw-color-surface-muted);
+}
+.hw-toggle-group:not([data-variant='outline']) > legend:not(.hw-sr-only) { margin-inline: calc(-1 * var(--_hw-segment-box, 0px)); }
+.hw-toggle-group:not([data-variant='outline']) > :is(button,label) {
+  box-sizing: border-box; min-inline-size: var(--hw-profile-segment-min-width, 0px); min-block-size: var(--hw-control-height-sm);
+  padding: var(--hw-profile-segment-padding, var(--hw-space-1) var(--hw-space-3));
+  border-width: var(--hw-profile-segment-border, 1px); border-radius: var(--hw-profile-segment-radius, var(--hw-radius-sm));
+  background: transparent; color: var(--hw-dga-on, var(--hw-color-text-muted)) var(--hw-dga-off, var(--hw-color-text));
+  font-family: var(--hw-font-sans); font-size: var(--hw-profile-segment-font, var(--hw-text-sm));
+  line-height: var(--hw-profile-segment-leading, var(--hw-leading-normal)); font-weight: var(--hw-weight-medium);
+  box-shadow: none; transition: var(--hw-profile-segment-transition, background-color var(--hw-duration-fast));
+}
+.hw-toggle-group:not([data-variant='outline']) > :is(button,label):first-of-type { border-start-start-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); border-end-start-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); }
+.hw-toggle-group:not([data-variant='outline']) > :is(button,label):last-of-type { border-start-end-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); border-end-end-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); }
+.hw-toggle-group:not([data-variant='outline']) > :is(button,label) + :is(button,label)::before { content:''; pointer-events:none; position:absolute; inset-block:0; inset-inline-start:calc(-1 * var(--hw-profile-segment-separator,0px)); inline-size:var(--hw-profile-segment-separator,0px); background:var(--hw-color-border); }
+.hw-toggle-group:not([data-variant='outline']) > :is(button,label):hover:not(:disabled,[aria-disabled='true'],:has(input:disabled,input[readonly]),[aria-pressed='true'],:has(input:checked)) { background:var(--hw-dga-on,transparent) var(--hw-dga-off,var(--hw-color-segment-hover)); color:var(--hw-dga-on,var(--hw-color-primary-text)) var(--hw-dga-off,var(--hw-color-text)); }
+.hw-toggle-group:not([data-variant='outline']) > :is([aria-pressed='true'],label:has(input:checked)) {
+  background:var(--hw-color-segment-selected); color:var(--hw-color-on-segment-selected);
+  border-color:var(--hw-profile-segment-selected-border,var(--hw-color-border)); box-shadow:var(--hw-profile-segment-selected-shadow,var(--hw-shadow-sm));
+}
+.hw-toggle-group:not([data-variant='outline']) > :is(button,label):active:not(:disabled,[aria-disabled='true'],:has(input:disabled,input[readonly])) { background:var(--hw-color-segment-selected); color:var(--hw-color-on-segment-selected); box-shadow:none; }
+.hw-toggle-group:not([data-variant='outline']) > :is([aria-pressed='true'],label:has(input:checked),:active)::before,
+.hw-toggle-group:not([data-variant='outline']) > :is([aria-pressed='true'],label:has(input:checked),:active) + :is(button,label)::before { opacity:0; }
+/* A focus ring stays visible on selected and read-only choices. Focus never
+   paints the selected colours by itself: in multiple mode an unpressed focused
+   button keeps its own background, so its state stays visible. The ring lies
+   inside the segment, where no neighbour covers it. */
+.hw-toggle-group:is([data-variant],:not([data-variant])) > :is(button:focus-visible,label:has(input:focus-visible)) {
+  outline:var(--hw-focus-width) solid var(--hw-color-focus-contrast);
+  outline-offset:calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); z-index:1;
+}
+.hw-toggle-group:not([data-variant='outline']) > :is(button:focus-visible,label:has(input:focus-visible)) {
+  outline-color:var(--hw-dga-on,var(--hw-color-focus)) var(--hw-dga-off,var(--hw-color-segment-selected));
+}
+.hw-toggle-group:not([data-variant='outline']) > :is(button[aria-pressed='true']:focus-visible,label:has(input:checked:focus-visible)) {
+  background:var(--hw-color-segment-selected); color:var(--hw-color-on-segment-selected);
+  outline-color:var(--hw-dga-on,var(--hw-color-focus)) var(--hw-dga-off,var(--hw-color-on-segment-selected));
+}
+/* Unavailable: muted text, and only the chosen segment has a fill and an edge, as only it has a fill at rest. */
+.hw-toggle-group:not([data-variant='outline']) > :is(button:disabled,label:has(input:disabled)) { background:transparent; color:var(--hw-color-on-disabled); box-shadow:none; cursor:not-allowed; }
+.hw-toggle-group:not([data-variant='outline']) > :is(button:disabled[aria-pressed='true'],label:has(input:disabled:checked)) { background:var(--hw-color-disabled); outline:1px solid var(--hw-color-border); outline-offset:-1px; }
+.hw-toggle-group[data-variant='outline'] > :is(button:disabled,label:has(input:disabled)) { border-color:var(--hw-color-border); }
+.hw-toggle-group[data-variant='outline'] > :is(button:disabled[aria-pressed='true'],label:has(input:disabled:checked)) { background:var(--hw-color-disabled); }
+/* Read-only: every segment keeps its text at full strength. The chosen one has the fill of a read-only field and an
+   edge instead of the selected colours, and nothing answers the pointer. */
+.hw-toggle-group[data-hw-readonly='true'] > :is(button,label) { cursor:default; }
+.hw-toggle-group[data-hw-readonly='true']:not(:disabled) > :is([aria-pressed='true'],label:has(input:checked)):where(:not(:disabled,:has(input:disabled))) {
+  background:var(--hw-color-surface-hover); color:var(--hw-color-text); border-color:var(--hw-color-border-strong);
+  box-shadow:inset 0 0 0 1px var(--hw-color-border-strong); outline-color:var(--hw-color-focus-contrast);
+}
+/* Error: a frame on every segment, so it also holds in a row that wraps. A theme that boxes the group colours the box. */
+.hw-toggle-group[aria-invalid='true']:not(:disabled), .hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled)::before { border-color:var(--hw-color-danger); }
+.hw-toggle-group[data-variant='outline'][aria-invalid='true']:not(:disabled) > :is(button,label:has(input)) { --hw-button-border:var(--hw-color-danger); border-color:var(--hw-color-danger); }
+.hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled) > :is(button,label)::after {
+  content:var(--hw-dga-on,none) var(--hw-dga-off,''); position:absolute; inset:0; pointer-events:none;
+  border:1px solid var(--hw-color-danger); border-radius:inherit;
+}
+.hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled) > :is(button,label) + :is(button,label)::after { inset-inline-start:-1px; }
+.hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled) > :is(button,label)::before { opacity:var(--hw-dga-on,1) var(--hw-dga-off,0); }
+/* Narrow screens: segments start from the width of their label and share the
+   room that is left, so a label that fits stays on one line and a long label
+   takes the room its shorter neighbours do not need. The desktop minimum
+   width is dropped, and four or more segments use 14px text and a 4px inline
+   padding, so that four common labels stay on one row at 320px. Segments
+   that still do not fit continue on a second row; a label wraps inside its
+   segment only as a last resort, when it is wider than the row. Hints and
+   errors take a row of their own. */
+@media (max-width:576px) {
+  .hw-toggle-group:not([data-variant='outline']) { inline-size:var(--hw-profile-segment-mobile-width,auto); }
+  .hw-toggle-group:not([data-variant='outline']) > :is(button,label) { flex:var(--hw-profile-segment-mobile-flex,0 1 auto); min-inline-size:0; min-block-size:var(--hw-profile-segment-mobile-height,var(--hw-control-height-sm)); padding-inline:var(--hw-profile-segment-mobile-padding,var(--hw-space-3)); overflow-wrap:anywhere; }
+  .hw-toggle-group:not([data-variant='outline']):has(> :is(button,label):nth-of-type(4)) > :is(button,label) { padding-inline:var(--hw-space-1); font-size:var(--hw-text-sm); hyphens:auto; }
+}
+@media (prefers-reduced-motion:reduce) { .hw-toggle-group.hw-toggle-group > :is(button,label) { transition:none; } }
+@media (forced-colors:active) {
+  .hw-toggle-group:not([data-variant='outline']) > :is(button,label) { background:Canvas; color:CanvasText; border:1px solid ButtonText; }
+  .hw-toggle-group:not([data-variant='outline']) > :is(button,label) + :is(button,label)::before { content:none; }
+  /* The browser paints a plate in the page colour behind text, which hides a label in the selection colours. */
+  .hw-toggle-group:is([data-variant],:not([data-variant])) > :is([aria-pressed='true'],label:has(input:checked)) { forced-color-adjust:none; background:Highlight; color:HighlightText; border-color:Highlight; box-shadow:none; outline:2px solid Highlight; outline-offset:-2px; }
+  .hw-toggle-group:is([data-variant],:not([data-variant])) > :is(button:focus-visible,label:has(input:focus-visible)) { outline:var(--hw-focus-width) solid Highlight; outline-offset:calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
+  .hw-toggle-group:is([data-variant],:not([data-variant])) > :is(button[aria-pressed='true']:focus-visible,label:has(input:checked:focus-visible)) { background:Highlight; color:HighlightText; outline-color:HighlightText; }
+  /* The chosen read-only segment is framed, not filled: a fill in the selection colour reads as editable. */
+  .hw-toggle-group[data-hw-readonly='true']:not(:disabled) > :is([aria-pressed='true'],label:has(input:checked)):where(:not(:disabled,:has(input:disabled))) { forced-color-adjust:auto; background:Canvas; color:CanvasText; outline-color:CanvasText; }
+  .hw-toggle-group[data-hw-readonly='true']:not(:disabled) > :is([aria-pressed='true']:focus-visible,label:has(input:checked:focus-visible)) { background:Canvas; color:CanvasText; outline:6px double Highlight; outline-offset:-6px; }
+  .hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled) > :is(button,label)::after { content:none; }
+  .hw-toggle-group:is([data-variant],:not([data-variant])) > :is(button:disabled,label:has(input:disabled)) { forced-color-adjust:auto; color:GrayText; background:Canvas; border-color:GrayText; outline-color:GrayText; }
+  .hw-toggle-group:is([data-variant],:not([data-variant])) > :is(button:disabled[aria-pressed='true'],label:has(input:disabled:checked)) { outline:2px solid GrayText; outline-offset:-2px; }
+}
+/* Attached action groups keep ordinary button semantics. Support Angular's
+   native IconButton wrapper without reparenting framework-owned content. */
+.hw-button-group > hw-icon-button { display:inline-flex; }
+.hw-button-group[data-variant='attached'] > hw-icon-button > .hw-button { inline-size:100%; }
+.hw-button-group[data-variant='attached'] > :is(.hw-button,hw-icon-button) + :is(.hw-button,hw-icon-button) { margin-inline-start:-1px; }
+.hw-button-group[data-variant='attached'] > hw-icon-button:not(:first-child) > .hw-button { border-start-start-radius:0; border-end-start-radius:0; }
+.hw-button-group[data-variant='attached'] > hw-icon-button:not(:last-child) > .hw-button { border-start-end-radius:0; border-end-end-radius:0; }
+.hw-button-group[data-variant='attached'][data-orientation='vertical'] > :is(.hw-button,hw-icon-button) { margin-inline:0; }
+/* Attached vertical segments share one width, icon-only buttons included. */
+.hw-button-group[data-variant='attached'][data-orientation='vertical'] > .hw-icon-button { inline-size:auto; }
+.hw-button-group[data-variant='attached'][data-orientation='vertical'] > :is(.hw-button,hw-icon-button) + :is(.hw-button,hw-icon-button) { margin-block-start:-1px; }
+.hw-button-group[data-variant='attached'][data-orientation='vertical'] > .hw-button,
+.hw-button-group[data-variant='attached'][data-orientation='vertical'] > hw-icon-button > .hw-button { border-radius:0; }
+.hw-button-group[data-variant='attached'][data-orientation='vertical'] > .hw-button:first-child,
+.hw-button-group[data-variant='attached'][data-orientation='vertical'] > hw-icon-button:first-child > .hw-button { border-start-start-radius:var(--hw-profile-control-radius,var(--hw-radius-md)); border-start-end-radius:var(--hw-profile-control-radius,var(--hw-radius-md)); }
+.hw-button-group[data-variant='attached'][data-orientation='vertical'] > .hw-button:last-child,
+.hw-button-group[data-variant='attached'][data-orientation='vertical'] > hw-icon-button:last-child > .hw-button { border-end-start-radius:var(--hw-profile-control-radius,var(--hw-radius-md)); border-end-end-radius:var(--hw-profile-control-radius,var(--hw-radius-md)); }
+.hw-button-group > hw-icon-button:has(:focus-visible) { position:relative; z-index:1; }
+.hw-button-group[data-variant='attached'] > :is([aria-pressed='true'],hw-icon-button:has(> [aria-pressed='true'])) { z-index:1; }
+/* The ring of a joined button lies inside its edge, in the colour of its label, so no neighbour covers it. A button
+   inside a field is not joined with it: see control-states.css. */
+:is(.hw-button-group[data-variant='attached'],.hw-input-group) .hw-button:focus-visible { outline-offset:calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
+:is(.hw-button-group[data-variant='attached'],.hw-input-group) .hw-button:focus-visible:not([aria-disabled='true'],:is(.hw-date-picker-control,.hw-password-control,.hw-search-control) > *) { outline-color:currentColor; }
+@media (forced-colors:active) {
+  :is(.hw-button-group[data-variant='attached'],.hw-input-group) .hw-button:focus-visible:not([aria-disabled='true']) { outline-color:Highlight; }
+}
+/* On a phone a joined row with text would wrap into rows with broken corners, so it stands as one column.
+   data-orientation="horizontal" keeps the row, and so does a group of icons alone. */
+@media (max-width:35.999rem) {
+  .hw-button-group[data-variant='attached']:not([data-orientation]):has(> .hw-button:not(.hw-icon-button,[data-icon-only])) { flex-direction:column; align-items:stretch; }
+  .hw-button-group[data-variant='attached']:not([data-orientation]):has(> .hw-button:not(.hw-icon-button,[data-icon-only])) > :is(.hw-button,hw-icon-button) { --_hw-join-start:0px; --_hw-join-end:0px; margin-inline:0; }
+  .hw-button-group[data-variant='attached']:not([data-orientation]):has(> .hw-button:not(.hw-icon-button,[data-icon-only])) > .hw-icon-button { inline-size:auto; }
+  .hw-button-group[data-variant='attached']:not([data-orientation]):has(> .hw-button:not(.hw-icon-button,[data-icon-only])) > :is(.hw-button,hw-icon-button) + :is(.hw-button,hw-icon-button) { margin-block-start:-1px; }
+  .hw-button-group[data-variant='attached']:not([data-orientation]):has(> .hw-button:not(.hw-icon-button,[data-icon-only])) > :is(.hw-button,hw-icon-button):first-child { --_hw-join-start:var(--hw-profile-control-radius,var(--hw-radius-md)); }
+  .hw-button-group[data-variant='attached']:not([data-orientation]):has(> .hw-button:not(.hw-icon-button,[data-icon-only])) > :is(.hw-button,hw-icon-button):last-child { --_hw-join-end:var(--hw-profile-control-radius,var(--hw-radius-md)); }
+  .hw-button-group[data-variant='attached']:not([data-orientation]):has(> .hw-button:not(.hw-icon-button,[data-icon-only])) .hw-button { border-radius:var(--_hw-join-start) var(--_hw-join-start) var(--_hw-join-end) var(--_hw-join-end); }
+}
+
+/* The fill and the border of a .hw-button segment follow the group, also while it is focused or pressed. */
+.hw-toggle-group:not([data-variant='outline']) > .hw-button { --hw-button-bg:transparent; --hw-button-border:transparent; --hw-button-disabled-border:transparent; }
+/* Outline groups own their option states, so generic .hw-button hover, focus
+   and active backgrounds cannot lower the label contrast in multiple mode. */
+.hw-toggle-group[data-variant='outline'] > .hw-button { --hw-button-bg:var(--hw-color-surface); --hw-button-hover:var(--hw-color-surface); --hw-button-active:var(--hw-color-surface); --hw-button-focus-bg:var(--hw-color-surface); }

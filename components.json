@@ -942,13 +942,13 @@
           "packages/vanilla/src/accordion.ts"
         ],
         "react": [
-          "packages/react/src/accordion.tsx"
+          "packages/react/src/display.tsx"
         ],
         "vue": [
-          "packages/vue/src/accordion.ts"
+          "packages/vue/src/display.ts"
         ],
         "angular": [
-          "packages/angular/src/accordion.ts"
+          "packages/angular/src/presentation.ts"
         ]
       }
     },
@@ -1647,17 +1647,17 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/input-group.tsx"
+          "packages/react/src/expanded-controls.tsx"
         ],
         "vue": [
-          "packages/vue/src/input-group.ts"
+          "packages/vue/src/controls.ts"
         ],
         "angular": [
-          "packages/angular/src/input-group.ts"
+          "packages/angular/src/advanced-controls.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/input-group.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -1720,18 +1720,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/password-field.tsx"
+          "packages/react/src/expanded-controls.tsx"
         ],
         "vue": [
-          "packages/vue/src/password-field.ts"
+          "packages/vue/src/controls.ts"
         ],
         "angular": [
-          "packages/angular/src/password-field.ts"
+          "packages/angular/src/advanced-controls.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/password-field.ts",
+          "packages/vanilla/src/controls.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/password-field.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -1849,18 +1849,18 @@
       "implementationSources": {
         "react": [
           "packages/react/src/search-field.tsx",
-          "packages/styles/src/components/search-field.css"
+          "packages/styles/src/nic-search.css"
         ],
         "vue": [
           "packages/vue/src/search-field.ts",
-          "packages/styles/src/components/search-field.css"
+          "packages/styles/src/nic-search.css"
         ],
         "angular": [
-          "packages/angular/src/search-field.ts"
+          "packages/angular/src/advanced-controls.ts"
         ],
         "vanilla": [
           "packages/vanilla/src/search-field.ts",
-          "packages/styles/src/components/search-field.css"
+          "packages/styles/src/nic-search.css"
         ]
       },
       "notes": [],
@@ -1921,17 +1921,17 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/number-field.tsx"
+          "packages/react/src/expanded-controls.tsx"
         ],
         "vue": [
-          "packages/vue/src/number-field.ts"
+          "packages/vue/src/controls.ts"
         ],
         "angular": [
-          "packages/angular/src/number-field.ts"
+          "packages/angular/src/advanced-controls.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/number-field.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -1966,17 +1966,17 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/slider.tsx"
+          "packages/react/src/expanded-controls.tsx"
         ],
         "vue": [
-          "packages/vue/src/slider.ts"
+          "packages/vue/src/controls.ts"
         ],
         "angular": [
-          "packages/angular/src/slider.ts"
+          "packages/angular/src/advanced-controls.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/slider.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -2065,18 +2065,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/range-slider.tsx"
+          "packages/react/src/expanded-controls.tsx"
         ],
         "vue": [
-          "packages/vue/src/range-slider.ts"
+          "packages/vue/src/controls.ts"
         ],
         "angular": [
-          "packages/angular/src/range-slider.ts"
+          "packages/angular/src/advanced-controls.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/range-slider.ts",
+          "packages/vanilla/src/controls.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/range-slider.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -2111,17 +2111,17 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/rating.tsx"
+          "packages/react/src/expanded-controls.tsx"
         ],
         "vue": [
-          "packages/vue/src/rating.ts"
+          "packages/vue/src/controls.ts"
         ],
         "angular": [
-          "packages/angular/src/rating.ts"
+          "packages/angular/src/advanced-controls.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/rating.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [],
@@ -2208,18 +2208,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/pin-input.tsx"
+          "packages/react/src/expanded-controls.tsx"
         ],
         "vue": [
-          "packages/vue/src/pin-input.ts"
+          "packages/vue/src/controls.ts"
         ],
         "angular": [
-          "packages/angular/src/pin-input.ts"
+          "packages/angular/src/advanced-controls.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/pin-input.ts",
+          "packages/vanilla/src/controls.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/pin-input.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -2308,18 +2308,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/tag-input.tsx"
+          "packages/react/src/expanded-controls.tsx"
         ],
         "vue": [
-          "packages/vue/src/tag-input.ts"
+          "packages/vue/src/controls.ts"
         ],
         "angular": [
-          "packages/angular/src/tag-input.ts"
+          "packages/angular/src/advanced-controls.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/tag-input.ts",
+          "packages/vanilla/src/controls.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/tag-input.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -2408,18 +2408,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/multi-select.tsx"
+          "packages/react/src/expanded-controls.tsx"
         ],
         "vue": [
-          "packages/vue/src/multi-select.ts"
+          "packages/vue/src/controls.ts"
         ],
         "angular": [
-          "packages/angular/src/multi-select.ts"
+          "packages/angular/src/advanced-controls.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/multi-select.ts",
+          "packages/vanilla/src/controls.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/multi-select.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -2522,12 +2522,12 @@
           "packages/vue/src/calendar.ts"
         ],
         "angular": [
-          "packages/angular/src/calendar.ts"
+          "packages/angular/src/advanced-controls.ts"
         ],
         "vanilla": [
           "packages/vanilla/src/calendar.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/calendar.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -2704,12 +2704,12 @@
           "packages/vue/src/calendar.ts"
         ],
         "angular": [
-          "packages/angular/src/date-picker.ts"
+          "packages/angular/src/advanced-controls.ts"
         ],
         "vanilla": [
           "packages/vanilla/src/calendar.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/date-picker.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -2773,18 +2773,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/file-dropzone.tsx"
+          "packages/react/src/expanded-controls.tsx"
         ],
         "vue": [
-          "packages/vue/src/file-dropzone.ts"
+          "packages/vue/src/controls.ts"
         ],
         "angular": [
-          "packages/angular/src/file-dropzone.ts"
+          "packages/angular/src/advanced-controls.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/file-dropzone.ts",
+          "packages/vanilla/src/controls.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/file-dropzone.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -2912,18 +2912,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/toggle-group.tsx"
+          "packages/react/src/expanded-interactive.tsx"
         ],
         "vue": [
-          "packages/vue/src/toggle-group.ts"
+          "packages/vue/src/expansion-interactive.ts"
         ],
         "angular": [
-          "packages/angular/src/toggle-group.ts"
+          "packages/angular/src/interactions.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/toggle-group.ts",
+          "packages/vanilla/src/content.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/toggle-group.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -2999,18 +2999,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/popover.tsx"
+          "packages/react/src/expanded-interactive.tsx"
         ],
         "vue": [
-          "packages/vue/src/popover.ts"
+          "packages/vue/src/expansion-interactive.ts"
         ],
         "angular": [
-          "packages/angular/src/popover.ts"
+          "packages/angular/src/interactions.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/popover.ts",
+          "packages/vanilla/src/disclosures.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/popover.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -3100,18 +3100,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/menu.tsx"
+          "packages/react/src/expanded-interactive.tsx"
         ],
         "vue": [
-          "packages/vue/src/menu.ts"
+          "packages/vue/src/expansion-interactive.ts"
         ],
         "angular": [
-          "packages/angular/src/menu.ts"
+          "packages/angular/src/interactions.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/menu.ts",
+          "packages/vanilla/src/disclosures.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/menu.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -3161,18 +3161,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/drawer.tsx"
+          "packages/react/src/expanded-interactive.tsx"
         ],
         "vue": [
-          "packages/vue/src/drawer.ts"
+          "packages/vue/src/expansion-interactive.ts"
         ],
         "angular": [
-          "packages/angular/src/drawer.ts"
+          "packages/angular/src/interactions.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/drawer.ts",
+          "packages/vanilla/src/disclosures.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/drawer.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [],
@@ -3299,18 +3299,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/toast-region.tsx"
+          "packages/react/src/expanded-interactive.tsx"
         ],
         "vue": [
-          "packages/vue/src/toast-region.ts"
+          "packages/vue/src/expansion-interactive.ts"
         ],
         "angular": [
-          "packages/angular/src/toast-region.ts"
+          "packages/angular/src/interactions.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/toast-region.ts",
+          "packages/vanilla/src/disclosures.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/toast-region.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -3345,17 +3345,17 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/collapsible.tsx"
+          "packages/react/src/expanded-interactive.tsx"
         ],
         "vue": [
-          "packages/vue/src/collapsible.ts"
+          "packages/vue/src/expansion-interactive.ts"
         ],
         "angular": [
-          "packages/angular/src/collapsible.ts"
+          "packages/angular/src/interactions.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/collapsible.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [],
@@ -3445,18 +3445,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/tree-view.tsx"
+          "packages/react/src/expanded-interactive.tsx"
         ],
         "vue": [
-          "packages/vue/src/tree-view.ts"
+          "packages/vue/src/expansion-interactive.ts"
         ],
         "angular": [
-          "packages/angular/src/tree-view.ts"
+          "packages/angular/src/interactions.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/tree-view.ts",
+          "packages/vanilla/src/content.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/tree-view.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -3520,18 +3520,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/carousel.tsx"
+          "packages/react/src/expanded-interactive.tsx"
         ],
         "vue": [
-          "packages/vue/src/carousel.ts"
+          "packages/vue/src/expansion-interactive.ts"
         ],
         "angular": [
-          "packages/angular/src/carousel.ts"
+          "packages/angular/src/interactions.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/carousel.ts",
+          "packages/vanilla/src/content.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/carousel.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -3621,17 +3621,17 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/link.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/link.ts"
+          "packages/vue/src/content.ts"
         ],
         "angular": [
-          "packages/angular/src/link.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/link.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -3768,18 +3768,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/icon-button.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/icon-button.ts"
+          "packages/vue/src/content.ts"
         ],
         "angular": [
-          "packages/angular/src/icon-button.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/button.css",
-          "packages/styles/src/components/button.css"
+          "packages/styles/src/components.css",
+          "packages/styles/src/nic-icons.css"
         ]
       },
       "notes": [
@@ -3869,17 +3869,17 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/button-group.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/button-group.ts"
+          "packages/vue/src/content.ts"
         ],
         "angular": [
-          "packages/angular/src/button-group.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/button-group.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -3914,17 +3914,17 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/chip.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/chip.ts"
+          "packages/vue/src/content.ts"
         ],
         "angular": [
-          "packages/angular/src/chip.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/chip.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -3959,17 +3959,17 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/description-list.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/description-list.ts"
+          "packages/vue/src/content.ts"
         ],
         "angular": [
-          "packages/angular/src/description-list.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/description-list.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [],
@@ -4002,17 +4002,17 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/stat.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/stat.ts"
+          "packages/vue/src/content.ts"
         ],
         "angular": [
-          "packages/angular/src/stat.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/stat.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -4047,17 +4047,17 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/timeline.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/timeline.ts"
+          "packages/vue/src/content.ts"
         ],
         "angular": [
-          "packages/angular/src/timeline.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/timeline.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -4092,17 +4092,17 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/meter.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/meter.ts"
+          "packages/vue/src/content.ts"
         ],
         "angular": [
-          "packages/angular/src/meter.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/meter.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -4137,17 +4137,17 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/avatar-group.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/avatar-group.ts"
+          "packages/vue/src/content.ts"
         ],
         "angular": [
-          "packages/angular/src/avatar-group.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/avatar-group.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [],
@@ -4234,18 +4234,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/data-table.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/data-table.ts"
+          "packages/vue/src/content.ts"
         ],
         "angular": [
-          "packages/angular/src/data-table.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/data-table.ts",
+          "packages/vanilla/src/content.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/data-table.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -4281,17 +4281,17 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/service-card.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/service-card.ts"
+          "packages/vue/src/patterns.ts"
         ],
         "angular": [
-          "packages/angular/src/service-card.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/service-card.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -4327,17 +4327,17 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/service-details.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/service-details.ts"
+          "packages/vue/src/patterns.ts"
         ],
         "angular": [
-          "packages/angular/src/service-details.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/service-details.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -4373,18 +4373,18 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/portal-header.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/portal-header.ts"
+          "packages/vue/src/patterns.ts"
         ],
         "angular": [
-          "packages/angular/src/portal-header.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "packages/vanilla/src/portal.ts",
           "packages/vanilla/PORTAL.md",
-          "packages/styles/src/components/portal-header.css"
+          "packages/styles/src/portal.css"
         ]
       },
       "notes": [
@@ -4475,18 +4475,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/portal-footer.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/portal-footer.ts"
+          "packages/vue/src/patterns.ts"
         ],
         "angular": [
-          "packages/angular/src/portal-footer.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "docs/nic-footer.md",
-          "packages/styles/src/components/portal-footer.css",
-          "packages/styles/src/components/portal-footer.css"
+          "packages/styles/src/nic-footer.css",
+          "packages/styles/src/portal.css"
         ]
       },
       "notes": [],
@@ -4560,18 +4560,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/feedback.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/feedback.ts"
+          "packages/vue/src/patterns.ts"
         ],
         "angular": [
-          "packages/angular/src/feedback.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/feedback.ts",
+          "packages/vanilla/src/content.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/feedback.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -4649,18 +4649,18 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/cookie-consent.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/cookie-consent.ts"
+          "packages/vue/src/patterns.ts"
         ],
         "angular": [
-          "packages/angular/src/cookie-consent.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
-          "packages/vanilla/src/cookie-consent.ts",
+          "packages/vanilla/src/content.ts",
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/cookie-consent.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -4696,17 +4696,17 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/notification-list.tsx"
+          "packages/react/src/expanded-content.tsx"
         ],
         "vue": [
-          "packages/vue/src/notification-list.ts"
+          "packages/vue/src/patterns.ts"
         ],
         "angular": [
-          "packages/angular/src/notification-list.ts"
+          "packages/angular/src/content.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
-          "packages/styles/src/components/notification-list.css"
+          "packages/styles/src/components.css"
         ]
       },
       "notes": [
@@ -4742,13 +4742,13 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/layout.tsx"
+          "packages/react/src/expanded-layout.tsx"
         ],
         "vue": [
           "packages/vue/src/layout.ts"
         ],
         "angular": [
-          "packages/angular/src/layout.ts"
+          "packages/angular/src/layouts.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
@@ -4800,13 +4800,13 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/layout.tsx"
+          "packages/react/src/expanded-layout.tsx"
         ],
         "vue": [
           "packages/vue/src/layout.ts"
         ],
         "angular": [
-          "packages/angular/src/layout.ts"
+          "packages/angular/src/layouts.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
@@ -4843,13 +4843,13 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/layout.tsx"
+          "packages/react/src/expanded-layout.tsx"
         ],
         "vue": [
           "packages/vue/src/layout.ts"
         ],
         "angular": [
-          "packages/angular/src/layout.ts"
+          "packages/angular/src/layouts.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
@@ -4940,13 +4940,13 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/layout.tsx"
+          "packages/react/src/expanded-layout.tsx"
         ],
         "vue": [
           "packages/vue/src/layout.ts"
         ],
         "angular": [
-          "packages/angular/src/layout.ts"
+          "packages/angular/src/layouts.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
@@ -4983,13 +4983,13 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/layout.tsx"
+          "packages/react/src/expanded-layout.tsx"
         ],
         "vue": [
           "packages/vue/src/layout.ts"
         ],
         "angular": [
-          "packages/angular/src/layout.ts"
+          "packages/angular/src/layouts.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
@@ -5041,13 +5041,13 @@
       ],
       "implementationSources": {
         "react": [
-          "packages/react/src/layout.tsx"
+          "packages/react/src/expanded-layout.tsx"
         ],
         "vue": [
           "packages/vue/src/layout.ts"
         ],
         "angular": [
-          "packages/angular/src/layout.ts"
+          "packages/angular/src/layouts.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
@@ -5084,13 +5084,13 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/layout.tsx"
+          "packages/react/src/expanded-layout.tsx"
         ],
         "vue": [
           "packages/vue/src/layout.ts"
         ],
         "angular": [
-          "packages/angular/src/layout.ts"
+          "packages/angular/src/layouts.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
@@ -5127,13 +5127,13 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/layout.tsx"
+          "packages/react/src/expanded-layout.tsx"
         ],
         "vue": [
           "packages/vue/src/layout.ts"
         ],
         "angular": [
-          "packages/angular/src/layout.ts"
+          "packages/angular/src/layouts.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
@@ -5170,13 +5170,13 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/layout.tsx"
+          "packages/react/src/expanded-layout.tsx"
         ],
         "vue": [
           "packages/vue/src/layout.ts"
         ],
         "angular": [
-          "packages/angular/src/layout.ts"
+          "packages/angular/src/layouts.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
@@ -5213,13 +5213,13 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/layout.tsx"
+          "packages/react/src/expanded-layout.tsx"
         ],
         "vue": [
           "packages/vue/src/layout.ts"
         ],
         "angular": [
-          "packages/angular/src/layout.ts"
+          "packages/angular/src/layouts.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
@@ -5256,13 +5256,13 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/app-shell.tsx"
+          "packages/react/src/expanded-layout.tsx"
         ],
         "vue": [
           "packages/vue/src/layout.ts"
         ],
         "angular": [
-          "packages/angular/src/app-shell.ts"
+          "packages/angular/src/layouts.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
@@ -5301,13 +5301,13 @@
       "evidence": [],
       "implementationSources": {
         "react": [
-          "packages/react/src/page-header.tsx"
+          "packages/react/src/expanded-layout.tsx"
         ],
         "vue": [
           "packages/vue/src/layout.ts"
         ],
         "angular": [
-          "packages/angular/src/page-header.ts"
+          "packages/angular/src/layouts.ts"
         ],
         "vanilla": [
           "packages/vanilla/EXPANSION-API.md",
@@ -5402,15 +5402,15 @@
           "packages/react/src/portal.tsx"
         ],
         "vue": [
-          "packages/vue/src/secondary-nav.ts"
+          "packages/vue/src/portal.ts"
         ],
         "angular": [
-          "packages/angular/src/secondary-nav.ts"
+          "packages/angular/src/portal.ts"
         ],
         "vanilla": [
           "packages/vanilla/PORTAL.md",
-          "packages/styles/src/components/secondary-nav.css",
-          "packages/styles/src/components/secondary-nav.css"
+          "packages/styles/src/portal.css",
+          "packages/styles/src/mobile-navigation.css"
         ]
       },
       "notes": [
@@ -5506,14 +5506,14 @@
           "packages/react/src/portal.tsx"
         ],
         "vue": [
-          "packages/vue/src/portal-layout.ts"
+          "packages/vue/src/portal.ts"
         ],
         "angular": [
-          "packages/angular/src/portal-layout.ts"
+          "packages/angular/src/portal.ts"
         ],
         "vanilla": [
           "packages/vanilla/PORTAL.md",
-          "packages/styles/src/components/portal-layout.css"
+          "packages/styles/src/portal.css"
         ]
       },
       "notes": [
@@ -5615,7 +5615,7 @@
         ],
         "vanilla": [
           "docs/mobile-top-bar.md",
-          "packages/styles/src/components/mobile-top-bar.css"
+          "packages/styles/src/mobile-top-bar.css"
         ]
       },
       "notes": [
@@ -5718,7 +5718,7 @@
         ],
         "vanilla": [
           "packages/vanilla/src/navigation-drawer.ts",
-          "packages/styles/src/components/navigation-drawer.css"
+          "packages/styles/src/navigation-drawer.css"
         ]
       },
       "notes": [
@@ -5820,7 +5820,7 @@
         ],
         "vanilla": [
           "docs/site-verification.md",
-          "packages/styles/src/components/site-verification.css"
+          "packages/styles/src/site-verification.css"
         ]
       },
       "notes": [
@@ -6047,7 +6047,7 @@
         ],
         "vanilla": [
           "packages/vanilla/src/copy-button.ts",
-          "packages/styles/src/components/copy-button.css"
+          "packages/styles/src/copy.css"
         ],
         "core": [
           "packages/core/src/copy.ts"
@@ -6167,7 +6167,7 @@
         ],
         "vanilla": [
           "packages/vanilla/src/side-navigation.ts",
-          "packages/styles/src/components/side-navigation.css"
+          "packages/styles/src/navigation-drawer.css"
         ],
         "core": [
           "packages/core/src/navigation-list.ts"

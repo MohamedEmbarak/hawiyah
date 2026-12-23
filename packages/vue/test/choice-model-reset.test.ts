@@ -1,8 +1,6 @@
 import {afterEach, expect, it} from 'vitest';
 import {createApp, h, nextTick, ref} from 'vue';
-import { Checkbox } from '../src/checkbox.js';
-import { Radio } from '../src/radio.js';
-import { Switch } from '../src/switch.js';
+import {Checkbox,Radio,Switch} from '../src/forms.js';
 
 afterEach(() => document.body.replaceChildren());
 

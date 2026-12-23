@@ -19,12 +19,16 @@ pnpm exec vitest run tests/public-surface.test.ts -u
   ./assets/*
   ./code.css
   ./components.css
+  ./copy.css
+  ./extended.css
   ./fonts.css
   ./icons.css
   ./layout.css
+  ./password-field.css
   ./prose.css
   ./reset.css
   ./riyal.css
+  ./stepper.css
   ./styles.css
 
 @hawiyah/core

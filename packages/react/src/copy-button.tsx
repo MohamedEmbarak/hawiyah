@@ -4,7 +4,7 @@ import type { ComponentPropsWithRef } from 'react';
 import { copyFeedbackIcons, createCopyFeedback } from '@hawiyah/core/internal';
 import type { CopyFeedbackState, CopyResult } from '@hawiyah/core';
 import type { CopyFeedback } from '@hawiyah/core/internal';
-import type { ButtonProps } from './button.js';
+import type { ButtonProps } from './forms.js';
 import { cx, text } from './shared.js';
 
 export type { CopyResult, CopyStatus } from '@hawiyah/core';

@@ -1,7 +1,7 @@
 import { createApp, h, nextTick } from 'vue';
 import type { App } from 'vue';
 import { afterEach, expect, it } from 'vitest';
-import { PasswordField } from '../src/password-field.js';
+import { PasswordField } from '../src/controls.js';
 const apps: App[] = [];
 afterEach(() => { apps.splice(0).forEach(app => app.unmount()); document.body.replaceChildren(); });
 it('provides a decorative eye, readonly reveal, effective disabled guard and form-reset hiding', async () => {

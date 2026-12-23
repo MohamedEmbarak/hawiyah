@@ -1,8 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { getStepProgressState } from '@hawiyah/core/internal';
 import { forwardedAriaHost } from './host-attributes';
-import { HwStepperComponent } from './stepper';
-import type { HwStepItem } from './stepper';
+import { HwStepperComponent, type HwStepItem } from './navigation';
 import { HwNamedRoot } from './root-name';
 import { HW_STEPPER_OWNER, HwTexts } from './text';
 

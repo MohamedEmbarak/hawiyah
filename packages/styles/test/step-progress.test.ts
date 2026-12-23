@@ -1,7 +1,10 @@
+import { readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
-import { cascade, sheet, sheets } from './cascade.js';
+import { cascade, sheet } from './cascade.js';
 
-const css = ['stepper.css', 'step-progress.css'].map(sheet).join('\n');
+// The sheets with stepper rules, in the order of styles.css.
+const css = ['components.css', 'dga.css', 'stepper.css', 'step-progress.css'].map(sheet).join('\n');
 const below60 = ['(max-width: 59.999rem)'], below40 = [...below60, '(max-width: 40rem)'];
 afterEach(() => { document.body.replaceChildren(); });
 /** Which of the two views is displayed. */
@@ -23,7 +26,7 @@ it('[sp-display] exactly one view is displayed at any width, so the name is anno
 
 it('[sp-ring] no stop of a conic gradient is a min(), a max() or a clamp(): WebKit takes such a stop as 100%, so the ring was full at every step', () => {
   // A stop below 0% or above 100% needs no limit: it draws an empty or a full ring in every browser.
-  const gradients = sheets.flatMap(name => [...sheet(name).matchAll(/conic-gradient\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g)].map(([gradient]) => gradient));
+  const gradients = readdirSync(resolve(import.meta.dirname, '../src')).filter(name => name.endsWith('.css')).flatMap(name => [...sheet(name).matchAll(/conic-gradient\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g)].map(([gradient]) => gradient));
   expect(gradients.length).toBeGreaterThan(0); expect(gradients.filter(gradient => /\b(?:min|max|clamp)\(/.test(gradient))).toEqual([]);
 });
 
@@ -38,5 +41,5 @@ it('[sp-tone] the neutral tone replaces every brand colour of the markers, the l
   // The hooks of stepper.css whose default is a brand colour; the halo of the current step is off in this layout.
   const brand = [...new Set([...sheet('stepper.css').matchAll(/var\((--hw-step-[\w-]+), [^;]*-primary/g)].map(([, name]) => name))].filter(name => name !== '--hw-step-current-ring');
   expect(brand).toHaveLength(8); expect([...steps!].sort()).toEqual(brand.sort());
-  expect(ring).toEqual(['--hw-color-primary']); expect(sheet('stepper.css')).toMatch(/\.hw-stepper-ring::before \{[^}]*conic-gradient\(var\(--hw-color-primary\)/);
+  expect(ring).toEqual(['--hw-color-primary']); expect(sheet('dga.css')).toMatch(/\.hw-stepper-ring::before \{[^}]*conic-gradient\(var\(--hw-color-primary\)/);
 });

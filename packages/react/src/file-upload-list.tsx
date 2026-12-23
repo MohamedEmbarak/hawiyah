@@ -5,7 +5,7 @@ import type { FileUploadItem } from '@hawiyah/core';
 import type { FileUploadStatus } from '@hawiyah/core/internal';
 import { fileUploadProgress, prepareRemovalFocus } from '@hawiyah/core';
 import { createFileUploadAnnouncer } from '@hawiyah/core/internal';
-import { Button } from './button.js';
+import { Button } from './forms.js';
 import { cx, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 

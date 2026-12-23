@@ -1,6 +1,6 @@
 import { computed, defineComponent, h, ref } from 'vue';
 import type { PropType, VNodeChild } from 'vue';
-import { Drawer } from './drawer.js';
+import { Drawer } from './expansion-interactive.js';
 import { needText } from './shared.js';
 
 import { getNavigationGroupEntries } from '@hawiyah/core';
