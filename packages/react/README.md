@@ -543,7 +543,7 @@ input validation; `unavailableMessage`, required with it, is the custom date val
 | `Popover` | Required trigger; `label` (or an `aria-label` / `aria-labelledby` prop) is the accessible name of `div.hw-popover-panel[role=region]` and prints nothing (a visible heading is your content, referenced with `aria-labelledby`); open/defaultOpen/onOpenChange, `align="start\|end"` (default `start`), `disabled` (disables the trigger and closes). Closes on Escape from inside it (focus returns to the trigger), on an outside press and when focus moves outside (focus stays where it went); content closes it through the controlled `open`, and focus that is inside then returns to the trigger. |
 | `Menu` | Required trigger (your own element: the menu adds aria-haspopup, aria-expanded, aria-controls and, while `disabled`, disabled); the menu is named by `label` or an `aria-label` / `aria-labelledby` prop. `items: {value,label,disabled?,href?}[]` render as `.hw-menu-item` children of `div.hw-menu-content[role=menu]`; open/defaultOpen/onOpenChange, `align="start\|end"` (default `start`), `disabled`, `onAction(value)` for every item. Up/Down/Home/End skip disabled entries; type-ahead moves to the next item starting with the typed letters (500 ms buffer, a repeated letter cycles); Space activates a link item too. The trigger takes focus before the action, so focus that the action moves stays where it went; Escape returns focus; Tab, an outside press or focus leaving close without moving focus. |
 | `Drawer` | Dialog props plus `side="start\|end\|bottom"`; same native modal and focus behavior as Dialog. |
-| `ToastRegion` | `messages: {id,title?,message,tone?,urgent?,dismissible?}[]` (`message` is phrasing content in a `p`), required `label`, `onDismiss(id)` with the then-required `getDismissLabel(message)`. Choose `variant="banner"` and optionally `position="inline"` or a corner. Dismiss buttons require an `onDismiss` handler. |
+| `ToastRegion` | `messages: {id,title?,message,tone?,icon?,loading?,urgent?,dismissible?,action?,duration?}[]`, the newest first (`message` is phrasing content in a `p`), required `label`, `onDismiss(id)` with the then-required `getDismissLabel(message)`. The messages stand at the top end of the window; `position` moves them to `top-start`, `top-center`, `bottom-start`, `bottom-center` or `bottom-end`, and `position="inline"` leaves them in the page. A header that stays at the top gives its height as `--hw-toast-header-offset`. `variant="banner"` is the notice of the national portal. Each shows the icon of its tone, that of `icon` or none (`icon: false`), and a ring while it is `loading`; `getToneLabel(tone)` adds a word for the tone that only a screen reader hears. `action: {label, href?}` is a link, or a button while `onAction(id)` is given; the application does the work and takes the message away. With `duration` (at least 5000 ms) a message leaves by itself: `onExpire(id)`, or `onDismiss(id)` without it, reports the end. A message that is urgent, has the tone `danger` or an action, or cannot be dismissed stays. `shortcut="F8"` leads to the messages and back, as Escape does; say it in the label. A message that comes while a modal dialog is in front waits until the dialog has closed. |
 | `Collapsible` | Native details with `label` (the summary content), open/defaultOpen/onOpenChange, disabled (summary `aria-disabled`, stays focusable) and children. |
 | `TreeView` | Named by `label`, or an `aria-label` / `aria-labelledby` prop; required `getExpandLabel(node)`, `getCollapseLabel(node)` and `items: {id,label,disabled?,children?}[]`; value/defaultValue/onValueChange and expanded/defaultExpanded/onExpandedChange. Visible nodes have tree levels, positions and roving focus; horizontal expansion follows RTL; ArrowUp on the first item and ArrowDown on the last keep focus there; type-ahead searches the visible nodes. A branch has `button.hw-tree-toggle` (not a tab stop) for pointer and screen-reader activation; items carry `--hw-tree-depth`. The tree does not submit a value with a native form. |
 | `Carousel` | At the first or last slide (without `loop`) the arrow is `aria-disabled="true"`, keeps focus and ignores activation; `disabled` only with fewer than two slides. Required label/slides, `previousLabel`, `nextLabel`, `emptyLabel` and one-based `getSlideLabel(position,total)`; `index/defaultIndex/onIndexChange`, `loop=false`, renderable `slides`. `showIndicators=true` requires `indicatorsLabel`; optional `carouselDescription`/`slideDescription` set aria-roledescription only when given. Inert inactive slides, explicit navigation and no autoplay. [Source and motion notes](../../docs/nic-carousel.md). |
@@ -558,12 +558,37 @@ const [messages, setMessages] = useState([
   onDismiss={id => setMessages(current => current.filter(item => item.id !== id))} />
 ```
 
+An application that adds messages from many places keeps them in a queue of its own:
+
+```tsx
+// toasts.ts, one for the application
+import { createToastQueue } from '@hawiyah/react';
+export const toasts = createToastQueue();
+
+// once, after the header of the page
+const messages = useToastQueue(toasts);
+<ToastRegion label="الإشعارات، F8" shortcut="F8" duration={6000} messages={messages}
+  getDismissLabel="إغلاق الإشعار {title}" onDismiss={toasts.dismiss} />
+
+// anywhere
+toasts.add({ title: 'تم حفظ المسودة', message: 'يمكنك المتابعة لاحقا.', tone: 'success' });
+await toasts.run(upload(file), {
+  pending: { message: 'جار رفع الملف' },
+  success: { message: 'تم رفع الملف', tone: 'success' },
+  error: { message: 'تعذر رفع الملف', tone: 'danger' },
+});
+```
+
+Three messages are shown at a time, and the others follow (`limit`). `add` with an id that
+is there already replaces that message. Use a message only for what the page or a
+NotificationList also shows, and give the page a second way to the function of an action.
+
 Popover/Menu trigger elements must forward native button event and ARIA props.
 An open panel is never wider than the viewport and moves back inside it on
 opening and on resize, in both directions of text.
 TreeView is a single-selection navigation structure, without drag/drop or virtual
 rows. Caller-owned items and toast messages remain unchanged until the caller
-applies a callback.
+applies a callback, also when the time of a message is over.
 
 | Added content/pattern | API and behavior |
 | --- | --- |

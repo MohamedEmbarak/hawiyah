@@ -489,7 +489,7 @@ endorsement or a claim about religious moon-sighting determinations.
 | `Popover` | `label` (the panel's accessible name; or `aria-label` / `aria-labelledby`, moved from the root to the panel; prints nothing: a visible heading is content referenced with `aria-labelledby`), `triggerLabel` (required unless the `trigger` slot is given), `triggerVariant` (Button variant, default `secondary`), slot `#trigger="{ attrs, open }"` for the application's own element (see below), `align: start\|end` (default `start`), `v-model:open` / `defaultOpen`, `disabled` (an open popover closes); default slot `{close}`; exposes `show()` and `close()`; focus that is inside when it closes returns to the trigger, also when the application sets `open`; `div.hw-popover-panel[role=region]`; ordinary Tab navigation; closes on Escape from inside (focus returns to the trigger), on an outside press and when focus moves outside (focus stays where it went) |
 | `Menu` | `label` (names the menu; or `aria-label` / `aria-labelledby`; not printed on the trigger), `triggerLabel` (required unless the `trigger` slot is given), `triggerVariant` (default `secondary`), slot `#trigger="{ attrs, open }"` as in `Popover`, `align: start\|end` (default `start`), `items: {value,label,disabled?,href?}[]`, `v-model:open` / `defaultOpen`, `disabled`, exposed `show()` and `close()`; focuses the trigger, emits `action(value)` once per activation and closes (a link item then navigates); focus that the action moves stays where it went. Space activates a link item too. Structure `div.hw-menu > button, div.hw-menu-content[role=menu] > .hw-menu-item` (a disabled button item is `disabled`, a disabled link item `aria-disabled=true` without `href`). Click, Enter or Space on the trigger opens on the first enabled item, ArrowDown / ArrowUp on the first / last; Home/End/ArrowUp/ArrowDown skip disabled items; type-ahead (500 ms, a repeated letter cycles; an unmatched key keeps its default); Escape returns focus; Tab, an outside press or focus moving outside close without moving focus |
 | `Drawer`      | Dialog API (required `title` and `closeLabel`) with `side: start\|end\|bottom`; modal native dialog and preserved trigger focus; the slots and the exposed `show(trigger?)` and `close()` of Dialog                                                                                                                                             |
-| `ToastRegion` | `messages: {id,title?,message,tone?,urgent?,dismissible?}[]`, required `label`, `getDismissLabel(message)` (required when a message can be dismissed), `@dismiss="remove"`. Set `variant="banner"` and optionally `position="inline"` or a corner. A dismissal listener enables the close action. |
+| `ToastRegion` | `messages: {id,title?,message,tone?,icon?,loading?,urgent?,dismissible?,action?,duration?}[]`, the newest first, required `label`, `getDismissLabel(message)` (required when a message can be dismissed), `@dismiss="remove"`, which enables the close action. The messages stand at the top end of the window; `position` moves them to `top-start`, `top-center`, `bottom-start`, `bottom-center` or `bottom-end`, and `position="inline"` leaves them in the page. A header that stays at the top gives its height as `--hw-toast-header-offset`. `variant="banner"` is the notice of the national portal. Each shows the icon of its tone, that of `icon` or none (`icon: false`), and a ring while it is `loading`; `getToneLabel(tone)` adds a word for the tone that only a screen reader hears. `action: {label, href?}` is a link, or a button while `@action` is bound; the application does the work and takes the message away. With `duration` (at least 5000 ms) a message leaves by itself: `@expire`, or `@dismiss` without it, reports the end. A message that is urgent, has the tone `danger` or an action, or cannot be dismissed stays. `shortcut="F8"` leads to the messages and back, as Escape does; say it in the label. A message that comes while a modal dialog is in front waits until the dialog has closed. |
 | `Collapsible` | `label`, `v-model:open` / `defaultOpen`, `disabled` (`summary[aria-disabled=true]` stays focusable; click, Enter and Space change nothing; the application can still set the value); native details/summary with default content slot |
 | `TreeView` | `items: {id,label,disabled?,children?}[]`, `label` (or `aria-label` / `aria-labelledby`), selected-id `v-model`, `defaultValue`, `v-model:expanded`, `defaultExpanded`, `disabled`; required `getExpandLabel(node)` / `getCollapseLabel(node)` name `button.hw-tree-toggle` (outside the tab order, for pointer and screen-reader activation: it expands without selecting and focuses the item); each item is named by its label span (`aria-labelledby`); flattened visible tree with level/position, `--hw-tree-depth`, roving focus that stops at the first and last item, RTL expansion arrows and type-ahead over visible nodes. The tree does not submit a value with a native form |
 | `Carousel` | Required `label`, `slides: {id,content?}[]` (an array of your own slide type may have further fields; the slot receives them), `previousLabel`, `nextLabel`, `emptyLabel` and one-based `getSlideLabel(position,total)`, which names each slide and indicator and is the live status; `v-model:index` / `defaultIndex` (zero-based), `loop=false`; every slide is rendered by the slot `#slide="{ item, index }"`, else its `content`. Without `loop`, the arrow at the first or last slide is `aria-disabled="true"`, keeps focus and ignores activation; both arrows are `disabled` with fewer than two slides. `showIndicators=true` with `indicatorsLabel` required while indicators are shown; optional `carouselDescription` / `slideDescription` (`aria-roledescription`, omitted when absent); inert inactive slides, explicit navigation and no autoplay. [Source and motion notes](../../docs/nic-carousel.md). |
@@ -527,6 +527,37 @@ moves back inside on opening and on resize, in both directions of text.
 Popover is a disclosure, not a focus trap. Menu is for commands/navigation;
 TreeView does not claim drag-and-drop. Toast and notification dismissal is
 caller-owned: update the supplied message array in response to the emitted ID.
+
+An application that adds messages from many places keeps them in a queue of its own:
+
+```ts
+// toasts.ts, one for the application
+import { createToastQueue } from '@hawiyah/vue';
+export const toasts = createToastQueue();
+// anywhere
+toasts.add({ title: 'تم حفظ المسودة', message: 'يمكنك المتابعة لاحقا.', tone: 'success' });
+await toasts.run(upload(file), {
+  pending: { message: 'جار رفع الملف' },
+  success: { message: 'تم رفع الملف', tone: 'success' },
+  error: { message: 'تعذر رفع الملف', tone: 'danger' },
+});
+```
+
+```vue
+<script setup lang="ts">
+import { ToastRegion, useToastQueue } from '@hawiyah/vue';
+import { toasts } from './toasts';
+const messages = useToastQueue(toasts);
+</script>
+<template>
+  <ToastRegion label="الإشعارات، F8" shortcut="F8" :duration="6000" :messages="messages"
+    get-dismiss-label="إغلاق الإشعار {title}" @dismiss="toasts.dismiss" />
+</template>
+```
+
+Three messages are shown at a time, and the others follow (`limit`). `add` with an id that
+is there already replaces that message. Use a message only for what the page or a
+NotificationList also shows, and give the page a second way to the function of an action.
 
 ## Expanded content and platform patterns
 

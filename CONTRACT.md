@@ -647,6 +647,9 @@ A control's own activation never drops keyboard focus to the document body.
   case focus moves once that dialog has closed. A component
   that is itself removed by the application (Alert, CookieConsent) moves no
   focus; the application places it.
+- The messages of ToastRegion are a visit from the page: after the last one the
+  focus goes back to where it was before it came to them, by the key of `shortcut`,
+  with Tab or with a press, and to the region only when that element is gone.
 - A popup that closes returns focus to its trigger only when focus was inside
   it, whoever closed it: a key, a control of its content, a method or the bound
   state. A press outside, Tab and focus that moves to an element outside a

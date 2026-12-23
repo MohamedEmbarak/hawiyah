@@ -468,8 +468,34 @@ dialog around the input, and then that dialog, unless it has `closedby="none"`.
 ## Toast dismissal
 
 When the dismissed toast held the focus, the focus goes to the next enabled dismiss
-button, else to the nearest previous one, else to the labelled region. A request that
-the application refuses, and focus that it placed elsewhere, are left alone.
+button, else to the nearest previous one. After the last message it goes back to where
+it was before it came to the messages, and to the labelled region only when that
+element is gone. The action of a message moves it in the same way when the application
+takes the message away. A request that the application refuses, and focus that it
+placed elsewhere, are left alone.
+
+## Messages from many places
+
+`createToastQueue({ limit? })` holds the messages of one ToastRegion for an application
+that adds them from many places. Make it once, in a module of the application, and give
+its messages to the region: `useToastQueue(queue)` in React and Vue,
+`toastMessages(queue)` in Angular, the option `queue` of `createToastRegion` in vanilla.
+
+- `add(message)` takes a `ToastMessage`, whose `id` may be left out, and returns the id. A
+  message whose id is there already takes the place of that one, so the same error is
+  not shown five times.
+- `update(id, changes)` changes some fields of a message, `dismiss(id)` takes it away and
+  `clear()` takes all of them.
+- `messages` are those that are shown, the newest first; every change makes a new array.
+  `limit` is their number, 3 without it. `waiting` counts the others, which follow in the
+  order of arrival. An urgent message is shown at once and does not count.
+- `run(promise, { pending, success, error })` shows `pending` with a ring until the promise
+  has settled, then `success` or `error` in its place, also when the reader has dismissed
+  `pending` in the meantime. Both can be functions of the value and of the reason. It
+  returns the same promise, so handling a failure stays with the application.
+- `subscribe(listener)` reports every change and returns a function that ends it.
+- On a server nothing is added, and a warning says so in development: one queue would
+  serve every visitor there.
 
 ## Announcements
 
@@ -622,7 +648,7 @@ import from it. The comment of each function in `src/` is its reference.
   several controls). `observeReadonlySelect` keeps the value of a read-only select.
 - Focus and lifecycle: `createCleanup`, `undoOnError` (runs a factory and destroys the
   scopes it has opened when it throws), `isDisabled`, `restoreFocus`,
-  `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
+  `restoreFocusAfterClose`, `focusClickedTrigger`,
   `getErrorTarget`, `focusErrorSummary` and the focus helpers of SummaryList and FilterPanel
   (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it);
   for `focus()` of a component `getGroupControl` (the control of a group),
@@ -646,5 +672,10 @@ import from it. The comment of each function in `src/` is its reference.
   `isNavigationGroupOpen`, `getNavigationCurrentId`, `getPortalBranchSummary`,
   `normalizePaginationTotal`, `normalizePaginationPage`. The type `NavigationEntry` is
   the next form of `NavigationItem`, with sections and actions; no component reads it yet.
+- Messages: `observeToastRegion` does what a region does beside its markup. It joins
+  `createToastTimers` (when a message leaves by itself, with `getToastDuration`),
+  `createToastVisits` (the keys that lead to the messages and back), `getToasts` and
+  `prepareToastDismissFocus`, and holds new messages back while a modal dialog is in
+  front. `getToastIcon` is the icon of a message.
 - State of one component: `createCopyFeedback`, `getStepProgressState`,
   `getSearchSuggestions`, `requestSearchDialogClose`.

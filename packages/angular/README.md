@@ -952,7 +952,7 @@ behavior. Readonly controls retain submitted values where HTML permits it.
 | Popover | A `button[hwPopoverTrigger]` or `triggerLabel`; `align`; `label` is the accessible name of the panel and prints nothing (required unless `aria-label` or `aria-labelledby` is written on `hw-popover`, see Names; a visible heading is written in the content and referenced with `aria-labelledby`); `triggerVariant` (default `secondary`), `panelId` (the id of the panel; no id is left on the wrapper), `disabled` (an open popover closes, and reports it), `[(open)]` (a value written once is the initial state; `(openChange)` as in Dialog); methods `show()`, `close(restoreFocus?)` and `toggle()`; project interactive content into `div.hw-popover-panel[role=region]`. The content closes it through a template reference: `<hw-popover #p …><button (click)="p.close()">…`. Focus that is inside the panel then returns to the trigger, also when the application sets `open`; `close(true)` focuses the trigger in any case and `close(false)` never. Ordinary Tab order; closes on Escape pressed inside it (focus returns to the trigger), on an outside press and when focus moves outside (focus stays where it went). See Trigger. |
 | Menu | Popover inputs and methods (with `button[hwMenuTrigger]`) plus `items: {value,label,disabled?,href?}[]` and `(action)`, which emits `item.value` once. `div.hw-menu > button, div.hw-menu-content[role=menu] > button.hw-menu-item[role=menuitem]`, or `a.hw-menu-item[role=menuitem][href]` for an item with `href` (a disabled link item has no `href` and `aria-disabled="true"`); no list wrapper. Trigger: click, Enter or Space toggles and focuses the first enabled item; ArrowDown opens on the first, ArrowUp on the last enabled item. Menu: ArrowDown/ArrowUp/Home/End move over enabled items; a typed letter moves to the next enabled item that starts with it (letters typed within 500 ms form a prefix, a repeated letter cycles, an unmatched key keeps its default action); Escape closes and focuses the trigger; Tab, an outside press and focus moving outside close without moving focus. Activation closes the menu and focuses the trigger; a link item then navigates. When the application sets `open`, the first enabled item becomes the tab stop and takes focus after the render. See Trigger. |
 | Drawer | Dialog inputs/outputs/methods (including the required `closeLabel` and the forwarded `aria-describedby`, `aria-labelledby` and `aria-label`) plus `side: start/end/bottom`; project body and `[hwDrawerFooter]`, whose region is hidden while nothing is projected. Native modal dialog with the markup of Dialog and the classes `hw-dialog hw-drawer`. |
-| ToastRegion | `messages: {id,title?,message,tone?,urgent?,dismissible?}[]`, required `label`, `(dismissed)="remove($event)"`. Each toast renders `div.hw-toast-content > strong {title}, p {message}`. Set `variant="banner"` and optionally `position="inline"` or a corner. A dismissal listener enables the button, which is named by `getDismissLabel(message)`, required while messages can be dismissed. |
+| ToastRegion | `messages: {id,title?,message,tone?,icon?,loading?,urgent?,dismissible?,action?,duration?}[]`, the newest first, required `label`, `(dismissed)="remove($event)"`. Each toast renders `div.hw-toast-content > strong {title}, p {message}`. A dismissal listener enables the button, which is named by `getDismissLabel(message)`, required while messages can be dismissed. The messages stand at the top end of the window; `position` moves them to `top-start`, `top-center`, `bottom-start`, `bottom-center` or `bottom-end`, and `position="inline"` leaves them in the page. A header that stays at the top gives its height as `--hw-toast-header-offset`. `variant="banner"` is the notice of the national portal. Each shows the icon of its tone, that of `icon` or none (`icon: false`), and a ring while it is `loading`; `getToneLabel(tone)` adds a word for the tone that only a screen reader hears. `action: {label, href?}` is a link, or a button while `(action)` is bound; the application does the work and takes the message away. With `duration` (at least 5000 ms) a message leaves by itself: `(expired)`, or `(dismissed)` without it, reports the end. A message that is urgent, has the tone `danger` or an action, or cannot be dismissed stays. `shortcut="F8"` leads to the messages and back, as Escape does; say it in the label. A message that comes while a modal dialog is in front waits until the dialog has closed. `toastMessages(queue)` is a signal with the messages of a queue, below. |
 | Collapsible | `label`, `[(open)]`, `disabled`; native details/summary and projected body. While disabled the summary has `aria-disabled="true"`, stays in the tab order and keeps its name; click, Enter and Space change nothing and notify nothing, and `open` still follows the application. |
 | TreeView | String selection; `items: {id,label,disabled?,children?}[]`, `[(expanded)]` (ids of the expanded branches; a value written once is the initial state), `dir`; `label` names the tree and is required unless `aria-label`, `aria-labelledby` or a surrounding `hw-field` names it. Required `getExpandLabel(node)` and `getCollapseLabel(node)` name `button.hw-tree-toggle`, the first child of a branch item: it is for pointer and screen-reader activation, has `tabindex="-1"`, expands or collapses without selecting and leaves focus on the tree item; it also works in a read-only tree. Each item is named by its label element (`aria-labelledby`) and carries `--hw-tree-depth` for its indentation. Roving focus that stops at the first and last item, RTL arrows, Home/End, Enter/Space selection, and type-ahead over the visible nodes (as in Menu). `name`, `form`, `readOnly`, `hint`, `error` and the native reset exist in Angular only in 0.3.0. Caller supplies unique IDs. |
 | Carousel | Required slides; `label` names the region (required unless `aria-label` or `aria-labelledby` is written on `hw-carousel`; both and `aria-describedby` reach `section.hw-carousel`); `[(index)]` (zero-based), `loop=false`, `slides` and optional `slideTemplate` with `{ $implicit: HwCarouselSlide, index }`, `headingLevel` (the slide titles, 3), required one-based `getSlideLabel(position,total)`, `previousLabel`, `nextLabel` and `emptyLabel`. `showIndicators=true` needs `indicatorsLabel`; `carouselDescription` and `slideDescription` (`aria-roledescription`) are optional and rendered only when supplied. On the first and the last slide of a carousel that does not loop the previous / next arrow has `aria-disabled="true"`, keeps focus and ignores activation; both arrows are natively disabled only with fewer than two slides. Inert inactive slides, explicit navigation and no autoplay. [Source and motion notes](../../docs/nic-carousel.md). |
@@ -1272,6 +1272,37 @@ and nothing was written). When the status is not `copied`, the application may
 offer manual copying, for example by selecting the visible value. The clipboard
 is never read, nothing is written on render or hydration, and there is no
 `document.execCommand` fallback.
+
+### Messages from many places
+
+An application that adds messages from many places keeps them in a queue of its own, and
+one region shows them:
+
+```ts
+// toasts.ts, one for the application
+import { createToastQueue } from '@hawiyah/angular';
+export const toasts = createToastQueue();
+
+// once, after the header of the page
+@Component({
+  imports: [HwToastRegionComponent],
+  template: `<hw-toast-region label="الإشعارات، F8" shortcut="F8" [duration]="6000" [messages]="messages()"
+    getDismissLabel="إغلاق الإشعار {title}" (dismissed)="toasts.dismiss($event)" />`,
+})
+export class Notifications { protected readonly toasts = toasts; protected readonly messages = toastMessages(toasts); }
+
+// anywhere
+toasts.add({ title: 'تم حفظ المسودة', message: 'يمكنك المتابعة لاحقا.', tone: 'success' });
+await toasts.run(upload(file), {
+  pending: { message: 'جار رفع الملف' },
+  success: { message: 'تم رفع الملف', tone: 'success' },
+  error: { message: 'تعذر رفع الملف', tone: 'danger' },
+});
+```
+
+Three messages are shown at a time, and the others follow (`limit`). `add` with an id that
+is there already replaces that message. Use a message only for what the page or a
+NotificationList also shows, and give the page a second way to the function of an action.
 
 ### Side navigation
 

@@ -39,7 +39,9 @@ it('[TOAST-KEY-07] only when that place has gone, or there was none, does the re
   find('#region').innerHTML = toast('three') + toast('four'); find('#save').focus(); visits.sync(); press('F8'); press('F8'); expect(active()).toBe('save'); find('#save').blur(); find('#three').focus(); dismiss('three'); dismiss('four'); expect(active()).toBe('region');
 });
 
-it('[TOAST-KEY-08] a press on the empty page ends a visit, a window that is used again does not', () => {
+it('[TOAST-KEY-08] a press on the empty page ends a visit, a window that is used again and a control that goes do not', () => {
+  // Here the element that the browser names after a removal is the body, which is no place to go back to.
+  find('#save').focus(); find('#one').focus(); find('#one').remove(); find('#two').focus(); expect(visits.previous?.id).toBe('save'); find('#name').focus(); expect(visits.previous).toBeNull(); find('[data-hw-toast="one"]').innerHTML = '<button id="one" data-hw-dismiss>Dismiss</button>';
   find('#save').focus(); find('#one').focus(); find('#one').blur(); find('#one').focus(); expect(visits.previous?.id).toBe('save'); find('#one').blur(); find('#two').focus(); expect(visits.previous).toBeNull();
 });
 

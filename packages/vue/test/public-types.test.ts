@@ -51,8 +51,8 @@ it('[SURFACE-12] the guide reads the props of every component from its declarati
   const entry = resolve('packages/vue/dist/index.d.ts'), program = ts.createProgram([entry], { strict: true, noEmit: true, skipLibCheck: true, types: [], target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler });
   const checker = program.getTypeChecker(), entrySymbol = checker.getSymbolAtLocation(program.getSourceFile(entry)!)!;
   const context = { ts, program, checker, modules: { vue: { exports: new Map(checker.getExportsOfModule(entrySymbol).map(item => [item.name, item])) } } };
-  // createHawiyah is the plugin of the application, not a component.
-  const { createHawiyah, ...components } = library; expect(createHawiyah).toBeTypeOf('function');
+  // A function is no component: the plugin of the application, and the queue of its messages.
+  const components = Object.fromEntries(Object.entries(library).filter(([, value]) => typeof value !== 'function'));
   const read = Object.fromEntries(Object.keys(components).map(name => { const { problems, members } = vueMembers(context, name) as { problems?: string[]; members: { name: string; kind: string }[] }; return [name, problems?.length ? problems : members.filter(member => member.kind === 'prop').map(member => member.name).sort()]; }));
   // The listener of a declared event is in the table as the event.
   const props = ({ props = {}, emits = {} }: { props?: object; emits?: object | string[] }) => { const listeners = (Array.isArray(emits) ? emits : Object.keys(emits)).map((event: string) => `on${event[0]!.toUpperCase()}${event.slice(1)}`); return Object.keys(props).filter(prop => !listeners.includes(prop)).sort(); };

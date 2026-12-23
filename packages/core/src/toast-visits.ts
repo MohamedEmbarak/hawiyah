@@ -25,16 +25,18 @@ export function createToastVisits(region: HTMLElement, getShortcut: () => string
   /** The part of the region that had the focus last. */
   let last: Element | null = null;
   const isInside = (node: EventTarget | null) => region.contains(node as Node | null);
+  /** The element that has lost or gets the focus. The page itself is no place to go back to. */
+  const getOther = (event: Event) => { const { relatedTarget } = event as FocusEvent; return relatedTarget === document.body ? null : relatedTarget as HTMLElement | null; };
   const end = () => { previous = last = null; };
 
   scope.listen(region, 'focusin', event => {
-    const { target, relatedTarget } = event as FocusEvent;
-    if (relatedTarget) { if (!isInside(relatedTarget)) previous = relatedTarget as HTMLElement; }
+    const { target } = event; const from = getOther(event);
+    if (from) { if (!isInside(from)) previous = from; }
     // From nowhere. A message that has gone and a window that is used again look the same, but are no new visit.
     else if (last?.isConnected && last !== target) previous = null;
     last = target as Element;
   });
-  scope.listen(region, 'focusout', event => { const { relatedTarget } = event as FocusEvent; if (relatedTarget && !isInside(relatedTarget)) end(); });
+  scope.listen(region, 'focusout', event => { const to = getOther(event); if (to && !isInside(to)) end(); });
 
   const onKey = (event: Event) => {
     const key = event as KeyboardEvent; const chosen = isShortcut(key, getShortcut() ?? '');

@@ -49,7 +49,7 @@ const fixture: FixtureCase = {
   },
   react(root, { t }) {
     const text = texts(t), { queue, inside, press } = page(root, t, text), host = root.appendChild(document.createElement('div'));
-    const Messages = ({ from, ...props }: { from: ToastQueue } & Texts['region'] & Record<string, unknown>) => h(ToastRegion, { ...props, messages: useToastQueue(from), onDismiss: from.dismiss });
+    const Messages = ({ from, ...props }: { from: ToastQueue } & Texts['inside'] & Record<string, unknown>) => h(ToastRegion, { ...props, messages: useToastQueue(from), onDismiss: from.dismiss });
     return mountReact(host, h('div', null,
       h(Dialog, { title: text.title, closeLabel: text.close, trigger: h(Button, { 'data-open': '' } as object, text.open) },
         h(Messages, { ...text.inside, from: inside, position: 'inline', 'data-inside': '' }), NAMES.map((name) => h(Button, { key: name, variant: 'secondary', 'data-do': name, onClick: () => press(name) } as object, text[name]))),

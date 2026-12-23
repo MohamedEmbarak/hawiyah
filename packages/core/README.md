@@ -103,6 +103,7 @@ More helpers for lists, forms, files and focus, each documented in [API.md](./AP
 | `announce(message, options?)` | Says a text to screen readers that nobody can see. |
 | `observeOverflow(element, options?)` | The edges of a scrolling area that hide something. |
 | `reserveBottomSpace(element)` | The height of a bar at the bottom of the window, as `--hw-floating-offset`. |
+| `createToastQueue(options?)` | The messages of one ToastRegion, for an application that adds them from many places: in turn, at most three at a time, and one message that follows an operation. |
 | `CloseRequest`, `FocusTarget` | Types shared by the dialogs: a request to close that can be refused, and where the focus goes. |
 
 ```ts

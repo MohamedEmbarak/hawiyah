@@ -87,8 +87,13 @@ boundary, not a simulated implementation.
   dismissal requires a primary pointer gesture that starts and ends outside the
   panel. Content drags, cancelled gestures and prevented events do not dismiss it;
   close/reopen clears the gesture state. Escape and explicit close remain available.
-- ToastRegion: stable live region, caller-owned messages, dismiss buttons,
-  no automatic expiry by default. Alert tone only assertive for urgent messages.
+- ToastRegion: stable live region at the top end of the window, caller-owned messages
+  with the icon of their tone, dismiss buttons, one action per message, no automatic
+  expiry by default (`duration` sets one, and it stops while the reader is there).
+  Alert tone only assertive for urgent messages. `shortcut` leads to the messages and
+  back. A message that arrives behind a modal dialog waits until it has closed.
+  `createToastQueue` of core holds the messages of an application that adds them from
+  many places.
 - TreeView: one flat list of tree items with `aria-level` in every adapter
   (the authored vanilla markup too; an item never contains its child items),
   roving focus, RTL-aware arrows, expansion, selection, type-ahead; `items` {id,label,disabled?,children?} and `expanded`

@@ -397,10 +397,42 @@ action opens returns focus to it. `data-align="end"` on the root of a popover or
 menu (or the option `align`) lines the panel up with the end edge of the trigger;
 the default is `start`. An open panel is never wider than the viewport and is
 shifted back inside it on opening and on resize. Drawer reuses native Dialog.
-Toast messages are caller-owned and have no automatic expiration; each dismiss
-button hides its closest `[data-hw-toast]` and reports `onDismiss(id)` and
-`hw:change` `{ dismiss: id }`. Urgent messages can have role=alert;
-the region defaults to polite status.
+Toast messages are caller-owned, and each dismiss button hides its closest
+`[data-hw-toast]` and reports `onDismiss(id)` and `hw:change` `{ dismiss: id }`. Urgent
+messages can have role=alert; the region defaults to polite status.
+
+- Place: the top end of the window. `position` or `data-position` moves the messages to
+  `top-start`, `top-center`, `bottom-start`, `bottom-center` or `bottom-end`, and
+  `inline` leaves them in the page. A header that stays at the top gives its height as
+  `--hw-toast-header-offset` on the region or above it.
+- Time: without `duration` a message stays. `data-hw-duration` on the region, or the
+  option `duration`, is the time in milliseconds, at least 5000; on a message it is that
+  of this message, and without a number the message stays. At the end the message is
+  hidden and `onExpire(id)` with `hw:change` `{ expire: id }` reports it, or the dismissal
+  without `onExpire`. The time stops while the pointer or the focus is at the messages and
+  while the reader is away. A message that is urgent, has `data-tone="danger"`, holds a
+  link or an action, or cannot be dismissed stays.
+- Action: a `button[data-hw-toast-action]` in `div.hw-toast-actions` reports `onAction(id)`
+  and `hw:change` `{ action: id }`; a link there needs no handler. One for each message.
+- Keys: `shortcut` or `data-hw-shortcut` ("F8", "Alt+T") leads to the messages and back, as
+  Escape does. Say it in the label.
+- Queue: with `queue`, a `createToastQueue()` of `@hawiyah/core`, the controller writes the
+  messages itself, with every text as text, and `getToneLabel(tone)` adds a word for the
+  tone that only a screen reader hears. A message that comes while a modal dialog is in
+  front waits until the dialog has closed. Authored messages are in the page already and
+  cannot wait.
+
+```js
+import { createToastQueue } from '@hawiyah/core';
+import { createToastRegion } from '@hawiyah/vanilla';
+
+export const toasts = createToastQueue();
+createToastRegion(document.querySelector('#notifications'), {
+  queue: toasts, label: 'الإشعارات، F8', shortcut: 'F8', duration: 6000,
+  getDismissLabel: 'إغلاق الإشعار {title}',
+});
+toasts.add({ title: 'تم حفظ المسودة', message: 'يمكنك المتابعة لاحقا.', tone: 'success' });
+```
 
 ```html
 <ul class="hw-tree-view" data-hw="tree-view" role="tree" aria-label="Documents" data-hw-expand-label="Expand {label}" data-hw-collapse-label="Collapse {label}"><li class="hw-tree-item" role="treeitem" data-hw-value="business" aria-expanded="true"><button class="hw-tree-toggle" type="button" data-hw-tree-toggle tabindex="-1"><span class="hw-icon" data-icon="add-01" data-size="sm" aria-hidden="true"></span></button><span data-hw-tree-label>Business</span></li><li class="hw-tree-item" role="treeitem" data-hw-value="license" aria-level="2"><span data-hw-tree-label>License</span></li></ul>
@@ -720,8 +752,8 @@ application.
 ### Notification banners
 
 Set `data-variant="banner"` on `.hw-toast-region`. Use `data-position="inline"`
-for an embedded example or `top-start`, `top-end`, `bottom-start`, `bottom-end`
-for a corner. The controller also accepts `variant`, `position`, `label`,
+for an embedded example, or one of the places that every region has.
+The controller also accepts `variant`, `position`, `label`,
 `getDismissLabel(toastElement)` and `onDismiss(id)`. Authored accessible names
 are preserved. Otherwise the region is named by `label` (`data-hw-label`) and an
 icon-only dismiss button by `getDismissLabel(toastElement)` or
@@ -734,12 +766,15 @@ and alert semantics and keeps their parent outside the live announcement.
 Single-region markup retains its authored role/live attributes or receives
 polite status semantics. Tone and urgency are independent.
 
-Each banner contains `.hw-toast-icon[aria-hidden="true"]`, `.hw-toast-content`
-and an optional `button.hw-toast-dismiss[data-hw-dismiss]`. Identify the notice
+Each message, a banner or not, contains the icon of its tone,
+`span.hw-icon.hw-toast-icon[data-icon="…"][aria-hidden="true"]`, then `.hw-toast-content`
+and an optional `button.hw-toast-dismiss[data-hw-dismiss]`. The banner also draws the
+icon of the tone where the span has no `data-icon`. Identify the notice
 with `data-hw-toast="id"` or `id="id" data-hw-toast`. A notice marked
 `data-hw-dismissible="false"` stays visible and its authored close action is
 hidden. Dismissal hides the owned notice, emits `hw:change` with `{dismiss: id}`
 and reports `onDismiss(id)`. If the dismissed notice held focus, the next available
-close button receives focus, followed by the nearest preceding button or the
-region. The controller restores authored attributes on teardown. The host owns
-message creation, expiry policy and removal.
+close button receives focus, followed by the nearest preceding button. After the last
+one the focus goes back to where it was before it came to the messages, and to the
+region only when that element is gone. The controller restores authored attributes on
+teardown. The host owns message creation, expiry policy and removal.

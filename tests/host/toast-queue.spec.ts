@@ -45,7 +45,9 @@ for (const adapter of ADAPTERS) {
 
   test(`toast-queue ${adapter} [TOAST-KEY-22] after the last message the focus is back in the page, by the key and by a press; the region takes it only when that place has gone`, async ({ page }) => {
     await openCase(page, 'toast-queue', { adapters: [adapter] }); const start = section(page, adapter).locator('[data-do="add"]'); const count = () => region(page, adapter).locator('.hw-toast').count();
-    const dismissAll = async () => { while (await count()) { const [first] = await ids(page, adapter); await expect(toast(page, adapter, first!).locator('[data-hw-dismiss]')).toBeFocused(); await page.keyboard.press('Enter'); await expect(toast(page, adapter, first!)).toHaveCount(0); } };
+    // A message that has waited comes to the top, and the focus goes on to the next one below. So the button that has it says which message goes.
+    const focused = () => page.evaluate(() => document.activeElement!.matches('[data-hw-dismiss]') ? document.activeElement!.closest<HTMLElement>('[data-hw-toast]')!.dataset.hwToast! : '');
+    const dismissAll = async () => { while (await count()) { await expect.poll(focused).not.toBe(''); const id = await focused(); await page.keyboard.press('Enter'); await expect(toast(page, adapter, id)).toHaveCount(0); } };
     await start.focus(); await page.keyboard.press('F8'); await page.keyboard.press('Tab'); await dismissAll(); await expect(start).toBeFocused();
     // Without a message the key has no meaning here.
     await page.evaluate(() => { window.addEventListener('keydown', (event) => { document.body.dataset.used = String(event.defaultPrevented); }); }); await page.keyboard.press('F8'); await expect(page.locator('body')).toHaveAttribute('data-used', 'false'); await expect(start).toBeFocused();
