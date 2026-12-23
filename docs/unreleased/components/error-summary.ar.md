@@ -1,8 +1,8 @@
 ---
 source:
   summary: d82a74a7b407
-  example: aab1bb0776e0
-  variants-and-states: f707aaf2bc9c
+  example: 8462e63778c9
+  variants-and-states: 662047d6805a
   api: 674bb18fbb8c
   accessibility: a8cdd28b0716
   rtl-and-localisation: 385df42b8538
@@ -20,7 +20,7 @@ source:
 
 تحمل `items` الأخطاء بترتيب الحقول. و`fieldId` هو معرّف عنصر التحكم، أو معرّف المجموعة أو العنصر الحاوي الذي يضمّه. والأخطاء في هذا المثال موجودة في الصفحة من البداية، ولذلك أُوقفت `autoFocus`. أما في النموذج فاتركها مفعَّلة، ليعلم القارئ بالأخطاء في الحال.
 
-```html live example=basic static differences=error-summary-field-attributes
+```html live example=basic static
 <div class="hw-stack">
   <div class="hw-error-summary" id="basic-errors" role="group" tabindex="-1" aria-labelledby="basic-errors-title" data-hw="error-summary" data-hw-auto-focus="false">
     <h2 class="hw-error-summary-title" id="basic-errors-title">لم يُرسَل الطلب</h2>
@@ -31,12 +31,12 @@ source:
   </div>
   <div class="hw-field">
     <label class="hw-label" for="basic-name" id="basic-name-label">الاسم الكامل</label>
-    <input class="hw-input" id="basic-name" name="full-name" autocomplete="name" aria-invalid="true" aria-describedby="basic-name-error">
+    <input class="hw-input" data-size="md" data-variant="outline" id="basic-name" name="full-name" autocomplete="name" aria-invalid="true" aria-describedby="basic-name-error">
     <p class="hw-error" id="basic-name-error">اكتب اسمك الكامل.</p>
   </div>
   <div class="hw-field">
     <label class="hw-label" for="basic-email" id="basic-email-label">البريد الإلكتروني</label>
-    <input class="hw-input" id="basic-email" name="email" type="email" autocomplete="email" aria-invalid="true" aria-describedby="basic-email-error">
+    <input class="hw-input" data-size="md" data-variant="outline" id="basic-email" name="email" type="email" autocomplete="email" aria-invalid="true" aria-describedby="basic-email-error">
     <p class="hw-error" id="basic-email-error">اكتب عنوان بريد إلكتروني، مثل name@example.com.</p>
   </div>
 </div>
@@ -322,12 +322,12 @@ template: `<div class="hw-stack">
 
 يحمل النموذج الخاصية novalidate. ودونها يوقف المتصفح الإرسال أولًا، ويُبلِّغ عن حقل واحد بنص من عنده.
 
-```html live example=submission static differences=error-summary-field-attributes
+```html live example=submission static
 <form class="hw-stack" novalidate>
   <div class="hw-error-summary" hidden></div>
   <div class="hw-field">
     <label class="hw-label" for="submission-name" id="submission-name-label">الاسم الكامل<span class="hw-required-marker" aria-hidden="true"> *</span></label>
-    <input class="hw-input" id="submission-name" name="full-name" autocomplete="name" required>
+    <input class="hw-input" data-size="md" data-variant="outline" id="submission-name" name="full-name" autocomplete="name" required>
   </div>
   <fieldset class="hw-field hw-radio-group" id="submission-delivery" data-hw="radio-group" data-orientation="vertical">
     <legend class="hw-label">كيف تفضّل استلام الوثيقة؟<span class="hw-required-marker" aria-hidden="true"> *</span></legend>

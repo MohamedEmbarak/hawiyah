@@ -59,6 +59,8 @@ async function start(): Promise<void> {
 }
 
 start().catch((error: unknown) => {
-  document.body.dataset.fixtureError = error instanceof Error ? error.message : String(error);
+  // The stack of Firefox and Safari does not name the message.
+  const stack = error instanceof Error ? error.stack ?? '' : '', message = error instanceof Error ? error.message : String(error);
+  document.body.dataset.fixtureError = stack.includes(message) ? stack : `${message}\n${stack}`.trim();
   console.error(error);
 });
