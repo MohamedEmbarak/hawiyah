@@ -110,3 +110,10 @@ it('[CONSENT-15] a page that the server sent with the message shows it, and dest
   document.body.innerHTML = markup().replaceAll(' hidden', '').replace('<p class="hw-error">Your choice was not saved.</p>', ''); const controller = createCookieConsent(region());
   expect(controller.status).toBe('success'); expect(shown()).toEqual(answered); expect(document.activeElement).toBe(document.body); press('Undo'); expect(shown()).toEqual(question); controller.destroy();
 });
+
+it('[CONSENT-20] what a fixed banner covers stands on the root element until destroy; a region in the flow writes nothing', () => {
+  const size = () => document.documentElement.style.getPropertyValue('--hw-cookie-consent-size'), box = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ height: 200 } as DOMRect);
+  mount({}, markup({ attributes: 'data-variant="top"' })).controller.destroy(); expect(size()).toBe('');
+  const { controller } = mount({}, markup({ attributes: 'data-variant="banner" style="position: fixed; bottom: 16px"' })); expect(size()).toBe('216px');
+  controller.destroy(); expect(document.documentElement.hasAttribute('style')).toBe(false); box.mockRestore();
+});

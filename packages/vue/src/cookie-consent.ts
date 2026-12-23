@@ -23,7 +23,8 @@ export const CookieConsent = defineComponent({
     policyLabel: String,
     /** The look of both choices, which never differ. */
     choiceVariant: { type: String as PropType<"primary" | "secondary">, default: "primary" },
-    variant: String as PropType<"banner">,
+    /** `top`: a band over the whole width at the top of the page, which covers nothing. `banner`: fixed at the bottom of the window. */
+    variant: String as PropType<"top" | "banner">,
     /** Level of the title, 1 to 6. */
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
     // The preferences action is rendered only while @preferences is bound.

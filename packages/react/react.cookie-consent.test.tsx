@@ -148,3 +148,10 @@ it('[CONSENT-15] the server renders the question, the message and a region that 
   // Nothing takes the focus when the page loads.
   expect(document.activeElement).toBe(document.body);
 });
+
+it('[CONSENT-20] variant top and banner are said to the stylesheet; what a fixed banner covers stands on the root element until it leaves the page', async () => {
+  const size = () => document.documentElement.style.getPropertyValue('--hw-cookie-consent-size'), box = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ height: 200 } as DOMRect);
+  await render(<CookieConsent {...texts} variant="top" />); expect(region().dataset.variant).toBe('top'); expect(size()).toBe('');
+  await render(<CookieConsent key="banner" {...texts} variant="banner" style={{ position: 'fixed', bottom: 16 }} />); expect(region().dataset.variant).toBe('banner'); expect(size()).toBe('216px');
+  await render(null); expect(document.documentElement.hasAttribute('style')).toBe(false); box.mockRestore();
+});

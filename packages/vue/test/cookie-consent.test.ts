@@ -152,3 +152,10 @@ it('[CONSENT-01] the Preferences button follows a listener that is bound or remo
   const state = shallowReactive<State>({}); mount(() => h(CookieConsent, { ...texts, preferencesLabel: 'Manage', ...state }));
   expect(button('Manage')).toBeUndefined(); state.onPreferences = () => {}; await nextTick(); expect(button('Manage')).toBeDefined(); delete state.onPreferences; await nextTick(); expect(button('Manage')).toBeUndefined();
 });
+
+it('[CONSENT-20] variant top and banner are said to the stylesheet; what a fixed banner covers stands on the root element until it leaves the page', () => {
+  const size = () => document.documentElement.style.getPropertyValue('--hw-cookie-consent-size'), box = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ height: 200 } as DOMRect);
+  mount(() => h(CookieConsent, { ...texts, variant: 'top' })); expect(region().dataset.variant).toBe('top'); expect(size()).toBe('');
+  mount(() => h(CookieConsent, { ...texts, variant: 'banner', style: { position: 'fixed', bottom: '16px' } })); expect(region().dataset.variant).toBe('banner'); expect(size()).toBe('216px');
+  app!.unmount(); app = undefined; expect(document.documentElement.hasAttribute('style')).toBe(false); box.mockRestore();
+});

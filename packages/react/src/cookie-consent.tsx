@@ -10,7 +10,7 @@ import { cx, headingTag, text } from './shared.js';
 import { Link } from './link.js';
 export type { ConsentChoice, ConsentStatus } from '@hawiyah/core';
 
-interface CookieConsentBaseProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> { title: ReactNode; description: ReactNode; onConsent?: (choice: ConsentChoice) => void; acceptLabel: string; rejectLabel: string; /** The look of both choices, which never differ (default `primary`). */ choiceVariant?: 'primary' | 'secondary'; variant?: 'banner'; /** Level of the title, 1 to 6 (default 2). */ headingLevel?: HeadingLevel }
+interface CookieConsentBaseProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> { title: ReactNode; description: ReactNode; onConsent?: (choice: ConsentChoice) => void; acceptLabel: string; rejectLabel: string; /** The look of both choices, which never differ (default `primary`). */ choiceVariant?: 'primary' | 'secondary'; /** `top`: a band over the whole width at the top of the page, which covers nothing. `banner`: fixed at the bottom of the window. */ variant?: 'top' | 'banner'; /** Level of the title, 1 to 6 (default 2). */ headingLevel?: HeadingLevel }
 /** `policyLabel` is the text of the policy link rendered with `policyHref`; `preferencesLabel` is the text of the button rendered with `onPreferences`. */
 export type CookieConsentProps = CookieConsentBaseProps & ConsentFlowProps & ({ policyHref?: undefined; policyLabel?: string } | { policyHref?: string; policyLabel: string }) & ({ onPreferences?: undefined; preferencesLabel?: string } | { onPreferences?: () => void; preferencesLabel: string });
 /** Accept or Reject reports `onConsent(choice)`; nothing is stored. Then the region closes, or it shows `successMessage` until

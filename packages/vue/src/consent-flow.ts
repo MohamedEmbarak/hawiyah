@@ -2,7 +2,7 @@ import { computed, h, onBeforeUnmount, onMounted, onUpdated, ref, watch } from '
 import type { PropType } from 'vue';
 import { announce } from '@hawiyah/core';
 import type { ConsentStatus, FocusTarget } from '@hawiyah/core';
-import { createConsentFocus, getConsentView, hasText, prepareAnnouncer, requireText } from '@hawiyah/core/internal';
+import { createConsentFocus, getConsentView, hasText, prepareAnnouncer, requireText, reserveConsentSpace } from '@hawiyah/core/internal';
 import type { ConsentFocus } from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import { listener, listens, needText, useSettings, useValue } from './shared.js';
@@ -45,10 +45,10 @@ export function useConsentFlow(component: string, props: ConsentFlowProps, emit:
   // A region that opens again asks again.
   watch(model.value, open => { if (open) held.value = 'idle'; });
 
-  let focus: ConsentFocus | undefined;
-  onMounted(() => { focus = createConsentFocus(region.value!, view.value); if (props.status !== undefined) prepareAnnouncer(); });
+  let focus: ConsentFocus | undefined, release: (() => void) | undefined;
+  onMounted(() => { focus = createConsentFocus(region.value!, view.value); release = reserveConsentSpace(region.value!); if (props.status !== undefined) prepareAnnouncer(); });
   onUpdated(() => focus?.follow(view.value, props.finalFocus));
-  onBeforeUnmount(() => focus?.leave(props.finalFocus));
+  onBeforeUnmount(() => { release?.(); focus?.leave(props.finalFocus); });
   watch(saving, now => { const message = now && needText(component, 'loadingMessage', props.loadingMessage, 'status is "loading"', settings); if (message) announce(message); });
 
   const choose = (name: string, report: () => void) => {

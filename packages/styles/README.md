@@ -100,7 +100,7 @@ compiler, or CSS-in-JS runtime.
 | Sliders | `hw-slider`, `hw-range-slider`; optional value text in `output.hw-slider-value` and `output.hw-range-slider-value` |
 | Tree view | `hw-tree-view`, `hw-tree-item`, `hw-tree-toggle` (a `button`, 1.75rem target). The tree is one flat list in every adapter: each `li[role=treeitem]` holds its toggle and its label only, carries `aria-level` and `--hw-tree-depth` (the level minus one) and is indented by `--hw-tree-indent` per level; a tree item never contains its child items, and there is no `[role=group]` rule |
 | File dropzone | `hw-file-dropzone`; `data-state="dragging|error"`; `data-hw-readonly="true"` on the root of a read-only zone, whose file input stays enabled with `aria-disabled="true"` |
-| Cookies | `hw-cookie-consent` (`data-variant="banner"` fixes it at the bottom of the window); `hw-cookie-preferences`, `hw-cookie-preferences-list` on its `ul`, `hw-cookie-preferences-required` on the word beside a switch that is always on; `hw-cookie-consent-message` in both, the text after the choice |
+| Cookies | `hw-cookie-consent` (`data-variant="top"`: a band over the whole width in the flow of the page; `data-variant="banner"`: fixed at the bottom of the window); `hw-cookie-preferences`, `hw-cookie-preferences-list` on its `ul`, `hw-cookie-preferences-required` on the word beside a switch that is always on; `hw-cookie-consent-message` in both, the text after the choice |
 | Notifications | `hw-notification-list`; items carry `data-state="read|unread"` |
 | Alert dismiss | `hw-alert-dismiss` on the optional dismiss button, a direct child of `hw-alert` |
 | Portal header actions | `hw-portal-header-actions` in every adapter; shrinks and wraps its controls. The earlier `hw-portal-actions` is still styled for one release |
@@ -227,6 +227,8 @@ about cookies and a floating button write their sizes to `html`: `--hw-sticky-of
 that a link leads to and the control that receives the focus then stop beside them, not under
 them (`scroll-padding`). Each is 0 until something writes it. A field and a group stop
 `--hw-space-2` further, and a control with room for the label above it (`scroll-margin`).
+`--hw-cookie-consent-size` goes from the upper edge of the question to the bottom of the
+window, and the page also gets that much room at its end.
 
 **The page behind a modal dialog.** `data-hw-scroll-locked` on `html` keeps it still on the
 screen and leaves it whole on paper; the value `gutter` keeps the place of a scroll bar that

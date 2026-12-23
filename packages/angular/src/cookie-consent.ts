@@ -23,8 +23,8 @@ export class HwCookieConsentComponent extends HwConsentFlow {
   @Input() policyHref = ''; @Input() policyLabel = '';
   /** The look of both choices, which never differ. The preferences button is quieter, so that it does not look like a third answer. */
   @Input() choiceVariant: 'primary' | 'secondary' = 'primary';
-  /** The fixed banner at the block end of the viewport. */
-  @Input() variant?: 'banner';
+  /** `top`: a band over the whole width at the top of the page, which covers nothing. `banner`: fixed at the bottom of the window. */
+  @Input() variant?: 'top' | 'banner';
   /** Level of the title, 1 to 6. */
   @Input() headingLevel: HeadingLevel = 2;
   protected get titleLevel() { return normalizeHeadingLevel(this.headingLevel, 2); }

@@ -1,6 +1,7 @@
 /* CookieConsent: the question about optional cookies. One markup in the four adapters; in Angular the region is the host
-   hw-cookie-consent with role="region".
-   <section class="hw-cookie-consent" data-variant="banner" aria-labelledby="cookies-title">
+   hw-cookie-consent with role="region". data-variant="top" makes it a band at the top of the page, data-variant="banner"
+   fixes it at the bottom of the window.
+   <section class="hw-cookie-consent" data-variant="top" aria-labelledby="cookies-title">
      <h2 id="cookies-title">Cookies on this service</h2>
      <p>We use optional cookies to measure how the service is used.</p>
      <a class="hw-link" href="/cookies">Cookie policy</a>
@@ -25,9 +26,35 @@
 /* The component puts the focus on the message, and on the title after "undo"; a reader who came by pointer sees no frame. */
 :is(.hw-cookie-consent, .hw-cookie-preferences) > :is(.hw-cookie-consent-message, h1, h2, h3, h4, h5, h6):focus { outline: none; }
 :is(.hw-cookie-consent, .hw-cookie-preferences) > :is(.hw-cookie-consent-message, h1, h2, h3, h4, h5, h6):focus-visible { border-radius: var(--hw-radius-xs); outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
-.hw-cookie-consent[data-variant='banner'] { position: fixed; z-index: var(--hw-z-toast); inset-inline: var(--hw-space-4); inset-block-end: var(--hw-space-4); max-inline-size: var(--hw-content-max); margin-inline: auto; }
+/* A band over the whole width in the flow of the page, which covers nothing. Its content is as wide as that of Container. */
+.hw-cookie-consent[data-variant='top'] { --_hw-cookie-consent-gutter: var(--hw-content-gutter, 1.5rem); padding-inline: max(var(--_hw-cookie-consent-gutter), (100% - var(--hw-content-max)) / 2); border-width: 0; border-block-end-width: 1px; border-radius: 0; box-shadow: none; }
+@media (max-width: 37.499rem) {
+  .hw-cookie-consent[data-variant='top'] { --_hw-cookie-consent-gutter: var(--hw-content-gutter-mobile, 1rem); }
+}
+/* Fixed over the page, and at most half as high as the window: a longer text is scrolled inside. In a low window, such as that of a
+   phone on its side, it stands in the flow of the page. */
+@media screen and (min-height: 30rem) {
+  .hw-cookie-consent[data-variant='banner'] {
+    display: flex; flex-direction: column; position: fixed; z-index: var(--hw-z-toast);
+    inset-inline: var(--hw-space-4); inset-block-end: calc(var(--hw-space-4) + env(safe-area-inset-bottom, 0px));
+    max-inline-size: var(--hw-content-max); max-block-size: min(50dvh, 24rem); margin-inline: auto; overflow: auto;
+  }
+  /* The component writes what the banner covers, from its upper edge to the bottom of the window, to the root element. The page
+     gets that much room at its end, so its last line can be read; foundations.css stops a control that receives the focus above
+     it. A page without the script counts with 14rem. */
+  :root[style*='--hw-cookie-consent-size'] { padding-block-end: var(--hw-cookie-consent-size); }
+  :where(:root:has(.hw-cookie-consent[data-variant='banner']:not([hidden]))) {
+    padding-block-end: var(--hw-cookie-consent-size, 14rem);
+    scroll-padding-block-end: calc(max(var(--hw-floating-offset, 0px), var(--hw-cookie-consent-size, 14rem)) + var(--hw-floating-block-size, 0px));
+  }
+}
 @media (max-width: 39.999rem) {
   .hw-cookie-consent > .hw-button-group { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); inline-size: 100%; }
+}
+/* On a phone the buttons of the banner stay in view while its text is scrolled behind them: never one answer without the other. */
+@media screen and (min-height: 30rem) and (max-width: 39.999rem) {
+  .hw-cookie-consent[data-variant='banner'] { scroll-padding-block-end: 11rem; }
+  .hw-cookie-consent[data-variant='banner'] > .hw-button-group { position: sticky; inset-block-end: 0; margin-block: 0 calc(-1 * var(--hw-space-5)); padding-block: var(--hw-space-2) var(--hw-space-5); background: var(--hw-color-surface-raised); }
 }
 @media (forced-colors: active) {
   .hw-cookie-consent { border-color: CanvasText; }

@@ -1,6 +1,6 @@
 import { announce } from '@hawiyah/core';
 import type { ConsentStatus, FocusTarget } from '@hawiyah/core';
-import { createConsentFocus, getConsentView, hasText, isDisabled, prepareAnnouncer } from '@hawiyah/core/internal';
+import { createConsentFocus, getConsentView, hasText, isDisabled, prepareAnnouncer, reserveConsentSpace } from '@hawiyah/core/internal';
 import type { CleanupScope } from '@hawiyah/core/internal';
 import { emit, eventElement, ownText, remember, requireText, text } from './dom.js';
 import { bindSettings } from './provider.js';
@@ -114,6 +114,6 @@ export function createConsentFlow(scope: CleanupScope, root: HTMLElement, compon
   });
   bindSettings(scope, root, component, () => render());
   if (options.status !== undefined || hasText(ownText(root, 'loadingMessage', options.loadingMessage))) prepareAnnouncer();
-  render();
+  render(); scope.add(reserveConsentSpace(root));
   return { choose, get open() { return open; }, setOpen, get status() { return status; }, setStatus };
 }

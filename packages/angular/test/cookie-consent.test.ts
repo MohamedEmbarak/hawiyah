@@ -187,4 +187,11 @@ describe('CookieConsent after the choice', () => {
     const { press } = open(`<button (click)="open = true">Cookie settings</button><hw-cookie-consent ${labels} ${answer} [(open)]="open" />`, { open: true }); press('Accept all'); press('Hide'); expect(region().hasAttribute('hidden')).toBe(true);
     press('Cookie settings'); expect(region().hasAttribute('hidden')).toBe(false); expect(shown()).toEqual(question);
   });
+
+  it('[CONSENT-20] variant top and banner are said to the stylesheet; what a fixed banner covers stands on the root element until it leaves the page', () => {
+    const size = () => document.documentElement.style.getPropertyValue('--hw-cookie-consent-size'), box = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ height: 200 } as DOMRect);
+    open(`<hw-cookie-consent ${labels} variant="top" />`); expect(region().dataset['variant']).toBe('top'); expect(size()).toBe(''); document.body.replaceChildren();
+    const { fixture } = open(`<hw-cookie-consent ${labels} variant="banner" style="position: fixed; bottom: 16px" />`); expect(region().dataset['variant']).toBe('banner'); expect(size()).toBe('216px');
+    fixture.destroy(); expect(document.documentElement.hasAttribute('style')).toBe(false); box.mockRestore();
+  });
 });

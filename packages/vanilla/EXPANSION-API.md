@@ -482,7 +482,13 @@ Preferences button (handled by the application) in this order inside
 `div.hw-button-group`. Accept and Reject have one look, `data-variant="primary"`,
 and one width; the Preferences button is `secondary`, so that it does not look
 like a third answer. The region has no close button, and Escape does nothing: to
-leave the question open is no answer. Accept or Reject reports
+leave the question open is no answer. `data-variant="top"` makes it a band over the
+whole width in the flow of the page, for the start of the page: it covers nothing.
+`data-variant="banner"` fixes it at the bottom of the window, at most half as high
+as it, and in a window lower than 30rem it stands in the flow of the page. While it
+is open the controller writes the space that it covers to the root element as
+`--hw-cookie-consent-size`: the page gets that much room at its end, and a control
+that receives the focus stops above it. Accept or Reject reports
 `onConsent(choice)` and `hw:change` `{ consent }`, then closes: the root gets
 `hidden`, `onOpenChange(false)` and `hw:change` `{ open: false }`. The controller
 has `open`, `setOpen(open)`, `status`, `setStatus(status, message?)`, `choose(choice)`
