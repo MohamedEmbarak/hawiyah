@@ -363,8 +363,9 @@ Table: Props of FeaturedIcon
 | `tone` | `'neutral' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `false` | — |
 | `iconStyle` | `'light' \| 'outline' \| 'dark'` | `false` | — |
 | `shape` | `'circle' \| 'square'` | `false` | — |
+| `directional` | `boolean` | `false` | — |
 
-`icon` takes a packaged name or an icon of the application, as [Icon](./icon.md) describes. The other props have no default in the component, because the stylesheet gives them: `md`, `primary`, `light` and `circle`. The prop is named `iconStyle`, because `style` is the inline style of the element.
+`icon` takes a packaged name or an icon of the application, and `directional` decides whether it turns, as [Icon](./icon.md) describes. `size`, `tone`, `iconStyle` and `shape` have no default in the component, because the stylesheet gives them: `md`, `primary`, `light` and `circle`. The prop is named `iconStyle`, because `style` is the inline style of the element.
 
 FeaturedIcon renders a `span` with the class `hw-icon-background` that holds the icon, and takes no children. Other props, such as `className`, `id` and `ref`, reach the outer `span`. An `aria-label` or `aria-labelledby` prop makes the tile an image with that name. The package exports the type `FeaturedIconProps`.
 
@@ -379,8 +380,9 @@ Table: Props, events and slots of FeaturedIcon
 | `tone` | prop | `'neutral' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `false` | — |
 | `iconStyle` | prop | `'light' \| 'outline' \| 'dark'` | `false` | — |
 | `shape` | prop | `'circle' \| 'square'` | `false` | — |
+| `directional` | prop | `boolean` | `false` | — |
 
-`icon` takes a packaged name or an icon of the application, as [Icon](./icon.md) describes. The other props have no default in the component, because the stylesheet gives them: `md`, `primary`, `light` and `circle`. The prop is named `iconStyle`, because `style` is the inline style of the element.
+`icon` takes a packaged name or an icon of the application, and `directional` decides whether it turns, as [Icon](./icon.md) describes. `size`, `tone`, `iconStyle` and `shape` have no default in the component, because the stylesheet gives them: `md`, `primary`, `light` and `circle`. The prop is named `iconStyle`, because `style` is the inline style of the element.
 
 FeaturedIcon renders a `span` with the class `hw-icon-background` that holds the icon. It has no slot and emits no event. Attributes, such as `class` and `id`, reach the outer `span`. An `aria-label` or `aria-labelledby` attribute makes the tile an image with that name.
 
@@ -395,10 +397,11 @@ Table: Inputs, outputs and content of hw-featured-icon
 | `tone` | input | `'neutral' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `false` | — |
 | `iconStyle` | input | `'light' \| 'outline' \| 'dark'` | `false` | — |
 | `shape` | input | `'circle' \| 'square'` | `false` | — |
+| `directional` | input | `boolean` | `false` | — |
 
-`HwFeaturedIconComponent` applies to `hw-featured-icon`, and its host element is the tile: `class`, `id` and any ARIA attribute written on it stand on the styled element. It takes no content.
+`HwFeaturedIconComponent` applies to `hw-featured-icon`, and its host element is the tile: `class`, `id` and the other attributes written on it stand on the styled element. It takes no content.
 
-`icon` takes a packaged name or an icon of the application, as [Icon](./icon.md) describes. The other inputs have no default in the component, because the stylesheet gives them: `md`, `primary`, `light` and `circle`. The input is named `iconStyle`, because `style` is the inline style of the element. An `aria-label` or `aria-labelledby` attribute on the host makes the tile an image with that name.
+`icon` takes a packaged name or an icon of the application, and `directional` decides whether it turns, as [Icon](./icon.md) describes. `size`, `tone`, `iconStyle` and `shape` have no default in the component, because the stylesheet gives them: `md`, `primary`, `light` and `circle`. The input is named `iconStyle`, because `style` is the inline style of the element. An `aria-label` or `aria-labelledby` attribute on the host makes the tile an image with that name.
 
 ## Accessibility
 
@@ -415,7 +418,7 @@ The tile is decoration and carries `aria-hidden="true"`: assistive technology sk
 FeaturedIcon has no built-in text. The title, the text and an `aria-label` are written by the application in the language of the page.
 
 - In a row the tile stands at the start of the reading direction: on the left in English and on the right in Arabic, without a change of the code.
-- The five arrows that [Icon](./icon.md) turns by itself turn on a tile too in React, Vue and Angular. In HTML the inner `span` carries `data-directional="true"`. The component has no option to turn another icon or to keep one of the five as it is drawn.
+- The five arrows that [Icon](./icon.md) turns by itself turn on a tile too in React, Vue and Angular. Set `directional` to `false` to keep an arrow as it is drawn, and to `true` to turn an arrow of the application. In HTML the inner `span` of an arrow that turns carries `data-directional="true"`.
 
 ## Platforms Code reference
 

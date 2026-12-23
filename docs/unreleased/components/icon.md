@@ -385,7 +385,7 @@ Icon has no JavaScript controller. The markup is the API: write a `span` with th
 
 Two custom properties belong to the icon. `--hw-icon-image` names the file of an own icon. `--hw-icon-size` sets the size of an icon and wins over `data-size` and over the size that the component around it gives. Set on an element that holds icons, it applies to all of them, except where a component sets it for its own icons, as the rows of [NavigationDrawer](./navigation-drawer.md) do.
 
-An icon whose name has no rule is drawn as a filled square. A page that is opened as a file, without a web server, shows no icons, because the browser does not load them.
+An icon whose name has no rule draws nothing and keeps its place. A page that is opened as a file, without a web server, shows no icons either, because the browser does not load them.
 
 ### React
 
@@ -434,7 +434,7 @@ Table: Inputs, outputs and content of hw-icon
 
 `HwIconComponent` applies to `hw-icon`, and its host element is the icon: `class`, `id` and the other attributes written on it stand on the styled element. It takes no content. A CSS rule of the application selects `.hw-icon` and not `span.hw-icon`, because the host takes the place of the `span`.
 
-`label` names the icon and makes it an image; without it the host carries `aria-hidden="true"`. An `aria-label` or `aria-labelledby` attribute on the host names the icon too. Here `label` wins over `aria-label`, which returns when the label is removed. `directional` without a value means `true`; write `[directional]="false"` to keep an arrow as it is drawn.
+`label` names the icon and makes it an image; without it the host carries `aria-hidden="true"`. An `aria-label` or `aria-labelledby` attribute on the host names the icon too, and `aria-label` wins over `label`. An empty label counts as none. `directional` without a value means `true`; write `[directional]="false"` to keep an arrow as it is drawn.
 
 `IconName` also accepts any other string, for the icons of the application, so a mistyped name passes the type check. A development build reports it in the console: one warning for a name without artwork, and one when the page has no stylesheet for icons. A production build stays silent.
 

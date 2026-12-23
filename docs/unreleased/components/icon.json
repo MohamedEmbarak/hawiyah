@@ -143,7 +143,7 @@
       "source": "packages/angular/test/icon.test.ts",
       "tests": [
         "[ICON-04] the host is the icon: hidden without a name, an image with one",
-        "[ICON-04] a name that the application writes on the host makes the icon an image too, and is back when label ends",
+        "[ICON-04] a name that the application writes on the host makes the icon an image too, and wins over label",
         "[ICON-05] the five arrows turn with the direction, unless directional is false; another icon turns when it is asked to",
         "[ICON-04] takes the class, the attributes and the size of authored markup, and follows a new name",
         "[ICON-03] stays silent in a unit test, which draws nothing"

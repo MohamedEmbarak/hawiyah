@@ -3,9 +3,9 @@ source:
   summary: ff5fb46ad94c
   example: 86ef3b513be4
   variants-and-states: 97deeea5568d
-  api: 518875b1be33
+  api: 530272b03159
   accessibility: ca4860a66a97
-  rtl-and-localisation: 0b5d2e8456f1
+  rtl-and-localisation: b07a9f80a4e5
   platforms-code-reference: ff09c5f86c10
 ---
 # أيقونة مميزة
@@ -373,8 +373,9 @@ template: `<div class="hw-stack">
 | `tone` | `'neutral' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `false` | — |
 | `iconStyle` | `'light' \| 'outline' \| 'dark'` | `false` | — |
 | `shape` | `'circle' \| 'square'` | `false` | — |
+| `directional` | `boolean` | `false` | — |
 
-تأخذ `icon` اسم أيقونة من أيقونات الحزم أو اسم أيقونة خاصة بالتطبيق، كما تبيّن صفحة [الأيقونة](./icon.md). وليس للخصائص الأخرى قيم افتراضية في المكوّن، لأن ورقة الأنماط هي التي تحدّدها: `md` و`primary` و`light` و`circle`. وسُمّيت الخاصية `iconStyle`، لأن `style` هي خاصية العنصر التي تُكتب فيها أنماطه مباشرة.
+تأخذ `icon` اسم أيقونة من أيقونات الحزم أو اسم أيقونة خاصة بالتطبيق، وتحدّد `directional` هل تنعكس الأيقونة، كما تبيّن صفحة [الأيقونة](./icon.md). وليس للخصائص `size` و`tone` و`iconStyle` و`shape` قيم افتراضية في المكوّن، لأن ورقة الأنماط هي التي تحدّدها: `md` و`primary` و`light` و`circle`. وسُمّيت الخاصية `iconStyle`، لأن `style` هي خاصية العنصر التي تُكتب فيها أنماطه مباشرة.
 
 يعرض المكوّن عنصر `span` بالصنف `hw-icon-background` يحتوي على الأيقونة، ولا يقبل محتوى. وتصل الخصائص الأخرى، مثل `className` و`id` و`ref`، إلى عنصر `span` الخارجي. وتجعل `aria-label` أو `aria-labelledby` الأيقونة المميزة صورة تحمل ذلك الاسم. وتصدّر الحزمة النوع `FeaturedIconProps`.
 
@@ -389,8 +390,9 @@ template: `<div class="hw-stack">
 | `tone` | prop | `'neutral' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `false` | — |
 | `iconStyle` | prop | `'light' \| 'outline' \| 'dark'` | `false` | — |
 | `shape` | prop | `'circle' \| 'square'` | `false` | — |
+| `directional` | prop | `boolean` | `false` | — |
 
-تأخذ `icon` اسم أيقونة من أيقونات الحزم أو اسم أيقونة خاصة بالتطبيق، كما تبيّن صفحة [الأيقونة](./icon.md). وليس للخصائص الأخرى قيم افتراضية في المكوّن، لأن ورقة الأنماط هي التي تحدّدها: `md` و`primary` و`light` و`circle`. وسُمّيت الخاصية `iconStyle`، لأن `style` هي خاصية العنصر التي تُكتب فيها أنماطه مباشرة.
+تأخذ `icon` اسم أيقونة من أيقونات الحزم أو اسم أيقونة خاصة بالتطبيق، وتحدّد `directional` هل تنعكس الأيقونة، كما تبيّن صفحة [الأيقونة](./icon.md). وليس للخصائص `size` و`tone` و`iconStyle` و`shape` قيم افتراضية في المكوّن، لأن ورقة الأنماط هي التي تحدّدها: `md` و`primary` و`light` و`circle`. وسُمّيت الخاصية `iconStyle`، لأن `style` هي خاصية العنصر التي تُكتب فيها أنماطه مباشرة.
 
 يعرض المكوّن عنصر `span` بالصنف `hw-icon-background` يحتوي على الأيقونة. وليس له منفذ، ولا يُرسل أي حدث. وتصل الخصائص الأخرى، مثل `class` و`id`، إلى عنصر `span` الخارجي. وتجعل `aria-label` أو `aria-labelledby` الأيقونة المميزة صورة تحمل ذلك الاسم.
 
@@ -405,10 +407,11 @@ template: `<div class="hw-stack">
 | `tone` | input | `'neutral' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `false` | — |
 | `iconStyle` | input | `'light' \| 'outline' \| 'dark'` | `false` | — |
 | `shape` | input | `'circle' \| 'square'` | `false` | — |
+| `directional` | input | `boolean` | `false` | — |
 
-يُطبَّق `HwFeaturedIconComponent` على `hw-featured-icon`، والعنصر المضيف هو الأيقونة المميزة نفسها: فتقع `class` و`id` وأي خاصية ARIA مكتوبة عليه على العنصر الذي تنسّقه ورقة الأنماط. ولا يقبل المكوّن محتوى.
+يُطبَّق `HwFeaturedIconComponent` على `hw-featured-icon`، والعنصر المضيف هو الأيقونة المميزة نفسها: فتقع `class` و`id` والخصائص الأخرى المكتوبة عليه على العنصر الذي تنسّقه ورقة الأنماط. ولا يقبل المكوّن محتوى.
 
-يأخذ المُدخل `icon` اسم أيقونة من أيقونات الحزم أو اسم أيقونة خاصة بالتطبيق، كما تبيّن صفحة [الأيقونة](./icon.md). وليس للمُدخلات الأخرى قيم افتراضية في المكوّن، لأن ورقة الأنماط هي التي تحدّدها: `md` و`primary` و`light` و`circle`. وسُمّي المُدخل `iconStyle`، لأن `style` هي خاصية العنصر التي تُكتب فيها أنماطه مباشرة. وتجعل `aria-label` أو `aria-labelledby` المكتوبة على العنصر المضيف الأيقونة المميزة صورة تحمل ذلك الاسم.
+يأخذ المُدخل `icon` اسم أيقونة من أيقونات الحزم أو اسم أيقونة خاصة بالتطبيق، ويحدّد المُدخل `directional` هل تنعكس الأيقونة، كما تبيّن صفحة [الأيقونة](./icon.md). وليس للمُدخلات `size` و`tone` و`iconStyle` و`shape` قيم افتراضية في المكوّن، لأن ورقة الأنماط هي التي تحدّدها: `md` و`primary` و`light` و`circle`. وسُمّي المُدخل `iconStyle`، لأن `style` هي خاصية العنصر التي تُكتب فيها أنماطه مباشرة. وتجعل `aria-label` أو `aria-labelledby` المكتوبة على العنصر المضيف الأيقونة المميزة صورة تحمل ذلك الاسم.
 
 ## إمكانية الوصول
 
@@ -425,7 +428,7 @@ template: `<div class="hw-stack">
 ليس في مكوّن الأيقونة المميزة نص مدمج. ويكتب التطبيق العنوان والنص و`aria-label` بلغة الصفحة.
 
 - في الصف تقع الأيقونة المميزة عند بداية القراءة: على اليسار في الإنجليزية، وعلى اليمين في العربية، دون تغيير في الشيفرة.
-- الأسهم الخمسة التي يعكسها مكوّن [الأيقونة](./icon.md) تلقائيًا تنعكس في الأيقونة المميزة أيضًا في React وVue وAngular. وفي HTML يحمل عنصر `span` الداخلي `data-directional="true"`. وليس للمكوّن خيار يعكس أيقونة أخرى، أو يُبقي أحد الأسهم الخمسة كما رُسم.
+- الأسهم الخمسة التي يعكسها مكوّن [الأيقونة](./icon.md) تلقائيًا تنعكس في الأيقونة المميزة أيضًا في React وVue وAngular. واضبط `directional` على `false` ليبقى السهم كما رُسم، وعلى `true` لينعكس سهم خاص بالتطبيق. أما في HTML فيحمل عنصر `span` الداخلي للسهم الذي ينعكس `data-directional="true"`.
 
 ## مرجع كود المنصات
 
