@@ -13,7 +13,7 @@ assets were not loaded, so the fixture does not prove live-site visual parity.
 | CSS 3557–3578 | Black 2px focus outline for `.page-link`; current page has a primary 3px underline inset 4px | Filled current state | Current underline and visible keyboard outline; high for values, accessible focus retained on all native controls |
 | CSS 3581–3615 | 40px arrow controls; 18px font artwork, direction chosen by language | Text previous/next labels | Direction-aware geometric SVG masks and accessible labels; see the November 5 source-node comparison below |
 | CSS 3640–3666 / 4005–4009 | At ≤576px, 6px gaps, 12px numbers and declared 20×30px page controls; later `.pagination-nav` rule restores 40px margins | No specific compact pagination profile | 30×30px numeric targets, 40px arrows/ellipsis width, wrapping and effective 40px margin; narrower source targets intentionally enlarged |
-| CSS 4031–4099 | Dropdown minimum width 80px, maximum height 300px, 4px radius, neutral-200 border, source shadow; 40px items and 200ms transition | Passive ellipses | Scrollable disclosures with the measured values; high for CSS, positioned centrally below the pagination to avoid edge clipping |
+| CSS 4031–4099 | Dropdown minimum width 80px, maximum height 300px, 4px radius, neutral-200 border, source shadow; 40px items and 200ms transition | Passive ellipses | Scrollable disclosures with the measured values; high for CSS. Since 2026-12-23 each opens at its own dots and is moved to stay inside the window; up to 576px it opens under the middle of the row |
 | JS 2219–2255 | First five / last five page windows; first/last plus current neighbors in the middle | Narrower edge windows | Shared bounded helper follows default source windows; empty and one-page gaps become direct page buttons |
 | JS 2258–2293 | Ellipsis reveals every omitted destination | No jump controls | Up to 100 hidden-page buttons; larger gaps use bounded numeric entry covering the full range without huge DOM allocations |
 | JS 2173–2184 / 2305–2342 | Single-page pagination hidden; selection renders data, calls a callback and optionally scrolls | Generic controlled/uncontrolled pagination | Optional `hideOnSinglePage`; selection callbacks preserved. Data rendering, filtering and scrolling remain application-owned |
@@ -55,6 +55,16 @@ constraint and draft never affect a surrounding application's form validation
 or submitted data. Its filled/invalid states use the shared input styling.
 This is a navigation disclosure rather than a nested form.
 
+Since 2026-12-23 the row can also consist of links, while the source selects its pages with
+a script: with `getPageHref(page)` every page, hidden page, arrow and Go has an address, the application
+or its router goes there and gives the new `page`. An arrow that leads nowhere is an `a`
+without `href`, with `role="link" aria-disabled="true"`, and keeps the focus. Three more
+additions go beyond the source: `hasNextPage` for results whose number of pages is not
+known, `getStatusLabel(page, total)`, whose text ("Page 2 of 12") stands in place of the
+numbers below 40rem and with `display="compact"` at every width, and words beside the
+arrows (`showArrowLabels`), in the text size of the numbers; the arrows of the source
+(CSS 3581–3615) carry no text.
+
 Vanilla preserves fully authored `[data-hw-page="previous|next|number"]` markup
 and real link navigation, including modifiers. Adding
 `[data-hw-pagination-items]` opts into generated page windows. The root uses
@@ -84,8 +94,9 @@ current page in the disabled text color, and the hover fill is
 Since 2026-12-23 a pressed control has the fill `--hw-color-action-outline-active` (Neutral
 200), on the focused control too, and the hover fill is for pointers that can hover.
 Mobile numeric targets are wider than the source's 20px minimum, and controls
-wrap instead of overflowing. Menu positioning is bounded to the pagination's
-width, rather than depending on external Bootstrap/Popper positioning code.
+wrap instead of overflowing. A menu opens at its own dots, and `placePanel` of core
+keeps it inside the window, above the dots where there is no room below; no external
+Bootstrap/Popper positioning code is used. Without script the stylesheet alone places it.
 The source's site data/filter/scroll integration is not copied. Hajj is excluded.
 This work does not constitute official DGA certification.
 

@@ -550,7 +550,8 @@ Add a `[data-hw-pagination-items]` container to opt into generated page windows:
 
 `createPagination(root, options)` adds `siblingCount`, `disabled`,
 `hideOnSinglePage`, `label`, `getPageLabel(page)`, `formatPage(page)`,
-`getGapLabel(start, end)`, `jumpLabel` and `goLabel` alongside `page`,
+`getGapLabel(start, end)`, `jumpLabel`, `goLabel`, `hasNextPage`,
+`getPageHref(page)`, `getStatusLabel(page, total)` and `display` alongside `page`,
 `totalPages` and `onPageChange`. With an items container `getPageLabel`,
 `getGapLabel`, `jumpLabel` and `goLabel` are required (options or the
 `data-hw-page-label`, `data-hw-gap-label`, `data-hw-jump-label` and
@@ -559,8 +560,30 @@ Add a `[data-hw-pagination-items]` container to opt into generated page windows:
 existing single-page-visible default is retained. `data-hw-current` is an
 initial value, not an external controlled-state binding.
 
+With `getPageHref(page)`, or `data-hw-page-href="?page={page}"`, the generated
+pages, the hidden ones and Go are links, and arrows that you write as `a` elements
+get their address, with `rel="prev"` or `rel="next"`. The browser or your router
+goes to the page; a click is then neither reported nor prevented. After a router
+has shown the page, call `select(page)`: the row follows, and a page chosen in a gap
+has the focus. A link that leads nowhere, such as the arrow at the first page, has
+no `href` but `role="link" aria-disabled="true" tabindex="0"`, so the focus stays on it.
+
+While the number of pages is not known, leave `totalPages` out and say with
+`hasNextPage`, or `data-hw-has-next="true"`, whether another page follows. The
+pages up to the current one show and an ellipsis stands for the rest. Write
+`data-hw-has-next="false"` on the root when the last page has come: the row
+follows the attribute.
+
+`getStatusLabel(page, total)`, or `data-hw-status-label="Page {page} of {total}"`,
+adds a `span.hw-pagination-status` after the first arrow, or uses the one you wrote.
+Below 40rem it stands in place of the numbers; with `display: 'compact'`, or
+`data-display="compact"`, it does so at every width. For words beside an arrow
+write `<span class="hw-pagination-arrow-label">Previous</span>` in it instead of an
+`aria-label`.
+
 Hidden-page ranges use native `details` disclosures with labeled summary
-triggers and ordinary page buttons. Escape closes and returns focus; outside
+triggers and ordinary page buttons or links. The menu opens at its own dots, above
+them where the window has no room below, and stays inside the window. Escape closes and returns focus; outside
 click closes; selecting a page closes the list and focuses the new current
 page button. Gaps exceeding 100 pages use a labeled, bounded integer jump input
 instead of allocating every destination. Enter and the Go button validate

@@ -1,7 +1,7 @@
 // Type fixture for react.public-surface.test.tsx. It is compiled, never run: a line under @ts-expect-error must be an
 // error (an unused marker is itself an error), and every other line must compile.
 import { createRef, useState } from 'react';
-import { ConfirmationPanel, CopyButton, Field, FileDropzone, MultiSelect, SummaryList, ToggleGroup, TreeView } from '@hawiyah/react';
+import { ConfirmationPanel, CopyButton, Field, FileDropzone, MultiSelect, Pagination, SummaryList, ToggleGroup, TreeView } from '@hawiyah/react';
 import type * as library from '@hawiyah/react';
 
 const text = (value: unknown) => String(value), options = [{ value: 'a', label: 'A' }], given: readonly string[] = ['a'];
@@ -30,3 +30,13 @@ export type HeaderBase = library.PortalHeaderBaseProps;
 export type FooterContent = library.PortalFooterContentProps;
 // @ts-expect-error ToggleGroupProps with `multiple` is the type of a multiple group.
 export type Multiple = library.MultipleToggleGroupProps;
+
+// Pages are buttons with a page state, or links to addresses. Both know how many pages there are, or whether one follows.
+const pages = { label: 'Pages', previousLabel: 'Previous page', nextLabel: 'Next page', getPageLabel: 'Page {page}', getGapLabel: 'Pages {start} to {end}', jumpLabel: 'Page', goLabel: 'Go' };
+export const pagination = [<Pagination {...pages} totalPages={3} defaultPage={2} onPageChange={page => page.toFixed()} />, <Pagination {...pages} hasNextPage page={2} />, <Pagination {...pages} page={2} totalPages={3} getPageHref={page => `?page=${page}`} getStatusLabel={(page, total) => `${page} / ${total ?? '?'}`} display="compact" />];
+// @ts-expect-error With links the application says which page shows.
+export const linksWithoutPage = <Pagination {...pages} totalPages={3} getPageHref="?page={page}" />;
+// @ts-expect-error With links the browser goes to the page, so nothing is reported.
+export const linksWithCallback = <Pagination {...pages} page={1} totalPages={3} getPageHref="?page={page}" onPageChange={() => {}} />;
+// @ts-expect-error Neither the number of pages nor whether another one follows.
+export const withoutLength = <Pagination {...pages} />;

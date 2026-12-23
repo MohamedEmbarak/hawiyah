@@ -237,6 +237,8 @@ const textValues: Readonly<Record<string, (...args: never[]) => TextValues>> = {
   getMarkReadLabel: (item: { title: unknown }) => ({ title: item.title }),
   getNextLabel: (step: { label: unknown; value: string }) => ({ label: step.label, value: step.value }),
   getOverflowLabel: (count: number) => ({ count }),
+  // The address of a page in a Pagination of links, so that a template works for it as well.
+  getPageHref: (page: number) => ({ page }),
   getPageLabel: (page: number) => ({ page }),
   // StepProgress hands over the place and the number of steps, FileUploadList the name of the file.
   getProgressLabel: (position: number | string, total?: number) => typeof position === 'string' ? { label: position } : { position, total },
@@ -249,6 +251,7 @@ const textValues: Readonly<Record<string, (...args: never[]) => TextValues>> = {
   getSelectedMessage: (selected: number | readonly unknown[]) => ({ count: typeof selected === 'number' ? selected : selected.length }),
   getSlideLabel: (position: number, total: number) => ({ position, total }),
   getSortLabel: (column: { label: unknown }) => ({ label: column.label }),
+  getStatusLabel: (page: number, total?: number) => ({ page, total }),
   getValueLabel: (value: number, max: number) => ({ value, max }),
 };
 // The name a string at the component may use as well, because its function calls the value so.

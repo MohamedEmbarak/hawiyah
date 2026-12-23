@@ -96,7 +96,7 @@ is a function that returns the whole string, or a string with the same
 | `createMultiSelect` | `getResultsMessage(count)`; `requiredMessage` when required; optional `getSelectedMessage(count)` |
 | `createNavigationDrawer` | `navigationLabel` |
 | `createBreadcrumb` | `label`; `expandLabel` unless `visibleItems` is false; optional `getBackLabel(item)` |
-| `createPagination` | `label`; with an items container `getPageLabel(page)`, `getGapLabel(start, end)`, `jumpLabel`, `goLabel` |
+| `createPagination` | `label`; with an items container `getPageLabel(page)`, `getGapLabel(start, end)`, `jumpLabel`, `goLabel`; optional `getStatusLabel(page, total)` |
 | `createPasswordField` | `showLabel`, `hideLabel` |
 | `createRadioGroup` | `label` (when the group has no legend, `aria-label` or `aria-labelledby`) |
 | `createRangeSlider` | `getRangeLabel(lower, upper)` (`data-hw-range-label="{lower} – {upper}"`) when the root contains `[data-hw-range-output]` |
