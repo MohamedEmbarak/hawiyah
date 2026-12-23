@@ -55,7 +55,7 @@ exactly<Equal<vanilla.CarouselChangeDetail, { index: number }>>();
 exactly<Equal<vanilla.CheckboxGroupChangeDetail, { value: string[] }>>();
 exactly<Equal<vanilla.ComboboxChangeDetail, { value: string; label: string } | { open: boolean } | { query: string }>>();
 exactly<Equal<vanilla.ContentNavigationChangeDetail, { current: string }>>();
-exactly<Equal<vanilla.CookieConsentChangeDetail, { consent: ConsentChoice } | { open: boolean }>>();
+exactly<Equal<vanilla.CookieConsentChangeDetail, { consent: ConsentChoice } | { open: boolean } | { undo: true }>>();
 exactly<Equal<vanilla.CopyButtonChangeDetail, { copyResult: CopyResult }>>();
 exactly<Equal<vanilla.DataTableChangeDetail, { sortKey: string; sortDirection: SortDirection }>>();
 exactly<Equal<vanilla.DateFieldsChangeDetail, { value: string }>>();
