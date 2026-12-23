@@ -9,7 +9,7 @@ const button = (label: string, attributes = '') => `<button class="hw-button" ty
 export const page = `
 <div class="hw-grid" style="--hw-layout-columns: 3">${cards}</div>
 <div class="hw-grid request-cards">${cards}</div>
-<div class="hw-rating-display" role="img" aria-label="${rating.getValueLabel(rating.value, rating.max)}"><span class="hw-rating-stars" aria-hidden="true">${[100, 100, 100, 50, 0].map((fill) => `<span class="hw-rating-star">★<span class="hw-rating-fill" style="--hw-rating-fill: ${fill}%"></span></span>`).join('')}</span></div>
+<div class="hw-rating-display" role="img" aria-label="${rating.getValueLabel(rating.value, rating.max)}"><span class="hw-rating-stars" aria-hidden="true">${[100, 100, 100, 50, 0].map((fill) => `<span class="hw-rating-star"><span class="hw-rating-fill" style="--hw-rating-fill: ${fill}%"></span></span>`).join('')}</span></div>
 <div class="hw-stepper-responsive" data-display="radial" data-hw="step-progress" data-hw-label="${progress.label}" data-hw-complete-label="${progress.completeLabel}" data-hw-upcoming-label="${progress.upcomingLabel}" data-hw-progress-label="${progress.getProgressLabel('{position}' as never, '{total}' as never)}">
   <ol class="hw-stepper">${progress.items.map(({ value, label }) => `<li class="hw-step" data-hw-value="${value}"${value === progress.current ? ' aria-current="step"' : ''}><span>${label}</span></li>`).join('')}</ol>
   <div class="hw-stepper-mobile"><span class="hw-stepper-ring"></span><div class="hw-stepper-summary"></div></div>

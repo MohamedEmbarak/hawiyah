@@ -120,6 +120,7 @@ document.querySelector('#updated').textContent = Hawiyah.formatCalendarDate('202
 | `data-hw="search-field"` | `createSearchField` | [حقل بحث](../components/search-field.md) |
 | `data-hw="side-navigation"` | `createSideNavigation` | [التنقل الجانبي](../components/side-navigation.md) |
 | `data-hw="skip-link"` | `createSkipLink` | [هيكل التطبيق](../components/app-shell.md) |
+| `data-hw="slider"` | `createSlider` | [شريط تمرير](../components/slider.md) |
 | `data-hw="step-progress"` | `createStepProgress` | [تقدم الخطوات](../components/step-progress.md) |
 | `data-hw="stepper"` | `createStepper` | [خطوات](../components/stepper.md) |
 | `data-hw="summary-list"` | `createSummaryList` | [ملخص البيانات](../components/summary-list.md) |

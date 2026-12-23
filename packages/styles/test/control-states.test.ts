@@ -17,12 +17,12 @@ const tinted = [
   ['<details class="hw-portal-branch" data-current="true"><summary data-is="hover">Services</summary></details>', 'summary'], ['<nav class="hw-secondary-nav"><a aria-current="page" data-is="hover">Home</a></nav>', 'a'],
 ] as const;
 const focus = 'data-is="focus-visible focus"';
-/** Every control whose ring stands apart from it. That of a slider lies around its thumb, see slider.test.ts. */
+/** Every control whose ring stands apart from it. That of a slider lies around its thumb, see slider.test.ts, and that of a rating inside the cell of a star, see rating.test.ts. */
 const apart = [
   ...variants.map(variant => [`<button class="hw-button" data-variant="${variant}" ${focus}>Send</button>`, 'button']), [`<button class="hw-button" aria-disabled="true" ${focus}>Send</button>`, 'button'],
   [`<input class="hw-checkbox" type="checkbox" ${focus}>`, 'input'], [`<input class="hw-radio" type="radio" ${focus}>`, 'input'], [`<input class="hw-switch" type="checkbox" role="switch" ${focus}>`, 'input'],
   [`<input class="hw-input" readonly ${focus}>`, 'input'], [`<textarea class="hw-textarea" readonly ${focus}></textarea>`, 'textarea'],
-  [`<input class="hw-input" type="file" aria-disabled="true" ${focus}>`, 'input'], ...['', 'readonly'].map(more => [`<div class="hw-tag-input"><input class="hw-input" ${more} ${focus}></div>`, 'div']), [`<fieldset class="hw-rating"><label><input type="radio" ${focus}></label></fieldset>`, 'label'], [`<a class="hw-link" href="#" ${focus}>Guide</a>`, 'a'],
+  [`<input class="hw-input" type="file" aria-disabled="true" ${focus}>`, 'input'], ...['', 'readonly'].map(more => [`<div class="hw-tag-input"><input class="hw-input" ${more} ${focus}></div>`, 'div']), [`<a class="hw-link" href="#" ${focus}>Guide</a>`, 'a'],
   [`<div class="hw-prose"><a href="#" ${focus}>Guide</a></div>`, 'a'], [`<nav class="hw-breadcrumb"><a href="#" ${focus}>Home</a></nav>`, 'a'], [`<button class="hw-search-term" ${focus}>Licence</button>`, 'button'],
   ...['item', 'arrow'].map(part => [`<nav class="hw-pagination"><button class="hw-button hw-pagination-${part}" data-variant="ghost" ${focus}></button></nav>`, 'button']), [`<nav class="hw-pagination"><button class="hw-button hw-pagination-arrow" data-variant="ghost" aria-disabled="true" ${focus}></button></nav>`, 'button'],
 ] as [html: string, selector: string][];

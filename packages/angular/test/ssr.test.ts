@@ -184,7 +184,7 @@ describe('Angular server rendering', () => {
     const { html, errors } = await render(named('forwarded aria attributes'));
     expect(errors).toEqual([]);
     const tags = ['hw-text-field', 'hw-textarea', 'hw-select', 'hw-checkbox', 'hw-switch', 'hw-radio-group', 'hw-number-field', 'hw-slider', 'hw-range-slider', 'hw-rating', 'hw-toggle-group', 'hw-file-upload'];
-    for (const tag of tags) for (const host of hostsOf(html, tag)) { expect(host.attributes, tag).not.toMatch(/\saria-(label|labelledby|describedby|invalid)=/); expect(host.content, tag).toMatch(/\saria-(label|labelledby)="(Static name|Bound name|heading|City|Agree|Notify|Amount|Volume|Range|Rating|View|Documents)"/); expect(host.content, tag).not.toMatch(/<legend|<label class="hw-label" [^>]*for=/); }
+    for (const tag of tags) for (const host of hostsOf(html, tag)) { expect(host.attributes, tag).not.toMatch(/\saria-(label|labelledby|describedby|invalid)=/); expect(host.content, tag).toMatch(/\saria-(label|labelledby)="(Static name|Bound name|heading|City|Agree|Notify|Amount|Volume|Range|Rating|View|Documents)"/); expect(host.content.replace(/<div class="hw-range-slider-labels">.*?<\/div>/s, ''), tag).not.toMatch(/<legend|<label class="hw-label" [^>]*for=/); }
     const [first, bound] = hostsOf(html, 'hw-text-field');
     expect(first!.content).toMatch(/<input[^>]*aria-describedby="note"[^>]*aria-invalid="true"[^>]*aria-label="Static name"/); expect(bound!.content).toMatch(/<input[^>]*aria-label="Bound name"/);
     expect(hostsOf(html, 'hw-toggle-group')[0]!.content).toMatch(/^<fieldset[^>]*aria-describedby="note"[^>]*aria-label="View"/);

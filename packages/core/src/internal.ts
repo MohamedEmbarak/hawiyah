@@ -26,6 +26,7 @@ export type { Typeahead, TypeaheadOptions } from './typeahead.js';
 export { clampRange } from './range.js';
 export { bindSlider, getMarkForKey, getRangeMidpoint, getRangeOrigin, getRangeProgress, getSliderMarks, getSliderScale, moveRangeThumb, nearestMark } from './slider.js';
 export type { PlacedMark, RangeThumb, SliderBinding, SliderScale, SliderScaleOptions } from './slider.js';
+export { normalizeRatingStep, observeRatingPointer } from './rating.js';
 export { isNumberStepLimit, stepNumberInput } from './number-step.js';
 export type { NumberStepRules } from './number-step.js';
 export { observeReadonlyChoice } from './readonly-choice.js';

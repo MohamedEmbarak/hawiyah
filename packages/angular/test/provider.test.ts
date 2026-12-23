@@ -178,7 +178,7 @@ it('[angular-provider-template] fills a string with names in braces, at the comp
   expect(all('hw-toast-region button').map(button => button.getAttribute('aria-label'))).toEqual(['Dismiss Saved', 'Dismiss Sent']);
   expect(name('.hw-tree-toggle')).toBe('Expand People');
   expect(all('hw-summary-list button, hw-summary-list a').map(action => action.getAttribute('aria-label'))).toEqual(['Change full name: Sara']);
-  expect(all('hw-rating label').map(label => label.querySelector('.hw-sr-only')!.textContent).slice(0, 2)).toEqual(['1 of 5', '2 of 5']);
+  expect(all('hw-rating input').map(star => star.getAttribute('aria-label')).slice(0, 2)).toEqual(['1 of 5', '2 of 5']);
   expect([root.querySelector('.hw-stepper-position')!.textContent, root.querySelector('.hw-stepper-next')!.textContent]).toEqual(['Step 1 of 2', 'Next: Second']);
   expect(root.querySelector('.hw-range-slider-value')!.textContent).toBe('10 SAR to 20 SAR');
   expect(all('[data-hw-page]').map(button => button.getAttribute('aria-label'))).toEqual(['First page', 'Page 2', 'Page 3']);

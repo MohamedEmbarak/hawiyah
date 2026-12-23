@@ -21,9 +21,9 @@ afterEach(async () => {for (const fn of cleanup.splice(0)) await fn(); TestBed.r
 // The application's copy: the root name is the whole text alternative (decision D: no separate label).
 const getValueLabel = (value: number, max: number) => `تقييم الخدمة: ${value} من ${max}`;
 const getRatingLabel = (value: number, max: number) => `${value} من ${max}`;
-async function display(adapter: string) {
+async function display(adapter: string, extra: Record<string, unknown> = {}) {
   const host = document.createElement('div'); document.body.append(host);
-  const state = {value: 3.5, max: 5, showValue: true}; let sync: () => Promise<void>;
+  const state = {value: 3.5, max: 5, showValue: true, ...extra}; let sync: () => Promise<void>;
   if (adapter === 'react') {
     const root = createRoot(host); cleanup.push(async () => {await act(() => root.unmount());});
     sync = async () => {await act(() => root.render(r(ReactRatingDisplay, {...state, getValueLabel, id: 'score', className: 'consumer-score', dir: 'rtl'})));};
@@ -45,23 +45,22 @@ function expectScore(host: HTMLElement, score: number, max: number) {
   expect(root.querySelector('input, button, [tabindex]')).toBeNull();
 }
 
-async function input(adapter: string, controlled = false) {
+async function input(adapter: string, controlled = false, extra: Record<string, unknown> = {}) {
   const host = document.createElement('form'); document.body.append(host);
   const state = {value: 3.9, max: 5, readOnly: false, disabled: false}; const changed = vi.fn(); let sync: () => Promise<void>;
   if (adapter === 'react') {
     const root = createRoot(host); cleanup.push(async () => {await act(() => root.unmount());});
-    sync = async () => {await act(() => root.render(r(ReactRating, {label: 'التقييم', getRatingLabel, value: controlled ? state.value : undefined, defaultValue: state.value, max: state.max, readOnly: state.readOnly, disabled: state.disabled, name: 'score', required: true, onValueChange: changed})));};
+    sync = async () => {await act(() => root.render(r(ReactRating, {...extra, label: 'التقييم', getRatingLabel, value: controlled ? state.value : undefined, defaultValue: state.value, max: state.max, readOnly: state.readOnly, disabled: state.disabled, name: 'score', required: true, onValueChange: changed})));};
   } else if (adapter === 'vue') {
-    const model = reactive({...state}); const app = createApp({render: () => h(VueRating, {label: 'التقييم', getRatingLabel, modelValue: controlled ? model.value : undefined, defaultValue: model.value, max: model.max, readonly: model.readOnly, disabled: model.disabled, name: 'score', required: true, 'onUpdate:modelValue': changed})}); app.mount(host); cleanup.push(() => app.unmount());
+    const model = reactive({...state}); const app = createApp({render: () => h(VueRating, {...extra, label: 'التقييم', getRatingLabel, modelValue: controlled ? model.value : undefined, defaultValue: model.value, max: model.max, readonly: model.readOnly, disabled: model.disabled, name: 'score', required: true, 'onUpdate:modelValue': changed})}); app.mount(host); cleanup.push(() => app.unmount());
     sync = async () => {Object.assign(model, state); await nextTick();};
   } else {
     const fixture = TestBed.createComponent(HwRatingComponent); host.append(fixture.nativeElement); cleanup.push(() => fixture.destroy()); fixture.componentInstance.valueChange.subscribe(changed);
-    sync = async () => {fixture.componentRef.setInput('label', 'التقييم'); fixture.componentRef.setInput('getRatingLabel', getRatingLabel); fixture.componentRef.setInput('name', 'score'); fixture.componentRef.setInput('required', true); for (const [key, value] of Object.entries(state)) fixture.componentRef.setInput(key, value); fixture.detectChanges();};
+    sync = async () => {fixture.componentRef.setInput('label', 'التقييم'); fixture.componentRef.setInput('getRatingLabel', getRatingLabel); fixture.componentRef.setInput('name', 'score'); fixture.componentRef.setInput('required', true); for (const [key, value] of Object.entries({...state, ...extra})) fixture.componentRef.setInput(key, value); fixture.detectChanges();};
   }
   await sync(); return {host, state, sync, changed, click: async (value: number) => {await act(async () => {host.querySelector<HTMLInputElement>(`input[value="${value}"]`)!.click(); await nextTick();}); await sync();}};
 }
-// React and Vue name each radio with aria-label, Angular with visually hidden text inside its label.
-const optionName = (node: HTMLInputElement) => node.getAttribute('aria-label') ?? node.closest('label')?.querySelector('.hw-sr-only')?.textContent ?? null;
+const optionName = (node: HTMLInputElement) => node.getAttribute('aria-label');
 function selected(host: HTMLElement) {return host.querySelector<HTMLInputElement>('input:checked')?.value ?? '';}
 
 for (const adapter of ['react', 'vue', 'angular']) {
@@ -91,6 +90,41 @@ for (const adapter of ['react', 'vue', 'angular']) {
     const key = new KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true, cancelable: true}); m.host.querySelector('input:checked')!.dispatchEvent(key); expect(key.defaultPrevented).toBe(true);
     m.state.readOnly = false; await m.sync(); const disabled = document.createElement('fieldset'); disabled.disabled = true; m.host.before(disabled); disabled.append(m.host);
     await m.click(1); expect(selected(m.host)).toBe(before); expect(m.changed).toHaveBeenCalledTimes(1); expect(new FormData(m.host).has('score')).toBe(false);
+  });
+}
+
+for (const adapter of ['react', 'vue', 'angular']) {
+  it(`[rating-markup] ${adapter}: writes the markup of the sheet, whole or in halves, with its look on the root`, async () => {
+    const m = await input(adapter, false, {size: 'lg', variant: 'brand', getValueMessage: String}), root = m.host.querySelector('.hw-rating')!;
+    expect([...root.attributes].filter(({name}) => /^data-/.test(name)).map(({name, value}) => [name, value]).sort()).toEqual([['data-size', 'lg'], ['data-variant', 'brand']]); expect(root.className).toBe('hw-field hw-rating');
+    const tag = (node: Element): string => `${node.localName}${[...node.classList].map(name => `.${name}`).join('')}${node.hasAttribute('data-half') ? `[${node.getAttribute('data-half')}]` : ''}${node.children.length ? `(${[...node.children].map(tag).join()})` : ''}`;
+    expect(tag(root)).toBe(`fieldset.hw-field.hw-rating(legend.hw-label(span.hw-required-marker),${Array(5).fill('label(input,span)').join()},span.hw-rating-text)`);
+    expect([...root.querySelectorAll('label > span')].map(star => [star.getAttribute('aria-hidden'), star.textContent])).toEqual(Array(5).fill(['true', ''])); expect(root.hasAttribute('name')).toBe(false);
+    const halves = await input(adapter, false, {step: 0.5});
+    expect(tag(halves.host.querySelector('.hw-rating')!)).toBe(`fieldset.hw-field.hw-rating(legend.hw-label(span.hw-required-marker),${Array(5).fill('span.hw-rating-item(label[start](input,span),label[end](input,span))').join()})`);
+    expect(halves.host.querySelector('.hw-rating')!.matches('[data-size], [data-variant]')).toBe(false);
+  });
+  it(`[rating-half] ${adapter}: ten named choices, of which one is submitted, and a score is rounded down to a half`, async () => {
+    const m = await input(adapter, false, {step: 0.5}), radios = [...m.host.querySelectorAll('input')], values = Array.from({length: 10}, (_, index) => (index + 1) / 2);
+    expect(radios.map(radio => [Number(radio.value), radio.name, optionName(radio)])).toEqual(values.map(value => [value, 'score', getRatingLabel(value, 5)]));
+    expect(selected(m.host)).toBe('3.5'); expect(new FormData(m.host).getAll('score')).toEqual(['3.5']);
+    await m.click(4); expect(new FormData(m.host).getAll('score')).toEqual(['4']); await m.click(4.5); expect(m.changed.mock.calls).toEqual([[4], [4.5]]); expect(new FormData(m.host).getAll('score')).toEqual(['4.5']);
+    await act(async () => {m.host.reset(); await new Promise(resolve => queueMicrotask(resolve)); await nextTick();}); await m.sync(); expect(selected(m.host)).toBe('3.5');
+  });
+  it(`[rating-text] ${adapter}: a word follows the pointer, returns to the answer and is not read aloud`, async () => {
+    const m = await input(adapter, false, {getValueMessage: (value: number, max: number) => `${['', 'ضعيف', 'مقبول', 'جيد', 'جيد جدًا', 'ممتاز'][value]} ${value}/${max}`}), root = m.host.querySelector('.hw-rating')!, word = m.host.querySelector('.hw-rating-text')!;
+    const send = async (target: Element, type: string, pointerType = 'mouse') => {await act(async () => {target.dispatchEvent(new PointerEvent(type, {bubbles: type === 'pointerover', pointerType}));}); await m.sync();}, star = (value: number) => root.querySelector(`input[value="${value}"] + span`)!;
+    expect(word.getAttribute('aria-hidden')).toBe('true'); expect(word.textContent).toBe('جيد 3/5');
+    await send(star(5), 'pointerover'); expect(word.textContent).toBe('ممتاز 5/5'); await send(star(1), 'pointerover'); expect(word.textContent).toBe('ضعيف 1/5'); expect(m.changed).not.toHaveBeenCalled();
+    await send(root, 'pointerleave'); expect(word.textContent).toBe('جيد 3/5'); await send(star(5), 'pointerover', 'touch'); expect(word.textContent).toBe('جيد 3/5');
+    await m.click(4); expect(word.textContent).toBe('جيد جدًا 4/5'); m.state.readOnly = true; await m.sync(); await send(star(1), 'pointerover'); expect(word.textContent).toBe('جيد جدًا 4/5');
+  });
+  it(`[rating-text] ${adapter}: without an answer the word is empty and keeps its place`, async () => {
+    const m = await input(adapter, true, {getValueMessage: String}); m.state.value = 0; await m.sync(); expect(m.host.querySelector('.hw-rating-text')!.textContent).toBe('');
+  });
+  it(`[rating-format] ${adapter}: the application writes the shown score, and the look stands on the root`, async () => {
+    const m = await display(adapter, {formatValue: (value: number, max: number) => `${value} / ${max} نجوم`, size: 'sm', variant: 'brand'}), root = m.host.querySelector('.hw-rating-display')!;
+    expect(root.querySelector('.hw-rating-score')!.textContent).toBe('3.5 / 5 نجوم'); expect([root.getAttribute('data-size'), root.getAttribute('data-variant')]).toEqual(['sm', 'brand']); expect(root.querySelector('.hw-rating-stars')!.textContent).toBe('');
   });
 }
 

@@ -75,8 +75,9 @@ The [versioning policy](../../docs/versioning.md) says what may change. The entr
 
 - `normalizeRatingMax(max=5)` floors/clamps finite capacities to 1…20; nonfinite
   capacities become 5. `normalizeRatingValue(value,max)` clamps finite scores to
-  0…max while preserving fractions; nonfinite scores become 0. Integer rating
-  inputs floor the normalized score, while aggregate displays retain fractions.
+  0…max while preserving fractions; nonfinite scores become 0. A rating input
+  rounds the score down to a whole star, or with the step 0.5 to a half one,
+  while aggregate displays retain fractions.
 - `getPaginationItems(page,total,siblingCount=1): PaginationItem[]` returns
   bounded visible page numbers and inclusive `{start,end}` gaps. The sibling
   radius floors/clamps to 0…5, defaulting to 1 for nonfinite values. Empty or
@@ -614,6 +615,9 @@ import from it. The comment of each function in `src/` is its reference.
 - Forms: `observeFailedSubmission`, `setOwnValidity` (keeps a custom validity of the
   application), `observeReadonlyChoice`, `setCheckboxGroupValidity`,
   `rewriteInputText`, `stepNumberInput`, `isNumberStepLimit`, `clampRange`,
+  the parts of Slider and RangeSlider (`getSliderScale`, `getRangeProgress`, `getRangeOrigin`,
+  `getRangeMidpoint`, `getSliderMarks`, `nearestMark`, `getMarkForKey`, `moveRangeThumb`, and
+  `bindSlider` for the pointer and the keys),
   `isFileDrag`, `createFileUploadAnnouncer`, `observeFieldFocus`,
   `bindGroupLabel`, and the parts of DateFields and IdentifierField.
 - Checking a value: `getValidateOn` (when a field checks), `getValidationIssue`,

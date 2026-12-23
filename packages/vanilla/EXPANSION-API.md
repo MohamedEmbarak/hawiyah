@@ -44,7 +44,18 @@ See [search field behavior](../../docs/search-field.md).
 
 ```html
 <div data-hw="password-field"><label>Password <input type="password" data-hw-password-input name="password"></label><button type="button" data-hw-password-toggle aria-label="Show password" data-hw-hide-label="Hide password"></button></div>
-<fieldset class="hw-field hw-range-slider" data-hw="range-slider" data-hw-range-label="{lower} – {upper}"><legend class="hw-label">Price</legend><label class="hw-label">Minimum <input class="hw-slider" type="range" data-hw-lower name="price" min="0" max="100" value="20"></label><label class="hw-label">Maximum <input class="hw-slider" type="range" data-hw-upper name="price" min="0" max="100" value="80"></label><output class="hw-range-slider-value" data-hw-range-output></output></fieldset>
+<fieldset class="hw-field hw-range-slider" data-hw="range-slider" data-hw-range-label="{lower} – {upper}">
+  <legend class="hw-label">Price</legend>
+  <div class="hw-range-slider-labels">
+    <span><label class="hw-label" for="price-from">Minimum</label></span>
+    <span><label class="hw-label" for="price-to">Maximum</label></span>
+  </div>
+  <div class="hw-range-slider-track">
+    <input class="hw-slider" id="price-from" type="range" data-hw-lower name="price" min="0" max="100" value="20">
+    <input class="hw-slider" id="price-to" type="range" data-hw-upper name="price" min="0" max="100" value="80">
+  </div>
+  <output class="hw-range-slider-value" data-hw-range-output></output>
+</fieldset>
 <div data-hw="pin-input"><label>One-time code <input data-hw-pin-input name="code" maxlength="6"></label></div>
 <div class="hw-field">
   <label class="hw-label" for="tags">Tags</label>
@@ -133,6 +144,38 @@ after changes/reset/disabled attributes. Do not put native `required` on the
 search text or each checkbox. Readonly selection keeps search usable and selected
 values submitted. See [validation contracts](../../docs/multiselect-validation.md).
 
+Slider is a native range input with `data-hw="slider"` or `createSlider(input, options)`:
+
+```html
+<div class="hw-field" data-value-placement="label">
+  <label class="hw-label" for="distance">Distance</label>
+  <input class="hw-slider" id="distance" name="distance" type="range" data-hw="slider" min="0" max="100" value="25" aria-describedby="distance-min distance-max">
+  <div class="hw-slider-marks" aria-hidden="true">
+    <span class="hw-slider-mark" data-hw-value="0"></span>
+    <span class="hw-slider-mark" data-hw-value="50"><span class="hw-slider-mark-label">City</span></span>
+  </div>
+  <div class="hw-slider-limits"><span class="hw-slider-min" id="distance-min">Near</span><span class="hw-slider-max" id="distance-max">Far</span></div>
+  <output class="hw-slider-value" for="distance"></output>
+</div>
+```
+
+It fills the track up to the value, from `origin` (`data-hw-origin`) when that is given,
+places the marks by their `data-hw-value`, and writes each `output.hw-slider-value` whose
+`for` names the input. `data-value-placement` puts that value beside the label or, with
+`thumb`, over the thumb. `formatValue(value)` writes the value and `aria-valuetext`; without
+it the optional `locale` (`data-hw-locale`) formats the number, and a value on a mark is read
+by the text of the mark. `snapToMarks` (`data-hw-snap-to-marks="true"`) allows only the values
+of the marks. `onValueChange(value)` and `{ value }` come with each value on the way,
+`onCommit(value)` and `{ commit }` once when the reader has finished a change. `setValue(value)`
+says nothing, and `data-hw-readonly="true"` keeps the value.
+
+RangeSlider lays the two inputs of its `.hw-range-slider-track` over each other on one track.
+Its marks and ends stand after that element, and an `output.hw-slider-value` beside a label
+shows the value of its thumb. `minDistance` (`data-hw-min-distance`) keeps the values apart:
+a thumb stops there, or at the other one, and never pushes it. `snapToMarks`, `formatValue`,
+`onCommit` and `setValue([lower, upper])` are those of Slider. Two inputs without a `value`
+attribute are the whole scale.
+
 RangeSlider fills an optional `[data-hw-range-output]` with `getRangeLabel(lower,
 upper)`, else with the template `data-hw-range-label="{lower} – {upper}"` on the
 root, whose `{lower}` and `{upper}` are written by `formatValue(value)`, else by
@@ -140,7 +183,7 @@ core `formatNumber` with the optional `locale` (or `data-hw-locale`), else as
 plain numbers. The text is required when the output is present: without it the
 output stays empty and one development warning names `getRangeLabel`. The
 controller adds no separator of its own. `formatValue(value)` also gives each
-thumb its `aria-valuetext`; without it the inputs have none. Both thumbs may
+thumb its `aria-valuetext`. Both thumbs may
 share one `name` (submitted in lower, upper order). `required` is not written on
 range inputs; a required range shows the marker in its legend. RangeSlider's `data-hw-readonly="true"` prevents pointer and value-changing
 keyboard input while preserving Tab/Shift+Tab navigation and other native keys.
@@ -551,13 +594,22 @@ InputGroup groups `.hw-input-addon` with native `.hw-input`. Password/Search/Num
 use password/search/number inputs (NumberField delegates step/min/max/empty).
 `.hw-input`, `.hw-textarea` and `.hw-select` take `data-size="sm|md|lg"` and
 `data-variant="outline|filled"`; write the same `data-size` on a button inside the field.
-Slider is a labelled range input; Rating is a labelled native radio group.
+Rating is a labelled native radio group.
 
-Rating selection uses authored integer radio values. A non-interactive fractional
-score uses `.hw-rating-display[role="img"]` with an accessible label including the
-score, an `aria-hidden="true"` `.hw-rating-stars` group and `.hw-rating-star` cells.
-Each cell contains `★` and a `.hw-rating-fill` span with `--hw-rating-fill: 50%`
-(or another percentage); CSS supplies the clipped overlay glyph. An optional
+A star of a Rating is `label > input[type="radio"][aria-label] + span[aria-hidden="true"]`,
+and CSS draws it. For half stars it is `.hw-rating-item > label[data-half="start"] +
+label[data-half="end"]` with the values 0.5 and 1, 1.5 and 2, and so on.
+`createRating(root, { onValueChange, getValueMessage })` reads the values from the
+markup. `getValueMessage(value, max)`, or `data-hw-value-messages` with a JSON list of
+one text for each radio, writes a word such as "Good" into the authored
+`.hw-rating-text[aria-hidden="true"]` after the stars: for the star under the pointer,
+else for the answer. `data-size="sm|md|lg"` and `data-variant="default|brand"` stand on
+the root.
+
+A non-interactive fractional score uses `.hw-rating-display[role="img"]` with an
+accessible label including the score, an `aria-hidden="true"` `.hw-rating-stars` group
+and `.hw-rating-star` cells. Each cell contains a `.hw-rating-fill` span with
+`--hw-rating-fill: 50%` (or another percentage); CSS draws both stars. An optional
 `.hw-rating-score[aria-hidden="true"]` shows the numeric value. No controller or
 form input is needed. See [rating evidence and API](../../docs/nic-rating.md).
 Collapsible uses details/summary. Link, IconButton, ButtonGroup, Chip,

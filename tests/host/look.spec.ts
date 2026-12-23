@@ -223,18 +223,20 @@ test.describe('LOOK-02 fields', () => {
 
 test.describe('LOOK-03 choices and groups', () => {
   /** The parts of every slider, which the sheet colours through these variables. */
-  const sliders = (page: Page, adapter: Adapter) => section(page, adapter).evaluate((root) => Object.fromEntries([...root.querySelectorAll<HTMLElement>('[data-look^="slider"], [data-look^="range"]')].map((holder) => [holder.dataset.look!, [...holder.querySelectorAll('input[type="range"]')].map((input) => ['edge', 'track', 'thumb', 'ring'].map((part) => getComputedStyle(input).getPropertyValue(`--_hw-slider-${part}`)).join())])));
+  const sliders = (page: Page, adapter: Adapter) => section(page, adapter).evaluate((root) => Object.fromEntries([...root.querySelectorAll<HTMLElement>('[data-look^="slider"], [data-look^="range"]')].map((holder) => [holder.dataset.look!, [...holder.querySelectorAll('input[type="range"], .hw-range-slider-track')].map((part) => ['edge', 'fill', 'thumb', 'ring'].map((name) => getComputedStyle(part).getPropertyValue(`--_hw-slider-${name}`)).join())])));
+  /** The chosen star of every rating: its shape, its outline and what lies behind it. */
+  const stars = (page: Page, adapter: Adapter) => section(page, adapter).evaluate((root) => Object.fromEntries([...root.querySelectorAll<HTMLElement>('[data-look^="rating"]')].map((holder) => { const star = holder.querySelector('input:checked + span')!; return [holder.dataset.look!, [getComputedStyle(star, '::before').backgroundColor, getComputedStyle(star, '::after').backgroundColor, getComputedStyle(star.parentElement!).backgroundColor].join()]; })));
   for (const mode of modes) test(`LOOK-03 a choice shows read-only, unavailable and an error in its own way (${mode})`, async ({ page }) => {
     await openLook(page, 'LOOK-03', { mode });
     for (const theme of themes) {
       await wear(page, theme);
       const named = await tokens(page, 'on-disabled', 'border', 'border-strong', 'danger', 'surface-hover', 'text'), reference = like(await looks(page, 'vanilla', '.hw-choice > input', '.hw-choice'));
-      const star = ['.hw-rating label:has(:checked)', '.hw-rating label:has(:checked) > [aria-hidden]'] as const, stars = like(await looks(page, 'vanilla', ...star)), parts = await sliders(page, 'vanilla');
+      const star = await stars(page, 'vanilla'), parts = await sliders(page, 'vanilla');
       // A slider and a rating have a look of their own for each state.
       for (const control of ['slider', 'range']) expect(new Set(Object.entries(parts).filter(([name]) => name.startsWith(control)).map(([, inputs]) => inputs.join())).size, `${theme} ${control}`).toBe(4);
-      expect(new Set(['rest', 'read-only', 'disabled'].map((state) => `${stars[`rating ${state}`]!.text} ${stars[`rating ${state}`]!.fill}`)).size, theme).toBe(3);
+      expect(new Set(Object.values(star)).size, `${theme} rating`).toBe(4);
       for (const adapter of ADAPTERS) {
-        expect(await looks(page, adapter, ...star), `${theme} ${adapter} rating against vanilla`).toEqual(stars); expect(await sliders(page, adapter), `${theme} ${adapter} sliders against vanilla`).toEqual(parts);
+        expect(await stars(page, adapter), `${theme} ${adapter} rating against vanilla`).toEqual(star); expect(await sliders(page, adapter), `${theme} ${adapter} sliders against vanilla`).toEqual(parts);
         const all = await looks(page, adapter, '.hw-choice > input', '.hw-choice'); expect(all, `${theme} ${adapter} against vanilla`).toEqual(reference);
         for (const control of ['checkbox-off', 'checkbox-on', 'switch-off', 'switch-on', 'radio-group', 'checkbox-group']) {
           const [rest, locked, off, wrong] = ['rest', 'read-only', 'disabled', 'error'].map((state) => all[`${control} ${state}`]!), where = `${theme} ${adapter} ${control}`;

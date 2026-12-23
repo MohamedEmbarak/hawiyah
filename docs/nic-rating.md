@@ -7,7 +7,7 @@ establish selection steps, server aggregation, submission or form disclosure.
 
 | Source | Observed value | Hawiyah implementation | Confidence / boundary |
 | --- | --- | --- | --- |
-| 3427–3434 | Primary stars at 30px; bold numeric score | 30px DGA stars, semantic fill and bold score | High for CSS; an ordinary star glyph is used, with no claim of official font artwork parity |
+| 3427–3434 | Primary stars at 30px; bold numeric score | 30px DGA stars, semantic fill and bold score | High for CSS; the packaged icon `star` is drawn as a mask, with no claim of official font artwork parity |
 | 3452–3464 | 30×30px wrapper, 4px physical margin | 30px display cells with 4px logical gap | High; no trailing gap, direction follows `dir` |
 | 3470–3480 | Base layer gray-300 (`#d0d5dd`), 200ms color transition | Semantic empty-star token and 200ms input color transition | High; thin contrasting boundary makes the pale stars discernible |
 | 3482–3493 | Primary overlay clipped from the physical right; 200ms width transition | Fractional overlay fills from inline start, with 200ms inline-size transition | High for dimensions/timing; LTR fill direction is an intentional adaptation |
@@ -23,11 +23,12 @@ visual parity; official fonts/assets were not redistributed.
 
 `Rating` remains a native radio group. Selection fills the entire preceding
 range, hover previews the range without committing, and native arrow keys and
-Space select an integer. Read-only blocks changes while retaining focus; disabled
+Space select a star, or with `step` 0.5 a half one. Read-only blocks changes while retaining focus; disabled
 controls do not participate in form submission. React and Vue support their
 existing controlled/uncontrolled APIs and resets; Angular retains its CVA API.
 Vanilla radios own values, required validation and reset, with `createRating`
-adding read-only guards and change callbacks. Authors supply integer radio values.
+adding read-only guards, change callbacks and a word for the value. Authors supply the
+radio values.
 
 `RatingDisplay` is a separate non-interactive aggregate visualization, exported
 by React/Vue and as `HwRatingDisplayComponent` by Angular. It has `role="img"` and
@@ -41,7 +42,7 @@ controller. Each overlay takes `--hw-rating-fill` as a percentage.
 
 Native components share a finite maximum from 1 to 20 (default/fallback 5).
 Values clamp to 0…max, with nonfinite data becoming 0. Display preserves fractions;
-inputs floor them to a selectable integer. React's former 10-star cap is expanded
+inputs round them down to a choice. React's former 10-star cap is expanded
 to the common 20-star cap. Core exports `normalizeRatingMax` and
 `normalizeRatingValue` for applications composing equivalent vanilla markup.
 Normalization does not emit change events merely because props are supplied.
@@ -60,8 +61,7 @@ The DGA profile follows the measured source dimensions/fill/timing. Original
 Hawiyah retains its 28px star size and instant state changes. Custom themes can
 override `--hw-color-rating-empty`, `--hw-color-rating-fill`,
 `--hw-color-rating-outline`, and `--hw-duration-rating`.
-Input targets and cumulative selection backgrounds remain larger than the source
-display cells. Dark mode uses semantic colors; a thin boundary improves pale-star
+Input targets remain larger than the source display cells. Dark mode uses semantic colors; a thin boundary improves pale-star
 visibility. Forced colors preserve the display silhouette and fractional fill,
 while existing input focus/selection outlines remain visible. Reduced motion
 removes color/fill transitions. No official DGA certification is claimed.
@@ -73,6 +73,14 @@ one have a red edge.
 Changed on 2026-12-23: in dark mode an empty star is `#4D5761` with an edge in `#9DA4AE`,
 so that it is quieter than a chosen one. Before, it was `#F3F4F6`, brighter than the green
 of the chosen stars. `--hw-color-rating-pressed` is the color of a pressed star.
+
+The same day the star became a mask of the packaged icon in place of the character `★`,
+whose height followed the Arabic font, and a chosen star lost its tinted tile. The three
+sizes and the two types of the official text exist as `size` and `variant`. The captured
+text names them without measures or colors, so these values are proposals and stay open
+until they are read in the official file: 1.25rem for `sm` and 2.5rem for `lg` (30 px, the
+measured size, is `md`), and the color of the type `default`, which is the same green as
+`brand` today.
 
 ## Validation
 

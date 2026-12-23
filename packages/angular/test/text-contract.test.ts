@@ -119,7 +119,7 @@ describe('text is supplied by the application', () => {
     expect(calls['slide']).toContainEqual([1, 2]); expect(calls['slide']).toContainEqual([2, 2]); expect(calls['slide']!.some(args => args[0] === 0)).toBe(false);
     expect(root.querySelector('hw-carousel')!.innerHTML).toContain('slide(1,2)');
     // Rating: each option value and the maximum. RatingDisplay: the score and the maximum, as the whole name.
-    expect(calls['rating']!.slice(0, 3)).toEqual([[1, 3], [2, 3], [3, 3]]); expect([...root.querySelectorAll('hw-rating .hw-sr-only')].map(node => node.textContent)).toEqual(['rating(1,3)', 'rating(2,3)', 'rating(3,3)']);
+    expect(calls['rating']!.slice(0, 3)).toEqual([[1, 3], [2, 3], [3, 3]]); expect([...root.querySelectorAll('hw-rating input')].map(node => node.getAttribute('aria-label'))).toEqual(['rating(1,3)', 'rating(2,3)', 'rating(3,3)']);
     expect(calls['value']![0]).toEqual([2.5, 4]); expect(label('.hw-rating-display')).toBe('value(2.5,4)');
     // AvatarGroup: the number of hidden avatars.
     expect(calls['overflow']![0]).toEqual([2]); expect(label('.hw-avatar-group > span.hw-avatar')).toBe('overflow(2)');
@@ -184,7 +184,8 @@ describe('text is supplied by the application', () => {
     const warnings = missingTextWarnings();
     const fields = `<hw-text-field controlId="text" /><hw-textarea controlId="area" /><hw-select controlId="select" [options]="[]" /><hw-combobox controlId="combo" [options]="[]" ${withText.combobox} /><hw-password-field controlId="password" ${withText.passwordField} /><hw-number-field controlId="number" /><hw-pin-input controlId="pin" /><hw-tag-input controlId="tags" ${withText.tagInput} /><hw-search-field controlId="search" label="Find" ${withText.searchField} /><hw-radio-group controlId="radio" label="Branch" [options]="[{value: 'a', label: 'A'}]" /><hw-range-slider controlId="range" ${withText.rangeSlider} /><hw-rating controlId="rating" ${withText.rating} /><hw-multi-select controlId="multi" [options]="[]" ${withText.multiSelect} />`;
     const { root } = page(fields);
-    expect([...root.querySelectorAll('label, legend')].filter(label => !label.textContent!.trim())).toEqual([]);
+    // The label around a star is its cell, and the radio in it has the name.
+    expect([...root.querySelectorAll('label:not(.hw-rating label), legend')].filter(label => !label.textContent!.trim())).toEqual([]);
     // What remains is required text: the labels of the search field and the radio group, the two thumb labels and the visible label of the filter input.
     expect([...root.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent)).toEqual(['Find', 'Branch', 'Minimum', 'Maximum', 'Search options']);
     expect([...root.querySelectorAll('[placeholder]')].map(node => node.getAttribute('placeholder'))).toEqual([]);

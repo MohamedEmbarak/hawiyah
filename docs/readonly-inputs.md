@@ -15,8 +15,7 @@ the current selection. Normal form resets and editable radio changes remain
 native. Vue spells the prop `readonly` on Checkbox, Radio and Switch, as on its
 other controls; Angular and React use `readOnly`.
 
-React and Angular `Slider`/`RangeSlider`, and Vue's existing read-only ranges, use
-`aria-readonly="true"`. Read-only pointer gestures and Arrow/Home/End/Page keys
+`Slider` and `RangeSlider` use `aria-readonly="true"` on the range input in every adapter. Read-only pointer gestures and Arrow/Home/End/Page keys
 cannot change their values. Tab, Escape and unrelated keys retain their normal
 behavior. The range input keeps its name and form value; Angular no longer needs
 duplicate hidden inputs to submit read-only values. Guards also check effective
@@ -32,10 +31,10 @@ are blocked, and the root carries `data-hw-readonly="true"` for styling. Use
 `disabled` to leave the files out of the submission. FileUpload has no read-only
 state.
 
-The vanilla `createRangeSlider` retains its existing gesture guards and now
-synchronizes `aria-readonly` on both handles with `data-hw-readonly="true"` or
-`aria-readonly="true"` on the root. Changing either root attribute updates the
-handles; destruction restores the original handle attributes. A plain unenhanced
+In vanilla `createSlider` and `createRangeSlider` keep `aria-readonly` of their inputs as
+`data-hw-readonly="true"` on the root says, also when the application writes it later;
+RangeSlider takes `aria-readonly="true"` on the root too, and Slider the attribute
+`readonly` of its input. Destruction restores the original attributes. A plain unenhanced
 `input[type="range"]` has no native read-only behavior: applications should use
 the supported adapter/controller when they need it.
 

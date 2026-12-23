@@ -107,6 +107,7 @@ Table: Hooks and factories of @hawiyah/vanilla
 | `data-hw="search-field"` | `createSearchField` | [Search field](../components/search-field.md) |
 | `data-hw="side-navigation"` | `createSideNavigation` | [Side navigation](../components/side-navigation.md) |
 | `data-hw="skip-link"` | `createSkipLink` | [App shell](../components/app-shell.md) |
+| `data-hw="slider"` | `createSlider` | [Slider](../components/slider.md) |
 | `data-hw="step-progress"` | `createStepProgress` | [Step progress](../components/step-progress.md) |
 | `data-hw="stepper"` | `createStepper` | [Stepper](../components/stepper.md) |
 | `data-hw="summary-list"` | `createSummaryList` | [Summary list](../components/summary-list.md) |

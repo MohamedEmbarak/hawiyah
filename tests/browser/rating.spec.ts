@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test';
 for (const direction of ['rtl', 'ltr']) {
   test(`rating previews and fills cumulatively with native radio navigation (${direction})`, async ({ page }) => {
     await page.goto('/#components/rating');
-    await page.locator('#main').evaluate((main, dir) => main.insertAdjacentHTML('beforeend', `<form id="rating-regression" dir="${dir}"><fieldset class="hw-rating"><legend>Rating regression</legend><div class="hw-inline">${[1,2,3,4,5].map(value => `<label><input type="radio" name="rating-regression" value="${value}" ${value === 3 ? 'checked' : ''} aria-label="${value} of 5"><span aria-hidden="true">★</span></label>`).join('')}</div></fieldset><button type="reset">Reset</button></form>`), direction);
+    await page.locator('#main').evaluate((main, dir) => main.insertAdjacentHTML('beforeend', `<form id="rating-regression" dir="${dir}"><fieldset class="hw-field hw-rating"><legend>Rating regression</legend><div class="hw-inline">${[1,2,3,4,5].map(value => `<label><input type="radio" name="rating-regression" value="${value}" ${value === 3 ? 'checked' : ''} aria-label="${value} of 5"><span aria-hidden="true"></span></label>`).join('')}</div></fieldset><button type="reset">Reset</button></form>`), direction);
     const form = page.locator('#rating-regression'); const labels = form.locator('label'); const inputs = form.locator('input');
-    const colors = () => labels.locator('span').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).color));
+    const colors = () => labels.locator('span').evaluateAll(nodes => nodes.map(node => getComputedStyle(node, '::before').backgroundColor));
     await page.mouse.move(0, 0);
     const initial = await colors(); const active = initial[2]; const inactive = initial[4];
     expect(active).not.toBe(inactive); expect(initial).toEqual([active, active, active, inactive, inactive]);
