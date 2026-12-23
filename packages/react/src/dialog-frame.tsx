@@ -139,7 +139,7 @@ export function DialogFrame({ component, open: controlled, defaultOpen = false, 
   };
   useLayoutEffect(() => { dialog.current = element.current; writeReferences(); });
   // Content that comes with the opening is in the page by now, and has not asked for the focus yet.
-  useInsertionEffect(() => { if (present) autoFocus.watch(dialog.current); }, [present]);
+  useInsertionEffect(() => { if (present) autoFocus.watch(element.current); }, [present]);
   // The style sheet reads the look from attributes, so the server writes the same page. What is not given is not written:
   // an attribute of the application stays then.
   const look = Object.fromEntries(Object.entries({ 'data-side': side, 'data-size': size, 'data-variant': variant, 'data-tone': tone, 'data-placement': placement, 'data-narrow-layout': narrowLayout, 'data-surface': surface }).filter(([, value]) => value !== undefined));
@@ -161,7 +161,7 @@ export function DialogFrame({ component, open: controlled, defaultOpen = false, 
   useEffect(() => { modal.current?.sync(open); }, [open, nativeCloseVersion]);
   useEffect(() => { modal.current?.refresh(); });
   return <DialogContext value={context}>
-    {trigger && cloneElement(trigger, { onClick: event => { trigger.props.onClick?.(event); if (event.defaultPrevented) return; if (modal.current) modal.current.opener = event.currentTarget; setOpen(true); }, 'aria-haspopup': 'dialog' })}
+    {trigger && cloneElement(trigger, { onClick: event => { trigger.props.onClick?.(event); if (event.defaultPrevented) return; setOpen(true); }, 'aria-haspopup': 'dialog' })}
     <dialog {...props} {...look} ref={assign} className={cx('hw-dialog', side && 'hw-drawer', className)} closedby={closeOnEscape ? props.closedby : 'none'}
       // The handlers of the application come first, so it can prevent the event.
       onCancel={event => { onCancel?.(event); if (modal.current?.cancel(event.nativeEvent)) { event.preventDefault(); close(); } }}

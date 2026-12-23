@@ -206,7 +206,7 @@ export function createModal(dialog: HTMLDialogElement, settings: () => ModalSett
   };
 
   const modal: Modal = {
-    get opener() { return named && named.count === countPresses() ? named.control : undefined; },
+    get opener() { return named?.control; },
     set opener(control) { named = control ? { control, count: countPresses() } : undefined; },
     sync(open) {
       if (destroyed || !view) return;

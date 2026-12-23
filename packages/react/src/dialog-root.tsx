@@ -29,7 +29,7 @@ export function DialogHeader({ icon, className, ref, children, ...props }: Dialo
   const { watch, tone, handle } = useDialogPart('DialogHeader'); const [header, assign] = useControlRef(ref);
   const glyph = icon ?? (tone && toneIcons[tone]);
   useLayoutEffect(() => watch(header.current));
-  return <header {...props} data-icon={icon === false ? 'none' : undefined} ref={assign} className={cx('hw-dialog-header', className)}>
+  return <header {...props} data-icon={icon === false ? 'none' : undefined} ref={node => assign(node)} className={cx('hw-dialog-header', className)}>
     {handle && <span className="hw-drawer-handle" aria-hidden="true" />}
     {glyph && <FeaturedIcon className="hw-dialog-icon" icon={glyph} size="lg" tone={tone ?? 'primary'} />}
     {children}
