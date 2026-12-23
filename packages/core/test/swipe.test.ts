@@ -102,6 +102,11 @@ describe('createSwipe', () => {
     // What the application made draggable itself wins. The swipe returns, because nobody tells it any more where the pen is.
     const { target, turns } = pages('<div draggable="true">Card</div>'); send(target, 'pointerdown', [200, 50, 0], pen); send(target, 'pointermove', [150, 50, 50], pen); expect(drag(target)).toBe(true); expect(turns).toEqual([0]); send(target, 'pointermove', [100, 50, 100], pen); send(target, 'pointerup', [100, 50, 400], pen); expect(turns).toEqual([0]);
   });
+  it('[SWIPE-07] keeps the finger once a swipe has begun, and leaves it to the browser before that and across', () => {
+    const { target, turns } = pages('<div style="overflow-y: auto"><p>Long text</p></div>'); const isKept = () => { const event = new Event('touchmove', { bubbles: true, cancelable: true }); target.firstElementChild!.dispatchEvent(event); return event.defaultPrevented; };
+    send(target, 'pointerdown', [200, 50, 0]); send(target, 'pointermove', [195, 50, 50]); expect(isKept()).toBe(false); send(target, 'pointermove', [100, 50, 100]); expect(isKept()).toBe(true); send(target, 'pointerup', [100, 50, 400]); expect(isKept()).toBe(false); expect(turns).toEqual([1]);
+    send(target, 'pointerdown', [200, 50, 0]); send(target, 'pointermove', [195, 80, 50]); send(target, 'pointermove', [100, 90, 100]); expect(isKept()).toBe(false);
+  });
   it('[SWIPE-05] ends in the middle of a swipe with the item in view, and leaves nothing behind', () => {
     const left = countListeners(); const { target, turns, control } = pages(); send(target, 'pointerdown', [200, 50, 0]); send(target, 'pointermove', [100, 50, 100]); control.destroy(); control.destroy(); expect(turns).toEqual([0]); expect(left()).toEqual([]); expect(vi.getTimerCount()).toBe(0);
     const second = pages(); swipe(second.target, slowly([200, 50], [100, 50])); second.control.destroy();

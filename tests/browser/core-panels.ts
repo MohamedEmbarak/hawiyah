@@ -278,6 +278,14 @@ export function corePanelCases() {
       }
     });
 
+    test('[SWIPE-20] begins over an area inside that scrolls up and down or has nothing to scroll, and leaves one that still scrolls sideways alone', async ({ page }) => {
+      const area = (id: string, content: string) => `<div id="${id}" style="height:180px;overflow:auto">${content}</div>`; await open(page, `<div id="viewport" style="touch-action:pan-y pinch-zoom;width:400px;background:#eee">${area('long', '<p style="height:900px">Long</p>')}${area('short', '<p>Short</p>')}${area('wide', '<div style="width:900px;height:150px">Wide</div>')}</div>`);
+      await page.evaluate(() => { window.core.createSwipe(document.querySelector('#viewport')!, { getIndex: () => 1, getCount: () => 3, canMove: () => true, onMove: () => {}, onEnd: direction => window.log.push(String(direction)) }); }); const { swipe } = await finger(page);
+      const middle = async (id: string) => { const { left, top } = await box(page.locator(`#${id}`)); return { x: left + 300, y: top + 90 }; }; const sideways = async (id: string) => { const from = await middle(id); await swipe(from, { x: from.x - 200, y: from.y + 4 }, { rest: id === 'wide' ? 200 : 0 }); };
+      for (const id of ['long', 'short']) { await sideways(id); await logged(page, '1'); }
+      await sideways('wide'); await expect.poll(() => page.locator('#wide').evaluate(area => area.scrollLeft)).toBeGreaterThan(50); const { x, y } = await middle('long'); await swipe({ x, y: y + 60 }, { x, y: y - 80 }, { rest: 200 }); await expect.poll(() => page.locator('#long').evaluate(area => area.scrollTop)).toBeGreaterThan(50); expect(await log(page)).toEqual([]);
+    });
+
     test('[SWIPE-20] a second finger ends the swipe', async ({ page }) => {
       await open(page, '<div id="viewport" style="touch-action:pan-y pinch-zoom;width:400px;height:200px;background:#eee">Slide</div>'); await page.evaluate(() => { window.core.createSwipe(document.querySelector('#viewport')!, { getIndex: () => 0, getCount: () => 3, canMove: () => true, onMove: () => {}, onEnd: direction => window.log.push(String(direction)) }); });
       const { send, move } = await finger(page); await send('touchStart', { x: 300, y: 100, id: 0 }); await move({ x: 300, y: 100 }, { x: 150, y: 100 }, 5, 16); await send('touchStart', { x: 150, y: 100, id: 0 }, { x: 60, y: 60, id: 1 }); await send('touchMove', { x: 60, y: 100, id: 0 }, { x: 160, y: 60, id: 1 }); await send('touchEnd'); await logged(page, '0');
@@ -309,6 +317,12 @@ export function corePanelCases() {
       await send('touchStart', { x: 100, y: 300 }); await move({ x: 100, y: 300 }, { x: 300, y: 300 }, 6, 16); expect(await drawer.getAttribute('style')).toBeNull(); expect((await box(drawer)).left).toBeCloseTo(500, 0); await send('touchEnd'); await logged(page, 'down true');
       // The same press on the padding of the drawer has the same target and counts.
       await swipe({ x: 510, y: 400 }, { x: 710, y: 400 }); await logged(page, 'down true', 'dismissed');
+    });
+
+    test('[SWIPE-21] pushes a drawer over its edge from its list too, which still scrolls up and down', async ({ page }) => {
+      await open(page, '<style>#drawer { position: fixed; inset-block: 0; inset-inline-end: 0; inline-size: 300px; background: #eee; touch-action: pan-y pinch-zoom; translate: var(--hw-swipe-offset, 0px); } #list { block-size: 100%; overflow: auto; }</style><div id="drawer"><div id="list"><a href="#opened" style="display:block;height:1500px">Entry</a></div></div>');
+      await page.evaluate(() => { window.core.bindSwipeDismiss(document.querySelector('#drawer')!, { edge: () => 'end', onDismiss: () => { window.log.push('dismissed'); return false; } }); }); const { swipe } = await finger(page);
+      await swipe({ x: 650, y: 500 }, { x: 645, y: 300 }, { rest: 200 }); await expect.poll(() => page.locator('#list').evaluate(list => list.scrollTop)).toBeGreaterThan(50); expect(await log(page)).toEqual([]); await swipe({ x: 560, y: 300 }, { x: 760, y: 304 }); await logged(page, 'dismissed'); expect(page.url()).not.toContain('#opened');
     });
 
     test('[SWIPE-21] pushes a sheet down by its header, while its body scrolls under the finger', async ({ page }) => {

@@ -52,13 +52,16 @@ function scrolls(target: Element, area: Element, axis: Axis, distance: number): 
 
 function trackSwipe(area: HTMLElement, handlers: SwipeHandlers): () => void {
   const view = getView(area); if (!view) return () => {};
-  const document = area.ownerDocument; const scope = createCleanup(); let endPress: (() => void) | undefined;
+  const document = area.ownerDocument; const scope = createCleanup(); let endPress: (() => void) | undefined; let active = false;
+  // An area inside that scrolls gives the browser every direction back, whatever touch-action says around it and also when
+  // nothing in it can scroll that way. The browser asks here before it takes the finger away from a swipe.
+  scope.listen(area, 'touchmove', event => { if (active && event.cancelable) event.preventDefault(); }, { passive: false });
   scope.listen(area, 'pointerdown', event => {
     const down = event as PointerEvent; const target = down.target as Element;
     if (endPress || taken.has(down) || (down.pointerType !== 'touch' && down.pointerType !== 'pen') || down.button !== 0) return;
     if (target.closest(NO_SWIPE) || isSelected(target, view) || !handlers.accept(down)) return;
     taken.add(down);
-    const press = createCleanup(); let active = false;
+    const press = createCleanup();
     const points = [{ x: down.clientX, y: down.clientY, time: down.timeStamp }];
     const note = ({ clientX, clientY, timeStamp }: PointerEvent) => {
       points.push({ x: clientX, y: clientY, time: timeStamp });
