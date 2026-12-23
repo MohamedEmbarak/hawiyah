@@ -48,6 +48,8 @@
 .hw-range-slider { display: grid; gap: var(--hw-density-gap); margin: 0; padding: 0; border: 0; }
 .hw-range-slider legend { padding: 0; margin-block-end: var(--hw-space-2); }
 .hw-range-slider :is(label, output) { font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; }
+/* The label stands directly over its slider, so the focus ring needs room of its own to clear the letters. */
+.hw-range-slider input[type='range'] { margin-block-start: calc(var(--hw-focus-offset) + var(--hw-focus-width)); }
 .hw-range-slider output { display: block; color: var(--hw-color-text-muted); }
 .hw-slider-value { display: block; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; }
 .hw-rating { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-1); margin: 0; padding: 0; border: 0; }
@@ -66,14 +68,17 @@
 }
 .hw-rating:is([data-hw-readonly='true'], [aria-readonly='true']) label { cursor: default; }
 .hw-rating > :is(.hw-hint, .hw-error) { flex-basis: 100%; }
-input.hw-pin-input, .hw-pin-input input:not([type='hidden']) { inline-size: min(100%, 23ch); min-block-size: var(--hw-control-height-lg); padding-inline: var(--hw-space-4); direction: ltr; font-family: var(--hw-font-mono); font-size: var(--hw-text-xl); font-variant-numeric: tabular-nums; letter-spacing: 0.6em; text-align: center; }
+input.hw-pin-input, .hw-pin-input input:not([type='hidden']) { --hw-field-height: max(var(--hw-control-height-lg), var(--hw-control-field-min-height, 0px)); inline-size: min(100%, 23ch); min-block-size: var(--hw-field-height); padding-inline: var(--hw-space-4); direction: ltr; font-family: var(--hw-font-mono); font-size: var(--hw-text-xl); font-variant-numeric: tabular-nums; letter-spacing: 0.6em; text-align: center; }
 .hw-pin-input[data-size='sm'] { min-block-size: var(--hw-control-height); font-size: var(--hw-text-md); }
 .hw-tag-input { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); min-block-size: var(--hw-control-height); padding: var(--hw-space-2); border: 1px solid var(--hw-color-border-strong); border-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); background: var(--hw-color-surface); }
-.hw-tag-input:focus-within { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); border-color: var(--hw-color-primary); }
-.hw-tag-input:has([aria-invalid='true']) { border-color: var(--hw-color-danger); }
+/* The frame answers for its text field, with the edges of the other fields. A tag has a button with a ring of its own. */
+.hw-tag-input:hover:not(:has(> input:is(:disabled, [readonly]))) { border-color: var(--hw-color-field-hover, var(--hw-color-primary)); }
+.hw-tag-input:has(> input:focus-visible) { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
+.hw-tag-input:has(> input:focus-visible:not([readonly])) { border-color: var(--hw-dga-on, var(--hw-color-primary)) var(--hw-dga-off, var(--hw-color-field-active)); }
+.hw-tag-input.hw-tag-input:has(> input[aria-invalid='true']) { border-color: var(--hw-color-danger); }
 .hw-tag-input > :is(ul, ol, [data-hw-tags]) { display: contents; margin: 0; padding: 0; list-style: none; }
 .hw-tag-input > input:not([type='hidden']) { flex: 1 1 8rem; inline-size: auto; min-inline-size: min(100%, 8rem); min-block-size: 2rem; padding: var(--hw-space-1); border: 0; border-radius: var(--hw-radius-sm); background: transparent; }
-.hw-tag-input > input:focus-visible { outline: none; box-shadow: none; }
+.hw-tag-input > input:is(:focus-visible, [readonly]:focus-visible) { outline: none; box-shadow: none; }
 .hw-tag-input:has(input:disabled) { border-color: var(--hw-color-border); background: var(--hw-dga-on, var(--hw-color-disabled)) var(--hw-dga-off, transparent); color: var(--hw-color-on-disabled); }
 .hw-tag-input:has(> input[readonly]:not(:disabled)) { background: var(--hw-color-surface-hover); }
 .hw-tag-input:has(> input:disabled) .hw-chip { --hw-tone: var(--hw-color-on-disabled); --hw-tone-bg: transparent; }
@@ -112,7 +117,7 @@ input.hw-pin-input, .hw-pin-input input:not([type='hidden']) { inline-size: min(
 .hw-file-dropzone > :is(svg, .hw-file-dropzone-icon) { color: var(--hw-color-primary); }
 .hw-file-dropzone input[type='file'] { min-inline-size: 0; max-inline-size: 100%; font-size: var(--hw-text-sm); }
 .hw-file-dropzone :is(.hw-hint, [role='status']) { color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
-.hw-file-dropzone:focus-within, .hw-file-dropzone[data-state='dragging'] { border-color: var(--hw-color-primary); background: var(--hw-color-primary-subtle); }
+.hw-file-dropzone:focus-within:where(:not([data-hw-readonly='true'])), .hw-file-dropzone[data-state='dragging'] { border-color: var(--hw-color-primary); background: var(--hw-color-primary-subtle); }
 .hw-file-dropzone[data-state='error'], .hw-file-dropzone:has([aria-invalid='true']) { border-color: var(--hw-color-danger); }
 .hw-file-dropzone:has(input:disabled) { border-style: solid; background: var(--hw-color-disabled); color: var(--hw-color-on-disabled); }
 /* Read-only keeps the file input enabled and focusable; the zone only stops inviting a drop. */
@@ -139,19 +144,18 @@ input.hw-pin-input, .hw-pin-input input:not([type='hidden']) { inline-size: min(
 :is(.hw-calendar-grid, .hw-calendar > table) :is(th, td) { padding: 0; text-align: center; vertical-align: middle; }
 :is(.hw-calendar-grid, .hw-calendar > table) th, .hw-calendar-weekday { padding-block: var(--hw-space-2); color: var(--hw-color-text-muted); font-size: var(--hw-text-xs); font-weight: var(--hw-weight-medium); white-space: nowrap; }
 .hw-calendar-day { position: relative; box-sizing: border-box; display: inline-grid; place-items: center; inline-size: 100%; min-block-size: 2.75rem; padding: var(--hw-space-1); border: 1px solid transparent; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text); font: inherit; font-size: var(--hw-text-md); font-variant-numeric: tabular-nums; cursor: pointer; }
-.hw-calendar-day:hover:not(:disabled, [aria-disabled='true']) { background: var(--hw-color-surface-hover); }
+.hw-calendar-day:hover:not(:disabled) { background: var(--hw-color-surface-hover); }
 .hw-calendar-day[data-outside='true'], .hw-calendar-day[data-outside=''] { color: var(--hw-color-text-subtle); }
 .hw-calendar-day:is([data-today='true'], [data-today=''], [aria-current='date']) { border-color: var(--hw-color-primary); font-weight: var(--hw-weight-semibold); }
 .hw-calendar-day:is([aria-selected='true'], [data-selected='true']), [aria-selected='true'] > .hw-calendar-day { background: var(--hw-color-primary); color: var(--hw-color-on-primary); font-weight: var(--hw-weight-semibold); }
 .hw-calendar-day:is([aria-selected='true'], [data-selected='true']):hover:not(:disabled), [aria-selected='true'] > .hw-calendar-day:hover:not(:disabled) { background: var(--hw-color-primary-hover); }
 .hw-calendar-day:disabled { color: var(--hw-color-on-disabled); text-decoration: line-through; cursor: not-allowed; }
-.hw-calendar-day:disabled:is([aria-selected='true'], [data-selected]), [aria-selected='true'] > .hw-calendar-day:disabled { background: var(--hw-color-disabled); }
-.hw-calendar-day:disabled:is([data-today], [aria-current='date']) { border-color: var(--hw-color-border); }
-.hw-calendar-day[aria-disabled='true'] { cursor: default; }
+.hw-calendar-day:disabled:is([aria-selected='true'], [data-selected='true']), [aria-selected='true'] > .hw-calendar-day:disabled { background: var(--hw-color-disabled); }
+.hw-calendar-day:disabled:is([data-today='true'], [data-today=''], [aria-current='date']) { border-color: var(--hw-color-border); }
 /* A read-only calendar keeps its days in full colour, without an answer to the pointer; the chosen day has an edge. */
 [aria-readonly='true'] .hw-calendar-day:not(:disabled) { cursor: default; }
 [aria-readonly='true'] .hw-calendar-day:hover:not(:disabled) { background: transparent; }
-[aria-readonly='true'] :is([aria-selected='true'] > .hw-calendar-day, .hw-calendar-day[data-selected]):not(:disabled) { border-color: var(--hw-color-border-strong); background: var(--hw-color-surface-hover); color: var(--hw-color-text); }
+[aria-readonly='true'] :is([aria-selected='true'] > .hw-calendar-day, .hw-calendar-day[data-selected='true']):not(:disabled) { border-color: var(--hw-color-border-strong); background: var(--hw-color-surface-hover); color: var(--hw-color-text); }
 .hw-calendar-day:focus-visible { z-index: 1; outline-offset: calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
 /* On the fill of a chosen day the ring takes the colour of the number. */
 .hw-calendar-day:is([aria-selected='true'], [data-selected='true']):focus-visible, [aria-selected='true'] > .hw-calendar-day:focus-visible { outline-color: currentColor; }
@@ -317,7 +321,7 @@ input.hw-pin-input, .hw-pin-input input:not([type='hidden']) { inline-size: min(
 
 /* Shared variation knobs for established primitives. */
 .hw-button[data-variant='soft'] { --hw-button-bg: var(--hw-color-primary-subtle); --hw-button-fg: var(--hw-color-primary-text); --hw-button-hover: var(--hw-color-primary-subtle-hover); }.hw-button[data-variant='outline'] { --hw-button-bg: transparent; --hw-button-fg: var(--hw-color-primary-text); --hw-button-border: var(--hw-color-primary); --hw-button-hover: var(--hw-color-primary-subtle); }.hw-button[data-variant='link'] { --hw-button-bg: transparent; --hw-button-fg: var(--hw-color-primary-text); --hw-button-hover: transparent; padding-inline: var(--hw-space-1); text-decoration: underline; text-underline-offset: 0.25em; }
-:is(.hw-input, .hw-textarea, .hw-select)[data-size='sm'] { min-block-size: var(--hw-control-height-sm); padding-block: var(--hw-space-1); font-size: var(--hw-text-sm); }:is(.hw-input, .hw-textarea, .hw-select)[data-size='lg'] { min-block-size: var(--hw-control-height-lg); padding-inline: var(--hw-space-4); font-size: var(--hw-text-lg); }:is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled'] { border-color: transparent; background: var(--hw-color-surface-hover); }:is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled']:focus-visible { border-color: var(--hw-color-primary); }
+:is(.hw-input, .hw-textarea, .hw-select)[data-size='sm'] { min-block-size: var(--hw-control-height-sm); padding-block: var(--hw-space-1); font-size: var(--hw-text-sm); }:is(.hw-input, .hw-textarea, .hw-select)[data-size='lg'] { padding-inline: var(--hw-space-4); font-size: var(--hw-text-lg); }:is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled'] { border-color: transparent; background: var(--hw-color-surface-hover); }:is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled']:focus-visible { border-color: var(--hw-color-primary); }
 .hw-card[data-variant='flat'] { box-shadow: none; }.hw-card[data-variant='elevated'] { box-shadow: var(--hw-shadow-md); }.hw-card[data-variant='outlined'] { border-color: var(--hw-color-border-strong); box-shadow: none; }.hw-card[data-variant='ghost'] { border-color: transparent; background: transparent; box-shadow: none; }
 .hw-alert[data-variant='outline'] { background: transparent; border-color: var(--hw-tone); }.hw-alert[data-variant='minimal'] { padding-inline: 0; border: 0; background: transparent; }.hw-tabs[data-variant='pills'] .hw-tab-list { gap: var(--hw-space-2); padding: 3px; border: 0; }.hw-tabs[data-variant='pills'] .hw-tab { border-radius: var(--hw-radius-full); }.hw-tabs[data-variant='pills'] .hw-tab::after { display: none; }.hw-tabs[data-variant='pills'] .hw-tab[aria-selected='true'] { background: var(--hw-color-primary-subtle); }
 .hw-avatar[data-size='sm'] { inline-size: 2rem; block-size: 2rem; font-size: var(--hw-text-xs); }.hw-avatar[data-size='lg'] { inline-size: 3.5rem; block-size: 3.5rem; font-size: var(--hw-text-lg); }.hw-avatar[data-size='xl'] { inline-size: 5rem; block-size: 5rem; font-size: var(--hw-text-2xl); }.hw-avatar img { inline-size: 100%; block-size: 100%; }.hw-avatar[data-variant='square'] { border-radius: var(--hw-radius-md); }

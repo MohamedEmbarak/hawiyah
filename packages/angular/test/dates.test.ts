@@ -77,6 +77,13 @@ describe('hw-calendar', () => {
     update({ calendar: 'gregory', value: '1900-01-01' }); expect(status().textContent).toBe('');
   });
 
+  it('[CALENDAR-09] a read-only calendar is a read-only grid, as in the other adapters, and calls no day unavailable', () => {
+    const { root, update } = page(`<hw-calendar label="Day" ${calendarText} value="2026-10-30" [readOnly]="locked" />`, { locked: true });
+    const grid = root.querySelector('table[role=grid]')!;
+    expect(grid.getAttribute('aria-readonly')).toBe('true'); expect(root.querySelectorAll('.hw-calendar-day[aria-disabled]')).toHaveLength(0);
+    update({ locked: false }); expect(grid.hasAttribute('aria-readonly')).toBe(false);
+  });
+
   it('[CALENDAR-08] a form never submits a date that the calendar rejects', () => {
     const show = (attributes: string, value = '2026-10-30') => submitted(page(`<form><hw-calendar label="Day" name="date" ${calendarText} value="${value}" ${attributes} /></form>`, { weekend }).root.querySelector('form')!);
     expect(show('')).toEqual(['date=2026-10-30']); expect(show('[isDateDisabled]="weekend"')).toEqual(['date=']); expect(show('max="2026-10-29"')).toEqual(['date=']);

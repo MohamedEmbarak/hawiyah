@@ -73,7 +73,7 @@ select.hw-select:where(:not([multiple]):is(:not([size]), [size='0'], [size='1'])
   filter: none;
   transition-property: border-color;
 }
-:is(.hw-input, .hw-textarea, .hw-select):is(:autofill, :-webkit-autofill):is([data-variant='filled'], [readonly]) { --_hw-autofill-fill: var(--hw-color-surface-hover); }
+:is(.hw-input, .hw-textarea):is(:autofill, :-webkit-autofill):is([data-variant='filled'], [readonly]) { --_hw-autofill-fill: var(--hw-color-surface-hover); }
 :is(.hw-input, .hw-textarea, .hw-select):is(:autofill, :-webkit-autofill):valid { --_hw-autofill-line: var(--hw-color-primary-text); }
 :is(.hw-input, .hw-textarea, .hw-select):is(:autofill, :-webkit-autofill)[aria-invalid='true'] { --_hw-autofill-line: var(--hw-color-danger); }
 @supports selector(:user-invalid) {

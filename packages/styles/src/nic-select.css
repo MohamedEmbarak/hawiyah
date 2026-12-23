@@ -52,7 +52,10 @@
   color: var(--hw-color-field-error-text, var(--hw-color-danger));
   font-size: var(--hw-profile-error-size, var(--hw-text-sm));
 }
-:is(.hw-field, .hw-date-picker, .hw-range-slider) > .hw-error { margin-block-start: var(--hw-profile-error-offset, 0); }
+:is(.hw-field, .hw-date-picker) > .hw-error { margin-block-start: var(--hw-profile-error-offset, 0); }
+/* The two sliders of a range stand further apart than a field and its hint. */
+.hw-range-slider > .hw-hint { margin-block-start: calc(var(--hw-space-2) - var(--hw-density-gap)); }
+.hw-range-slider > .hw-error { margin-block-start: calc(var(--hw-space-2) - var(--hw-density-gap) + var(--hw-profile-error-offset, 0px)); }
 .hw-multi-select > .hw-error { margin-block-start: calc(var(--hw-space-3) + var(--hw-profile-error-offset, 0px)); }
 
 .hw-label > .hw-required-marker { color: var(--hw-color-danger); }

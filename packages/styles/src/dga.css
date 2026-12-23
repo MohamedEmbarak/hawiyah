@@ -86,10 +86,6 @@
   --hw-button-bg: var(--hw-color-danger-background, var(--hw-color-danger));
   --hw-button-fg: var(--hw-dga-on, var(--hw-color-surface)) var(--hw-dga-off, #fff);
 }
-.hw-button:not([data-variant], :disabled, [aria-disabled='true']):active,
-.hw-button[data-variant='primary']:not(:disabled, [aria-disabled='true']):active {
-  background: var(--hw-color-primary-active);
-}
 
 /* Text Input form 43:3717(default),43:3813(hover),43:3912/3919(pressed),
    43:4026/4034(focus),43:4334(medium),43:3741(error).
@@ -139,7 +135,7 @@
   outline: var(--hw-dga-on, var(--hw-focus-width) solid var(--hw-color-focus)) var(--hw-dga-off, none);
   outline-offset: var(--hw-focus-offset);
 }
-:is(.hw-input, .hw-textarea)[readonly]:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus); }
+:is(.hw-input, .hw-textarea)[readonly]:focus-visible, .hw-input[type='file'][aria-disabled='true']:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus); }
 /* A field joined with an addon or a button has its ring inside the edge. */
 .hw-input-group > :is(.hw-input, .hw-select):focus-visible { outline-offset: calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
 :is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled'] { background-color: var(--hw-color-surface-hover); background-image: linear-gradient(var(--hw-color-field-active), var(--hw-color-field-active)) var(--_hw-select-image,); background-repeat: no-repeat; background-position: center bottom var(--_hw-select-position,); background-size: 0% 2px var(--_hw-select-size,); }
