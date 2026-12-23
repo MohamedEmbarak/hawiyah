@@ -42,10 +42,14 @@ export function observeFormEvent(control: Element, type: 'reset' | 'submit', run
   return { destroy() { for (const target of targets) target.removeEventListener(type, listener, true); } };
 }
 
+const readerEvents = ['keydown', 'pointerdown', 'click'] as const;
+
 /** Runs `onReset` after a native reset of the form that owns `control`, once the browser has reset the
  * controls, and never for a reset that a listener prevented. A reset started from script is reported in
  * the next microtask; a reset the reader activates is still being dispatched then, and is reported
- * before the next paint. Without a DOM that can listen (server rendering) the observer does nothing. */
+ * before the next paint and before the next key, press or click of the reader. A browser can keep frames
+ * and timers back while the reader goes on, and a submission right after the reset has to find its result.
+ * Without a DOM that can listen (server rendering) the observer does nothing. */
 export function observeFormReset(control: Element, onReset: () => void): FormResetObserver {
   let destroyed = false;
   const settle = (event: Event) => { if (!destroyed && !event.defaultPrevented) onReset(); };
@@ -54,7 +58,10 @@ export function observeFormReset(control: Element, onReset: () => void): FormRes
     if (event.eventPhase === 0) { settle(event); return; }
     const view = control.ownerDocument.defaultView;
     let done = false;
-    const run = () => { if (!done) { done = true; settle(event); } };
+    const run = () => { if (done) return; done = true; for (const type of readerEvents) view?.removeEventListener?.(type, next, true); settle(event); };
+    // While the dispatch goes on, the browser has not reset the controls yet.
+    const next = () => { if (event.eventPhase === 0) run(); };
+    for (const type of readerEvents) view?.addEventListener?.(type, next, true);
     if (typeof view?.requestAnimationFrame === 'function') view.requestAnimationFrame(run);
     if (typeof view?.setTimeout === 'function') view.setTimeout(run, 0); else setTimeout(run, 0);
   }));

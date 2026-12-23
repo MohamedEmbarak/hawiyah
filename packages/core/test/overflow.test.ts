@@ -71,6 +71,11 @@ describe('observeItemOverflow', () => {
     // Two entries of 105 pixels with a gap of 10 need 220, and 20 around them.
     const { resize } = row(240, [100, 100]); expect(resize(240)).toEqual([]); expect(resize(238)).toEqual([1]);
   });
+  it('[OVERFLOW-04] counts the space around the entries also when they stand in a list inside of the row', () => {
+    const bar = add('<div><div style="padding-inline-start: 12px; padding-inline-end: 12px"><button>Tab</button><button>Tab</button></div></div>'), buttons = [...bar.querySelectorAll('button')], box = { left: 0, top: 0, width: 224, height: 40 };
+    giveBox(bar, box); for (const button of buttons) giveBox(button, { left: 0, top: 0, width: 100, height: 40 }); const observer = observeItemOverflow(bar, () => buttons, 50); ends.push(observer.destroy);
+    expect(observer.hidden).toEqual([]); box.width = 222; observer.refresh(); frame(); expect(observer.hidden).toEqual([1]);
+  });
   it('[OVERFLOW-04] counts an entry without a box with its last width, and reads the reserve each time', () => {
     let reserve = 50; const { observer, resize } = row(240, [100, 100, 100], () => reserve); expect(observer.hidden).toEqual([1, 2]); observer.refresh(); frame(); expect(observer.hidden).toEqual([1, 2]); reserve = 30; observer.refresh(); frame(); expect(observer.hidden).toEqual([2]); expect(resize(300)).toEqual([]);
   });

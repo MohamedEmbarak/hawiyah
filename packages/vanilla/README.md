@@ -103,6 +103,15 @@ document.querySelector('#request')?.addEventListener('hw:change', event => {
 `HwChangeEvent<TabsChangeDetail>` is the event with that detail, for a function that
 takes it.
 
+A controller whose root is not the control has `focus(options?: FocusOptions)`. It moves
+the focus to the control: the input of a field, the checked or first enabled choice of a
+group, the day of `createCalendar` or the row of `createTreeView` in the tab order (or
+the row with a value, `focus(value)`), the selected tab, the trigger of a popover or a
+menu, the first answer of `createFeedback`, the title of `createResultsView`, the
+summary of `createErrorSummary`. A disabled control does not take it, and a list does not
+open: the combobox and the search field open when the reader reaches the input with Tab
+or a click, or with `show()` of the combobox.
+
 ## Scope
 
 The [expansion markup contract](./EXPANSION-API.md) covers password visibility,
@@ -332,6 +341,10 @@ opens therefore returns focus to the trigger when it closes; an action that
 moves focus elsewhere keeps it there. An Escape that a control inside a popover
 or menu panel, or the application, has cancelled (`preventDefault`) leaves the
 panel open.
+
+The controllers of both have `open`, `show()`, `close(restore?)` and `destroy()`.
+`close()` returns focus that is inside the panel to the trigger; `close(true)`
+focuses the trigger in any case and `close(false)` never.
 
 `createPopover` and `createMenu` keep an open panel inside the viewport: it is
 shifted on opening and on resize, in both directions of text. `data-align="end"`

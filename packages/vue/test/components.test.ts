@@ -3,6 +3,7 @@ import { createApp, defineComponent, h, nextTick, ref } from 'vue';
 import type { App, Component } from 'vue';
 import { Checkbox, Combobox, Dialog, Field, Pagination, Tabs, TextField, Tooltip } from '../src/index.js';
 import { comboboxText, dialogText, paginationText, tabsText } from './texts.js';
+import { reach } from '../../core/test/fixtures/reader-focus.js';
 
 const apps: App[] = [];
 function mount(component: Component) {
@@ -30,7 +31,7 @@ describe('Vue controls', () => {
     const options = [{ value: 'r', label: 'الرياض' }, { value: 'j', label: 'جدة', disabled: true }, { value: 'd', label: 'الدمام' }];
     const host = mount(defineComponent(() => () => h('form', {}, h(Combobox, { ...comboboxText, label: 'City', name: 'city', modelValue: value.value, defaultValue: 'r', options, required: true, 'onUpdate:modelValue': v => { value.value = v; } }))));
     const input = host.querySelector<HTMLInputElement>('input[role=combobox]')!;
-    input.focus(); await nextTick();
+    reach(input); await nextTick();
     expect(host.querySelectorAll('[role=option]')).toHaveLength(3);
     input.value = 'الد'; input.dispatchEvent(new Event('input', { bubbles: true })); await nextTick();
     expect(value.value).toBe(''); expect(input.value).toBe('الد'); expect(input.validity.customError).toBe(true);
@@ -55,9 +56,9 @@ describe('Vue controls', () => {
       h(Combobox, { ...comboboxText, label: 'Controlled', name: 'controlled', modelValue: 'a', options, 'onUpdate:modelValue': change }),
     ])));
     const inputs = host.querySelectorAll<HTMLInputElement>('[role=combobox]');
-    inputs[0]!.focus(); await key(inputs[0]!, 'ArrowDown'); await key(inputs[0]!, 'ArrowUp'); await key(inputs[0]!, 'Enter');
+    reach(inputs[0]!); await key(inputs[0]!, 'ArrowDown'); await key(inputs[0]!, 'ArrowUp'); await key(inputs[0]!, 'Enter');
     expect(inputs[0]!.value).toBe('Alpha'); expect(inputs[0]!.getAttribute('aria-expanded')).toBe('false');
-    inputs[1]!.focus(); await nextTick(); await key(inputs[1]!, 'ArrowUp'); await key(inputs[1]!, 'Enter');
+    reach(inputs[1]!); await nextTick(); await key(inputs[1]!, 'ArrowUp'); await key(inputs[1]!, 'Enter');
     expect(change).toHaveBeenCalledWith('b');
     expect(inputs[1]!.value).toBe('Alpha'); expect(host.querySelector<HTMLInputElement>('[name=controlled]')!.value).toBe('a');
     inputs[1]!.click(); await nextTick(); await key(inputs[1]!, 'Escape');

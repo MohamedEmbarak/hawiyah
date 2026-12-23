@@ -126,10 +126,14 @@ export function observeItemOverflow(list: HTMLElement, items: () => readonly HTM
     for (const item of observed) if (!entries.includes(item)) sizes?.unobserve(item);
     for (const item of entries) if (!observed.includes(item)) sizes?.observe(item);
     observed = [...entries];
-    const css = view.getComputedStyle(list);
-    const width = list.getBoundingClientRect().width - amount(css.paddingInlineStart) - amount(css.paddingInlineEnd) - amount(css.borderInlineStartWidth) - amount(css.borderInlineEndWidth);
+    // The entries stand in the list or in an element inside of it, which can have a space of its own around them.
+    const row = entries[0]?.parentElement ?? list; let { width } = list.getBoundingClientRect();
+    for (const box of new Set([list, row])) {
+      const css = view.getComputedStyle(box);
+      width -= amount(css.paddingInlineStart) + amount(css.paddingInlineEnd) + amount(css.borderInlineStartWidth) + amount(css.borderInlineEndWidth);
+    }
     if (width <= 0) return;
-    const gap = amount(view.getComputedStyle(entries[0]?.parentElement ?? list).columnGap);
+    const gap = amount(view.getComputedStyle(row).columnGap);
     const next = getItemOverflow(entries.map(item => {
       const overflow = item.getAttribute('data-hw-overflow');
       return { width: widthOf(item), overflow: overflow === 'never' || overflow === 'always' ? overflow : undefined };

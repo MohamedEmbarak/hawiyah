@@ -1,9 +1,9 @@
 'use client';
-import { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import type { Option, Orientation } from '@hawiyah/core';
 import { hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
-import { assignRef, cx, descriptionIds, requiredMarker, text, useFieldControl, useFieldId } from './shared.js';
+import { cx, descriptionIds, requiredMarker, text, useFieldControl, useFieldId, useRootRef } from './shared.js';
 import type { FieldName } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
@@ -31,7 +31,7 @@ interface ChoiceGroupState {
 /** The one fieldset of RadioGroup and CheckboxGroup. Internal: not exported from index.ts. */
 export function ChoiceGroup({ component, type, selected, choose, restore, message, ...props }: ChoiceGroupProps & ChoiceGroupState) {
   const { options, label, labelHidden, orientation, hint, error, name, form, required, readOnly, disabled, className, ref, ...native } = props;
-  const group = useRef<HTMLFieldSetElement | null>(null);
+  const [group, assign] = useRootRef(ref);
   const field = useFieldControl({ ...native, required }, group);
   const generated = `hw-${useId()}`;
   // Inside a Field the group takes its id; the ids of the Field's own hint and error stay with the Field.
@@ -50,7 +50,7 @@ export function ChoiceGroup({ component, type, selected, choose, restore, messag
   });
   // A reset is not a reader action: read-only and disabled groups reset too. The extra render writes `checked` back.
   useFormReset(group, restore);
-  return <fieldset {...native} id={field.id} ref={node => { group.current = node; assignRef(ref, node); }} className={cx(`hw-field hw-${type}-group`, className)} data-orientation={orientation} disabled={disabled}
+  return <fieldset {...native} id={field.id} ref={assign} className={cx(`hw-field hw-${type}-group`, className)} data-orientation={orientation} disabled={disabled}
     aria-labelledby={labelledBy} aria-describedby={descriptionIds(field['aria-describedby'], hint ? `${decorationId}-hint` : undefined, error ? `${decorationId}-error` : undefined)} aria-invalid={error ? true : field['aria-invalid']}>
     {hasText(legend) && <legend className={labelHidden ? 'hw-label hw-sr-only' : 'hw-label'}>{legend}{field.required && requiredMarker}</legend>}
     <div className="hw-choice-list">{options.map((option, index) => {

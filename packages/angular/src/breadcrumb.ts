@@ -21,7 +21,7 @@ export interface HwBreadcrumbItem {
 const content = `<ng-container [ngTemplateOutlet]="itemTemplate ?? own" [ngTemplateOutletContext]="{ $implicit: item, index: index, current: index === trail.current }" />`;
 /** The current item is text with aria-current="page", never a link. */
 @Component({
-  selector: 'hw-breadcrumb', standalone: true, imports: [HwIconComponent, NgTemplateOutlet],
+  selector: 'hw-breadcrumb', exportAs: 'hwBreadcrumb', standalone: true, imports: [HwIconComponent, NgTemplateOutlet],
   template: `<ng-template #own let-item>@if (item.icon) {<hw-icon [name]="item.icon" size="sm" />}{{ item.label }}</ng-template>
 @let moreLabel = visibleItems === false ? null : texts.need('expandLabel', expandLabel, 'visibleItems is not false'); @let trail = trailOf(moreLabel !== null); @let parent = items[trail.parent];
 <nav class="hw-breadcrumb" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-truncated]="trail.truncated ? 'true' : null" [attr.data-on-color]="onColor ? 'true' : null">

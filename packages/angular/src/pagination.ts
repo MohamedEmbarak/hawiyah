@@ -17,7 +17,7 @@ const number = `class="hw-button hw-pagination-item" data-variant="ghost" [attr.
 const go = `class="hw-button" data-variant="secondary" data-hw-jump-submit (click)="jump($event, field, item)"`;
 
 @Component({
-  selector: 'hw-pagination', standalone: true, imports: [NgTemplateOutlet],
+  selector: 'hw-pagination', exportAs: 'hwPagination', standalone: true, imports: [NgTemplateOutlet],
   template: `@let view = shown; @let status = texts.own('getStatusLabel', getStatusLabel, [view.current, view.total]);
 <ng-template #arrowControl let-by let-name="name">@if (getPageHref) {@let to = address(view.current + by, view.last);<a ${arrow} ${link} [attr.rel]="to ? by < 0 ? 'prev' : 'next' : null">${words}</a>} @else {<button ${arrow} type="button" [disabled]="disabled" [attr.aria-disabled]="!disabled && view.current === (by < 0 ? 1 : view.last) ? 'true' : null" (click)="select(view.current + by)">${words}</button>}</ng-template>
 <ng-template #pageControl let-page let-inGap="inGap">@if (getPageHref) {@let to = address(page, view.last);<a ${number} ${link} (click)="inGap && choose($event, page)">{{ formatPage(page) }}</a>} @else {<button ${number} type="button" [disabled]="disabled" (click)="inGap ? choose($event, page) : select(page)">{{ formatPage(page) }}</button>}</ng-template>

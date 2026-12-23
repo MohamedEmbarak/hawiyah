@@ -1,7 +1,7 @@
 import { formatNumber, observeFormReset, sameValue } from '@hawiyah/core';
-import { clampRange, createCleanup, isDisabled, requireText } from '@hawiyah/core/internal';
+import { clampRange, createCleanup, getGroupControl, isDisabled, requireText } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
-import { emit, readOnly, remember, required, templated, text } from './dom.js';
+import { emit, focusOn, readOnly, remember, required, templated, text } from './dom.js';
 import { bindSettings } from './provider.js';
 import type { ValueController } from './value-controller.js';
 
@@ -67,5 +67,5 @@ export function createRangeSlider(root: HTMLElement, options: RangeSliderOptions
   scope.add(() => reset.destroy());
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) { const observer = new Observer(readonlyState); observer.observe(root, { attributes: true, attributeFilter: ['data-hw-readonly', 'aria-readonly'] }); scope.add(() => observer.disconnect()); }
-  readonlyState(); render(); return { get value(): [number, number] { return [...value]; }, destroy: () => scope.destroy() };
+  readonlyState(); render(); return { get value(): [number, number] { return [...value]; }, focus: focusOn(scope, () => getGroupControl(root)), destroy: () => scope.destroy() };
 }

@@ -11,20 +11,20 @@ import { HwNamedRoot } from './root-name';
 
 /** What a tab shows in place of its `label`, in the row and in the menu: `<ng-template hwTabLabel let-selected>` inside
  * `hw-tab`. It names the tab, and holds no link, button or field. */
-@Directive({ selector: 'ng-template[hwTabLabel]', standalone: true })
+@Directive({ selector: 'ng-template[hwTabLabel]', exportAs: 'hwTabLabel', standalone: true })
 export class HwTabLabelDirective {
   /** @internal */ readonly template = inject<TemplateRef<{ $implicit: boolean }>>(TemplateRef);
   static ngTemplateContextGuard(_directive: HwTabLabelDirective, context: unknown): context is { $implicit: boolean } { return true; }
 }
 /** Content of a panel that is rendered when `mount` of the tabs says so: `<ng-template hwTabContent>` inside `hw-tab`. */
-@Directive({ selector: 'ng-template[hwTabContent]', standalone: true })
+@Directive({ selector: 'ng-template[hwTabContent]', exportAs: 'hwTabContent', standalone: true })
 export class HwTabContentDirective {
   /** @internal */ readonly template = inject<TemplateRef<unknown>>(TemplateRef);
 }
 
 /** Renders its own panel, so projected content stays in the view that declares it and
  * the tabset can be hydrated after server rendering. */
-@Component({ selector: 'hw-tab', standalone: true, imports: [NgTemplateOutlet], template: `<section class="hw-tab-panel" role="tabpanel" tabindex="0" [attr.id]="panelId() || null" [attr.aria-labelledby]="tabId() || null" [hidden]="!active()"><ng-content />@if (content && mounted()) {<ng-container [ngTemplateOutlet]="content.template" />}</section>` })
+@Component({ selector: 'hw-tab', exportAs: 'hwTab', standalone: true, imports: [NgTemplateOutlet], template: `<section class="hw-tab-panel" role="tabpanel" tabindex="0" [attr.id]="panelId() || null" [attr.aria-labelledby]="tabId() || null" [hidden]="!active()"><ng-content />@if (content && mounted()) {<ng-container [ngTemplateOutlet]="content.template" />}</section>` })
 export class HwTabComponent {
   @Input({required: true}) value = '';
   /** Names the tab. */
@@ -50,7 +50,7 @@ export class HwTabComponent {
 const label = `@if (tab.shown) {<ng-container [ngTemplateOutlet]="tab.shown.template" [ngTemplateOutletContext]="{$implicit: activeValue === tab.value}" />} @else {{{ tab.label }}}`;
 const tabContent = `@if (tab.icon) {<hw-icon [name]="tab.icon" size="sm" /><span class="hw-tab-label">${label}</span>} @else {${label}}`;
 
-@Component({ selector: 'hw-tabs', standalone: true, imports: [HwIconComponent, NgTemplateOutlet],
+@Component({ selector: 'hw-tabs', exportAs: 'hwTabs', standalone: true, imports: [HwIconComponent, NgTemplateOutlet],
   template: `<div class="hw-tabs" [attr.dir]="dir || null" [attr.data-orientation]="orientation === 'vertical' ? 'vertical' : null" [attr.data-align]="align === 'start' ? null : align"><div #tabBar class="hw-tab-bar" [attr.data-hw-overflow]="overflow" [attr.data-orientation]="orientation" [attr.data-truncated]="hiddenTabs().length ? 'true' : null">
   <div class="hw-tab-list" [attr.data-hw-overflow]="overflow" role="tablist" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.aria-orientation]="orientation" (focusout)="left($event)">@for (tab of tabs; track tab.value; let i = $index) {<button #tabButton class="hw-tab" type="button" role="tab" [id]="tabId(i)" [attr.aria-controls]="panelId(i)" [attr.aria-selected]="activeValue === tab.value" [attr.data-hw-overflow-hidden]="hiddenTabs().includes(i) ? 'true' : null" [attr.aria-hidden]="hiddenTabs().includes(i) || null" [attr.aria-disabled]="tab.disabled || null" [tabIndex]="!hiddenTabs().includes(i) && focusValue === tab.value ? 0 : -1" (click)="select(tab.value)" (focus)="focusedValue = tab.value" (keydown)="keydown($event, i)">${tabContent}</button>}</div>
   <details #overflowDetails class="hw-tabs-overflow" [hidden]="!hiddenTabs().length" (keydown)="overflowKey($event)"><summary class="hw-tab-overflow-trigger" [attr.aria-label]="overflow === 'menu' ? texts.need('overflowLabel', overflowLabel, 'overflow is menu') : overflowLabel || null" [attr.data-active]="overflowActive || null">…</summary><div class="hw-tab-overflow-menu">@for (i of hiddenTabs(); track i) {@if (tabs.get(i); as tab) {<button type="button" class="hw-tab-overflow-item" [attr.data-hw-overflow-value]="tab.value" [attr.aria-disabled]="tab.disabled || null" [attr.aria-pressed]="tab.value === activeValue" (click)="overflowSelect(tab.value)">${tabContent}</button>}}</div></details>
@@ -145,6 +145,8 @@ export class HwTabsComponent extends HwNamedRoot {
     else {const focusedElement = this.host.nativeElement.ownerDocument.activeElement; if (focusedElement?.getAttribute('data-hw-overflow-hidden') === 'true' && this.tabBar?.nativeElement.contains(focusedElement)) this.overflowDetails?.nativeElement.querySelector('summary')?.focus();}
   }
   ngOnDestroy(): void {this.overflowObserver?.destroy();this.tabsSubscription?.unsubscribe();this.tabSubscriptions.forEach(subscription => subscription.unsubscribe()); this.host.nativeElement.ownerDocument.removeEventListener('click', this.outside);}
+  /** Moves the focus to the tab in the tab order, or to the button of the menu while no tab in the row can be chosen. */
+  focus(options?: FocusOptions): void { this.tabBar?.nativeElement.querySelector<HTMLElement>('[role="tab"][tabindex="0"], summary')?.focus(options); }
   private closeOverflow(): void {if (this.overflowDetails) this.overflowDetails.nativeElement.open = false;}
   protected overflowSelect(value: string): void {if (!this.tabs.find(tab => tab.value === value && !tab.disabled)) return; this.select(value); this.closeOverflow(); this.overflowDetails?.nativeElement.querySelector('summary')?.focus();}
   protected overflowKey(event: KeyboardEvent): void {if (event.key === 'Escape' && this.overflowDetails?.nativeElement.open) {preventDefault(event); this.closeOverflow(); this.overflowDetails.nativeElement.querySelector('summary')?.focus();}}
