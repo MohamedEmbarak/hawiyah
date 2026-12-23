@@ -5,7 +5,8 @@ import { ADAPTERS, openCase, section, type Adapter } from './support';
 
 const CASE = 'request-list';
 const PANEL = ['group 1', 'review', 'documents', 'approved', 'rejected', 'group 2', 'number', 'region', 'apply', 'clear'];
-const RESULTS = ['sort', 'page size', 'table', 'page previous', 'page 1', 'page 2', 'page 3', 'page next'];
+// The table hides nothing at this width, so its area is no tab stop.
+const RESULTS = ['sort', 'page size', 'page previous', 'page 1', 'page 2', 'page 3', 'page next'];
 
 const view = (page: Page, adapter: Adapter) => section(page, adapter).locator('.hw-results');
 const status = (page: Page, adapter: Adapter) => section(page, adapter).locator('.hw-results-status');

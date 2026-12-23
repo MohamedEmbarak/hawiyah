@@ -1,7 +1,9 @@
 // What the tables of the adapters decide in the same way: the attributes that a column gives to its cells, the order and the
 // groups of the rows, the direction of the next sort, the smallest width, and when the scrolling area is a tab stop.
 import { getView } from './browser-view.js';
+import { createCleanup } from './cleanup.js';
 import { pixels, removeProperties, writeProperty } from './custom-properties.js';
+import { focusedBeside } from './dialog.js';
 import type { Option } from './options.js';
 import { observeOverflow } from './overflow.js';
 import type { OverflowEdges, OverflowObserver } from './overflow.js';
@@ -167,8 +169,8 @@ export function observeTableBulk(root: HTMLElement): { settle(): void; destroy()
   };
   if (!getView(root)) return { settle() {}, destroy() {} };
   // Before the handler of the button itself, which may take the bar away.
-  root.addEventListener('focusin', hold, true); root.addEventListener('click', hold, true);
-  return { settle() { restore?.(); }, destroy() { root.removeEventListener('focusin', hold, true); root.removeEventListener('click', hold, true); restore = undefined; } };
+  const scope = createCleanup(); for (const type of ['focusin', 'click']) scope.listen(root, type, hold, true);
+  return { settle() { restore?.(); }, destroy() { scope.destroy(); restore = undefined; } };
 }
 
 export interface TableArea {
@@ -183,6 +185,23 @@ const STICKY_START = '--hw-table-sticky-start-size';
 const STICKY_END = '--hw-table-sticky-end-size';
 const CAPTION = '--hw-table-caption-size';
 const FOOTER = '--hw-table-footer-size';
+const CORRECTION = '--hw-table-scroll-correction';
+
+const misplacing = new WeakMap<Document, boolean>();
+/**
+ * Whether the browser places a child that stays in view wrong in a right-to-left area. Safari counts the way that the area
+ * has scrolled from its far end, so the child stands off by all that the area hides. A small area shows it, once for a page.
+ */
+function misplacesStickyChildren(document: Document): boolean {
+  const known = misplacing.get(document); if (known !== undefined) return known;
+  const add = (parent: HTMLElement, styles: Record<string, string>) => { const part = document.createElement('div'); Object.assign(part.style, styles); parent.append(part); return part; };
+  const area = add(document.body, { position: 'fixed', visibility: 'hidden', direction: 'rtl', overflow: 'auto', display: 'grid', width: '10px' });
+  add(area, { width: '30px', height: '1px', gridArea: '1 / 1' });
+  const child = add(area, { position: 'sticky', left: '0', width: '1px', height: '1px', gridArea: '1 / 1', justifySelf: 'end' });
+  const misplaced = Math.abs(child.getBoundingClientRect().left - area.getBoundingClientRect().left) > 1;
+  area.remove(); misplacing.set(document, misplaced);
+  return misplaced;
+}
 
 /**
  * Watches the scrolling area of a table and says which sides hide something and whether the area has to be a tab stop. The
@@ -190,15 +209,15 @@ const FOOTER = '--hw-table-footer-size';
  * it. It is asked for the first time when the area has a size; until then the tab stop of the markup stays.
  *
  * `observeOverflow` writes the visible width and the height of the header. This adds the widths of the columns and the height
- * of the totals that stay in view, so that the browser does not scroll a control under them, and the height of the caption,
- * below which the shadows begin.
+ * of the totals that stay in view, so that the browser does not scroll a control under them, the height of the caption,
+ * below which the shadows begin, and in Safari by how much it would place the shadows wrong in right-to-left text.
  */
 export function observeTableArea(area: HTMLElement, onChange: (area: TableArea) => void): TableAreaObserver {
   if (!getView(area)) return { refresh() {}, destroy() {} };
-  let inline: OverflowEdges | undefined; let block: OverflowEdges | undefined; let last: TableArea | undefined; let destroyed = false;
+  const scope = createCleanup(); let inline: OverflowEdges | undefined; let block: OverflowEdges | undefined; let last: TableArea | undefined;
   const report = () => {
-    if (destroyed || inline === undefined) return;
-    const holdsFocus = !!last?.scrolls && area.matches(':focus');
+    if (scope.destroyed || inline === undefined) return;
+    const holdsFocus = !!last?.scrolls && focusedBeside(area) === area;
     const scrolls = inline !== 'none' || (block !== undefined && block !== 'none') || holdsFocus;
     if (last && last.overflow === inline && last.scrolls === scrolls) return;
     last = { overflow: inline, scrolls }; onChange(last);
@@ -213,22 +232,25 @@ export function observeTableArea(area: HTMLElement, onChange: (area: TableArea) 
     write(CAPTION, area.querySelector('table > caption')?.getBoundingClientRect().height ?? 0);
     const totals = area.querySelector('table > tfoot > tr > *');
     write(FOOTER, totals && styleOf(totals).position === 'sticky' ? totals.getBoundingClientRect().height : 0);
+    write(CORRECTION, misplacesStickyChildren(area.ownerDocument) ? area.scrollWidth - area.clientWidth : 0);
   };
-  const observers: OverflowObserver[] = [
-    observeOverflow(area, { onChange: edges => { inline = edges; report(); } }),
-    observeOverflow(area, { axis: 'block', onChange: edges => { block = edges; report(); } }),
-  ];
-  const sizes = getView(area)!.ResizeObserver ? new (getView(area)!.ResizeObserver)(measureParts) : undefined;
-  sizes?.observe(area); const table = area.querySelector('table'); if (table) sizes?.observe(table);
-  area.addEventListener('blur', report);
+  scope.add(() => removeProperties(area, STICKY_START, STICKY_END, CAPTION, FOOTER, CORRECTION));
+  const observers: OverflowObserver[] = [];
+  const observe = (options: Parameters<typeof observeOverflow>[1]) => { const observer = observeOverflow(area, options); scope.add(() => observer.destroy()); observers.push(observer); };
+  observe({ onChange: edges => { inline = edges; report(); } });
+  observe({ axis: 'block', onChange: edges => { block = edges; report(); } });
+  const table = area.querySelector('table'); const Sizes = getView(area)!.ResizeObserver;
+  if (Sizes) { const sizes = new Sizes(measureParts); scope.add(() => sizes.disconnect()); sizes.observe(area); if (table) sizes.observe(table); }
+  scope.listen(area, 'blur', report);
+  // Chrome and Firefox leave a control where it is as soon as a few pixels of it show beside what stays in view.
+  scope.listen(area, 'keyup', event => {
+    const control = event.target as Element | null;
+    if ((event as KeyboardEvent).key !== 'Tab' || !control || control === area) return;
+    const column = control.closest('[data-sticky]'); const from = area.scrollLeft;
+    control.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    // A column that stays in view shows its control wherever the area has scrolled sideways.
+    if (column && styleOf(column).position === 'sticky') area.scrollLeft = from;
+  });
   measureParts();
-  return {
-    refresh() { if (destroyed) return; for (const observer of observers) observer.refresh(); measureParts(); },
-    destroy() {
-      if (destroyed) return;
-      destroyed = true; sizes?.disconnect(); area.removeEventListener('blur', report);
-      for (const observer of observers) observer.destroy();
-      removeProperties(area, STICKY_START, STICKY_END, CAPTION, FOOTER);
-    },
-  };
+  return { refresh() { if (scope.destroyed) return; for (const observer of observers) observer.refresh(); measureParts(); }, destroy: () => scope.destroy() };
 }

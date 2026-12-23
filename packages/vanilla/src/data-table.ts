@@ -167,17 +167,20 @@ export function createDataTable(root: HTMLElement, options: DataTableOptions = {
   // A server writes the chosen keys of other pages as hidden inputs, as this does.
   const holder = root === table ? table.parentElement : root;
   const given = !mode || !selectionName ? [] : [...holder?.children ?? []].filter((child): child is HTMLInputElement => child.matches('input[type="hidden"]') && (child as HTMLInputElement).name === selectionName);
+  const places = given.map(input => [input, input.nextSibling] as const).reverse();
   let selected: readonly string[] = mode ? [...choices().filter(({ row }) => choiceOf(row)!.checked).map(({ value }) => value), ...given.map(({ value }) => value)] : [];
-  const initial = selected; let hidden = given; let guards: ReturnType<typeof observeReadonlyChoice>[] = [];
-  const bulk = mode === 'multiple' ? observeTableBulk(root) : undefined;
-  if (counter) { remember(scope, counter, ['role']); counter.setAttribute('role', 'status'); }
+  const initial = selected; let hidden = given; const guards: ReturnType<typeof observeReadonlyChoice>[] = [];
+  const bulk = mode === 'multiple' ? observeTableBulk(root) : undefined; if (bulk) scope.add(() => bulk.destroy());
+  if (counter) { const written = [...counter.childNodes]; remember(scope, counter, ['role']); scope.add(() => counter.replaceChildren(...written)); counter.setAttribute('role', 'status'); }
+  if (chooseAll) { const { checked, indeterminate } = chooseAll; scope.add(() => { chooseAll.checked = checked; chooseAll.indeterminate = indeterminate; }); }
+  const seen = new WeakSet<HTMLInputElement>();
   const showSelection = () => {
     if (!mode || scope.destroyed) return;
     const options = choices();
     for (const { row, value } of options) {
       const input = choiceOf(row)!, chosen = selected.includes(value);
       input.checked = chosen; if (chosen) row.dataset.selected = 'true'; else row.removeAttribute('data-selected');
-      if (selectionName) { input.value = value; if (input.getAttribute('aria-disabled') !== 'true') input.name = selectionName; }
+      if (selectionName) { if (!seen.has(input)) { seen.add(input); remember(scope, input, ['name', 'value']); } input.value = value; if (input.getAttribute('aria-disabled') !== 'true') input.name = selectionName; }
     }
     if (chooseAll) { const state = getSelectAllState(options, selected); chooseAll.checked = state === 'all'; chooseAll.indeterminate = state === 'some'; }
     if (bar) { if (selected.length) bar.dataset.active = 'true'; else bar.removeAttribute('data-active'); }
@@ -208,7 +211,7 @@ export function createDataTable(root: HTMLElement, options: DataTableOptions = {
     });
     scope.listen(root, 'click', event => { if (eventElement(event)?.closest('[data-hw-clear-selection]')) select([]); });
     const reset = observeFormReset(table, () => select(initial));
-    scope.add(() => { reset.destroy(); bulk?.destroy(); for (const input of hidden) input.remove(); holder?.append(...given); for (const guard of guards) guard.destroy(); });
+    scope.add(() => { reset.destroy(); for (const input of hidden) input.remove(); for (const [input, next] of places) holder?.insertBefore(input, next?.parentNode === holder ? next : null); for (const guard of guards) guard.destroy(); });
   }
 
   // ---- Details and groups
@@ -313,8 +316,8 @@ export function createDataTable(root: HTMLElement, options: DataTableOptions = {
   // ---- The rows may be replaced at any time, and the scrolling area is a tab stop only while something is hidden
   const show = () => {
     showStack(); showSelection(); showFolds();
-    for (const guard of guards) guard.destroy();
-    guards = !mode ? [] : rows().map(choiceOf).filter(input => input?.getAttribute('aria-disabled') === 'true').map(input => observeReadonlyChoice(input!));
+    for (const guard of guards.splice(0)) guard.destroy();
+    if (mode) for (const row of rows()) { const input = choiceOf(row); if (input?.getAttribute('aria-disabled') === 'true') guards.push(observeReadonlyChoice(input)); }
   };
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   const mutations = Observer && new Observer(records => {

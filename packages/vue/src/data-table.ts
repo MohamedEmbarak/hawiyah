@@ -11,7 +11,7 @@ import type { SortableColumn, TableColumn, TableRow } from './table-frame.js';
 export interface DataTableColumn<Row = TableRow> extends TableColumn<Row> {
   sortable?: boolean;
   /** What the column sorts by in place of the value under `key`. `null`, `undefined` and an invalid date stand last in both directions. */
-  sortValue?: (row: Row) => string | number | Date | null | undefined;
+  sortValue?(row: Row): string | number | Date | null | undefined;
   /** The direction of the first activation. Default `ascending`. */
   sortStart?: 'ascending' | 'descending';
 }

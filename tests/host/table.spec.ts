@@ -4,8 +4,10 @@ import { qualityCases } from './quality';
 import { ADAPTERS, box, computed, middleRow, openCase, section, type Adapter } from './support';
 
 const CASES = ['table', 'data-table', 'table-stack', 'data-table-choice'] as const;
-// The boxes and the radio of a row are pressed through the label that fills their cell.
-for (const id of CASES) qualityCases(id);
+// The icon button of Angular writes its shape and an empty value, and a box of Angular is checked without the attribute.
+// Authored markup holds the closed details, which the other adapters render when a reader opens them. Angular cannot tell
+// whether something is projected above the table, so it keeps an empty toolbar.
+for (const id of CASES) qualityCases(id, { ignoreAttributes: ['data-shape', 'value', 'checked'], leaveOut: ['.hw-table-details[hidden]', '.hw-table-toolbar:not(:has(> :not(:empty)))'] });
 
 const area = (page: Page, adapter: Adapter, index = 0) => section(page, adapter).locator('.hw-table-wrap').nth(index);
 const wide = { width: 900, height: 900 };
@@ -35,10 +37,12 @@ for (const lang of ['en', 'ar'] as const) {
       await openCase(page, 'table', { lang, adapters: [adapter], viewport: wide });
       const plain = await textEdges(page, adapter, 3);
       expect(plain.length).toBe(7);
-      expect(new Set(plain.map(({ right }) => right)).size, JSON.stringify(plain)).toBe(1);
+      // In Arabic the line of the heading stands at this edge and takes a pixel.
+      const spread = (edges: { right: number }[]) => Math.max(...edges.map(({ right }) => right)) - Math.min(...edges.map(({ right }) => right));
+      expect(spread(plain), JSON.stringify(plain)).toBeLessThanOrEqual(1); expect(spread(plain.slice(1)), JSON.stringify(plain)).toBe(0);
       await openCase(page, 'data-table', { lang, adapters: [adapter], viewport: wide });
       const sorted = await textEdges(page, adapter, 6), arrow = await box(area(page, adapter).locator('[data-hw-sort="fee"] .hw-icon'));
-      expect(new Set(sorted.map(({ right }) => right)).size, JSON.stringify(sorted)).toBe(1);
+      expect(spread(sorted), JSON.stringify(sorted)).toBeLessThanOrEqual(1); expect(spread(sorted.slice(1)), JSON.stringify(sorted)).toBe(0);
       expect(arrow.right).toBeLessThanOrEqual(sorted[0]!.left);
     });
 

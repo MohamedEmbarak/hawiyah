@@ -146,6 +146,7 @@ is a function that returns the whole string, or a string with the same
 | `createContentNavigation` | `label` |
 | `createCopyButton` | `label` (when the button has no `aria-label`, `aria-labelledby` or text), `copiedMessage`, `failedMessage` |
 | `createErrorSummary` | `title` (when no `.hw-error-summary-title` is authored); the `message` of each item |
+| `createDataTable` | `getSelectedMessage(count)` (`data-hw-selected-message="… {count}"`) while rows are chosen and the bar has a `.hw-table-selected`; optional `getSortMessage(column, direction)` (`data-hw-sort-ascending-message` and `data-hw-sort-descending-message` with `{column}`) and `loadingMessage`, both said to screen readers alone; `locale` when a column is sortable |
 | `createFeedback` | `successMessage` (the question, choices, comment label and submit text are authored markup). Optional reasons are authored `fieldset[data-hw-feedback-reasons="yes"]` and `[data-hw-feedback-reasons="no"]` groups of checkboxes inside `[data-hw-feedback-comment]`: the one for the current answer is shown, the value carries `reasons` and the controller adds `setReasons(reasons)` |
 | `createFilterPanel` | `label` (when the form has no `aria-label` or `aria-labelledby`); `getActiveMessage(count)` (`data-hw-active-message="{count} …"`) while the count is above 0. The texts of the buttons are authored |
 | `createAppliedFilters` | `label` (when the root has no `aria-label` or `aria-labelledby`); `getRemoveLabel(item)` (`data-hw-remove-label="… {label}"`) for each remove button without a name or a text |
@@ -230,7 +231,7 @@ No controller chooses a locale, reads `lang` or falls back to the host locale. A
 | --- | --- | --- |
 | `createCalendar` | always | no switch, toolbar, weekday row, grid or status; the authored root is left untouched; `value`, `setValue`, `select` and `destroy()` still work |
 | `createDatePicker` | always | the input keeps the typed ISO value and its validation, the trigger and dialog work, no formatted date is shown and the dialog calendar is empty |
-| `createDataTable` | when a column has a `[data-hw-sort]` button | `aria-sort`, `sortKey`, `sortDirection` and the change event update as usual; the rows stay in source order |
+| `createDataTable` | when a column has a `[data-hw-sort]` button and no server sorts | `aria-sort`, `sortKey`, `sortDirection` and the change event update as usual; the rows stay in source order |
 
 Output is unchanged when the application passes the locale that used to be the default (`ar-SA`).
 
@@ -547,6 +548,44 @@ shows the filters in use as chips. An authored entry is an `li` with the id of t
 filter in `data-hw-value`; the root reads `data-hw-label` and
 `data-hw-remove-label`. `hw:change` reports `{ remove }` with that id, and the
 application removes the entry.
+
+## Data tables
+
+`createDataTable(root, options?)` (registered as `data-hw="data-table"`) serves an authored
+table. The root is the `div.hw-data-table` around the toolbar, the scrolling area and the
+footer, or the area `div.hw-table-wrap`, or the table alone. Each part works where its markup
+is there:
+
+- **The scrolling area** is a tab stop, with its role and the caption as its name, only while
+  it hides something. For a table without any other behavior this is the reason to give it
+  `data-hw="data-table"`. `data-responsive="stack"` on the area shows the rows as blocks on a
+  small screen; the controller writes the roles and the labels that they need.
+- **Sorting**: a `button[data-hw-sort="fee"]` in `th[data-hw-key="fee"]`, with
+  `data-hw-type="number"` on the heading for figures, `data-hw-sort-value` on a cell whose
+  text has no order, and `data-hw-sort-start="descending"` on the button. `sort(key)` does
+  what a press does. With `data-hw-sort-mode="server"` no row moves: load them in `onSort`,
+  replace the rows and call `setSort(key, direction)`, which reports nothing.
+- **Choice**: `data-hw-selection-mode="multiple|single"` on the root, `data-hw-row-key` on each
+  row and a box or a radio in `td.hw-table-select`; a box in `th.hw-table-select` chooses all
+  rows. `aria-disabled="true"` on the box of a row closes it to a choice.
+  `data-hw-selection-name` submits the keys with a form. The bar `div.hw-table-bulk` holds
+  `p.hw-table-selected` for the number and `[data-hw-bulk-actions]`, which is shown while a row
+  is chosen; `button[data-hw-clear-selection]` empties the choice.
+- **Details**: a row `tr.hw-table-details` after its entry, and a button with a name in
+  `td.hw-table-expand`; a button in `th.hw-table-expand` opens all of them.
+- **Groups**: a `tbody[data-hw-group]` that begins with `tr.hw-table-group`, and
+  `button[data-hw-group-toggle]` in it for groups that close.
+- **Rows that lead to their entry**: `data-clickable-rows="true"` on the table.
+- **Loading**: `setLoading(true)`, or `data-hw-loading="true"` on the root for the beginning,
+  marks the table as busy and shows placeholders while it has no rows.
+
+The rows may be replaced at any time: the choice and the open details stay by key, and the new
+rows show them. `selectedKeys`, `expandedKeys` and `collapsedGroups` are members of the
+controller with `setSelectedKeys(keys)`, `setExpandedKeys(keys)` and `setCollapsedGroups(groups)`,
+which report like the reader does. `hw:change` reports `{ sortKey, sortDirection, sort }`,
+`{ selectedKeys }`, `{ expandedKeys }` or `{ collapsedGroups }`. The markup of every part stands
+at the top of `table.css` and `data-table.css` in `@hawiyah/styles`; see
+[table evidence and adaptations](../../docs/nic-tables.md).
 
 ## ResultsView
 
