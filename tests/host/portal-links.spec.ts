@@ -19,6 +19,8 @@ for (const lang of ['en', 'ar'] as const)
       await expect.soft(links.first(), adapter).toHaveAccessibleName(t('Register a business 2 drafts', 'تسجيل منشأة مسودتان'));
       await expect.soft(links.last(), adapter).toHaveAccessibleName(`${t('Chambers of commerce', 'الغرف التجارية')} ${tab}`);
       for (const link of [links.last(), header.locator('nav > ul > li > a').last()]) { await expect.soft(link, adapter).toHaveAttribute('target', '_blank'); await expect.soft(link, adapter).toHaveAttribute('rel', 'noopener noreferrer'); await expect.soft(link, adapter).not.toHaveAttribute('aria-current'); }
+      // The open panel lies over the header of the next adapter.
+      await page.keyboard.press('Escape'); await expect(links.first(), adapter).toBeHidden();
     }
   });
 

@@ -161,8 +161,8 @@ describe('the frame around the rows', () => {
   });
   it('[nr-placement] a bar stays at the lower edge of a phone, not in a low or a wide window, and not on paper', () => {
     const at = (look: typeof wide, attributes: string) => { const element = show(row(attributes), 'nav'); return [look.style(element, 'position'), look.style(element, 'inset-block-end'), look.style(element, 'display')]; }, bottom = ' data-variant="mobile" data-placement="bottom"';
-    expect(at(tall, bottom)).toEqual(['sticky', '0', '']); expect(at(phone, bottom)).toEqual(['', '', '']); expect(at(wide, bottom)).toEqual(['', '', '']); expect(at(paper, bottom)).toEqual(['', '', 'none']);
-    expect(at(tall, ' data-variant="mobile"')).toEqual(['', '', '']); expect(at(tall, ' data-placement="bottom"')).toEqual(['', '', '']); expect(at(paper, ' data-variant="mobile"')).toEqual(['', '', '']);
+    expect(at(tall, bottom)).toEqual(['sticky', '0', 'grid']); expect(at(phone, bottom)).toEqual(['', '', 'grid']); expect(at(wide, bottom)).toEqual(['', '', 'grid']); expect(at(paper, bottom)).toEqual(['', '', 'none']);
+    expect(at(tall, ' data-variant="mobile"')).toEqual(['', '', 'grid']); expect(at(tall, ' data-placement="bottom"')).toEqual(['', '', 'grid']); expect(at(paper, ' data-variant="mobile"')).toEqual(['', '', 'grid']);
     // Room at the end of a page for the home bar of a phone, inside the bar.
     expect(tall.style(show(row(bottom), 'nav'), 'padding-block-end')).toBe('env(safe-area-inset-bottom, 0px)');
   });

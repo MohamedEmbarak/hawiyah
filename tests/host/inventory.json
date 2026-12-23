@@ -545,7 +545,7 @@
       "file": "tests/browser/side-navigation.spec.ts",
       "disposition": "move",
       "reason": "Style fixture of SideNavigation and NavigationDrawer current rows (style-fixture.ts); no old-guide route.",
-      "target": "tests/host/side-navigation.spec.ts (milestone 6)"
+      "target": "tests/host/navigation-current-row.spec.ts (milestone 6)"
     },
     {
       "file": "tests/browser/stepper-states.spec.ts",

@@ -67,7 +67,7 @@ const fixture: FixtureCase = {
       imports: [HwBadgeComponent, HwSideNavigationComponent],
       template: `<div class="fixture-row">
         ${box('full', `<nav hwSideNavigation [label]="text.label" [items]="items" surface="muted" exclusive collapsible [externalLabel]="text.externalLabel" (openChange)="log({ open: $event })" (expandedChange)="log({ expanded: $event })" (action)="log({ action: $event })">
-          <div hwSideNavigationHeader><strong>{{ text.header }}</strong> <hw-badge tone="success">{{ text.state }}</hw-badge></div>
+          <div hwSideNavigationHeader><strong>{{ text.header }}</strong>&ngsp;<hw-badge tone="success">{{ text.state }}</hw-badge></div>
           <ng-container hwSideNavigationFooter>{{ text.footer }}</ng-container>
         </nav>`)}
         ${box('plain', '<nav hwSideNavigation [label]="text.plain" [items]="items.slice(0, 3)"></nav>')}

@@ -31,7 +31,7 @@ const state = () => ({ open: false, disabled: false, changed: vi.fn(), closed: v
 describe('open', () => {
   it('[OPEN-03] the table below has every component whose open state is an output', () => {
     const declared = Object.values(library).flatMap(type => typeof type === 'function' ? reflectComponentType(type as Type<unknown>) ?? [] : []);
-    expect(Object.keys(components).sort()).toEqual(declared.filter(component => component.outputs.some(output => output.templateName === 'openChange')).map(component => component.selector).sort());
+    expect(Object.keys(components).sort()).toEqual(declared.filter(component => component.outputs.some(output => output.templateName === 'openChange')).map(component => component.selector.split(',')[0]).sort());
   });
 
   for (const [tag, inputs] of Object.entries(components)) it(`[OPEN-03] ${tag}: what the application writes to open is not reported back to it`, async () => {

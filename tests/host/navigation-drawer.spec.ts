@@ -24,7 +24,15 @@ for (const lang of ['en', 'ar'] as const)
       await show(page, adapter, 'white', { lang });
       rendered[adapter] = { lines: await markup(page, adapter), height: (await box(drawer(page, adapter, 'white').locator('.hw-navigation-drawer-nav'))).height };
     }
-    for (const adapter of ADAPTERS) { expect.soft(rendered[adapter]!.lines, adapter).toEqual(rendered['vanilla']!.lines); expect.soft(Math.abs(rendered[adapter]!.height - rendered['vanilla']!.height), adapter).toBeLessThanOrEqual(1); }
+    // The dialog of Angular stands in the element of its component, so there the navigation is what has to be the same.
+    const list = (lines: string[]) => { const from = lines.findIndex((line) => line.trimStart().startsWith('nav.')), indent = lines[from]!.search(/\S/), after = lines.findIndex((line, index) => index > from && line.search(/\S/) <= indent); return lines.slice(from, after).map((line) => line.slice(indent)); };
+    const expected = rendered['vanilla']!;
+    expect(list(expected.lines).length).toBeGreaterThan(30);
+    for (const adapter of ADAPTERS) {
+      const seen = rendered[adapter]!;
+      if (adapter === 'angular') expect.soft(list(seen.lines), adapter).toEqual(list(expected.lines)); else expect.soft(seen.lines, adapter).toEqual(expected.lines);
+      expect.soft(Math.abs(seen.height - expected.height), adapter).toBeLessThanOrEqual(1);
+    }
   });
 
 for (const adapter of ADAPTERS) {

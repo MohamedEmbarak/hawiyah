@@ -3,7 +3,7 @@ on: { push: { branches: ['feature/try-**'] } }
 permissions: { contents: read }
 concurrency: { group: 'try-${{ github.ref }}', cancel-in-progress: true }
 jobs:
-  types:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults: { run: { shell: bash } }
@@ -14,8 +14,91 @@ jobs:
         with: { node-version: '24', cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - name: Build
-        id: build
         run: pnpm build:packages 2>&1 | tee try.log
+      - run: tar czf built.tgz packages/*/dist .artifacts/build-manifest
+      - uses: actions/upload-artifact@v7
+        with: { name: built, path: built.tgz, retention-days: 1, compression-level: 0 }
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs build
+        env: { OUTCOME: '${{ job.status }}' }
+  unit-1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
+      - name: Run
+        run: |
+          pnpm exec vitest run --reporter=default packages/core packages/vanilla packages/styles packages/tokens tests 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs unit-1
+        env: { OUTCOME: '${{ job.status }}' }
+  unit-2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
+      - name: Run
+        run: |
+          pnpm exec vitest run --reporter=default packages/react packages/vue 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs unit-2
+        env: { OUTCOME: '${{ job.status }}' }
+  unit-3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
+      - name: Run
+        run: |
+          pnpm exec vitest run --reporter=default packages/angular 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs unit-3
+        env: { OUTCOME: '${{ job.status }}' }
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
       - name: Run
         run: |
           (pnpm typecheck:fixtures && pnpm typecheck:playground) 2>&1 | tee try.log
@@ -26,6 +109,7 @@ jobs:
   host-chromium:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    needs: build
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v7
@@ -33,14 +117,14 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: '24', cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - name: Build
-        id: build
-        run: pnpm build:packages 2>&1 | tee try.log
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
       - name: Install the browser
         run: pnpm exec playwright install --with-deps chromium > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/link-on-color.spec.ts tests/host/side-navigation.spec.ts tests/host/navigation-drawer.spec.ts tests/host/secondary-nav.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/skip-link.spec.ts tests/host/portal-links.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/link-on-color.spec.ts tests/host/side-navigation.spec.ts tests/host/navigation-drawer.spec.ts tests/host/secondary-nav.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/skip-link.spec.ts tests/host/portal-links.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: chromium }
       - name: Report
         if: always()
@@ -49,6 +133,7 @@ jobs:
   host-firefox:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    needs: build
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v7
@@ -56,14 +141,14 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: '24', cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - name: Build
-        id: build
-        run: pnpm build:packages 2>&1 | tee try.log
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
       - name: Install the browser
         run: pnpm exec playwright install --with-deps firefox > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/link-on-color.spec.ts tests/host/side-navigation.spec.ts tests/host/navigation-drawer.spec.ts tests/host/secondary-nav.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/skip-link.spec.ts tests/host/portal-links.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/link-on-color.spec.ts tests/host/side-navigation.spec.ts tests/host/navigation-drawer.spec.ts tests/host/secondary-nav.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/skip-link.spec.ts tests/host/portal-links.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: firefox }
       - name: Report
         if: always()
@@ -72,6 +157,7 @@ jobs:
   host-webkit:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    needs: build
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v7
@@ -79,16 +165,40 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: '24', cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - name: Build
-        id: build
-        run: pnpm build:packages 2>&1 | tee try.log
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
       - name: Install the browser
         run: pnpm exec playwright install --with-deps webkit > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/link-on-color.spec.ts tests/host/side-navigation.spec.ts tests/host/navigation-drawer.spec.ts tests/host/secondary-nav.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/skip-link.spec.ts tests/host/portal-links.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/link-on-color.spec.ts tests/host/side-navigation.spec.ts tests/host/navigation-drawer.spec.ts tests/host/secondary-nav.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/skip-link.spec.ts tests/host/portal-links.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: webkit }
       - name: Report
         if: always()
         run: node .github/try-report.mjs host-webkit
+        env: { OUTCOME: '${{ job.status }}' }
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium > /dev/null
+      - run: node scripts/prepare-demo.mjs
+      - name: Run
+        run: |
+          pnpm exec playwright test --reporter=line tests/browser/side-navigation.spec.ts tests/browser/navigation-drawer.spec.ts tests/browser/mobile-top-bar.spec.ts tests/browser/mobile-tab-bar.spec.ts tests/browser/mobile-navigation.spec.ts tests/browser/portal-branches.spec.ts tests/browser/portal-identity.spec.ts tests/browser/portal-layout.spec.ts tests/browser/portal-shell-projects.spec.ts tests/browser/nic-links.spec.ts tests/browser/style-defects.spec.ts 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs browser
         env: { OUTCOME: '${{ job.status }}' }

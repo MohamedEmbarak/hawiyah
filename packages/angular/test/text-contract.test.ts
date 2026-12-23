@@ -414,9 +414,10 @@ describe('locale is supplied by the application', () => {
     const directory = join(import.meta.dirname, '../src/');
     const files = readdirSync(directory).filter(file => file.endsWith('.ts'));
     expect(files.length).toBeGreaterThanOrEqual(20);
+    // The language of one label, item.lang, is written by the application on the entry of a list.
     const forbidden: Array<[string, RegExp]> = [
       ['Intl', /\bIntl\b/], ['toLocale*', /\.toLocale\w*\s*\(/], ['localeCompare', /\blocaleCompare\b/], ['resolvedOptions', /\bresolvedOptions\b/],
-      ['formatNumber or formatDate (no Angular component formats a number or a date; a new call needs a required locale input and a rule here)', /\bformat(Number|Date)\s*\(/], ['host locale', /\bnavigator\s*\.\s*languages?\b|\bdocumentElement\s*\.\s*lang\b|\.lang\b|getAttribute\(\s*['"]lang['"]/],
+      ['formatNumber or formatDate (no Angular component formats a number or a date; a new call needs a required locale input and a rule here)', /\bformat(Number|Date)\s*\(/], ['host locale', /\bnavigator\s*\.\s*languages?\b|\bdocumentElement\s*\.\s*lang\b|(?<!\bitem)\.lang\b|getAttribute\(\s*['"]lang['"]/],
       ['built-in locale tag', /['"`][a-z]{2,3}(-[A-Z][a-z]{3})?-[A-Z]{2}(-u-[a-z0-9-]+)?['"`]/], ['default locale', /\blocale\b[!?]?\s*(:\s*[\w |\[\]]+)?\s*(=|\?\?=?|\|\|=?)\s*['"`][^'"`]/],
     ];
     const found: string[] = [];

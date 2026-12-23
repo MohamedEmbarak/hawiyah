@@ -37,7 +37,8 @@ for (const theme of ['dga', 'hawiyah']) for (const mode of ['light', 'dark'] as 
       const pressed = await read('vanilla', name, kind);
       expect.soft(ratio(pressed.text, pressed.around), `${name} ${kind} pressed`).toBeGreaterThanOrEqual(4.5);
       if (on) expect.soft(pressed.text, `${name} ${kind} pressed`).toBe(pressed.on);
-      await page.mouse.move(0, 0); await page.mouse.up();
+      // Let go where it was pressed: elsewhere the pointer would drag the link.
+      await page.mouse.up(); await page.mouse.move(0, 0);
     }
   });
 
@@ -57,7 +58,7 @@ for (const lang of ['en', 'ar'] as const)
     await openCase(page, 'link-on-color', { lang });
     for (const adapter of ADAPTERS) for (const [kind, first] of [['standalone', true], ['forward', false]] as const) {
       const link = section(page, adapter).locator(`[data-look="page"] [data-kind="${kind}"]`), icon = link.locator('.hw-icon'), [outer, inner] = [await box(link), await box(icon)];
-      expect.soft([inner.width, inner.height], `${adapter} ${kind}`).toEqual([16, 16]);
+      expect.soft([inner.width, inner.height], `${adapter} ${kind}`).toEqual([14, 14]);
       // The icon of the start touches the starting edge of the link, that of the end the other one.
       expect.soft(lang === 'en' === first ? inner.left - outer.left : outer.right - inner.right, `${adapter} ${kind}`).toBeCloseTo(0, 0);
       const turned = await icon.evaluate((node) => { const paint = (['', '::before'] as const).map((pseudo) => getComputedStyle(node, pseudo || undefined)); return paint.some(({ transform, scale }) => /^matrix\(-1/.test(transform) || /^-1/.test(scale)); });

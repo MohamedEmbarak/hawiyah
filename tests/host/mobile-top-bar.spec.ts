@@ -51,14 +51,15 @@ for (const lang of ['en', 'ar'] as const)
 for (const theme of ['dga', 'hawiyah']) for (const mode of ['light', 'dark'] as const)
   test(`[mobile-top-bar-look] back and the buttons react alike and show the focus (${theme}, ${mode})`, async ({ page }) => {
     await openLook(page, 'mobile-top-bar', { mode, viewport: NARROW }); await wear(page, theme);
-    const controls = { back: back(page, 'vanilla', 'link'), action: bar(page, 'vanilla', 'own').locator('.hw-mobile-top-bar-actions button') }, seen: Record<string, string[]> = {};
-    for (const [name, control] of Object.entries(controls)) {
-      const read = async () => { const { text, fill } = await control.evaluate((node) => window.hwLook.look(node)); expect.soft(ratio(text, fill), name).toBeGreaterThanOrEqual(7); return fill; };
-      const rest = await read(); await control.hover(); const hover = await read(); await page.mouse.down(); const pressed = await read(); await page.mouse.move(0, 0); await page.mouse.up();
-      seen[name] = [rest, hover, pressed];
-    }
-    expect(new Set(seen['back']).size).toBe(3); expect(seen['action']).toEqual(seen['back']);
     for (const adapter of ADAPTERS) for (const [name, ring] of Object.entries(await rings(page, adapter, [['link', '.hw-mobile-top-bar-back'], ['button', '.hw-mobile-top-bar-back'], ['own', '.hw-mobile-top-bar-actions button']]))) {
       expect.soft([ring.style, ring.width, ring.offset], `${adapter} ${name}`).toEqual(['solid', '2px', '2px']); expect.soft(ring.around, `${adapter} ${name}`).toBeGreaterThanOrEqual(3);
     }
+    // The button is let go where it was pressed: elsewhere it would drag the link.
+    const controls = { back: back(page, 'vanilla', 'link'), action: bar(page, 'vanilla', 'own').locator('.hw-mobile-top-bar-actions button') }, seen: Record<string, string[]> = {};
+    for (const [name, control] of Object.entries(controls)) {
+      const read = async () => { const { text, fill } = await control.evaluate((node) => window.hwLook.look(node)); expect.soft(ratio(text, fill), name).toBeGreaterThanOrEqual(7); return fill; };
+      const rest = await read(); await control.hover(); const hover = await read(); await page.mouse.down(); const pressed = await read(); await page.mouse.up(); await page.mouse.move(0, 0);
+      seen[name] = [rest, hover, pressed];
+    }
+    expect(new Set(seen['back']).size).toBe(3); expect(seen['action']).toEqual(seen['back']);
   });

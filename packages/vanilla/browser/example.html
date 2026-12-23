@@ -13,7 +13,7 @@
   <script src="hawiyah.min.js" data-hw-auto defer></script>
 </head>
 <body>
-  <main class="hw-container hw-prose">
+  <div class="hw-app-shell"><main class="hw-app-shell-main hw-prose">
     <header class="hw-page-header">
       <div class="hw-page-header-main">
         <div><h1>طلبات الخدمات</h1><p>راجع الطلبات التي قدّمتها، واحجز موعدًا في الفرع.</p></div>
@@ -77,15 +77,15 @@
         </form>
       </section>
     </div>
+  </main></div>
 
-    <dialog class="hw-dialog" id="new-request" data-hw="dialog" aria-labelledby="new-request-title">
-      <header class="hw-dialog-header">
-        <h2 id="new-request-title">طلب جديد</h2>
-        <button class="hw-button" type="button" data-variant="ghost" data-size="md" aria-label="إغلاق" data-hw-dialog-close><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button>
-      </header>
-      <div class="hw-dialog-body"><p>جهّز نسخة من وثيقة الإقامة قبل تقديم الطلب.</p></div>
-      <footer class="hw-dialog-footer"><button class="hw-button" type="button" data-variant="primary" data-size="md" data-hw-dialog-close>متابعة</button></footer>
-    </dialog>
-  </main>
+  <dialog class="hw-dialog" id="new-request" data-hw="dialog" aria-labelledby="new-request-title">
+    <header class="hw-dialog-header">
+      <h2 id="new-request-title">طلب جديد</h2>
+      <button class="hw-button" type="button" data-variant="ghost" data-size="md" aria-label="إغلاق" data-hw-dialog-close><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button>
+    </header>
+    <div class="hw-dialog-body"><p>جهّز نسخة من وثيقة الإقامة قبل تقديم الطلب.</p></div>
+    <footer class="hw-dialog-footer"><button class="hw-button" type="button" data-variant="primary" data-size="md" data-hw-dialog-close>متابعة</button></footer>
+  </dialog>
 </body>
 </html>
