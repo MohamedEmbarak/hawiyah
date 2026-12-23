@@ -64,8 +64,8 @@
 .hw-toast :is(h2, h3, strong) { font-weight: var(--hw-weight-semibold); }
 .hw-toast p { color: var(--hw-color-text-muted); }
 .hw-toast > :is(strong, h2, h3, p, div) { grid-column: 2; }
-/* The icon of the tone, on the first line. Beside a text that says the tone it is decoration. */
-.hw-toast > .hw-icon.hw-toast-icon { --hw-icon-size: 1.25rem; grid-column: 1; margin-block: calc((var(--_hw-toast-line) - 1.25rem) / 2); margin-inline-end: var(--_hw-toast-gap); color: var(--_hw-toast-tone); }
+/* The icon of the tone, or the ring of a message that is loading, on the first line. */
+.hw-toast > :is(.hw-icon, .hw-spinner).hw-toast-icon { --hw-icon-size: 1.25rem; grid-column: 1; margin-block: calc((var(--_hw-toast-line) - 1.25rem) / 2); margin-inline-end: var(--_hw-toast-gap); color: var(--_hw-toast-tone); }
 .hw-toast > button { grid-column: 4; grid-row: 1 / span 2; margin-inline-start: var(--_hw-toast-gap); }
 /* The button is higher than a line and wider than its icon: it takes no height from the text, and the icon ends where the text would. */
 .hw-toast > .hw-toast-dismiss {
@@ -140,7 +140,7 @@
   --_hw-toast-bg: var(--hw-color-danger-subtle);
 }
 /* Markup of an application without the name of an icon. */
-.hw-toast-region[data-variant='banner'] .hw-toast-icon:not([data-icon]) {
+.hw-toast-region[data-variant='banner'] .hw-toast-icon:not([data-icon], .hw-spinner) {
   grid-column: 1; inline-size: 20px; block-size: 20px; margin-inline-end: var(--_hw-toast-gap);
   background-color: currentColor;
   mask: var(--_hw-toast-icon) center / contain no-repeat;
@@ -154,7 +154,7 @@
 }
 @media (forced-colors: active) {
   .hw-toast-region[data-variant='banner'] .hw-toast { border: 1px solid CanvasText; border-block-end-width: 2px; }
-  .hw-toast-region[data-variant='banner'] .hw-toast-icon:not([data-icon]) { forced-color-adjust: none; background-color: CanvasText; }
+  .hw-toast-region[data-variant='banner'] .hw-toast-icon:not([data-icon], .hw-spinner) { forced-color-adjust: none; background-color: CanvasText; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hw-toast-region[data-variant='banner'] .hw-toast-dismiss { transition: color 200ms ease, background-color 200ms ease; }

@@ -17,7 +17,7 @@ const LONGEST = 2 ** 31 - 1;
 export function getToastDuration(message: Partial<ToastMessage<unknown>>, region?: number | null): number | null {
   const duration = message.duration === undefined ? region : message.duration;
   if (typeof duration !== 'number' || !(duration <= LONGEST)) return null;
-  if (message.urgent || message.tone === 'danger' || message.dismissible === false || message.action) return null;
+  if (message.urgent || message.tone === 'danger' || message.dismissible === false || message.action || message.loading) return null;
   if (duration >= SHORTEST) return duration;
   warnInDevelopment('ToastRegion\u0000duration', `Hawiyah: ToastRegion shows a message for ${SHORTEST} milliseconds or longer, so the "duration" ${duration} counts as ${SHORTEST}. A message with the duration null stays until it is dismissed.`);
   return SHORTEST;

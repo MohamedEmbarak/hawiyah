@@ -38,6 +38,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     bindLinkNavigation
     convertCalendarDate
     copyText
+    createToastQueue
     evaluateFileSelection
     fileUploadProgress
     filterOptions
@@ -243,6 +244,8 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     ToggleGroup
     Tooltip
     TreeView
+    createToastQueue
+    useToastQueue
 
 @hawiyah/vue
   .
@@ -350,6 +353,8 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Tooltip
     TreeView
     createHawiyah
+    createToastQueue
+    useToastQueue
 
 @hawiyah/angular
   .
@@ -463,4 +468,6 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwTooltipComponent
     HwTooltipTriggerDirective
     HwTreeViewComponent
+    createToastQueue
     provideHawiyah
+    toastMessages

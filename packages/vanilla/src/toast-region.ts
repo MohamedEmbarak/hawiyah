@@ -1,7 +1,8 @@
 import { createCleanup, getToastDuration, hasText, isDisabled, observeToastRegion } from '@hawiyah/core/internal';
-import type { ToastMessage } from '@hawiyah/core';
+import type { ToastMessage, ToastQueue } from '@hawiyah/core';
 import { emit, eventElement, named, remember, requireText, templated, text, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
+import { createToastWriter } from './toast-queue.js';
 
 /** Title of a toast for the `{title}` placeholder of data-hw-dismiss-label. */
 function toastTitle(toast: HTMLElement): string {
@@ -13,6 +14,12 @@ let nextId = 0;
 /** The time that the author gives a message or the region. Without a number the message stays. */
 const authoredDuration = (element: HTMLElement) => element.dataset.hwDuration === undefined ? undefined : Number(element.dataset.hwDuration || NaN);
 export interface ToastRegionOptions {
+  /** The messages come from a queue (`createToastQueue` of `@hawiyah/core`): the region writes them itself, with every text as text, and takes a
+   * message out of the queue when it is dismissed or its time is over. Without it the messages are the markup of the application. */
+  queue?: ToastQueue;
+  /** For the messages of a queue: a word for the tone, such as "Error:", which a screen reader hears before the message. Give it when the titles
+   * and messages do not say it themselves. */
+  getToneLabel?: (tone: NonNullable<ToastMessage['tone']>) => string;
   variant?: 'default' | 'inline' | 'banner';
   /** Where the messages stand in the window: `top-end` without it. `inline` leaves them in the flow of the page, as the variant `inline` does. A page with a header that stays at the top sets `--hw-toast-header-offset`. */
   position?: 'inline' | 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
@@ -48,6 +55,8 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
   const dismissLabel = templated(root, 'getDismissLabel', options.getDismissLabel, (toast: HTMLElement) => ({ title: toastTitle(toast) }));
   if (!root.hasAttribute('tabindex')) root.tabIndex = -1;
 
+  const { queue } = options; const writer = queue && createToastWriter(root, options.getToneLabel);
+  if (writer) scope.add(writer.destroy);
   const grouped = root.querySelectorAll<HTMLElement>(':scope > :is([data-hw-live="polite"], [data-hw-live="assertive"], [role="status"], [role="alert"], [aria-live="polite"], [aria-live="assertive"]):not([data-hw-toast], .hw-toast)');
   for (const bucket of grouped) {
     const urgency = bucket.dataset.hwLive ?? bucket.getAttribute('aria-live');
@@ -130,14 +139,18 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
   };
   const region = observeToastRegion(root, {
     getDuration: (_id, toast) => {
+      const usual = options.duration === undefined ? authoredDuration(root) : options.duration; const message = writer?.find(toast);
+      if (message) return getToastDuration(message, usual);
       if (toast.querySelector('a[href], [data-hw-toast-action]')) return null;
       const live = toast.closest('[role="alert"], [aria-live="assertive"]');
-      return getToastDuration({ duration: authoredDuration(toast), tone: toast.dataset.tone as ToastMessage['tone'], urgent: !!live && root.contains(live), dismissible: toast.dataset.hwDismissible !== 'false' }, options.duration === undefined ? authoredDuration(root) : options.duration);
+      return getToastDuration({ duration: authoredDuration(toast), tone: toast.dataset.tone as ToastMessage['tone'], urgent: !!live && root.contains(live), dismissible: toast.dataset.hwDismissible !== 'false' }, usual);
     },
     onExpire: (_id, toast) => close(toast, options.onExpire ? 'expire' : 'dismiss'),
   });
   scope.add(region.destroy);
-  sync(); region.sync();
+  const show = () => { if (queue) writer!.write(queue.messages); sync(); region.sync(); };
+  if (queue) scope.add(queue.subscribe(show));
+  show();
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) {
     const observer = new Observer(() => { sync(); region.sync(); });
@@ -154,10 +167,10 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
   const close = (target: string | HTMLElement, reason: 'dismiss' | 'expire') => {
     if (scope.destroyed) return;
     const toast = typeof target === 'string' ? [...root.querySelectorAll<HTMLElement>('[data-hw-toast]')].find(node => own(node) && (node.id === target || node.dataset.hwToast === target)) : target;
-    if (!toast || !own(toast) || !toast.hasAttribute('data-hw-toast') || toast.hidden || toast.dataset.hwDismissible === 'false') return;
-    dismissedNotices.add(toast); region.prepareFocus(toast);
-    toast.hidden = true;
-    const id = idOf(toast);
+    if (!toast || !own(toast) || !toast.hasAttribute('data-hw-toast') || toast.hidden) return;
+    const message = writer?.find(toast); if (message ? message.dismissible === false : toast.dataset.hwDismissible === 'false') return;
+    const id = idOf(toast); region.prepareFocus(toast);
+    if (message) queue!.dismiss(id); else { dismissedNotices.add(toast); toast.hidden = true; }
     try {
       if (reason === 'expire') { emit<'ToastRegion'>(root, {expire: id}); options.onExpire?.(id); } else { emit<'ToastRegion'>(root, {dismiss: id}); options.onDismiss?.(id); }
     } finally { region.sync(); }

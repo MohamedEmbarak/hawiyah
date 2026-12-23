@@ -15,6 +15,9 @@ export interface ToastMessage<Content = string> {
   tone?: keyof typeof toneIcons;
   /** A packaged icon in place of that of the tone; it keeps the colour. `false` leaves the icon out. */
   icon?: IconName | false;
+  /** A ring turns in the place of the icon, because what the message says is still going on. The message stays until the
+   * application changes it. */
+  loading?: boolean;
   /** Announced at once, in the middle of what a screen reader is saying. */
   urgent?: boolean;
   /** `false` leaves the dismiss button out. */

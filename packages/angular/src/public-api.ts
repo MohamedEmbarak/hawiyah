@@ -125,6 +125,9 @@ export { HwTreeViewComponent } from './tree-view';
 export type { HwCarouselSlide } from './carousel';
 export type { HwMenuItem } from './menu';
 export type { HwToastAction, HwToastMessage } from './toast-region';
+export { createToastQueue } from '@hawiyah/core';
+export { toastMessages } from './toast-queue';
+export type { HwToastQueue, HwToastQueueMessage, HwToastQueueOptions, HwToastQueueRun } from './toast-queue';
 export type { HwTreeNode } from './tree-view';
 
 export { HwAppShellComponent } from './app-shell';

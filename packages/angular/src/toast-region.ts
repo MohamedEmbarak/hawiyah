@@ -5,17 +5,18 @@ import type { ToastRegionObserver } from '@hawiyah/core/internal';
 import { HwIconComponent } from './icon';
 import { injectId } from './ids';
 import { HwObservedEmitter, observeHost } from './platform';
+import { HwSpinnerComponent } from './spinner';
 import { HwTexts } from './text';
 
 export type HwToastAction = ToastAction;
 export type HwToastMessage = ToastMessage;
-@Component({selector: 'hw-toast-region', exportAs: 'hwToastRegion', standalone: true, imports: [HwIconComponent], template: `
+@Component({selector: 'hw-toast-region', exportAs: 'hwToastRegion', standalone: true, imports: [HwIconComponent, HwSpinnerComponent], template: `
   <section class="hw-toast-region" tabindex="-1" [attr.data-variant]="variant || null" [attr.data-position]="position || null" [attr.aria-label]="texts.need('label', label)">
     @for (group of groups; track group) {
       <div [attr.role]="group === 'polite' ? 'status' : 'alert'" [attr.aria-live]="group" [attr.data-hw-live]="group" aria-atomic="false" aria-relevant="additions text">
         @for (toast of group === 'polite' ? polite : urgent; track toast.id) {
           <article class="hw-toast" [attr.data-hw-toast]="toast.id" [attr.data-tone]="toast.tone || 'info'">
-            @if (iconOf(toast); as icon) {<hw-icon class="hw-toast-icon" [name]="icon" />}
+            @if (toast.loading) {<hw-spinner class="hw-toast-icon" aria-hidden="true" />} @else if (iconOf(toast); as icon) {<hw-icon class="hw-toast-icon" [name]="icon" />}
             <div class="hw-toast-content" [attr.id]="actionOf(toast) ? contentId(toast) : null" aria-atomic="true">@if (texts.own('getToneLabel', getToneLabel, [toast.tone || 'info']); as word) {<span class="hw-sr-only">{{word}} </span>}@if (toast.title) {<strong>{{toast.title}}</strong>}<p>{{toast.message}}</p></div>
             @if (actionOf(toast); as action) {
               <div class="hw-toast-actions">@if (action.href != null) {<a class="hw-link" [attr.href]="action.href" data-hw-toast-action [attr.aria-describedby]="contentId(toast)">{{action.label}}</a>} @else {<button type="button" class="hw-button" data-variant="outline" data-size="sm" data-hw-toast-action [attr.aria-describedby]="contentId(toast)" (click)="requestAction(toast, $event)">{{action.label}}</button>}</div>

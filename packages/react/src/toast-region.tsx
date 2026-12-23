@@ -6,6 +6,7 @@ import type { ToastRegionObserver } from '@hawiyah/core/internal';
 import type { ToastMessage as ToastMessageOf } from '@hawiyah/core';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
+import { Spinner } from './spinner.js';
 import { assignRef, cx, ownText, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 
@@ -57,7 +58,7 @@ export function ToastRegion({ messages, onDismiss, onExpire, onAction, duration,
     // Two messages can have the same action, so each action is described by its message.
     const contentId = action && `${props.id ?? generated}-${encodeURIComponent(message.id)}`;
     return <article key={message.id} className="hw-toast" data-hw-toast={message.id} data-tone={tone}>
-    {icon && <Icon name={icon} className="hw-toast-icon" />}
+    {message.loading ? <Spinner aria-hidden="true" className="hw-toast-icon" /> : icon && <Icon name={icon} className="hw-toast-icon" />}
     <div className="hw-toast-content" id={contentId} aria-atomic="true">{word && <span className="hw-sr-only">{word} </span>}{message.title && <strong>{message.title}</strong>}<p>{message.message}</p></div>
     {action && <div className="hw-toast-actions">{action.href != null
       ? <a className="hw-link" href={action.href} data-hw-toast-action="" aria-describedby={contentId}>{action.label}</a>

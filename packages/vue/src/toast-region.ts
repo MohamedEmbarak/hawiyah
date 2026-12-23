@@ -6,6 +6,7 @@ import type { ToastRegionObserver } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { Icon } from "./icon.js";
 import { listener, listens, ownText, rootLabel, textOf } from "./shared.js";
+import { Spinner } from "./spinner.js";
 
 export type { ToastAction, ToastMessage } from "@hawiyah/core";
 
@@ -58,7 +59,7 @@ export const ToastRegion = defineComponent({
         const contentId = action && `${attrs.id ?? generated}-${encodeURIComponent(message.id)}`;
         const actionProps = {'data-hw-toast-action': '', 'aria-describedby': contentId};
         return h('article', {key: message.id, class: 'hw-toast', 'data-hw-toast': message.id, 'data-tone': tone}, [
-        icon && h(Icon, {name: icon, class: 'hw-toast-icon'}),
+        message.loading ? h(Spinner, {'aria-hidden': 'true', class: 'hw-toast-icon'}) : icon && h(Icon, {name: icon, class: 'hw-toast-icon'}),
         h('div', {class: 'hw-toast-content', id: contentId, 'aria-atomic': 'true'}, [word && h('span', {class: 'hw-sr-only'}, `${word} `), message.title && h('strong', message.title), h('p', message.message)]),
         action && h('div', {class: 'hw-toast-actions'}, [action.href != null
           ? h('a', {class: 'hw-link', href: action.href, ...actionProps}, action.label)
