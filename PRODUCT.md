@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-The library is a pnpm workspace of seven packages (`@hawiyah/tokens`, `styles`, `core`, `vanilla`, `react`, `vue`, `angular`) that share one version (0.3.0 at the time of writing).
+The library is a pnpm workspace of seven packages (`@hawiyah/tokens`, `styles`, `core`, `vanilla`, `react`, `vue`, `angular`) that share one version (0.4.0 at the time of writing).
 
 The public guide is being replaced by a small static site in `site/` (Vite + TypeScript), built beside the Angular guide in `guide/`. The Angular guide stays deployed until the owner switches the GitHub Pages workflow. The new site builds its own chrome with `@hawiyah/styles` and `@hawiyah/vanilla`, and renders every example with the published packages pinned at one exact version, never with the workspace sources.
 

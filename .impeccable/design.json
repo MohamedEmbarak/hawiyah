@@ -131,7 +131,7 @@
       "kind": "custom",
       "refersTo": "command",
       "description": "The install command in a white hairline box, with its copy button.",
-      "html": "<div class=\"ds-command\"><code>npm install @hawiyah/styles@0.3.0 @hawiyah/react@0.3.0</code><button type=\"button\" aria-label=\"Copy\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3\"/></svg></button></div>",
+      "html": "<div class=\"ds-command\"><code>npm install @hawiyah/styles@0.4.0 @hawiyah/react@0.4.0</code><button type=\"button\" aria-label=\"Copy\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3\"/></svg></button></div>",
       "css": ".ds-command { display: flex; align-items: center; gap: 0.25rem; padding-block: 0.25rem; padding-inline: 0.875rem 0.25rem; border: 1px solid #D2D6DB; border-radius: 0.5rem; background: #fff; direction: ltr; } .ds-command code { flex: 1; padding: 0.5rem 0; font: 0.8125rem/1.6 'IBM Plex Mono', monospace; color: #161616; overflow-wrap: anywhere; } .ds-command button { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border: 0; border-radius: 0.25rem; background: none; color: #384250; cursor: pointer; } .ds-command button:hover { background: #F3F4F6; color: #161616; } .ds-command button:focus-visible { outline: 2px solid #161616; outline-offset: 2px; }"
     },
     {
