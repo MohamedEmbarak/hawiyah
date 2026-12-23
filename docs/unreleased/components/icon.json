@@ -1,0 +1,217 @@
+{
+  "id": "icon",
+  "name": "Icon",
+  "labelAr": "أيقونة",
+  "category": "content",
+  "description": "Packaged or own icon in the colour of the text, hidden from assistive technology unless it has a label.",
+  "cssClasses": [
+    "hw-icon"
+  ],
+  "interaction": "static",
+  "sourceType": "static",
+  "planned": ["vanilla", "react", "vue", "angular"],
+  "built": ["vanilla", "react", "vue", "angular"],
+  "verified": ["vanilla", "react", "vue", "angular"],
+  "evidence": [
+    {
+      "adapter": "vanilla",
+      "kind": "browser-behavior",
+      "source": "tests/host/icon.spec.ts",
+      "tests": [
+        "icon vanilla [ICON-04] without a name it is hidden from assistive technology, with one it is an image",
+        "icon vanilla [ICON-07] the sizes are 14, 20 and 24px, and without one the component around it decides",
+        "icon vanilla [ICON-05] in ltr the five arrows and an own one stand as drawn, and one that is meant physically never turns",
+        "icon vanilla [ICON-05] in rtl the five arrows and an own one turn, and one that is meant physically never turns",
+        "icon vanilla [ICON-08] in forced colours an icon has the colour of text and a tile an edge",
+        "icon quality: no accessibility violation (ar, light)",
+        "icon quality: no accessibility violation (ar, dark)",
+        "icon quality: no accessibility violation (en, light)",
+        "icon quality: no accessibility violation (en, dark)",
+        "icon quality: the four adapters render the same markup and height (ar)",
+        "icon quality: the four adapters render the same markup and height (en)"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: the icon in the accessibility tree with a label, without one, beside a text and in a button, its sizes, its direction, forced colours and the axe rules for WCAG 2.2 AA in light and dark mode. No screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/icon.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "react",
+      "kind": "behavior",
+      "source": "packages/react/react.icon.test.tsx",
+      "tests": [
+        "[ICON-04] Icon writes the markup of the stylesheet: hidden without a name, an image with one",
+        "[ICON-04] a name that the application writes as an attribute makes the icon an image too, and wins over label",
+        "[ICON-05] the five arrows turn with the direction, unless directional is false; another icon turns when it is asked to",
+        "[ICON-04] takes the class, the attributes, the size of authored markup and the ref of the application"
+      ],
+      "scope": "Unit assertions in jsdom: the markup, hidden without a label and an image with one, a name that the application writes itself, the arrows that turn, and the attributes that the application adds.",
+      "command": "pnpm exec vitest run packages/react/react.icon.test.tsx",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "react",
+      "kind": "hydration",
+      "source": "packages/react/react.icon.test.tsx",
+      "tests": [
+        "[ICON-04] hydrates the server markup as it is, and follows a new name"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch; the nodes of the server are kept.",
+      "command": "pnpm exec vitest run packages/react/react.icon.test.tsx",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "react",
+      "kind": "browser-behavior",
+      "source": "tests/host/icon.spec.ts",
+      "tests": [
+        "icon react [ICON-04] without a name it is hidden from assistive technology, with one it is an image",
+        "icon react [ICON-07] the sizes are 14, 20 and 24px, and without one the component around it decides",
+        "icon react [ICON-05] in ltr the five arrows and an own one stand as drawn, and one that is meant physically never turns",
+        "icon react [ICON-05] in rtl the five arrows and an own one turn, and one that is meant physically never turns",
+        "icon react [ICON-08] in forced colours an icon has the colour of text and a tile an edge",
+        "icon react [ICON-03] in development one warning names the icon without artwork, and an own drawing needs none",
+        "icon react [ICON-03] in development one warning says that the page has no styles for icons",
+        "icon quality: no accessibility violation (ar, light)",
+        "icon quality: no accessibility violation (ar, dark)",
+        "icon quality: no accessibility violation (en, light)",
+        "icon quality: no accessibility violation (en, dark)",
+        "icon quality: the four adapters render the same markup and height (ar)",
+        "icon quality: the four adapters render the same markup and height (en)"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: the icon in the accessibility tree with a label, without one, beside a text and in a button, its sizes, its direction, forced colours, the two warnings of development and the axe rules for WCAG 2.2 AA in light and dark mode. No screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/icon.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "vue",
+      "kind": "behavior",
+      "source": "packages/vue/test/icon.test.ts",
+      "tests": [
+        "[ICON-04] Icon writes the markup of the stylesheet: hidden without a name, an image with one",
+        "[ICON-04] a name that the application writes as an attribute makes the icon an image too, and wins over label",
+        "[ICON-05] the five arrows turn with the direction, unless directional is false; another icon turns when it is asked to",
+        "[ICON-04] takes the class, the attributes, the size of authored markup and the listeners of the application"
+      ],
+      "scope": "Unit assertions in jsdom: the markup, hidden without a label and an image with one, a name that the application writes itself, the arrows that turn, and the attributes that the application adds.",
+      "command": "pnpm exec vitest run packages/vue/test/icon.test.ts",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "vue",
+      "kind": "hydration",
+      "source": "packages/vue/test/icon.test.ts",
+      "tests": [
+        "[ICON-04] hydrates the server markup as it is, and follows a new name"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch; the nodes of the server are kept.",
+      "command": "pnpm exec vitest run packages/vue/test/icon.test.ts",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "vue",
+      "kind": "browser-behavior",
+      "source": "tests/host/icon.spec.ts",
+      "tests": [
+        "icon vue [ICON-04] without a name it is hidden from assistive technology, with one it is an image",
+        "icon vue [ICON-07] the sizes are 14, 20 and 24px, and without one the component around it decides",
+        "icon vue [ICON-05] in ltr the five arrows and an own one stand as drawn, and one that is meant physically never turns",
+        "icon vue [ICON-05] in rtl the five arrows and an own one turn, and one that is meant physically never turns",
+        "icon vue [ICON-08] in forced colours an icon has the colour of text and a tile an edge",
+        "icon vue [ICON-03] in development one warning names the icon without artwork, and an own drawing needs none",
+        "icon vue [ICON-03] in development one warning says that the page has no styles for icons",
+        "icon quality: no accessibility violation (ar, light)",
+        "icon quality: no accessibility violation (ar, dark)",
+        "icon quality: no accessibility violation (en, light)",
+        "icon quality: no accessibility violation (en, dark)",
+        "icon quality: the four adapters render the same markup and height (ar)",
+        "icon quality: the four adapters render the same markup and height (en)"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: the icon in the accessibility tree with a label, without one, beside a text and in a button, its sizes, its direction, forced colours, the two warnings of development and the axe rules for WCAG 2.2 AA in light and dark mode. No screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/icon.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "angular",
+      "kind": "behavior",
+      "source": "packages/angular/test/icon.test.ts",
+      "tests": [
+        "[ICON-04] the host is the icon: hidden without a name, an image with one",
+        "[ICON-04] a name that the application writes on the host makes the icon an image too, and is back when label ends",
+        "[ICON-05] the five arrows turn with the direction, unless directional is false; another icon turns when it is asked to",
+        "[ICON-04] takes the class, the attributes and the size of authored markup, and follows a new name",
+        "[ICON-03] stays silent in a unit test, which draws nothing"
+      ],
+      "scope": "Unit assertions in jsdom: the markup, hidden without a label and an image with one, a name that the application writes itself, the arrows that turn, and the attributes that the application adds.",
+      "command": "pnpm exec vitest run packages/angular/test/icon.test.ts",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "angular",
+      "kind": "hydration",
+      "source": "packages/angular/test/hydration.test.ts",
+      "tests": [
+        "hydrates icons in place"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch; the nodes of the server are kept.",
+      "command": "pnpm exec vitest run packages/angular/test/hydration.test.ts",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "angular",
+      "kind": "browser-behavior",
+      "source": "tests/host/icon.spec.ts",
+      "tests": [
+        "icon angular [ICON-04] without a name it is hidden from assistive technology, with one it is an image",
+        "icon angular [ICON-07] the sizes are 14, 20 and 24px, and without one the component around it decides",
+        "icon angular [ICON-05] in ltr the five arrows and an own one stand as drawn, and one that is meant physically never turns",
+        "icon angular [ICON-05] in rtl the five arrows and an own one turn, and one that is meant physically never turns",
+        "icon angular [ICON-08] in forced colours an icon has the colour of text and a tile an edge",
+        "icon angular [ICON-03] in development one warning names the icon without artwork, and an own drawing needs none",
+        "icon angular [ICON-03] in development one warning says that the page has no styles for icons",
+        "icon quality: no accessibility violation (ar, light)",
+        "icon quality: no accessibility violation (ar, dark)",
+        "icon quality: no accessibility violation (en, light)",
+        "icon quality: no accessibility violation (en, dark)",
+        "icon quality: the four adapters render the same markup and height (ar)",
+        "icon quality: the four adapters render the same markup and height (en)"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: the icon in the accessibility tree with a label, without one, beside a text and in a button, its sizes, its direction, forced colours, the two warnings of development and the axe rules for WCAG 2.2 AA in light and dark mode. No screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/icon.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-23"
+    }
+  ],
+  "implementationSources": {
+    "react": [
+      "packages/react/src/icon.tsx"
+    ],
+    "vue": [
+      "packages/vue/src/icon.ts"
+    ],
+    "angular": [
+      "packages/angular/src/icon.ts"
+    ],
+    "vanilla": [
+      "packages/styles/src/icons.css",
+      "packages/styles/src/riyal.css"
+    ],
+    "core": [
+      "packages/core/src/icons.ts",
+      "packages/core/src/icon-names.ts"
+    ]
+  },
+  "notes": [
+    "The artwork, except the sign of the Saudi riyal, is an unchanged subset of the MIT-licensed Hugeicons Stroke Rounded set and no export of the DGA icon library; packages/styles/src/assets/icons/provenance.json records the source and the hash of each file, and docs/saudi-riyal.md the source of the sign.",
+    "An icon beside a text that says the same stays hidden. An icon that is the only carrier of a meaning needs a label from the application, in the language of the page."
+  ],
+  "documentation": "https://mohamedembarak.github.io/hawiyah/#component/icon"
+}
