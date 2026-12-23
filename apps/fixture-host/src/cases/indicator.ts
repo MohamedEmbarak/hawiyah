@@ -1,8 +1,9 @@
 // indicator: counts and dots on people, on a button and on a link, in the four corners, and alone in a heading and a line.
 import { Component } from '@angular/core';
-import { HwAvatarComponent, HwButtonDirective, HwIndicatorComponent } from '@hawiyah/angular';
-import { Avatar, IconButton, Indicator } from '@hawiyah/react';
-import { Avatar as VueAvatar, IconButton as VueIconButton, Indicator as VueIndicator } from '@hawiyah/vue';
+import { HwAvatarComponent, HwIndicatorComponent } from '@hawiyah/angular';
+import { Avatar, Indicator } from '@hawiyah/react';
+import { Avatar as VueAvatar, Indicator as VueIndicator } from '@hawiyah/vue';
+import { Fragment } from 'react';
 import { h as vh } from 'vue';
 import { h, html, mountAngular, mountReact, mountVue, type FixtureCase, type FixtureContext } from '../host';
 
@@ -39,18 +40,18 @@ const fixture: FixtureCase = {
   },
   react(root, { t }) {
     const { person, initials, messages, heading, line, people, alone, words, word } = texts(t);
-    return mountReact(root, h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 24 } },
+    return mountReact(root, h(Fragment, null, h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 24 } },
       people.map(({ look, ...mark }) => h('div', { key: look, 'data-look': look }, h(Indicator, mark, h(Avatar, { name: person, initials })))),
-      h('div', { 'data-look': 'button' }, h(Indicator, { count: 3 }, h(IconButton, { label: messages, variant: 'outline' }, h('span', { className: 'hw-icon', 'data-icon': 'message-01', 'aria-hidden': true }))))),
+      h('div', { 'data-look': 'button' }, h(Indicator, { count: 3 }, h('button', { type: 'button', className: 'hw-button hw-icon-button', 'data-variant': 'outline', 'data-size': 'md', 'aria-label': messages }, h('span', { className: 'hw-icon', 'data-icon': 'message-01', 'aria-hidden': true }))))),
     h('h3', { 'data-look': 'heading' }, heading, ' ', h(Indicator, alone)),
-    h('p', { 'data-look': 'line' }, line, ' ', h(Indicator, words), ' ', h(Indicator, word), h('span', { 'data-look': 'empty' }, h(Indicator, { count: 0 }))));
+    h('p', { 'data-look': 'line' }, line, ' ', h(Indicator, words), ' ', h(Indicator, word), h('span', { 'data-look': 'empty' }, h(Indicator, { count: 0 })))));
   },
   vue(root, { t }) {
     const { person, initials, messages, heading, line, people, alone, words, word } = texts(t);
     return mountVue(root, { render: () => [
       vh('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '24px' } }, [
         ...people.map(({ look, ...mark }) => vh('div', { key: look, 'data-look': look }, [vh(VueIndicator, mark, { default: () => vh(VueAvatar, { name: person, initials }) })])),
-        vh('div', { 'data-look': 'button' }, [vh(VueIndicator, { count: 3 }, { default: () => vh(VueIconButton, { label: messages, variant: 'outline' }, { default: () => vh('span', { class: 'hw-icon', 'data-icon': 'message-01', 'aria-hidden': 'true' }) }) })]),
+        vh('div', { 'data-look': 'button' }, [vh(VueIndicator, { count: 3 }, { default: () => vh('button', { type: 'button', class: 'hw-button hw-icon-button', 'data-variant': 'outline', 'data-size': 'md', 'aria-label': messages }, [vh('span', { class: 'hw-icon', 'data-icon': 'message-01', 'aria-hidden': 'true' })]) })]),
       ]),
       vh('h3', { 'data-look': 'heading' }, [heading, ' ', vh(VueIndicator, alone)]),
       vh('p', { 'data-look': 'line' }, [line, ' ', vh(VueIndicator, words), ' ', vh(VueIndicator, word), vh('span', { 'data-look': 'empty' }, [vh(VueIndicator, { count: 0 })])]),
@@ -61,8 +62,8 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-indicator',
       standalone: true,
-      imports: [HwAvatarComponent, HwButtonDirective, HwIndicatorComponent],
-      template: `<div style="display:flex;flex-wrap:wrap;gap:24px">@for (mark of text.people; track mark.look) {<div [attr.data-look]="mark.look"><hw-indicator [count]="mark.count" [max]="mark.max ?? 99" [showZero]="mark.showZero" [dot]="mark.dot" [tone]="mark.tone ?? 'danger'" [placement]="mark.placement ?? 'top-end'" [anchor]="mark.anchor" [label]="mark.label ?? ''"><hw-avatar [name]="text.person" [initials]="text.initials" /></hw-indicator></div>}<div data-look="button"><hw-indicator [count]="3"><button hwButton type="button" class="hw-icon-button" variant="outline" [attr.aria-label]="text.messages"><span class="hw-icon" data-icon="message-01" aria-hidden="true"></span></button></hw-indicator></div></div>
+      imports: [HwAvatarComponent, HwIndicatorComponent],
+      template: `<div style="display:flex;flex-wrap:wrap;gap:24px">@for (mark of text.people; track mark.look) {<div [attr.data-look]="mark.look"><hw-indicator [count]="mark.count" [max]="mark.max ?? 99" [showZero]="mark.showZero" [dot]="mark.dot" [tone]="mark.tone ?? 'danger'" [placement]="mark.placement ?? 'top-end'" [anchor]="mark.anchor" [label]="mark.label ?? ''"><hw-avatar [name]="text.person" [initials]="text.initials" /></hw-indicator></div>}<div data-look="button"><hw-indicator [count]="3"><button type="button" class="hw-button hw-icon-button" data-variant="outline" data-size="md" [attr.aria-label]="text.messages"><span class="hw-icon" data-icon="message-01" aria-hidden="true"></span></button></hw-indicator></div></div>
         <h3 data-look="heading">{{ text.heading }} <hw-indicator [count]="text.alone.count" tone="primary" /></h3><p data-look="line">{{ text.line }} <hw-indicator [count]="text.words.count" [max]="text.words.max" tone="warning" [label]="text.words.label" /> <hw-indicator [content]="text.word.content" tone="success" /><span data-look="empty"><hw-indicator [count]="0" /></span></p>`,
     })
     class FixtureIndicator {

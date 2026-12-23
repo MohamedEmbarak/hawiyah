@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { HwBadgeComponent } from '@hawiyah/angular';
 import { Badge } from '@hawiyah/react';
 import { Badge as VueBadge } from '@hawiyah/vue';
+import { Fragment } from 'react';
 import { h as vh } from 'vue';
 import { h, html, mountAngular, mountReact, mountVue, type FixtureCase, type FixtureContext } from '../host';
 
@@ -22,10 +23,10 @@ const fixture: FixtureCase = {
   },
   react(root, { t }) {
     const text = texts(t);
-    return mountReact(root,
+    return mountReact(root, h(Fragment, null,
       variants.map((variant) => h('div', { key: variant, className: 'hw-badges', 'data-look': variant }, tones.map((tone) => h(Badge, { key: tone, tone, variant }, text.tones[tone])))),
       h('div', { className: 'hw-badges', 'data-look': 'icons' }, h(Badge, { tone: 'success', icon: 'checkmark-circle-02' }, text.verified), h(Badge, { tone: 'primary', variant: 'outline', iconEnd: 'link-square-02' }, text.site)),
-      h('div', { style: { inlineSize: 180 }, 'data-look': 'long' }, h(Badge, { tone: 'warning', icon: 'alert-02', iconEnd: 'file-01' }, text.long)));
+      h('div', { style: { inlineSize: 180 }, 'data-look': 'long' }, h(Badge, { tone: 'warning', icon: 'alert-02', iconEnd: 'file-01' }, text.long))));
   },
   vue(root, { t }) {
     const text = texts(t);

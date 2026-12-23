@@ -52,7 +52,7 @@ const always: Row[] = [
   ['createErrorSummary', '<div class="hw-error-summary" data-hw-auto-focus="false"><h2 class="hw-error-summary-title">x</h2><ul class="hw-error-summary-list"><li>m</li></ul></div>', '.hw-error-summary'],
 ];
 /** The root is the control, or a dialog with its own rules for the first focus, or there is no single control. */
-const roots = ['createAccordion', 'createAppliedFilters', 'createCarousel', 'createContentNavigation', 'createCookieConsent', 'createDataTable', 'createDialog', 'createDrawer', 'createFileUploadList', 'createFilterPanel', 'createNavigationDrawer', 'createPagination', 'createPortalHeader', 'createSideNavigation', 'createSkipLink', 'createStepProgress', 'createStepper', 'createSummaryList', 'createToastRegion', 'createTooltip'];
+const roots = ['createAccordion', 'createAppliedFilters', 'createCarousel', 'createCodeSnippet', 'createContentNavigation', 'createCookieConsent', 'createDataTable', 'createDialog', 'createDrawer', 'createFileUploadList', 'createFilterPanel', 'createNavigationDrawer', 'createPagination', 'createPortalHeader', 'createSideNavigation', 'createSkipLink', 'createStepProgress', 'createStepper', 'createSummaryList', 'createToastRegion', 'createTooltip'];
 
 describe('vanilla controllers and focus', () => {
   it('[VANILLA-FOCUS-01] names every exported controller once', () => {

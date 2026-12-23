@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, shallowRef } from 'vue';
 import type { App, Component } from 'vue';
-import { Accordion, Calendar, Carousel, CheckboxGroup, Collapsible, Combobox, DataTable, DateFields, Feedback, FilterGroup, FilterPanel, Menu, MultiSelect, Pagination, PasswordField, Popover, PortalHeader, RangeSlider, SiteVerification, TagInput, ToggleGroup, TreeView } from '../src/index.js';
+import { Accordion, Calendar, Carousel, CheckboxGroup, CodeSnippet, Collapsible, Combobox, DataTable, DateFields, Feedback, FilterGroup, FilterPanel, Menu, MultiSelect, Pagination, PasswordField, Popover, PortalHeader, RangeSlider, SiteVerification, TagInput, ToggleGroup, TreeView } from '../src/index.js';
 import type { FeedbackValue } from '../src/index.js';
 import { reach } from '../../core/test/fixtures/reader-focus.js';
 
@@ -78,6 +78,7 @@ describe('a switch and a step', () => {
     Menu: { view: Menu, state: 'open', start: false, props: { label: 'Actions', triggerLabel: 'Actions', items: [{ value: 'edit', label: 'Edit' }] }, changes: [click('[aria-expanded]'), click('[aria-expanded]')], reports: [true, false], alone: true, shown: () => !all('[role="menu"]')[0]!.hidden },
     Combobox: { view: Combobox, state: 'open', start: false, props: { label: 'City', options, emptyMessage: 'None', getResultsMessage: String }, changes: [() => reach(all('[role="combobox"]')[0]!), press('[role="combobox"]', 'Escape')], reports: [true, false], alone: true, shown: () => all('[role="combobox"]')[0]!.getAttribute('aria-expanded') === 'true' },
     Collapsible: { view: Collapsible, state: 'open', start: false, props: { label: 'More' }, changes: [click('summary'), click('summary')], reports: [true, false], alone: true, shown: () => all<HTMLDetailsElement>('details')[0]!.open },
+    CodeSnippet: { view: CodeSnippet, state: 'expanded', start: false, props: { label: 'Request', code: 'a\nb\nc\nd', copyLabel: 'Copy', copiedMessage: 'Copied', failedMessage: 'Not copied', visibleLines: 1, expandLabel: 'More', collapseLabel: 'Less' }, changes: [click('[aria-expanded]'), click('[aria-expanded]')], reports: [true, false], alone: true, shown: () => all('.hw-code-snippet')[0]!.dataset.expanded === 'true' },
     SiteVerification: { view: SiteVerification, state: 'open', start: false, props: { label: 'Official', detailsLabel: 'How to check', domainLabel: 'Domain', domainDescription: 'Ends with gov.sa', httpsLabel: 'HTTPS', httpsDescription: 'Encrypted' }, changes: [click('summary'), click('summary')], reports: [true, false], alone: true, shown: () => all<HTMLDetailsElement>('details')[0]!.open },
     FilterGroup: { view: FilterGroup, state: 'open', start: false, props: { label: 'Status' }, changes: [click('summary'), click('summary')], reports: [true, false], alone: true, shown: () => all<HTMLDetailsElement>('details')[0]!.open },
     FilterPanel: { view: FilterPanel, state: 'open', start: false, props: { label: 'Requests', filterLabel: 'Filters', applyLabel: 'Apply' }, changes: [click('[aria-expanded]'), click('[aria-expanded]')], reports: [true, false], alone: true, shown: () => all('form')[0]!.dataset.open === 'true' },

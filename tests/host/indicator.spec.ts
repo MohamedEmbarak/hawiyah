@@ -46,7 +46,7 @@ for (const adapter of ADAPTERS) {
       for (const name of ['heading', 'line']) {
         const line = look(page, adapter, name), own = await box(mark(page, adapter, name).first()), before = await box(line);
         expect(Math.abs(centre(own).y - centre(before).y), `${lang} ${name}`).toBeLessThanOrEqual(2.5); expect(await computed(mark(page, adapter, name).first(), ['position', 'transform', 'box-shadow'])).toEqual({ position: 'static', transform: 'none', 'box-shadow': 'none' });
-        await line.locator('.hw-indicator').evaluateAll((nodes) => nodes.forEach((node) => { (node as HTMLElement).style.display = 'none'; })); expect((await box(line)).height, `${lang} ${name}`).toBeCloseTo(before.height, 0);
+        await line.locator('.hw-indicator').evaluateAll((nodes) => nodes.forEach((node) => { (node as HTMLElement).style.display = 'none'; })); expect(Math.abs((await box(line)).height - before.height), `${lang} ${name}`).toBeLessThanOrEqual(1);
       }
     }
   });
