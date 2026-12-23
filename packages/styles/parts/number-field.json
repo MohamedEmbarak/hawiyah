@@ -11,21 +11,21 @@
       "class": "hw-number-field-control",
       "element": "div",
       "description": "The input between its two buttons.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-number-field-decrement",
       "element": "button",
       "description": "The button that takes a step down.",
       "hook": true,
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-number-field-increment",
       "element": "button",
       "description": "The button that takes a step up.",
       "hook": true,
-      "since": "1.0.0"
+      "since": "0.4.0"
     }
   ]
 }

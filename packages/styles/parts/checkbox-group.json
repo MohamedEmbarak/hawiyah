@@ -9,7 +9,7 @@
         "data-orientation": ["vertical", "horizontal"],
         "aria-invalid": ["true"]
       },
-      "since": "1.0.0"
+      "since": "0.4.0"
     }
   ]
 }

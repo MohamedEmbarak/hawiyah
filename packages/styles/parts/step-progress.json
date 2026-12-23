@@ -33,13 +33,13 @@
       "class": "hw-stepper-position",
       "element": "p",
       "description": "The place of the step, such as \"Step 2 of 5\".",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-stepper-next",
       "element": "p",
       "description": "The step after it.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     }
   ],
   "properties": [

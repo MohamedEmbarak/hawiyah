@@ -47,4 +47,7 @@
   .hw-portal-masthead > hw-portal-header > .hw-portal-header { padding-inline: var(--hw-portal-gutter, var(--hw-space-4)); }
   .hw-site-verification:has(> .hw-verification-actions:not(:empty)),
   .hw-portal-masthead .hw-site-verification:has(> .hw-verification-actions:not(:empty)) { padding-inline: var(--hw-portal-gutter, var(--hw-space-4)); }
+  /* Links that leave the disclosure too little room stand under it. */
+  .hw-site-verification:has(> .hw-verification-actions:not(:empty)) { display: flex; flex-wrap: wrap; }
+  .hw-site-verification:has(> .hw-verification-actions:not(:empty)) > details { flex: 1 1 12rem; }
 }

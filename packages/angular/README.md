@@ -4,7 +4,7 @@ Angular components for Hawiyah — هوية, a UI library built to comply with t
 Platforms Code. Install with `npm install @hawiyah/styles @hawiyah/angular`. This is a
 pre-1.0 release, so a minor version may still change its API.
 
-The 85 catalog entries render native HTML with Angular templates. There are no
+The 97 catalog entries render native HTML with Angular templates. There are no
 custom-element wrappers, schemas, runtime HTML injection, or framework renderers
 inside core. Angular owns state and DOM; the shared core supplies pure combobox
 transitions and keyboard navigation. Shared `hw-` classes provide appearance.

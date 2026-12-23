@@ -31,7 +31,7 @@
       "name": "--hw-listbox-max-block-size",
       "default": "18rem",
       "description": "The height from which the open list scrolls.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     }
   ]
 }

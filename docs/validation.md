@@ -37,6 +37,23 @@ with no `@import`, the tokens included and every relative URL present in
   against the built package. The full tarball check was not run because the
   adapter packages do not build until the string-removal change is complete.
 
+## 2026-12-23 release 0.4.0
+
+All seven packages moved to 0.4.0 together. At commit `4c988b98`, the last one
+before the version numbers were raised, GitHub CI run 229 passed:
+
+- the unit tests and the type checks;
+- the package consumers: a clean consumer of the packed tarballs on the current
+  framework versions and on the oldest supported ones, and a Next.js application
+  with the packed React package;
+- the browser suites: the full suite in Chromium, and the host suite in Firefox and
+  WebKit;
+- the portal, component and calendar suites of the React, Vue and Angular example
+  applications.
+
+Open: the manual review with a screen reader, in Arabic and English, and the review
+on real phones. Neither has been done for this release.
+
 ## 2026-11-18 npm release 0.3.0 (dist-tag next)
 
 All seven packages moved to 0.3.0 together. At commit `aa4768e`, with Node.js

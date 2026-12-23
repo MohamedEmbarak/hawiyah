@@ -41,7 +41,7 @@
       "class": "hw-verification-actions",
       "element": "div",
       "description": "The buttons at the end of the line.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-portal-masthead",

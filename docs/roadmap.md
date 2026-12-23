@@ -1,8 +1,10 @@
 # Roadmap and release gates
 
-Version 0.3.0 is published. The next release is 1.0.0: a larger component set,
-one consistent API in the four adapters, and the evidence to keep it stable.
-This page states what belongs to it, what has been checked and what has not.
+Version 0.4.0 is published: twelve new components and one consistent API in the
+four adapters. 1.0.0 follows with the enriched components, which are the existing
+ones with more options and parts, with the components that are still missing, and
+with the evidence to keep the API stable. This page states what belongs to 1.0.0,
+what has been checked and what has not.
 
 ## Status vocabulary
 
@@ -18,13 +20,13 @@ commands, environments and results.
 
 ## What 1.0 contains
 
-| Part | Scope |
-|---|---|
-| New form components | RadioGroup and CheckboxGroup, ErrorSummary, DateFields, IdentifierField, FilterPanel, AttachmentsField, selectable cards |
-| New content and status components | SummaryList and SummaryCard, ConfirmationPanel, StepProgress, TaskList, ResultsView, CodeSnippet, Quote, List, UtilityBar, FloatingButton |
-| Compound parts | Card and Dialog as parts that an application arranges itself, menu groups and checkable items, row selection in DataTable |
-| One API | One name for the same prop, event, region and size in every component and adapter, with a migration table from 0.3.0 |
-| Policy | [Versions, support and deprecation](versioning.md) |
+| Part | In 0.4.0 | To come |
+|---|---|---|
+| New form components | RadioGroup and CheckboxGroup, ErrorSummary, DateFields, IdentifierField, FilterPanel | AttachmentsField, selectable cards |
+| New content and status components | SummaryList and SummaryCard, ConfirmationPanel, StepProgress, ResultsView, Icon, FeaturedIcon | TaskList, CodeSnippet, Quote, List, UtilityBar, FloatingButton |
+| Compound parts | None | Card and Dialog as parts that an application arranges itself, menu groups and checkable items, row selection in DataTable |
+| One API | One name for the same prop, event, region and size in every component and adapter | The same names in the new options and parts, and an upgrade guide |
+| Policy | [Versions, support and deprecation](versioning.md), as a text | The policy takes effect |
 
 Out of scope: chart, map, editor, PDF, payment and CAPTCHA engines, uploading,
 routing and data fetching, which stay in the application

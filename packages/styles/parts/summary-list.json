@@ -5,19 +5,19 @@
       "class": "hw-summary-list",
       "element": "dl",
       "description": "The answers of a person before they are sent.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-summary-row",
       "element": "div",
       "description": "One question with its answer.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-summary-term",
       "element": "dt",
       "description": "The question.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-summary-value",
@@ -26,13 +26,13 @@
       "attributes": {
         "data-missing": ["true"]
       },
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-summary-actions",
       "element": "dd",
       "description": "The way to change the answer.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     }
   ]
 }

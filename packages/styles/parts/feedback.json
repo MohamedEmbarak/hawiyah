@@ -39,7 +39,7 @@
       "class": "hw-feedback-reasons",
       "element": "fieldset",
       "description": "The reasons to choose from.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     }
   ]
 }
