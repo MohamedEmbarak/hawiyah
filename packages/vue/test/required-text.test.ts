@@ -212,7 +212,7 @@ it('accepts aria-label in place of a root label and warns once for an unnamed ro
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   const items = [{ label: 'Home', href: '/' }];
   mount({ render: () => h('div', [
-    h(loose(Breadcrumb), { items, 'aria-label': 'Breadcrumb' }),
+    h(loose(Breadcrumb), { items, visibleItems: false, 'aria-label': 'Breadcrumb' }),
     h(loose(Pagination), { ...paginationText, label: undefined, totalPages: 3, 'aria-label': 'Pages' }),
     h(loose(Spinner), { 'aria-label': 'Loading' }),
     h(loose(Spinner), { 'aria-hidden': 'true' }),
@@ -220,7 +220,7 @@ it('accepts aria-label in place of a root label and warns once for an unnamed ro
   ]) });
   expect(warn).not.toHaveBeenCalled();
   const root = mount({ render: () => h('div', [
-    h(loose(Breadcrumb), { items }),
+    h(loose(Breadcrumb), { items, visibleItems: false }),
     h(loose(Pagination), { ...paginationText, label: undefined, totalPages: 3 }),
     h(loose(Spinner), {}),
   ]) });
