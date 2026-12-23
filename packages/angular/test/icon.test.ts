@@ -36,9 +36,11 @@ describe('hw-icon and hw-featured-icon', () => {
     const words = icons(page(`<hw-icon name="arrow-left-01" directional="false" /><hw-icon name="own-arrow" directional />`).root); expect(words.map(icon => icon.getAttribute('data-directional'))).toEqual([null, 'true']);
   });
   it('[ICON-04] takes the class, the attributes and the size of authored markup, and follows a new name', () => {
-    const { root, update } = page(`<hw-icon [name]="name" id="own" class="own-artwork" data-x="1" style="color: red" />`, { name: 'own-icon' }), icon = icons(root)[0]!;
-    expect([icon.id, [...icon.classList].sort(), icon.style.color, icon.dataset.x, icon.dataset.icon]).toEqual(['own', ['hw-icon', 'own-artwork'], 'red', '1', 'own-icon']);
-    update({ name: 'tick-02' }); expect(icon.dataset.icon).toBe('tick-02');
+    const { root, update } = page(`<hw-icon [name]="name" [size]="size" id="own" class="own-artwork" data-x="1" data-size="2xl" style="color: red" />`, { name: 'own-icon', size: undefined as 'sm' | undefined }), icon = icons(root)[0]!;
+    expect([icon.id, [...icon.classList].sort(), icon.style.color, icon.dataset.x, icon.dataset.size, icon.dataset.icon]).toEqual(['own', ['hw-icon', 'own-artwork'], 'red', '1', '2xl', 'own-icon']);
+    // size wins while it has a value.
+    update({ name: 'tick-02', size: 'sm' }); expect([icon.dataset.icon, icon.dataset.size]).toEqual(['tick-02', 'sm']);
+    update({ size: undefined }); expect(icon.dataset.size).toBe('2xl');
   });
   it('[ICON-06] hw-featured-icon writes the recipe of the stylesheet on its host, and only what the application asks for', () => {
     const { root } = page(`<hw-featured-icon [icon]="'home-01'" [size]="'lg'" [tone]="'primary'" [iconStyle]="'light'" [shape]="'square'" /><hw-featured-icon [icon]="'arrow-right-01'" class="own" /><hw-featured-icon [icon]="'alert-02'" [tone]="'danger'" aria-label="Failed" />`);

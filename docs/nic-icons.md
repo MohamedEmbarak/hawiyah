@@ -24,10 +24,11 @@ and `view-off-slash`. Text direction uses `left-to-right-list-bullet` and
 left-to-right or right-to-left text icon, so the nearest names that show the
 start edge were chosen. No icon was drawn or edited.
 
-Mirroring stays opt-in through `data-directional="true"` and is limited to the
-icons whose provenance sets `directionalOptIn`: the horizontal arrows and
-`arrow-up-right-01`. Text-direction, media and brand icons keep their physical
-orientation. `tests/browser/icon-catalog.spec.ts` checks the hashes, a rule per
+Mirroring stays opt-in through `data-directional="true"`. The components write it
+for the icons whose provenance sets `directionalOptIn`, the horizontal arrows and
+`arrow-up-right-01`, and an application writes it for an arrow of its own.
+Text-direction, media and brand icons keep their physical orientation: never write
+it there. `tests/browser/icon-catalog.spec.ts` checks the hashes, a rule per
 file, colour inheritance and that only opted-in icons mirror.
 
 | Source | Observed value | Implementation / adaptation | Confidence |

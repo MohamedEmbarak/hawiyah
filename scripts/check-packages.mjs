@@ -13,9 +13,17 @@ import {
 } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gzipSync } from "node:zlib";
+import { brotliCompressSync, gzipSync } from "node:zlib";
 import { build } from "vite";
+import { writeBrowserArchive } from "./browser-archive.mjs";
 import { hashTree, manifestPath } from "./dist-manifest.mjs";
+
+// The page of a run shows annotations without a sign-in, the log only with one: the reason of a failure is written as an annotation too.
+process.on("uncaughtException", (error) => {
+  console.error(error);
+  if (process.env.GITHUB_ACTIONS) console.log(`::error title=Package check::${error.message.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")}`);
+  process.exit(1);
+});
 const root = fileURLToPath(new URL("../", import.meta.url));
 const checkRoot = resolve(root, ".artifacts/package-check");
 rmSync(checkRoot, { recursive: true, force: true });
@@ -29,7 +37,8 @@ function run(cmd, args, cwd = checkRoot) {
   });
   if (result.error || result.status !== 0) {
     console.error(result.stdout, result.stderr);
-    throw result.error || new Error(`${cmd} failed (${result.status})`);
+    const output = `${result.stdout ?? ""}${result.stderr ?? ""}`.trim();
+    throw result.error || new Error(`${cmd} ${args[0] ?? ""} failed (${result.status})\n${output.slice(-1500)}`);
   }
   return result.stdout;
 }
@@ -176,6 +185,32 @@ for (const name of packageNames) {
     `${manifest.name}: ${packed.entryCount} files, ${Math.round(packed.size / 1024)} kB packed`,
   );
 }
+// Pages without a build step load the script and the stylesheet themselves: both need nothing else, name what they include and stay small.
+const staged = (name) => resolve(checkRoot, "staging", name);
+const browserFile = readFileSync(resolve(staged("vanilla"), "dist/browser/hawiyah.min.js"), "utf8");
+if (/\bimport\s*[({'"*]|\brequire\s*\(|\bexport\s*[{*]/.test(browserFile)) throw new Error("vanilla: hawiyah.min.js must import nothing");
+const [browserNotice] = /^\/\*![\s\S]*?\*\//.exec(browserFile) ?? [""];
+for (const text of [`Hawiyah ${workspaceVersions["@hawiyah/vanilla"]} `, "Apache License, Version 2.0", "@internationalized/date ", "TC39 Temporal", "HijriDate ", "Permission is hereby granted, free of charge"])
+  if (!browserNotice.includes(text)) throw new Error(`vanilla: the first comment of hawiyah.min.js does not name "${text.trim()}"`);
+for (const [name, content, budget] of [["hawiyah.min.js", browserFile, 65_000], ["styles.min.css", readFileSync(resolve(staged("styles"), "dist/styles.min.css")), 50_000]]) {
+  const bytes = brotliCompressSync(content).length;
+  if (bytes > budget) throw new Error(`${name}: ${bytes} bytes with Brotli, the budget is ${budget}`);
+  console.log(`${name}: ${bytes} bytes with Brotli (${budget} budget).`);
+}
+// The archive of the release, unpacked again: each file as it was, and everything that the page and the stylesheets name.
+const archive = resolve(checkRoot, `hawiyah-${workspaceVersions["@hawiyah/vanilla"]}.zip`), unpacked = resolve(checkRoot, "archive");
+const archived = writeBrowserArchive({ vanilla: staged("vanilla"), styles: staged("styles"), example: resolve(root, "packages/vanilla/browser/example.html"), file: archive });
+mkdirSync(unpacked);
+if (process.platform === "win32") run(resolve(process.env.SystemRoot, "System32/tar.exe"), ["-xf", archive, "-C", unpacked]);
+else run("unzip", ["-q", archive, "-d", unpacked]);
+if (Object.keys(hashTree(unpacked)).length !== archived.size) throw new Error("The archive does not unpack to the files that were put in");
+for (const [path, content] of archived) {
+  if (!readFileSync(resolve(unpacked, path)).equals(content)) throw new Error(`The archive changed ${path}`);
+  if (!/\.(?:html|css)$/.test(path)) continue;
+  for (const [, address] of String(content).matchAll(/(?:\b(?:src|href)="|url\(['"]?)([^'")#]+)/g))
+    if (!existsSync(resolve(unpacked, path, "..", address))) throw new Error(`The archive misses ${address}, which ${path} names`);
+}
+console.log(`hawiyah-${workspaceVersions["@hawiyah/vanilla"]}.zip: ${archived.size} files, ${Math.round(readFileSync(archive).length / 1024)} kB.`);
 // "--minimum" installs the oldest framework versions the peer ranges allow instead of the current ones.
 const minimum = process.argv.includes("--minimum");
 const oldest = (name, peer) => {
@@ -221,6 +256,7 @@ writeFileSync(
   `
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import '@angular/compiler';
 import * as tokens from '@hawiyah/tokens';
 import * as core from '@hawiyah/core';
@@ -305,6 +341,15 @@ for (const [file,marker] of [['components.css','.hw-button'],['components.css','
   const partCss = fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/'+file)),'utf8');
   assert.ok(partCss.includes(marker),file); assert.ok(!partCss.includes('@import'),file); assert.equal(flatCss.includes(marker),file !== 'reset.css',file);
 }
+// A page without a build step: the short stylesheet lies beside the same assets, and the script runs without a module system.
+const shortEntry = new URL(import.meta.resolve('@hawiyah/styles/styles.min.css'));
+const shortCss = fs.readFileSync(shortEntry,'utf8');
+assert.equal(new URL('assets/',shortEntry).href,new URL('assets/',cssEntry).href);
+assert.ok(shortCss.includes('.hw-button') && shortCss.includes('--hw-color-primary:') && !shortCss.includes('@import'));
+const page = vm.createContext({});
+vm.runInContext(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/vanilla/browser/hawiyah.min.js')),'utf8'),page);
+assert.deepEqual(Object.keys(page.Hawiyah).sort(),[...Object.keys(vanilla),...Object.keys(core),'version'].sort());
+assert.equal(page.Hawiyah.normalizeSearch('الرِّيَاض'),'الرياض');
 assert.ok(fs.readFileSync(new URL('../third-party/hijridate-LICENSE.txt',import.meta.resolve('@hawiyah/core')),'utf8').includes('MIT License'));
 assert.ok(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/tokens/tokens.css')),'utf8').includes('--hw-color-primary'));
 assert.ok(JSON.parse(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/tokens/reference/dga-foundations.json')),'utf8')).source);
@@ -338,7 +383,7 @@ console.log('Clean tarball consumer: ESM, SSR, Angular APF, CSS exports passed.'
 console.log(run("node", ["smoke.mjs"], consumer).trim());
 writeFileSync(
   resolve(consumer, "types.ts"),
-  `import * as core from '@hawiyah/core';\nimport * as internal from '@hawiyah/core/internal';\nimport * as vanilla from '@hawiyah/vanilla';\nimport * as react from '@hawiyah/react';\nimport * as vue from '@hawiyah/vue';\nimport * as angular from '@hawiyah/angular';\nconst options: core.Option[] = [{value:'a',label:'A'}];\ncore.filterOptions(options,'a');\nconst scope: internal.CleanupScope = internal.createCleanup();\nvoid [scope,vanilla.enhance,react.Button,vue.Button,angular];\n`,
+  `import * as core from '@hawiyah/core';\nimport * as internal from '@hawiyah/core/internal';\nimport * as vanilla from '@hawiyah/vanilla';\nimport * as react from '@hawiyah/react';\nimport * as vue from '@hawiyah/vue';\nimport * as angular from '@hawiyah/angular';\nconst options: core.Option[] = [{value:'a',label:'A'}];\ncore.filterOptions(options,'a');\nconst scope: internal.CleanupScope = internal.createCleanup();\nvoid [scope,vanilla.enhance,react.Button,vue.Button,angular];\n// The import of the package types the event and the controllers.\ndocument.querySelector('[data-hw="tabs"]')?.addEventListener('hw:change', event => { const value = event.detail.value; void value; });\nconst tabs: vanilla.TabsController | undefined = vanilla.getController(document.body, 'tabs');\n// @ts-expect-error A key that no component has.\ndocument.addEventListener('hw:change', event => event.detail.unknown);\nvoid tabs;\n`,
 );
 run(
   process.execPath,
@@ -373,7 +418,8 @@ for (const check of [
     name: "Vanilla Tabs",
     entry: 'export {createTabs} from "@hawiyah/vanilla";',
     forbidden: /data-hw-combobox|data-hw-tooltip|hw-calendar|2423999/,
-    budget: 6144,
+    // The shared texts of enhance(root, settings) and the clean-up scope are about a third of it.
+    budget: 8192,
   },
 ]) {
   writeFileSync(resolve(consumer, "minimal.ts"), check.entry);

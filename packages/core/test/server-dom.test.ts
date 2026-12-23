@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createAccordionMotion } from '../src/accordion-motion.js';
 import { observeContentNavigation } from '../src/content-navigation.js';
@@ -9,7 +11,7 @@ import { observeReadonlySelect } from '../src/readonly-select.js';
 import { observeRequiredMessage } from '../src/required-message.js';
 import { createRovingFocus } from '../src/roving-focus.js';
 import { observeTabOverflow } from '../src/tab-overflow.js';
-import { getFirstInvalidControl, observeFormSubmit } from '../src/validation.js';
+import { getFirstInvalidControl, getValidateOn, observeFormSubmit } from '../src/validation.js';
 
 // Server DOM implementations (the one bundled with Angular's platform-server, for example)
 // have timers but no layout, no getRootNode and array-like, non-iterable child collections.
@@ -91,4 +93,17 @@ it('[SERVER-DOM-01] adds no listener and writes nothing where the DOM has no get
   for (const helper of helpers) { if ('refresh' in helper) helper.refresh(); helper.destroy(); helper.destroy(); }
   expect(listen).not.toHaveBeenCalled(); expect(document.body.innerHTML).toBe(authored); expect(getFirstInvalidControl(form)).toBeNull();
   listen.mockRestore(); view.MutationObserver = MutationObserver;
+});
+
+it('[SERVER-DOM-02] every helper does nothing in the document that Angular renders with on a server', async () => {
+  // Angular runs ngAfterViewInit there too. Its collections cannot be iterated, live or not.
+  const server = createRequire(import.meta.url).resolve('@angular/platform-server/package.json');
+  const { default: domino } = await import(/* @vite-ignore */ new URL('third_party/domino/bundled-domino.mjs', pathToFileURL(server)).href);
+  const page: Document = domino.createWindow('<form data-hw-validate-on="submit"><div><select data-hw-readonly="true" required><option value="">-</option></select><input type="radio" name="x" required><button tabindex="3">One</button></div></form>').document;
+  const authored = page.body.innerHTML, field = page.querySelector('div')!, select = page.querySelector('select')!, never = () => { throw new Error('unreachable'); };
+  const inputs = [field.getElementsByTagName('input'), field.querySelectorAll('input'), [select]];
+  for (const begin of [() => createRovingFocus(field), ...inputs.map(list => () => observeRequiredMessage(list, () => 'Choose')), () => observeReadonlySelect(select), () => observeFormSubmit(select, never), () => observeFieldFocus(field, { enter: never, release: never, leave: never })]) {
+    const helper = begin(); if ('refresh' in helper) helper.refresh(); helper.destroy(); helper.destroy();
+  }
+  expect(page.body.innerHTML).toBe(authored); expect(getFirstInvalidControl(page.querySelector('form'))).toBeNull(); expect(getValidateOn(select)).toBe('submit');
 });

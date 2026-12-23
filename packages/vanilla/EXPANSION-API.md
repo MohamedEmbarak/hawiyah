@@ -4,7 +4,7 @@ All roots below use `data-hw` and the matching `.hw-*` class. `enhance(root)`
 discovers them; direct `create{Name}` controllers return idempotent `destroy()`.
 Every option `on<Name>` has a bubbling `hw:change` event whose `detail` key is
 `<name>` (a state without "Change": `onValueChange` is `detail.value`, `onAction`
-is `detail.action`). Supply visible
+is `detail.action`); its type is `{Name}ChangeDetail`. Supply visible
 labels, hint/error IDs, native input names and disabled/required state.
 Static/native recipes at the end require no enhancement.
 
@@ -589,7 +589,8 @@ circles use `.hw-icon-background` around `.hw-icon`; they are not buttons.
 
 An icon and a Featured icon are authored markup as well. An icon beside a text is hidden;
 one that says something on its own has `role="img"` and an `aria-label` instead. The
-arrows to the left, to the right and out of the page take `data-directional="true"`:
+arrows to the left, to the right and out of the page, and an own arrow, take
+`data-directional="true"`:
 
 ```html
 <span class="hw-icon" data-icon="home-01" aria-hidden="true"></span>

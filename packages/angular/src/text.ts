@@ -55,10 +55,11 @@ export class HwTexts {
   /** Reports once in development that the component does nothing with an input in this case, such as `loading` "on a link". */
   ignored(name: string, when: string): void { if (typeof ngDevMode === 'undefined' || ngDevMode !== false) warnIgnored(this.component, name, when); }
   /** Calls `update` after each change of what the provider holds, for a text that is written outside the template, such
-   * as a custom validity: the change of a signal runs no lifecycle hook. */
-  watch(update: () => void): void {
+   * as a custom validity: the change of a signal runs no lifecycle hook. It is given whether the calendar changed, which
+   * is a rule for a date and not only a way to write it. */
+  watch(update: (calendar: boolean) => void): void {
     const { settings } = this; if (!settings) return;
-    let known = false;
-    effect(() => { settings(); if (known) untracked(update); known = true; });
+    let known: HawiyahSettings | undefined;
+    effect(() => { const before = known, next = known = settings(); if (before) untracked(() => update(next.calendar !== before.calendar)); });
   }
 }

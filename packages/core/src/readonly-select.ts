@@ -17,8 +17,12 @@ function isListKey(event: KeyboardEvent): boolean {
  *
  * The keys and the press that open the list or change the value do nothing. A press of the mouse still focuses the select; one
  * with a finger or a pen does not, because the focus opens the picker of iOS. Should a picker open all the same, the choice is
- * taken back before any handler of the application hears of it. Call `refresh` after each render, so that the value that the
- * application writes is the one to keep. In the document of a server (no getRootNode) nothing happens.
+ * taken back before any handler of the application hears of it.
+ *
+ * Nothing tells that a script has written a value, so call `refresh` in the same step as each render: from a layout effect in
+ * React, from onUpdated in Vue, and from afterEveryRender in Angular, where ngAfterViewChecked does not run when a signal
+ * renders the component. A choice before that call would bring back the value of before, and it would stay. In the document of
+ * a server (no getRootNode) nothing happens.
  */
 export function observeReadonlySelect(select: HTMLSelectElement): { refresh(): void; destroy(): void } {
   if (typeof select.getRootNode !== 'function') return { refresh() {}, destroy() {} };

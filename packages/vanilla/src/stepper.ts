@@ -27,7 +27,6 @@ export function createStepper(element: HTMLOListElement, options: StepperOptions
 export function bindStepper(element: HTMLOListElement, options: StepperOptions, owner: string): StepperController {
   const saved = new Map<HTMLElement, Map<string, string | null>>();
   const scope = createCleanup(); bindSettings(scope, element, owner, () => refresh());
-  let destroyed = false;
   const steps = () => Array.from(element.children).filter((child): child is HTMLLIElement => child.tagName === 'LI' && child.classList.contains('hw-step'));
   const remember = (node: HTMLElement, names: readonly string[]) => {
     if (!saved.has(node)) saved.set(node, new Map(names.map(name => [name, node.getAttribute(name)])));
@@ -35,10 +34,15 @@ export function bindStepper(element: HTMLOListElement, options: StepperOptions, 
   remember(element, ['aria-label', 'data-active-index']);
   // State text of complete and upcoming steps: authored [data-hw-step-status] children keep their original text for destroy(); created spans are removed.
   const authoredStatus = new Map<HTMLElement, string | null>(); const createdStatus = new Set<HTMLElement>();
+  scope.add(() => {
+    saved.forEach((attributes, node) => attributes.forEach((value, name) => value === null ? node.removeAttribute(name) : node.setAttribute(name, value)));
+    createdStatus.forEach(status => status.remove());
+    authoredStatus.forEach((value, status) => { status.textContent = value; });
+  });
   const declared = element.getAttribute('data-active-index');
   let activeIndex = options.activeIndex ?? (declared !== null && declared.trim() !== '' ? Number(declared) : steps().findIndex(step => step.getAttribute('aria-current') === 'step' || step.dataset.state === 'current'));
   const refresh = () => {
-    if (destroyed) return;
+    if (scope.destroyed) return;
     const items = steps();
     activeIndex = Number.isInteger(activeIndex) && activeIndex >= -1 && activeIndex <= items.length ? activeIndex : -1;
     element.dataset.activeIndex = String(activeIndex);
@@ -69,15 +73,8 @@ export function bindStepper(element: HTMLOListElement, options: StepperOptions, 
   refresh();
   return {
     get activeIndex() { return activeIndex; },
-    setActiveIndex(index) { if (!destroyed) { activeIndex = index; refresh(); } },
+    setActiveIndex(index) { if (!scope.destroyed) { activeIndex = index; refresh(); } },
     refresh,
-    destroy() {
-      if (destroyed) return;
-      destroyed = true; scope.destroy();
-      saved.forEach((attributes, node) => attributes.forEach((value, name) => value === null ? node.removeAttribute(name) : node.setAttribute(name, value)));
-      saved.clear();
-      createdStatus.forEach(status => status.remove()); createdStatus.clear();
-      authoredStatus.forEach((value, status) => { status.textContent = value; }); authoredStatus.clear();
-    },
+    destroy: () => scope.destroy(),
   };
 }

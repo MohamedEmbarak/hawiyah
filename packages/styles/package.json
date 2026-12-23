@@ -16,6 +16,7 @@
   "exports": {
     ".": "./dist/styles.css",
     "./styles.css": "./dist/styles.css",
+    "./styles.min.css": "./dist/styles.min.css",
     "./reset.css": "./dist/reset.css",
     "./fonts.css": "./dist/fonts.css",
     "./components.css": "./dist/components.css",

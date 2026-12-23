@@ -24,7 +24,7 @@
 .hw-icon-background[data-variant='featured'][data-size='lg'] { --hw-featured-size:3rem; --hw-icon-context-size:1.5rem; --hw-featured-radius:.5rem; --hw-featured-outline-radius:.625rem; }
 .hw-icon-background[data-variant='featured'][data-size='xl'] { --hw-featured-size:3.5rem; --hw-icon-context-size:1.75rem; --hw-featured-radius:.5rem; --hw-featured-outline-radius:.75rem; }
 .hw-icon-background[data-variant='featured'][data-shape='square'] { border-radius:var(--hw-featured-radius); }
-.hw-icon-background[data-variant='featured'][data-tone='neutral'] { --hw-featured-color:var(--hw-color-text-muted); --hw-featured-background:var(--hw-color-surface-muted); }
+.hw-icon-background[data-variant='featured'][data-tone='neutral'] { --hw-featured-color:var(--hw-color-text-muted); --hw-featured-background:var(--hw-color-surface-subtle); }
 .hw-icon-background[data-variant='featured'][data-tone='success'] { --hw-featured-color:var(--hw-color-success); --hw-featured-background:var(--hw-color-success-subtle); }
 .hw-icon-background[data-variant='featured']:is([data-tone='danger'], [data-tone='error']) { --hw-featured-color:var(--hw-color-danger); --hw-featured-background:var(--hw-color-danger-subtle); }
 .hw-icon-background[data-variant='featured'][data-tone='warning'] { --hw-featured-color:var(--hw-color-warning); --hw-featured-background:var(--hw-color-warning-subtle); }

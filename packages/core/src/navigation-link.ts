@@ -1,3 +1,5 @@
+import type { IconName } from './icons.js';
+
 /** One link of a navigation, the same in the header, the footer, the row of a section and the lists of pages, so that one array
  * can feed them all. React uses it with ReactNode as the label, Vue and Angular with text. A component that does not show a
  * field says so in its own table. */
@@ -10,8 +12,8 @@ export interface NavigationLink<Label = string> {
   external?: boolean;
   /** Shown as text that cannot be followed. */
   disabled?: boolean;
-  /** Name of a packaged icon. */
-  icon?: string;
+  /** Icon before the label. */
+  icon?: IconName;
   /** A second line under the label. On a disabled link it is the place for the reason. */
   description?: Label;
   /** A short text at the end, such as a number. */

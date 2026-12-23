@@ -58,7 +58,7 @@ export function createButton(root: HTMLElement, options: ButtonOptions = {}): Bu
       root.removeAttribute('aria-busy');
       if (unavailable === null) root.removeAttribute('aria-disabled'); else root.setAttribute('aria-disabled', unavailable);
     }
-    emit(root, { loading }); options.onLoadingChange?.(loading);
+    emit<'Button'>(root, { loading }); options.onLoadingChange?.(loading);
   };
   // Whether a listener of the application prevented the submission is known once all of them have run.
   const settle = () => { const event = submission; submission = undefined; if (event && !event.defaultPrevented) { setLoading(true); submitted = true; } };
@@ -70,7 +70,7 @@ export function createButton(root: HTMLElement, options: ButtonOptions = {}): Bu
   const setPressed = (next: boolean) => {
     if (scope.destroyed || !root.hasAttribute('aria-pressed') || next === pressed()) return;
     root.setAttribute('aria-pressed', String(next));
-    emit(root, { pressed: next }); options.onPressedChange?.(next);
+    emit<'Button'>(root, { pressed: next }); options.onPressedChange?.(next);
   };
   scope.listen(root, 'click', event => { if (!event.defaultPrevented) setPressed(!pressed()); });
   const bubble = root.querySelector<HTMLElement>(':scope > .hw-icon-button-tooltip');
