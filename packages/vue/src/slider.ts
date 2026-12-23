@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, ref } from "vue";
 import { isDisabled } from "@hawiyah/core/internal";
 import { decorate } from "./field.js";
-import { showHeldText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { controlHandle, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
 import { numberProps } from "./value-props.js";
 
 export const Slider = defineComponent({
@@ -24,7 +24,7 @@ export const Slider = defineComponent({
       if (element.value) element.value.value = String(model.value.value);
     });
     const heldText = showHeldText(element, () => String(model.value.value));
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     return () => {
       const value = model.value.value;
       const text = props.formatValue ? props.formatValue(value) : undefined;

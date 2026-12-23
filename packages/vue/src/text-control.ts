@@ -1,7 +1,7 @@
 import { onMounted, defineComponent, h, mergeProps, nextTick, ref } from 'vue';
 import type { PropType, Ref } from 'vue';
 import type { Option } from '@hawiyah/core';
-import { appearanceProps, decorationProps, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
+import { appearanceProps, controlHandle, decorationProps, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
 import { decorate } from './field.js';
 
 const valueProps = { ...decorationProps, modelValue: String, defaultValue: String, placeholder: String } as const;
@@ -36,7 +36,7 @@ export function textControl(tag: 'input' | 'textarea' | 'select', className: str
         if (tag === 'select') void syncSelect();
         else if (element.value) element.value.value = model.value.value ?? '';
       });
-      expose({ element, focus: () => element.value?.focus() });
+      expose(controlHandle(element));
       const heldText = tag === 'select' ? {} : showHeldText(element as Ref<HTMLInputElement | undefined>, () => model.value.value ?? '');
       return () => {
         const slotOptions = tag === 'select' ? slots.default?.() : undefined;
