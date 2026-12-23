@@ -34,7 +34,7 @@ for (const adapter of ['react', 'vue', 'angular'] as const)
   });
 
 for (const adapter of ADAPTERS)
-  test(`[frame-scroll] ${adapter}: what leads to a field shows it below a sticky header, from its label on`, async ({ page }) => {
+  test(`[frame-scroll] ${adapter}: what leads to a field shows it below a sticky header, from its label on`, async ({ page, browserName }) => {
     await openCase(page, 'field-frame', { adapters: [adapter], viewport: { width: 800, height: 480 } });
     // The page can scroll until the last field stands at the upper edge, and a bar of 64 px stays there.
     await page.evaluate(() => { document.documentElement.style.setProperty('--hw-sticky-offset', '64px'); document.body.style.paddingBlock = '100vh'; });
@@ -43,12 +43,13 @@ for (const adapter of ADAPTERS)
       await field.evaluate((node) => node.scrollIntoView({ block: 'start', behavior: 'instant' }));
       expect(Math.abs((await box(field)).top - 72), `${id} below the header`).toBeLessThanOrEqual(1);
     }
-    // The reader comes back from below: the browser scrolls to the control alone, and the label comes with it.
+    // The reader comes back from below: the browser scrolls to the control alone, and the label comes with it. Safari goes to
+    // the caret of a text field and reads no margin of the field: there the line that the reader types in is what must show.
     for (const id of FIELDS.filter((name) => name !== 'number' && name !== 'view')) {
-      const input = control(page, adapter, id);
+      const input = control(page, adapter, id), caret = browserName === 'webkit' && ['name', 'email', 'office', 'notes', 'code'].includes(id);
       await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); window.scrollTo(0, document.documentElement.scrollHeight); });
       await input.focus(); await rendered(page);
-      const label = await input.evaluate((node: HTMLInputElement) => node.labels![0]!.getBoundingClientRect().top);
-      expect(label, `the label of ${id}`).toBeGreaterThanOrEqual(63); expect(label, `the label of ${id}`).toBeLessThan(480);
+      const top = await input.evaluate((node: HTMLInputElement, line) => line ? node.getBoundingClientRect().top + 20 : node.labels![0]!.getBoundingClientRect().top, caret), what = `the ${caret ? 'line' : 'label'} of ${id}`;
+      expect(top, what).toBeGreaterThanOrEqual(63); expect(top, what).toBeLessThan(480);
     }
   });
