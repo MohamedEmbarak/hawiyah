@@ -353,8 +353,10 @@ action that closes it, with the first focus there.
 `autoFocus` on a control of the content takes the first focus on every opening.
 `initialFocus` wins over it: `'title'` for a long text that is read from the top, a ref,
 an element, or a function that returns one. It also reaches an element that is not a
-form control or that mounts on its own after the dialog. Without either the browser
-focuses the first control, which is the close button:
+form control, that mounts on its own after the dialog, or that stands in a `DialogRoot`
+with neither a `DialogHeader` nor a `DialogTitle` before it, where React cannot tell the
+dialog of an `autoFocus`. Without either the browser focuses the first control, which is
+the close button:
 
 ```tsx
 const name = useRef<HTMLInputElement>(null);

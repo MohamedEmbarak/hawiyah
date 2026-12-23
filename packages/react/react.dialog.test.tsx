@@ -1,9 +1,10 @@
 import { act, useReducer, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { Dialog, DialogBody, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogRoot, DialogTitle, Drawer, DrawerRoot, NavigationDrawer } from './src/index.js';
 import type { DialogProps, DialogRootProps } from './src/index.js';
-import { dialogCases, type DialogOptions, type MountDialog } from '../../tests/helpers/dialog-cases';
+import { dialogCases, expectServerLook, type DialogOptions, type MountDialog } from '../../tests/helpers/dialog-cases';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const settled = () => new Promise(resolve => setTimeout(resolve));
@@ -40,6 +41,9 @@ it('[DIALOG-PARTS-02] a part outside a dialog says where it belongs', () => {
   for (const [name, part] of Object.entries({ DialogHeader: <DialogHeader />, DialogTitle: <DialogTitle />, DialogDescription: <DialogDescription />, DialogBody: <DialogBody />, DialogFooter: <DialogFooter />, DialogClose: <DialogClose label="Close" /> })) {
     const root = createRoot(document.createElement('div')); expect(() => act(() => root.render(part))).toThrow(`Hawiyah: ${name} has to stand inside DialogRoot or DrawerRoot.`);
   }
+});
+it('[DIALOG-SERVER-01] the page of the server has the look', () => {
+  expectServerLook(renderToString(<><Dialog title="Files" closeLabel="Close" defaultOpen size="lg" placement="top" narrowLayout="sheet" /><DrawerRoot aria-label="Filters" side="bottom" size="full" surface="muted" /></>));
 });
 it('[DIALOG-REQUEST-03] the own handlers of the native events run first, and can keep the dialog open', async () => {
   const container = document.createElement('div'); document.body.append(container); const root = createRoot(container), log: string[] = []; let refuse = true;
