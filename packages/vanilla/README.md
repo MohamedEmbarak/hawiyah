@@ -196,7 +196,7 @@ everywhere, the `locale` and the `calendar`, so that each is written once:
 
 ```js
 const arabic = {
-  closeLabel: 'إغلاق',
+  requiredMessage: 'هذا الحقل مطلوب',
   copiedMessage: 'تم النسخ',
   getPageLabel: 'الصفحة {page}',
   getResultsMessage: count => (count === 0 ? 'لا توجد نتائج' : `عدد النتائج: ${count}`),
@@ -207,7 +207,8 @@ let stop = enhance(document, { texts: arabic, locale: 'ar-SA', calendar: 'islami
 
 - They are the last source: the markup, the option and the attribute come first, then
   the text for that component under `components`, then the common text. The keys of
-  `components` are the names of the controllers without `create`.
+  `components` are the names of the controllers without `create`; the skip link of a
+  portal header reads the texts of `PortalHeader`.
 - `HawiyahCommonTexts` lists the names with one sentence each. `label`,
   `emptyLabel`, `navigationLabel` and the other texts that mean something else in each
   component stay with the component.
@@ -367,8 +368,8 @@ description in `span.hw-choice-description`; the input names the first in
 `aria-labelledby` and the second in `aria-describedby`.
 The native inputs hold the state. `value` is the value of the checked radio, or `''`,
 and for checkboxes the list of the checked values in document order; `setValue()`
-writes it, and the option `value` replaces the authored choice, after a form reset
-too. Radios without a `name` take the id of the root. Radios carry `required`
+(silent) writes it, and the option `value` replaces the authored choice, after a form
+reset too. Radios without a `name` take the id of the root. Radios carry `required`
 themselves; `data-hw-required="true"` with `data-hw-required-message` on a checkbox
 group asks for at least one option, and the first enabled checkbox then holds the
 message as its custom validity. `data-hw-readonly="true"` makes either group

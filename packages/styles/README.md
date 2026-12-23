@@ -181,7 +181,9 @@ stands as one column below 36rem when a button in it has text;
 
 **A mark on a corner.** `.hw-indicator-mark` puts a count, or with `data-dot` a dot, on the
 upper end corner of its parent, which keeps its size. It is red; `data-tone` takes `neutral`,
-`primary`, `info`, `success` or `warning`. The words belong to the name of the control:
+`primary`, `info`, `success` or `warning`. In a browser without `:has()`, such as Firefox 120, it
+stands on the corner of a button, and beside the icon in every other parent. The words belong to
+the name of the control:
 
 ```html
 <button class="hw-button hw-icon-button" type="button" aria-label="Messages, 3 unread">
@@ -296,11 +298,10 @@ commit recorded with its SHA-256 in `assets/icons/provenance.json`:
 | Display preferences | `sun-03`, `moon-02`, `translate`, `left-to-right-list-bullet`, `right-to-left-list-bullet` |
 | Brand | `github` |
 
-Only `arrow-left-01`, `arrow-right-01`, `arrow-left-02`, `arrow-right-02` and
-`arrow-up-right-01` mirror in right-to-left, and only with `data-directional="true"`
-(their `directionalOptIn` in the provenance file). The two text-direction icons,
-`play` and the brand mark keep their physical orientation. The components write the
-attribute for these five on their own.
+An icon mirrors in right-to-left only with `data-directional="true"`. The components
+write it for `arrow-left-01`, `arrow-right-01`, `arrow-left-02`, `arrow-right-02` and
+`arrow-up-right-01` (their `directionalOptIn` in the provenance file). The two
+text-direction icons, `play` and the brand mark keep their physical orientation.
 
 An icon of the application is a CSS rule that sets `--hw-icon-image`. Any single-colour
 SVG or PNG with a transparent ground serves; the mask draws it in the colour of the text:
@@ -308,6 +309,8 @@ SVG or PNG with a transparent ground serves; the mask draws it in the colour of 
 ```css
 .hw-icon[data-icon='stamp'] { --hw-icon-image: url('./stamp.svg'); }
 ```
+
+An own arrow that means forward or back takes `data-directional="true"` too.
 
 The CSS alpha mask uses `currentColor` and defaults to
 `1.5rem` (24px at the usual root size). Set the scoped `--hw-icon-size` variable
@@ -326,10 +329,9 @@ Set `data-size="sm|md|lg|xl|2xl"` on `.hw-icon` for 14/20/24/30/48px artwork. Ab
 three sizes.
 Keep the wrapper hidden for decoration or give it meaningful image semantics.
 
-Only left/right arrows with `data-directional="true"` mirror in RTL. Use this for
-semantic forward/back navigation, not physical direction. Other glyphs keep their
-orientation. Do not apply mirroring to logos, flags, text alignment, or media
-controls by default. Forced-colors mode retains a system-colored mask.
+Use `data-directional="true"` for semantic forward/back navigation, not for a
+physical direction, and never for logos, flags, text alignment or media controls.
+Forced-colors mode retains a system-colored mask.
 
 SVG files are unchanged from a pinned commit of the official MIT-licensed
 [Hugeicons repository](https://github.com/hugeicons/hugeicons). The original ten names map to

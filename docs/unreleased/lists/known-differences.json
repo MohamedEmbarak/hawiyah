@@ -33,6 +33,14 @@
       "approvedBy": "lead"
     },
     {
+      "id": "radio-adapter-markup",
+      "component": "radio",
+      "aspect": "structure",
+      "description": "Vue writes an id on label.hw-choice and aria-labelledby on the input, and Angular hw-radio-group writes an id and data-orientation on the fieldset and sets a choice as a property of the input, so the chosen radio has no checked attribute there. React and Vue Radio are single options with a hint and an error of their own, as their READMEs document, and each stands in its own div.hw-field, while the vanilla markup and Angular hw-radio-group place the label.hw-choice options directly in div.hw-choice-list. That wrapper element cannot be ignored attribute by attribute, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: Radio (Vue) writes an `id` on `label.hw-choice`, `aria-labelledby` on the input pointing to that label",
+      "approvedBy": "lead"
+    },
+    {
       "id": "error-summary-field-attributes",
       "component": "error-summary",
       "aspect": "structure",

@@ -14,8 +14,8 @@ A form submits one entry under `name` for each chosen option. The name is not ge
 <fieldset class="hw-field hw-checkbox-group" id="basic-documents" data-hw="checkbox-group" data-orientation="vertical" aria-describedby="basic-documents-hint">
   <legend class="hw-label">Which documents do you need?</legend>
   <div class="hw-choice-list">
-    <label class="hw-choice" for="basic-documents-0"><input class="hw-checkbox" id="basic-documents-0" name="documents" type="checkbox" value="birth">Birth certificate</label>
-    <label class="hw-choice" for="basic-documents-1"><input class="hw-checkbox" id="basic-documents-1" name="documents" type="checkbox" value="residence">Residence certificate</label>
+    <label class="hw-choice" for="basic-documents-0"><input class="hw-checkbox" id="basic-documents-0" name="documents" type="checkbox" value="family">Family record</label>
+    <label class="hw-choice" for="basic-documents-1"><input class="hw-checkbox" id="basic-documents-1" name="documents" type="checkbox" value="residence">Proof of residence</label>
     <label class="hw-choice" for="basic-documents-2"><input class="hw-checkbox" id="basic-documents-2" name="documents" type="checkbox" value="employment">Employment letter</label>
   </div>
   <p class="hw-hint" id="basic-documents-hint">Choose all that you need.</p>
@@ -28,8 +28,8 @@ A form submits one entry under `name` for each chosen option. The name is not ge
   name="documents"
   hint="Choose all that you need."
   options={[
-    { value: 'birth', label: 'Birth certificate' },
-    { value: 'residence', label: 'Residence certificate' },
+    { value: 'family', label: 'Family record' },
+    { value: 'residence', label: 'Proof of residence' },
     { value: 'employment', label: 'Employment letter' },
   ]}
 />
@@ -41,8 +41,8 @@ A form submits one entry under `name` for each chosen option. The name is not ge
   name="documents"
   hint="Choose all that you need."
   :options="[
-    { value: 'birth', label: 'Birth certificate' },
-    { value: 'residence', label: 'Residence certificate' },
+    { value: 'family', label: 'Family record' },
+    { value: 'residence', label: 'Proof of residence' },
     { value: 'employment', label: 'Employment letter' },
   ]"
 />
@@ -54,8 +54,8 @@ template: `<hw-checkbox-group
   name="documents"
   hint="Choose all that you need."
   [options]="[
-    { value: 'birth', label: 'Birth certificate' },
-    { value: 'residence', label: 'Residence certificate' },
+    { value: 'family', label: 'Family record' },
+    { value: 'residence', label: 'Proof of residence' },
     { value: 'employment', label: 'Employment letter' },
   ]"
 />`
@@ -65,7 +65,9 @@ template: `<hw-checkbox-group
 
 ### Descriptions
 
-`description` explains an option in a second line. The label stays the name of the option, and a screen reader reads the description after it. An option with `disabled` cannot be chosen; its description states the reason here.
+`description` explains an option in a second line. The label stays the name of the option, and `aria-describedby` connects the description with it.
+
+An option with `disabled` cannot be chosen. It takes no focus, and its text is muted, so the hint of the group states the reason.
 
 ```html live example=descriptions static
 <fieldset class="hw-field hw-checkbox-group" id="descriptions-contact" data-hw="checkbox-group" data-orientation="vertical" aria-describedby="descriptions-contact-hint">
@@ -81,10 +83,10 @@ template: `<hw-checkbox-group
     </label>
     <label class="hw-choice" for="descriptions-contact-2">
       <input class="hw-checkbox" id="descriptions-contact-2" name="contact" type="checkbox" value="phone" aria-labelledby="descriptions-contact-2-label" aria-describedby="descriptions-contact-2-description" disabled>
-      <span id="descriptions-contact-2-label">By phone</span><span class="hw-choice-description" id="descriptions-contact-2-description">Add a phone number to your profile first.</span>
+      <span id="descriptions-contact-2-label">By phone</span><span class="hw-choice-description" id="descriptions-contact-2-description">A call during working hours.</span>
     </label>
   </div>
-  <p class="hw-hint" id="descriptions-contact-hint">Choose any that suit you.</p>
+  <p class="hw-hint" id="descriptions-contact-hint">Choose any that suit you. Calls need a phone number in your profile.</p>
 </fieldset>
 ```
 
@@ -92,11 +94,11 @@ template: `<hw-checkbox-group
 <CheckboxGroup
   label="How may the office contact you?"
   name="contact"
-  hint="Choose any that suit you."
+  hint="Choose any that suit you. Calls need a phone number in your profile."
   options={[
     { value: 'email', label: 'By email', description: 'The decision is attached as a PDF file.' },
     { value: 'sms', label: 'By text message', description: 'A short notice when the status of the request changes.' },
-    { value: 'phone', label: 'By phone', description: 'Add a phone number to your profile first.', disabled: true },
+    { value: 'phone', label: 'By phone', description: 'A call during working hours.', disabled: true },
   ]}
 />
 ```
@@ -105,11 +107,11 @@ template: `<hw-checkbox-group
 <CheckboxGroup
   label="How may the office contact you?"
   name="contact"
-  hint="Choose any that suit you."
+  hint="Choose any that suit you. Calls need a phone number in your profile."
   :options="[
     { value: 'email', label: 'By email', description: 'The decision is attached as a PDF file.' },
     { value: 'sms', label: 'By text message', description: 'A short notice when the status of the request changes.' },
-    { value: 'phone', label: 'By phone', description: 'Add a phone number to your profile first.', disabled: true },
+    { value: 'phone', label: 'By phone', description: 'A call during working hours.', disabled: true },
   ]"
 />
 ```
@@ -118,11 +120,11 @@ template: `<hw-checkbox-group
 template: `<hw-checkbox-group
   label="How may the office contact you?"
   name="contact"
-  hint="Choose any that suit you."
+  hint="Choose any that suit you. Calls need a phone number in your profile."
   [options]="[
     { value: 'email', label: 'By email', description: 'The decision is attached as a PDF file.' },
     { value: 'sms', label: 'By text message', description: 'A short notice when the status of the request changes.' },
-    { value: 'phone', label: 'By phone', description: 'Add a phone number to your profile first.', disabled: true },
+    { value: 'phone', label: 'By phone', description: 'A call during working hours.', disabled: true },
   ]"
 />`
 ```
@@ -436,7 +438,7 @@ template: `<hw-checkbox-group
 
 ### Hidden label
 
-`labelHidden` hides the legend where a heading beside the group shows the same question. The legend stays the name of the group for a screen reader. The marker of a required group is hidden with it, so the heading or the hint then states how many choices are needed.
+`labelHidden` hides the legend where a heading above the group shows the same question. The legend stays the name of the group for a screen reader. The marker of a required group is hidden with it, so the heading or the hint then states how many choices are needed.
 
 ```html live example=hidden-label static
 <div class="hw-stack">
@@ -516,11 +518,11 @@ Table: Options of createCheckboxGroup
 
 `createCheckboxGroup(root, options)` takes a `fieldset` with native checkboxes, and `enhance()` creates the same controller for `data-hw="checkbox-group"`. The markup supplies the legend, the options, the hint and the error, whose ids stand in `aria-describedby` of the `fieldset`. The checkbox of an option with a description names its two texts in `aria-labelledby` and `aria-describedby`. `data-orientation` places the options.
 
-`name`, `form` and `disabled` are attributes of the checkboxes, and `disabled` on the `fieldset` disables all of them. `data-hw-readonly="true"` on the root makes the group read-only. The controller follows a later change of `disabled` and of `data-hw-readonly`, but not a checkbox that is added later.
+`name`, `form` and `disabled` are attributes of the checkboxes, and `disabled` on the `fieldset` disables all of them. `data-hw-readonly="true"` on the root makes the group read-only. The controller follows a later change of `disabled` and of `data-hw-readonly`. Before a checkbox is added or removed, destroy the controller, and create it again afterwards.
 
 `required` and `requiredMessage` are also read from `data-hw-required="true"` and `data-hw-required-message`. `label` names a group without a legend, `aria-label` or `aria-labelledby`; it is also read from `data-hw-label`. `value` replaces the choices of the markup, also after a reset of the form. Without it a reset brings back the checkboxes that are `checked` in the markup.
 
-The root dispatches `hw:change` with the list in `detail.value`, and `onValueChange` receives the same list. The controller returns `value`, `setValue(value)` and `destroy()`, which restores the markup. `setValue` chooses exactly the options of its list and reports a change as a choice of the reader does. It ignores a value that no checkbox has.
+The root dispatches `hw:change` with the list in `detail.value`, and `onValueChange` receives the same list. The controller returns `value`, `setValue(value)` and `destroy()`, which restores the markup. `setValue` chooses exactly the options of its list and does not report them. It ignores a value that no checkbox has.
 
 ### React
 
@@ -532,8 +534,8 @@ Table: Props of CheckboxGroup
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
 | `options` | `readonly Option[]` | `true` | — |
-| `labelHidden` | `boolean` | `false` | — |
-| `orientation` | `'horizontal' \| 'vertical'` | `false` | — |
+| `labelHidden` | `boolean` | `false` | `false` |
+| `orientation` | `'horizontal' \| 'vertical'` | `false` | `'vertical'` |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 | `required` | `boolean` | `false` | — |
@@ -543,13 +545,13 @@ Table: Props of CheckboxGroup
 | `onValueChange` | `(value: string[]) => void` | `false` | — |
 | `requiredMessage` | `string` | `false` | — |
 
-CheckboxGroup holds a list of strings. Use `value` with `onValueChange` for a controlled group, or `defaultValue` for an uncontrolled one. Each call of `onValueChange` receives a new list. A reset of the form returns to `defaultValue` and reports it when the list changes.
+CheckboxGroup holds a list of strings. Use `value` with `onValueChange` for a controlled group, or `defaultValue` for an uncontrolled one. Each call of `onValueChange` receives a new list. A reset of the form returns to `defaultValue` and reports it when the list changes. This holds for a controlled group as well: without `defaultValue` a reset clears it.
 
-`options` takes entries of the type `Option`: a `value` that occurs once in the group, a `label` and, where needed, a `description` and `disabled`. The options stand below each other, and the legend is visible, unless `orientation` and `labelHidden` are set. The type asks for `requiredMessage` together with `required`.
+`options` takes entries of the type `Option`: a `value` that occurs once in the group, a `label` and, where needed, a `description` and `disabled`. `requiredMessage` is required with `required`.
 
 `label` is required unless `aria-label` or `aria-labelledby` names the group. A surrounding [Field](./field.md) names the group as well; the type still asks for the prop, so write `label={undefined}` there. `label`, `hint` and `error` are renderable content.
 
-`name` and `form` reach the checkboxes. The other attributes of a native `fieldset`, such as `id`, `className` and `disabled`, and `ref` reach the `fieldset`. Each checkbox takes the id of the group with a hyphen and the index of its option.
+`name` and `form` reach the checkboxes. The other attributes of a native `fieldset`, such as `id`, `className` and `disabled`, and `ref` reach the `fieldset`. Each checkbox takes the id of the group with a hyphen and the index of its option, counted from 0.
 
 ### Vue
 
@@ -573,9 +575,9 @@ Table: Props, events and slots of CheckboxGroup
 | `required` | prop | `boolean` | `false` | — |
 | `update:modelValue` | event | `(value: string[]) => void` | `false` | — |
 
-`v-model` binds the list, and `defaultValue` sets the initial choices of an uncontrolled group, which has none unless it is set. `update:modelValue` reports every change with a new list, also when a reset of the form brings the initial choices back. An `Option` has the fields that React describes. `requiredMessage` is required with `required`.
+`v-model` binds the list, and `defaultValue` sets the initial choices of an uncontrolled group, which has none unless it is set. `update:modelValue` reports every change with a new list. A reset of the form returns to `defaultValue`, also with `v-model`: without it a reset clears the group. An `Option` has the fields that React describes. `requiredMessage` is required with `required`.
 
-`label` is required unless `aria-label`, `aria-labelledby` or a surrounding [Field](./field.md) names the group. Attributes such as `id` and `class` reach the `fieldset`. The component renders no slot and exposes no member.
+`label` is required unless `aria-label`, `aria-labelledby` or a surrounding [Field](./field.md) names the group. Attributes such as `id` and `class` reach the `fieldset`. Each checkbox takes the id of the group with a hyphen and the index of its option. The component renders no slot and exposes no member.
 
 ### Angular
 
@@ -595,7 +597,7 @@ Table: Inputs, outputs and content of hw-checkbox-group
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
 | `disabled` | input | `boolean` | `false` | `false` |
-| `value` | input | `string[]` | `false` | `[]` |
+| `value` | input | `readonly string[]` | `false` | `[]` |
 | `options` | input | `readonly Option[]` | `false` | `[]` |
 | `readOnly` | input | `boolean` | `false` | `false` |
 | `labelHidden` | input | `boolean` | `false` | `false` |
@@ -605,13 +607,13 @@ Table: Inputs, outputs and content of hw-checkbox-group
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-`HwCheckboxGroupComponent` (`hw-checkbox-group`) holds the list. Bind `[(value)]`, or use the component as a form control with `ngModel` or `formControl`. A form model that writes null empties the group. An `Option` has the fields that React describes. `requiredMessage` is required with `required`.
+`HwCheckboxGroupComponent` (`hw-checkbox-group`) holds the list. Bind `[(value)]`, or use the component as a form control with `ngModel` or `formControl`. A reset of the form returns to the choices that the group had at the start; with Angular Forms the form model decides, and null empties the group. An `Option` has the fields that React describes. `requiredMessage` is required with `required`.
 
 `label` is required unless `aria-label`, `aria-labelledby` or a surrounding `hw-field` names the group. These attributes, `aria-describedby` and `aria-invalid` are written on `hw-checkbox-group` and reach the `fieldset`. `controlId` sets the id of the `fieldset`, and each checkbox takes it with a hyphen and the index of its option. Without `controlId` the group takes the id of the surrounding `hw-field`, or a generated one.
 
 `focused` and `blurred` are emitted when focus enters and leaves the group, not when it moves between its options.
 
-Angular Forms turns off the validation of the browser for its forms, so a required group does not stop the submission there and `requiredMessage` is not shown. Beside `ngModel` or `formControl`, `required` is a rule of the form model instead: the model holds an error while nothing is chosen. The application reads it and passes its message to `error`.
+Angular Forms turns off the validation of the browser for its forms, so a required group does not stop the submission there and `requiredMessage` is not shown. Beside `ngModel` or `formControl`, `required` is a rule of the form model instead, and a group without a choice has the error `required`. The application reads it and passes its message to `error`, as [the form of RadioGroup](./radio-group.md#angular) does.
 
 ## Accessibility
 
@@ -626,7 +628,7 @@ Table: Keyboard interaction of CheckboxGroup
 | <kbd>Space</kbd> | Chooses the option that has focus, or takes the choice back. |
 
 - Each option is a focus stop of its own, so a long list costs a keyboard reader many steps. Use [MultiSelect](./multi-select.md) there: its filter shortens the list.
-- The hint and the error describe the group through `aria-describedby`. The error is text, and the edge of every option shows it as well. It has no role, so after a submission the application moves focus to the group or to [ErrorSummary](./error-summary.md), whose link leads to the first available option.
+- The hint and the error describe the group through `aria-describedby`. The error is text, and the edge of every option shows it as well. It has no role, so after a submission the application moves focus to an option of the group or to [ErrorSummary](./error-summary.md), whose link leads to the first available option.
 - A required group without a choice is marked `aria-invalid="true"` after a failed submission only, until an option is chosen or the form is reset.
 - Every checkbox of a read-only group carries `aria-disabled="true"` and can still take focus. A click and <kbd>Space</kbd> leave the choice as it is.
 - With enlarged text or in a narrow container a long label wraps, and its box stays beside the first line.
@@ -644,6 +646,6 @@ Hawiyah is a UI component library built to comply with the DGA Platforms Code. I
 
 ### Sources
 
-- The 20px control, its hover halo and check mark, and the disabled and read-only states follow the supplied Platforms Code style sheet, and the focus outline is an adaptation. The [choice notes](../nic-choices.md) record the confidence of each mapping.
+- The 20px control, its hover halo, its check mark and the look of disabled and read-only options are mapped to the supplied Platforms Code style sheet in the [choice notes](../nic-choices.md), with the confidence of each mapping. The outline of the focus is an adaptation.
 - The label, the hint and the error use the styles of form fields that the [input notes](../nic-inputs.md) map.
 - The [choice notes](../nic-choices.md) describe single controls. The rule of at least one choice, the description of an option, the options beside each other and the edge that marks an error on each option are decisions of Hawiyah.

@@ -10,7 +10,7 @@ export interface RadioGroupOptions {
   onValueChange?: (value: string) => void;
 }
 export interface RadioGroupController extends ValueController<string> {
-  /** Chooses an option and reports the change; '' clears the group, and so does a value that no radio has. */
+  /** Chooses an option without a notification; '' clears the group, and so does a value that no radio has. */
   setValue(value: string): void;
 }
 /** `value` is '' while nothing is chosen. */

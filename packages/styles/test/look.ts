@@ -39,8 +39,8 @@ function parse(css: string, query = ''): Rule[] {
     const prelude = css.slice(at, open).split(';').pop()!.trim(); let end = open + 1;
     for (let depth = 1; depth; end++) depth += css[end] === '{' ? 1 : css[end] === '}' ? -1 : 0;
     const body = css.slice(open + 1, end - 1); at = end;
-    // A browser of today that is not Firefox: it knows light-dark() and :user-invalid.
-    if (prelude.startsWith('@supports')) { if (!prelude.startsWith('@supports not (color')) rules.push(...parse(body, query)); }
+    // A browser of today that is not Firefox: it knows light-dark(), :user-invalid and :has().
+    if (prelude.startsWith('@supports')) { if (!/^@supports not (?:\(color|selector)/.test(prelude)) rules.push(...parse(body, query)); }
     else if (prelude.startsWith('@media')) rules.push(...parse(body, prelude.slice(6).trim().replace(/:\s*/g, ': ')));
     else if (!prelude.startsWith('@')) {
       const lines = body.replace(/[^;{}]*\{[^{}]*\}/g, '').split(';').map(line => line.split(/:([\s\S]*)/)).filter(line => line.length > 1);

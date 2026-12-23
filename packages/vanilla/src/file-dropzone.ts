@@ -33,7 +33,7 @@ export function createFileDropzone(root: HTMLElement, options: FileDropzoneOptio
   const selectedMessage = templated(root, 'getSelectedMessage', options.getSelectedMessage, (files: readonly File[]) => ({ count: files.length }));
   const rejectedMessage = templated(root, 'getRejectedMessage', options.getRejectedMessage, (files: readonly File[]) => ({ count: files.length }));
   const restricted = () => !!input.accept || Number.isFinite(maxSize());
-  if (status) requireText('FileDropzone', 'getSelectedMessage', options.getSelectedMessage ?? root.getAttribute('data-hw-selected-message'), 'a selection status is rendered');
+  if (status) requireText('FileDropzone', 'getSelectedMessage', text(root, 'getSelectedMessage', options.getSelectedMessage), 'a selection status is rendered');
   if (status) requireText('FileDropzone', 'unsupportedDropMessage', text(root, 'unsupportedDropMessage', options.unsupportedDropMessage), 'a selection status is rendered');
   if (restricted()) requireText('FileDropzone', 'getRejectedMessage', text(root, 'getRejectedMessage', options.getRejectedMessage), 'accept or maxSize is set');
   let rejected: readonly File[] = []; bindSettings(scope, root, 'FileDropzone', () => { if (rejection) showError(rejected); });
