@@ -284,8 +284,10 @@ server too:
 
 Write them as attributes or bind them as `[aria-label]="expr"`;
 `[attr.aria-label]` on a wrapper host is not supported. `aria-describedby` on the
-control lists the application's ids, the ids of a surrounding field, the hint id
-and the error id, in that order and without duplicates. `id`, `class` and `style`
+control lists the application's ids, the ids of a surrounding field, the id of a
+part that describes the control (the chosen date in words, the instruction of a
+FileDropzone), the hint id and the error id, in that order and without duplicates.
+`id`, `class` and `style`
 stay on the host, and the inner control keeps `controlId`, so no id is duplicated.
 Wrapper components that are not value controls (`hw-progress`, `hw-meter`,
 `hw-timeline`, `hw-icon-button`, `hw-card`, `hw-notification-list`, `hw-feedback`
@@ -295,19 +297,21 @@ The hosts of form controls are block boxes; `hw-toggle-group` generates no box
 (`display: contents`), so its fieldset is the flex or grid item. Both rules leave
 `hidden` on a host working.
 
-A control is named, in this order, by `aria-label`, by `aria-labelledby`, by the
-label of a surrounding `hw-field`, or by its own `label`. `label` is required text
-only where a component cannot be used without a name and none of the other three
-is given: `hw-toggle-group`, `hw-search-field` and `hw-file-dropzone` then render
-no legend or label and report the missing text once in development.
+A control is named, in this order, by `aria-labelledby`, by `aria-label`, by its
+own `label`, or by the label of a surrounding `hw-field`. An empty text names
+nothing and renders no element. `label` is required text only where a component
+cannot be used without a name and none of the other three is given:
+`hw-radio-group`, `hw-checkbox-group`, `hw-toggle-group`, `hw-multi-select`,
+`hw-date-fields`, `hw-date-picker`, `hw-identifier-field`, `hw-search-field` and
+`hw-file-dropzone` then report the missing text once in development.
 
 ### Field
 
 `hw-field` renders `div.hw-field > label.hw-label#{id}-label[for={id}]`, the
 projected control, `p.hw-hint#{id}-hint` and `p.hw-error#{id}-error`. A Hawiyah
-value control declared inside it takes the field's id and is labelled, described,
-required and invalid through the field, so it needs no `label`, `controlId` or
-`required` of its own:
+value control or group declared inside it takes the field's id and is labelled,
+described, required and invalid through the field, so it needs no `label`,
+`controlId` or `required` of its own:
 
 ```html
 <hw-field label="الاسم" hint="كما في الهوية" [error]="nameError" required>
@@ -357,8 +361,10 @@ become valid, through the reader or the application, or been reset since; or the
 constraint the component checks itself (an incomplete PinInput after blur, a
 rejected file). It is never set because a required control is still empty before a
 submission, and never because a message text is missing: a missing
-`requiredMessage` still blocks submission. The `invalid` event is not
-default-prevented, so the browser focuses the control and shows its message.
+`requiredMessage` still blocks submission. A disabled control is not validated:
+only an `error` or an `aria-invalid` of the application marks it. The `invalid`
+event is not default-prevented, so the browser focuses the control and shows its
+message.
 
 A required control with a visible label shows one marker,
 `<span class="hw-required-marker" aria-hidden="true"> *</span>`, as the last child
@@ -1039,6 +1045,8 @@ Spacer, AppShell and PageHeader have the element selector only.
   `label` takes its place only while it is set.
 - ResultsView (`hw-results-view`) always renders `div.hw-results-controls` and
   `div.hw-results-pagination`, and the stylesheet hides a region while it is empty.
+- DataTable (`hw-data-table`) always renders `div.hw-table-tools` in
+  `div.hw-table-toolbar`, and `div.hw-table-footer`; the stylesheet hides an empty one.
 - AppShell accepts `mainId`, the required `skipLabel`, `sidebarWidth` and `side`. Project
   `[hwShellHeader]`, `[hwShellSidebar]`, default main content and `[hwShellFooter]`.
   The skip link focuses the main landmark, whose default ID is `main-content`.

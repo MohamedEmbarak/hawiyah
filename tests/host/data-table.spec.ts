@@ -102,7 +102,9 @@ for (const adapter of ADAPTERS) {
     for (const lang of ['en', 'ar'] as const) {
       await openCase(page, 'table-stack', { lang, adapters: [adapter], viewport: NARROW });
       const wrap = area(page, adapter), start = lang === 'ar' ? 'right' : 'left', row = wrap.locator('tbody tr[data-selected="true"]');
-      expect(await wrap.evaluate((node) => [node.scrollWidth - node.clientWidth, node.scrollHeight - node.clientHeight, node.getAttribute('tabindex')])).toEqual([0, 0, null]);
+      expect(await wrap.evaluate((node) => [node.scrollWidth - node.clientWidth, node.scrollHeight - node.clientHeight])).toEqual([0, 0]);
+      // Nothing is hidden, so the area is no tab stop once a framework has drawn the first measurement.
+      await expect(wrap).not.toHaveAttribute('tabindex');
       const title = await box(row.locator('> th')), value = (column: number) => row.locator(`> td:nth-child(${column})`).evaluate((cell) => {
         const label = cell.querySelector('.hw-table-cell-label')!.getBoundingClientRect(), range = document.createRange();
         range.setStartAfter(cell.querySelector('.hw-table-cell-label')!); range.setEndAfter(cell.lastChild!);

@@ -402,6 +402,9 @@ cases('data-table-expandable-rows', [{
     await press(view, all); expect(view.log).toHaveLength(1); expect(lastKeys(view)).toEqual(['1041', '1042', '1043', '2001']); expect(all.getAttribute('aria-expanded')).toBe('true');
     await press(view, all); expect(view.log.slice(1)).toEqual([['expandedKeys', ['2001']]]); expect(all.getAttribute('aria-expanded')).toBe('false');
   },
+}, {
+  ...base, name: 'the button for all rows reports nothing while no row opens', props: { ...texts, ...opening, rowDetailsLabel: undefined, expandAllLabel: 'Details of all requests', isRowExpandable: () => false }, parts: { details: row => `Sent by ${row.id}` },
+  async check(view) { const all = view.table.querySelector<HTMLButtonElement>('thead .hw-table-expand button')!; await press(view, all); expect(view.log).toEqual([]); expect(all.getAttribute('aria-expanded')).toBe('false'); },
 }]);
 
 cases('data-table-sticky-header', [

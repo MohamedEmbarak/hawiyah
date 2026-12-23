@@ -611,11 +611,14 @@ is there:
   marks the table as busy and shows placeholders while it has no rows.
 
 The rows may be replaced at any time: the choice and the open details stay by key, and the new
-rows show them. `selectedKeys`, `expandedKeys` and `collapsedGroups` are members of the
-controller with `setSelectedKeys(keys)`, `setExpandedKeys(keys)` and `setCollapsedGroups(groups)`,
-which report like the reader does. `hw:change` reports `{ sortKey, sortDirection, sort }`,
-`{ selectedKeys }`, `{ expandedKeys }` or `{ collapsedGroups }`. The markup of every part stands
-at the top of `table.css` and `data-table.css` in `@hawiyah/styles`; see
+rows show them. A row that is added to a sorted table stays where the application puts it, until
+the next press or `sort(key, direction)`.
+
+`selectedKeys`, `expandedKeys` and `collapsedGroups` are members of the controller with
+`setSelectedKeys(keys)`, `setExpandedKeys(keys)` and `setCollapsedGroups(groups)`, which report
+like the reader does. `hw:change` reports `{ sortKey, sortDirection, sort }`, `{ selectedKeys }`,
+`{ expandedKeys }` or `{ collapsedGroups }`. The markup of every part stands at the top of
+`table.css` and `data-table.css` in `@hawiyah/styles`; see
 [table evidence and adaptations](../../docs/nic-tables.md).
 
 ## ResultsView

@@ -98,7 +98,9 @@ selectors; calendar conversion and stored ISO dates are unchanged.
 - A header that stays at the top of the page (`stickyHeader` without `maxHeight`) works
   while the table fits its width: an area that scrolls sideways cannot hold a header for
   the page. Give such a table `maxHeight`, or fewer columns.
-- `--hw-table-sticky-offset` moves that header below a bar of the application.
+- That header stands below the sticky header of the page, whose height is
+  `--hw-sticky-offset`. `--hw-table-sticky-offset` gives another place, below a bar of the
+  application that does not write its height there.
 - Sorting on a server: the table reports what was asked for and shows the order it is
   given. Fetching, paging and the totals belong to the application.
 - The tables do not edit cells, do not draw only the visible part of thousands of rows

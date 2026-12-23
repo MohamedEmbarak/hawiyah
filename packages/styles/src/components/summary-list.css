@@ -31,7 +31,7 @@
 }
 .hw-summary-list { margin: 0; color: var(--hw-color-text); }
 /* The list takes focus when the last row with an action was removed. The frame stays clear of its text. */
-.hw-summary-list:focus-visible { border-radius: var(--hw-radius-xs); outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 4px; }
+.hw-summary-list:focus-visible { border-radius: var(--hw-radius-xs); outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: calc(2 * var(--hw-focus-offset)); }
 .hw-summary-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);

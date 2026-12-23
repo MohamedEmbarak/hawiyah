@@ -305,8 +305,9 @@ An Angular component is one of two kinds.
   `[aria-label]="expression"`; the host itself keeps none of them. A binding of
   the form `[attr.aria-label]` on a wrapper host is not supported.
 - Nothing else is forwarded from a wrapper. `id` stays on the host and the
-  inner control takes `controlId`, so no id is duplicated; `class` and `style`
-  stay on the host. Documented `data-variant`, `data-size` and `data-tone`
+  inner control takes `controlId`, so no id is duplicated; the heading of
+  ResultsView and SummaryCard has `<id>-title` after it, as in React and Vue.
+  `class` and `style` stay on the host. Documented `data-variant`, `data-size` and `data-tone`
   values are inputs (`variant`, `size`, `tone`).
 - A wrapper host is a box through zero-specificity rules in the stylesheet
   (`layout.css`): a block box by default, `display: contents` for

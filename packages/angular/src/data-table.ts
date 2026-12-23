@@ -182,5 +182,5 @@ export class HwDataTableComponent<Row extends object = HwDataTableRow> extends H
   protected get allExpanded(): boolean { return getSelectAllState(this.entries, this.expandedKeys) === 'all'; }
   protected toggleDetails(entry: HwTableEntry<Row>): void { this.expand(toggleOption(this.entries, this.expandedKeys, entry.name, !this.isExpanded(entry))); }
   protected toggleAllDetails(): void { this.expand(toggleAllOptions(this.entries, this.expandedKeys)); }
-  private expand(keys: readonly string[]): void { this.expandedKeys = keys; this.expandedKeysChange.emit([...keys]); }
+  private expand(keys: readonly string[]): void { if (sameValue(this.expandedKeys, keys)) return; this.expandedKeys = keys; this.expandedKeysChange.emit([...keys]); }
 }

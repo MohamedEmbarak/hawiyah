@@ -12,7 +12,7 @@
       "id": "identifier-field-adapter-attributes",
       "component": "identifier-field",
       "aspect": "structure",
-      "description": "The vanilla markup carries the data-hw-* attributes that createIdentifierField reads, React, Vue and Angular write aria-labelledby on the input where the vanilla markup names it with for, and React and Vue write a value attribute where Angular sets the property only. An attribute that the vanilla result writes cannot be ignored, so the structure aspect is left out of the groups that name this entry. The accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "description": "The vanilla markup carries the data-hw-* attributes that createIdentifierField reads, and React and Vue write a value attribute where Angular sets the property only. An attribute that the vanilla result writes cannot be ignored, so the structure aspect is left out of the groups that name this entry. The accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
       "source": "CHANGELOG.md, Unreleased, Known defects: IdentifierField renders different attributes in each adapter",
       "approvedBy": "lead"
     },
@@ -36,16 +36,8 @@
       "id": "radio-adapter-markup",
       "component": "radio",
       "aspect": "structure",
-      "description": "Vue writes an id on label.hw-choice and aria-labelledby on the input, and Angular hw-radio-group writes an id and data-orientation on the fieldset and sets a choice as a property of the input, so the chosen radio has no checked attribute there. React and Vue Radio are single options with a hint and an error of their own, as their READMEs document, and each stands in its own div.hw-field, while the vanilla markup and Angular hw-radio-group place the label.hw-choice options directly in div.hw-choice-list. That wrapper element cannot be ignored attribute by attribute, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
-      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: Radio (Vue) writes an `id` on `label.hw-choice`, `aria-labelledby` on the input pointing to that label",
-      "approvedBy": "lead"
-    },
-    {
-      "id": "error-summary-field-attributes",
-      "component": "error-summary",
-      "aspect": "structure",
-      "description": "The text fields of the example forms keep the attributes in which the adapters of TextField differ: React and Vue write aria-labelledby on the input, Vue also an empty value, and Angular type=\"text\". In the form that is checked after a submission, Angular and the vanilla markup also hold the hidden root of the summary, which React and Vue render with the first error. No single vanilla markup equals the three, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full, and the groups without a text field are compared in full. Removed when the guide pins a release in which the four results agree.",
-      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: TextField: React and Vue write `aria-labelledby` on the input next to the `for` of its label",
+      "description": "Angular hw-radio-group writes an id and data-orientation on the fieldset and sets a choice as a property of the input, so the chosen radio has no checked attribute there. React and Vue Radio are single options with a hint and an error of their own, as their READMEs document, and each stands in its own div.hw-field, while the vanilla markup and Angular hw-radio-group place the label.hw-choice options directly in div.hw-choice-list. That wrapper element cannot be ignored attribute by attribute, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: Radio (Angular `hw-radio-group`) sets the checked state as the `checked` property only, so the selected radio has no `checked` attribute",
       "approvedBy": "lead"
     },
     {
@@ -68,16 +60,16 @@
       "id": "filter-panel-adapter-attributes",
       "component": "filter-panel",
       "aspect": "structure",
-      "description": "The fields in the panel keep the attributes in which the adapters differ: Vue writes an id on label.hw-choice, aria-labelledby and data-hw-filled on a checkbox, React and Vue write aria-labelledby on Select and TextField, and Angular writes data-size and data-variant and sets the checked state and the value as a property. Only the vanilla result carries the data-hw-clear and data-hw-value hooks. No single vanilla markup equals the three, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
-      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: Checkbox (Vue) writes an `id` on `label.hw-choice`, `aria-labelledby` on the input pointing to that label",
+      "description": "The fields in the panel keep the attributes in which the adapters differ: Vue writes data-hw-filled on a checkbox, React, Vue and Angular write data-size and data-variant on Select and TextField, and Angular sets the checked state and the value as a property. Only the vanilla result carries the data-hw-clear and data-hw-value hooks. No single vanilla markup equals the three, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: Checkbox (Angular) sets the checked state as the `checked` property only, so a checked checkbox has no `checked` attribute",
       "approvedBy": "lead"
     },
     {
       "id": "results-view-adapter-attributes",
       "component": "results-view",
       "aspect": "structure",
-      "description": "The selects keep the attributes in which the adapters differ: React and Vue write aria-labelledby, Vue writes a value and a selected attribute, and Angular writes data-size, data-variant and an empty name. The vanilla pagination carries data-hw-page on each control, and its controller writes aria-disabled=\"false\" on them. In the group with placeholders the Angular Skeleton is its host element, compared as div. Only the vanilla result carries the hooks that createResultsView and createPagination read. No single vanilla markup equals the three, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
-      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: Select: React and Vue write `aria-labelledby` on the select next to the `for` of its label",
+      "description": "The selects keep the attributes in which the adapters differ: React, Vue and Angular write data-size and data-variant, and Vue also a value and a selected attribute. The vanilla pagination carries data-hw-page on each control, and its controller writes aria-disabled=\"false\" on them. In the group with placeholders the Angular Skeleton is its host element, compared as div. Only the vanilla result carries the hooks that createResultsView and createPagination read. No single vanilla markup equals the three, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: Vue writes a `value` attribute on the select when it holds a value",
       "approvedBy": "lead"
     }
   ],

@@ -7,9 +7,13 @@ const CASES = ['table', 'data-table', 'table-stack', 'data-table-choice'] as con
 // The icon button of Angular writes its shape and an empty value, and a box of Angular is checked without the attribute.
 // Authored markup holds the closed details, which the other adapters render when a reader opens them. Angular cannot tell
 // whether something is projected above the table, so it keeps an empty toolbar.
-for (const id of CASES) qualityCases(id, { ignoreAttributes: ['data-shape', 'value', 'checked'], leaveOut: ['.hw-table-details[hidden]', '.hw-table-toolbar:not(:has(> :not(:empty)))'] });
+for (const id of CASES) qualityCases(id, { prepare: measured, ignoreAttributes: ['data-shape', 'value', 'checked'], leaveOut: ['.hw-table-details[hidden]', '.hw-table-toolbar:not(:has(> :not(:empty)))'] });
 
 const area = (page: Page, adapter: Adapter, index = 0) => section(page, adapter).locator('.hw-table-wrap').nth(index);
+/** A framework draws the result of the first measurement a little after the table. Until then every area is a tab stop. */
+async function measured(page: Page, adapter: Adapter): Promise<void> {
+  for (const wrap of await section(page, adapter).locator('.hw-table-wrap').all()) await expect(wrap).toHaveAttribute('data-overflow');
+}
 const wide = { width: 900, height: 900 };
 
 /** Where the text of each cell of a column begins and ends, with the one of its heading first. Only the text counts, not the box. */
@@ -57,7 +61,7 @@ for (const lang of ['en', 'ar'] as const) {
         return { left: Math.min(...pixels.slice(0, 6)) < 740, right: Math.min(...pixels.slice(-6)) < 740 };
       };
       const caption = lang === 'ar' ? 'الطلبات' : 'Requests';
-      expect(await state()).toEqual(['end', '0', 'region', caption]);
+      await expect.poll(state).toEqual(['end', '0', 'region', caption]);
       expect(await sides()).toEqual({ left: end === 'left', right: end === 'right' });
       await wrap.evaluate((node) => { node.scrollLeft = (getComputedStyle(node).direction === 'rtl' ? -1 : 1) * node.scrollWidth; });
       await expect.poll(state).toEqual(['start', '0', 'region', caption]);
@@ -115,6 +119,7 @@ for (const adapter of ADAPTERS) {
   test(`TABLE-06 ${adapter}: a header without a height of its own stays at the top of the page, below what the page keeps there`, async ({ page }) => {
     await openCase(page, 'table', { adapters: [adapter], viewport: { width: 900, height: 500 } });
     const wrap = area(page, adapter), head = wrap.locator('thead th').first();
+    await expect(wrap).toHaveAttribute('data-overflow', 'none');
     await wrap.locator('table').evaluate((table) => { table.dataset.stickyHeader = 'true'; document.body.style.paddingBlockEnd = '100vh'; });
     const scroll = async (distance: number) => { await page.evaluate((top) => { document.documentElement.scrollTop = top; }, distance); return (await box(head)).top; };
     const from = (await box(wrap)).top;
@@ -126,7 +131,8 @@ for (const adapter of ADAPTERS) {
     await page.evaluate(() => { document.documentElement.style.setProperty('--hw-sticky-offset', '64px'); });
     await wrap.evaluate((node) => { node.style.removeProperty('--hw-table-sticky-offset'); node.querySelector('tbody > tr:nth-child(3) > td')!.insertAdjacentHTML('beforeend', ' <a href="#own">1</a>'); });
     const link = wrap.locator('a[href="#own"]'); await link.evaluate((node) => { node.scrollIntoView({ block: 'start' }); });
-    const bar = await box(head); expect(bar.top).toBe(64); expect(Math.abs((await box(link)).top - bar.bottom)).toBeLessThanOrEqual(1);
+    // Firefox leads to the line of the link, which begins a little above it.
+    const bar = await box(head), gap = (await box(link)).top - bar.bottom; expect(bar.top).toBe(64); expect(gap).toBeGreaterThanOrEqual(-1); expect(gap).toBeLessThanOrEqual(4);
     await page.evaluate(() => { document.documentElement.style.removeProperty('--hw-sticky-offset'); });
     // It never leaves the table, and in a low window it does not take the room of the rows.
     expect(await scroll(from + 380)).toBeLessThan(0);
