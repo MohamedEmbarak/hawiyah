@@ -51,9 +51,16 @@ it('[cg-keyboard] leaves Space and Tab to the native checkboxes', () => {
   create(markup());
   for (const key of [' ', 'Tab', 'ArrowDown']) { const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }); box('sms').dispatchEvent(event); expect(event.defaultPrevented).toBe(false); }
 });
-it('[cg-controlled] value and setValue() replace the choices, ignore unknown values and report a change once', () => {
-  const onValueChange = vi.fn(); create(markup(), { value: ['sms', 'mail', 'unknown'], onValueChange }); expect(controller!.value).toEqual(['mail', 'sms']); expect(onValueChange).not.toHaveBeenCalled();
-  controller!.setValue(['app', 'unknown']); controller!.setValue(['app']); controller!.setValue([]); expect(onValueChange.mock.calls).toEqual([[['app']], [[]]]); expect(checked()).toEqual([]);
+it('[cg-controlled] value and setValue() replace the choices and ignore unknown values without a notification, and the next choice is compared with them', async () => {
+  const onValueChange = vi.fn(), changed = vi.fn(); create(markup(), { value: ['sms', 'mail', 'unknown'], onValueChange }); group().addEventListener('hw:change', changed); expect(controller!.value).toEqual(['mail', 'sms']);
+  controller!.setValue(['app', 'unknown']); expect(controller!.value).toEqual(['app']); expect(checked()).toEqual(['app']); controller!.setValue([]); expect(controller!.value).toEqual([]);
+  controller!.setValue(['sms']); expect(onValueChange).not.toHaveBeenCalled(); expect(changed).not.toHaveBeenCalled();
+  await click('app'); expect(onValueChange.mock.calls).toEqual([[['sms', 'app']]]); expect(changed).toHaveBeenCalledTimes(1);
+});
+it('[cg-required-value] setValue() ends the rule of a required group and its failed submission, and brings the rule back', () => {
+  create(`<form>${markup({ attributes: 'data-hw-required="true" data-hw-required-message="Choose one"' })}</form>`); form().requestSubmit(); expect(group().getAttribute('aria-invalid')).toBe('true');
+  controller!.setValue(['sms']); expect(form().checkValidity()).toBe(true); expect(group().hasAttribute('aria-invalid')).toBe(false);
+  controller!.setValue([]); expect(box('mail').validationMessage).toBe('Choose one'); expect(group().hasAttribute('aria-invalid')).toBe(false);
 });
 it('[cg-form] follows the form that the checkboxes name by form, and adds no name', async () => {
   const onValueChange = vi.fn(); create(`<form id="outer"></form>${markup({ checked: 'checked' }).replaceAll('<input', '<input form="outer"')}`, { onValueChange }); expect(submitted()).toEqual(['channels=mail']);

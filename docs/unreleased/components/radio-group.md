@@ -4,7 +4,7 @@ RadioGroup asks for one choice from a visible list of options. It renders native
 
 ## Example
 
-Use RadioGroup for a few options that the reader compares before choosing one. For a long list use [Select](./select.md), or [Combobox](./combobox.md) where a search helps. For two or three short words that change what the page shows use [ToggleGroup](./toggle-group.md), and for more than one choice [CheckboxGroup](./checkbox-group.md). [Radio](./radio.md) is a single option, for a layout that the application writes itself.
+Use RadioGroup for a few options that the reader compares before choosing one. For a long list use [Select](./select.md), or [Combobox](./combobox.md) where a search helps. [ToggleGroup](./toggle-group.md) shows two or three options of a word or two as joined segments. For more than one choice use [CheckboxGroup](./checkbox-group.md). [Radio](./radio.md) is a single option, for a layout that the application writes itself.
 
 The label asks the question, and each option is one answer. The value of the group is the `value` of the chosen option, or the empty string while nothing is chosen. A form submits it under `name`, and it submits nothing for a group without a choice.
 
@@ -65,10 +65,12 @@ template: `<hw-radio-group
 
 ### Descriptions
 
-`description` explains an option in a second line. The label stays the name of the option, and a screen reader reads the description after it. An option with `disabled` cannot be chosen; its description states the reason here.
+`description` explains an option in a second line. The label stays the name of the option, and `aria-describedby` connects the description with it.
+
+An option with `disabled` cannot be chosen. It takes no focus, and its text is muted, so the hint of the group states the reason.
 
 ```html live example=descriptions static
-<fieldset class="hw-field hw-radio-group" id="descriptions-speed" data-hw="radio-group" data-orientation="vertical">
+<fieldset class="hw-field hw-radio-group" id="descriptions-speed" data-hw="radio-group" data-orientation="vertical" aria-describedby="descriptions-speed-hint">
   <legend class="hw-label">How soon do you need the document?</legend>
   <div class="hw-choice-list">
     <label class="hw-choice" for="descriptions-speed-0">
@@ -81,9 +83,10 @@ template: `<hw-radio-group
     </label>
     <label class="hw-choice" for="descriptions-speed-2">
       <input class="hw-radio" id="descriptions-speed-2" name="speed" type="radio" value="same-day" aria-labelledby="descriptions-speed-2-label" aria-describedby="descriptions-speed-2-description" disabled>
-      <span id="descriptions-speed-2-label">Same day</span><span class="hw-choice-description" id="descriptions-speed-2-description">Not available after 12:00.</span>
+      <span id="descriptions-speed-2-label">Same day</span><span class="hw-choice-description" id="descriptions-speed-2-description">Ready today, for a higher fee.</span>
     </label>
   </div>
+  <p class="hw-hint" id="descriptions-speed-hint">Same-day requests close at 12:00.</p>
 </fieldset>
 ```
 
@@ -91,10 +94,11 @@ template: `<hw-radio-group
 <RadioGroup
   label="How soon do you need the document?"
   name="speed"
+  hint="Same-day requests close at 12:00."
   options={[
     { value: 'standard', label: 'Standard', description: 'Ready within five working days.' },
     { value: 'express', label: 'Express', description: 'Ready on the next working day, for an additional fee.' },
-    { value: 'same-day', label: 'Same day', description: 'Not available after 12:00.', disabled: true },
+    { value: 'same-day', label: 'Same day', description: 'Ready today, for a higher fee.', disabled: true },
   ]}
 />
 ```
@@ -103,10 +107,11 @@ template: `<hw-radio-group
 <RadioGroup
   label="How soon do you need the document?"
   name="speed"
+  hint="Same-day requests close at 12:00."
   :options="[
     { value: 'standard', label: 'Standard', description: 'Ready within five working days.' },
     { value: 'express', label: 'Express', description: 'Ready on the next working day, for an additional fee.' },
-    { value: 'same-day', label: 'Same day', description: 'Not available after 12:00.', disabled: true },
+    { value: 'same-day', label: 'Same day', description: 'Ready today, for a higher fee.', disabled: true },
   ]"
 />
 ```
@@ -115,10 +120,11 @@ template: `<hw-radio-group
 template: `<hw-radio-group
   label="How soon do you need the document?"
   name="speed"
+  hint="Same-day requests close at 12:00."
   [options]="[
     { value: 'standard', label: 'Standard', description: 'Ready within five working days.' },
     { value: 'express', label: 'Express', description: 'Ready on the next working day, for an additional fee.' },
-    { value: 'same-day', label: 'Same day', description: 'Not available after 12:00.', disabled: true },
+    { value: 'same-day', label: 'Same day', description: 'Ready today, for a higher fee.', disabled: true },
   ]"
 />`
 ```
@@ -184,7 +190,9 @@ template: `<hw-radio-group
 
 ### Required
 
-A required group shows a marker after its label. When nothing is chosen, the browser stops the submission, moves focus to the first available option and shows its own message, in the language of the browser. An application that checks the form itself passes its message to `error`.
+A required group shows a marker after its label. When nothing is chosen, the browser stops the submission, moves focus to the first available option and shows its own message, in the language of the browser.
+
+An application that checks the form itself passes its message to `error`, as [the form of ErrorSummary](./error-summary.md#after-a-submission) does.
 
 ```html live example=required static
 <fieldset class="hw-field hw-radio-group" id="required-moved" data-hw="radio-group" data-orientation="vertical">
@@ -399,7 +407,7 @@ template: `<hw-radio-group
 
 ### Hidden label
 
-`labelHidden` hides the legend where a heading beside the group shows the same question. The legend stays the name of the group for a screen reader. The marker of a required group is hidden with it, so the heading or the hint then states that an answer is required.
+`labelHidden` hides the legend where a heading above the group shows the same question. The legend stays the name of the group for a screen reader. The marker of a required group is hidden with it, so the heading or the hint then states that an answer is required.
 
 ```html live example=hidden-label static
 <div class="hw-stack">
@@ -477,11 +485,11 @@ Table: Options of createRadioGroup
 
 `createRadioGroup(root, options)` takes a `fieldset` with native radio inputs, and `enhance()` creates the same controller for `data-hw="radio-group"`. The markup supplies the legend, the options, the hint and the error, whose ids stand in `aria-describedby` of the `fieldset`. The radio of an option with a description names its two texts in `aria-labelledby` and `aria-describedby`. `data-orientation` places the options.
 
-`name`, `form`, `required` and `disabled` are attributes of the radios, and `disabled` on the `fieldset` disables all of them. Radios without a `name` take the id of the root. `data-hw-readonly="true"` on the root makes the group read-only. The controller follows a later change of `disabled` and of `data-hw-readonly`, but not a radio that is added later.
+`name`, `form`, `required` and `disabled` are attributes of the radios, and `disabled` on the `fieldset` disables all of them. Radios without a `name` take the id of the root. `data-hw-readonly="true"` on the root makes the group read-only. The controller follows a later change of `disabled` and of `data-hw-readonly`. Before a radio is added or removed, destroy the controller, and create it again afterwards.
 
 `label` names a group without a legend, `aria-label` or `aria-labelledby`; it is also read from `data-hw-label`. `value` replaces the choice of the markup, also after a reset of the form. Without it a reset brings back the radio that is `checked` in the markup.
 
-The root dispatches `hw:change` with the value in `detail.value`, and `onValueChange` receives the same text. The controller returns `value`, `setValue(value)` and `destroy()`, which restores the markup. `setValue` reports a change as a choice of the reader does. The empty string, or a value that no radio has, clears the group.
+The root dispatches `hw:change` with the value in `detail.value`, and `onValueChange` receives the same text. The controller returns `value`, `setValue(value)` and `destroy()`, which restores the markup. `setValue` does not report the value it was given; the empty string, or a value that no radio has, clears the group.
 
 ### React
 
@@ -493,8 +501,8 @@ Table: Props of RadioGroup
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
 | `options` | `readonly Option[]` | `true` | — |
-| `labelHidden` | `boolean` | `false` | — |
-| `orientation` | `'horizontal' \| 'vertical'` | `false` | — |
+| `labelHidden` | `boolean` | `false` | `false` |
+| `orientation` | `'horizontal' \| 'vertical'` | `false` | `'vertical'` |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 | `required` | `boolean` | `false` | — |
@@ -503,13 +511,13 @@ Table: Props of RadioGroup
 | `defaultValue` | `string` | `false` | `''` |
 | `onValueChange` | `(value: string) => void` | `false` | — |
 
-RadioGroup holds a string. Use `value` with `onValueChange` for a controlled group, or `defaultValue` for an uncontrolled one. A reset of the form returns to `defaultValue` and reports it when the value changes.
+RadioGroup holds a string. Use `value` with `onValueChange` for a controlled group, or `defaultValue` for an uncontrolled one. A reset of the form returns to `defaultValue` and reports it when the value changes. This holds for a controlled group as well: without `defaultValue` a reset clears it.
 
-`options` takes entries of the type `Option`: a `value` that occurs once in the group, a `label` and, where needed, a `description` and `disabled`. The options stand below each other, and the legend is visible, unless `orientation` and `labelHidden` are set.
+`options` takes entries of the type `Option`: a `value` that occurs once in the group, a `label` and, where needed, a `description` and `disabled`.
 
 `label` is required unless `aria-label` or `aria-labelledby` names the group. A surrounding [Field](./field.md) names the group as well; the type still asks for the prop, so write `label={undefined}` there. `label`, `hint` and `error` are renderable content.
 
-`name` and `form` reach the radios, which share the id of the group where `name` is not given. The other attributes of a native `fieldset`, such as `id`, `className` and `disabled`, and `ref` reach the `fieldset`. Each radio takes the id of the group with a hyphen and the index of its option.
+`name` and `form` reach the radios, which share the id of the group where `name` is not given. The other attributes of a native `fieldset`, such as `id`, `className` and `disabled`, and `ref` reach the `fieldset`. Each radio takes the id of the group with a hyphen and the index of its option, counted from 0.
 
 ### Vue
 
@@ -532,9 +540,9 @@ Table: Props, events and slots of RadioGroup
 | `required` | prop | `boolean` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 
-`v-model` binds the string, and `defaultValue` sets the initial choice of an uncontrolled group. `update:modelValue` reports every choice, and the initial one when a reset of the form brings it back. An `Option` has the fields that React describes.
+`v-model` binds the string, and `defaultValue` sets the initial choice of an uncontrolled group. `update:modelValue` reports every change. A reset of the form returns to `defaultValue`, also with `v-model`: without it a reset clears the group. An `Option` has the fields that React describes.
 
-`label` is required unless `aria-label`, `aria-labelledby` or a surrounding [Field](./field.md) names the group. The radios share the id of the group where `name` is not given. Attributes such as `id` and `class` reach the `fieldset`. The component renders no slot and exposes no member.
+`label` is required unless `aria-label`, `aria-labelledby` or a surrounding [Field](./field.md) names the group. Attributes such as `id` and `class` reach the `fieldset`. Each radio takes the id of the group with a hyphen and the index of its option, and where `name` is not given the radios share the id of the group as their name. The component renders no slot and exposes no member.
 
 ### Angular
 
@@ -563,13 +571,50 @@ Table: Inputs, outputs and content of hw-radio-group
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-`HwRadioGroupComponent` (`hw-radio-group`) holds the string. Bind `[(value)]`, or use the component as a form control with `ngModel` or `formControl`. An `Option` has the fields that React describes.
+`HwRadioGroupComponent` (`hw-radio-group`) holds the string. Bind `[(value)]`, or use the component as a form control with `ngModel` or `formControl`. A reset of the form returns to the choice that the group had at the start; with Angular Forms the form model decides. An `Option` has the fields that React describes.
 
 `label` is required unless `aria-label`, `aria-labelledby` or a surrounding `hw-field` names the group. These attributes, `aria-describedby` and `aria-invalid` are written on `hw-radio-group` and reach the `fieldset`. `controlId` sets the id of the `fieldset`. Each radio takes it with a hyphen and the index of its option, and a group without `name` uses it as its name. Without `controlId` the group takes the id of the surrounding `hw-field`, or a generated one.
 
 `focused` and `blurred` are emitted when focus enters and leaves the group, not when it moves between its options.
 
-Angular Forms turns off the validation of the browser for its forms, so a required group does not stop the submission there. Beside `ngModel` or `formControl`, `required` is a rule of the form model instead: the model holds an error while nothing is chosen. The application reads it and passes its message to `error`.
+Angular Forms turns off the validation of the browser for its forms, so a required group does not stop the submission there. Beside `ngModel` or `formControl`, `required` is a rule of the form model instead, and a group without a choice has the error `required`. The application reads it and passes its message to `error`:
+
+```ts title="delivery-form.ts"
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { HwButtonDirective, HwRadioGroupComponent } from '@hawiyah/angular';
+
+@Component({
+  selector: 'app-delivery-form',
+  imports: [HwButtonDirective, HwRadioGroupComponent, ReactiveFormsModule],
+  template: `
+    <form class="hw-stack" [formGroup]="form" (ngSubmit)="send()">
+      <hw-radio-group formControlName="delivery" required label="How would you like to receive the document?" [options]="options" [error]="error" />
+      <div class="hw-inline">
+        <button hwButton type="submit">Send the request</button>
+      </div>
+    </form>
+  `,
+})
+export class DeliveryFormComponent {
+  readonly options = [
+    { value: 'post', label: 'By post' },
+    { value: 'branch', label: 'At a branch' },
+  ];
+  readonly delivery = new FormControl('', { nonNullable: true });
+  readonly form = new FormGroup({ delivery: this.delivery });
+
+  get error(): string {
+    return this.delivery.touched && this.delivery.hasError('required') ? 'Choose how you would like to receive the document.' : '';
+  }
+
+  send(): void {
+    this.form.markAllAsTouched();
+    if (this.form.invalid) return;
+    // The application sends the answers here.
+  }
+}
+```
 
 ## Accessibility
 
@@ -579,13 +624,13 @@ Table: Keyboard interaction of RadioGroup
 
 | Key | Action |
 | --- | --- |
-| <kbd>Tab</kbd> | Moves focus to the chosen option, or to the first one while nothing is chosen, and then out of the group. |
-| <kbd>Shift</kbd> + <kbd>Tab</kbd> | Moves focus to the chosen option, or to the last one while nothing is chosen, and then out of the group. |
+| <kbd>Tab</kbd> | Moves focus to the chosen option, or to the first available one while nothing is chosen, and then out of the group. |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd> | Moves focus to the chosen option, or to an available one while nothing is chosen, and then out of the group. |
 | <kbd>Down Arrow</kbd>, <kbd>Up Arrow</kbd> | Moves focus to the next or the previous available option and chooses it. |
 | <kbd>Right Arrow</kbd>, <kbd>Left Arrow</kbd> | Moves focus to a neighbouring available option and chooses it. |
 | <kbd>Space</kbd> | Chooses the option that has focus. |
 
-- The hint and the error describe the group through `aria-describedby`. The error is text, and the edge of every option shows it as well. It has no role, so after a submission the application moves focus to the group or to [ErrorSummary](./error-summary.md), whose link leads to the chosen option, or to the first available one.
+- The hint and the error describe the group through `aria-describedby`. The error is text, and the edge of every option shows it as well. It has no role, so after a submission the application moves focus to an option of the group or to [ErrorSummary](./error-summary.md), whose link leads to the chosen option, or to the first available one.
 - A required group without a choice is marked `aria-invalid="true"` after a failed submission only, until an option is chosen or the form is reset.
 - Every radio of a read-only group carries `aria-disabled="true"` and can still take focus. A click, an arrow key and <kbd>Space</kbd> leave the choice as it is.
 - With enlarged text or in a narrow container a long label wraps, and its circle stays beside the first line.
@@ -603,6 +648,6 @@ Hawiyah is a UI component library built to comply with the DGA Platforms Code. I
 
 ### Sources
 
-- The 20px control, its hover halo and dot, and the disabled and read-only states follow the supplied Platforms Code style sheet, and the focus outline is an adaptation. The [choice notes](../nic-choices.md) record the confidence of each mapping.
+- The 20px control, its hover halo, its dot and the look of disabled and read-only options are mapped to the supplied Platforms Code style sheet in the [choice notes](../nic-choices.md), with the confidence of each mapping. The outline of the focus is an adaptation.
 - The label, the hint and the error use the styles of form fields that the [input notes](../nic-inputs.md) map.
 - The [choice notes](../nic-choices.md) describe single controls. The description of an option, the options beside each other and the edge that marks an error on each option are decisions of Hawiyah.

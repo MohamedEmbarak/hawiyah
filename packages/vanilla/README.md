@@ -240,8 +240,8 @@ description in `span.hw-choice-description`; the input names the first in
 `aria-labelledby` and the second in `aria-describedby`.
 The native inputs hold the state. `value` is the value of the checked radio, or `''`,
 and for checkboxes the list of the checked values in document order; `setValue()`
-writes it, and the option `value` replaces the authored choice, after a form reset
-too. Radios without a `name` take the id of the root. Radios carry `required`
+(silent) writes it, and the option `value` replaces the authored choice, after a form
+reset too. Radios without a `name` take the id of the root. Radios carry `required`
 themselves; `data-hw-required="true"` with `data-hw-required-message` on a checkbox
 group asks for at least one option, and the first enabled checkbox then holds the
 message as its custom validity. `data-hw-readonly="true"` makes either group

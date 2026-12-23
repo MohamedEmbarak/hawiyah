@@ -13,13 +13,14 @@ import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getLi
 export interface HwFieldContext { readonly controlId: string; readonly label: string; readonly labelId: string | null; readonly descriptionIds: string | null; readonly required: boolean; readonly invalid: boolean }
 export const HW_FIELD = new InjectionToken<HwFieldContext>('HW_FIELD');
 
-const copy = <T>(value: T): T => (Array.isArray(value) ? [...value] : value) as T;
+const copy = <T>(value: unknown): T => (Array.isArray(value) ? [...value] : value) as T;
 
 /** Generated ids are the same on the server and after hydration; pass controlId for an application-owned identifier.
  * aria-label, aria-labelledby, aria-describedby and aria-invalid written on the host are inputs: they reach the
- * native control (the fieldset of a group) and are removed from the wrapper element. */
+ * native control (the fieldset of a group) and are removed from the wrapper element.
+ * `Given` is what the application may give where that is wider than what the control reports: a read-only list for a list. */
 @Directive({host: forwardedAriaHost})
-export abstract class HwValueControl<T> implements ControlValueAccessor, OnInit, DoCheck {
+export abstract class HwValueControl<T extends Given, Given = T> implements ControlValueAccessor, OnInit, DoCheck {
   constructor() {
     observeAngularFieldPresence();
     // No listener on the server: the form is observed after the first render in a browser.
@@ -57,7 +58,7 @@ export abstract class HwValueControl<T> implements ControlValueAccessor, OnInit,
   @Input({transform: booleanAttribute}) set required(value: boolean) { this.ownRequired = value; }
   get required(): boolean { return this.ownRequired || Boolean(this.field?.required); }
   @Input({transform: booleanAttribute}) disabled = false;
-  @Input() value!: T;
+  @Input() value!: Given;
   @Output() readonly valueChange = new EventEmitter<T>();
   /** Focus entered the control, and left it. The native events do not bubble to the host. */
   @Output('focused') readonly focusEvents = new EventEmitter<FocusEvent>();
@@ -68,7 +69,7 @@ export abstract class HwValueControl<T> implements ControlValueAccessor, OnInit,
   /** A submission failed on this control (its `invalid` event); cleared once it is valid again or the form resets. */
   protected submissionInvalid = false;
   private formsBound = false;
-  private initial!: T;
+  private initial!: Given;
   /** Ids of the control's own label, hint and error: inside an hw-field the field's ids belong to the field's elements. */
   get decorationId(): string { return this.field ? this.generatedId : this.controlId; }
   get labelledBy(): string | null { return this.ariaLabelledby ?? (this.ariaLabel || this.label || !this.field ? null : this.field.labelId); }
@@ -89,7 +90,7 @@ export abstract class HwValueControl<T> implements ControlValueAccessor, OnInit,
     const state = [field.controlId, field.label, field.labelId, field.descriptionIds, field.required, field.invalid].join('\n');
     if (state !== this.fieldState) { this.fieldState = state; this.changeDetector.markForCheck(); }
   }
-  writeValue(value: T): void { this.value = value; this.settle(); this.changeDetector.markForCheck(); }
+  writeValue(value: Given): void { this.value = value; this.settle(); this.changeDetector.markForCheck(); }
   registerOnChange(fn: (value: T) => void): void { this.onChange = fn; this.formsBound = true; }
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }
   setDisabledState(disabled: boolean): void { this.disabled = disabled; this.changeDetector.markForCheck(); }
@@ -108,7 +109,7 @@ export abstract class HwValueControl<T> implements ControlValueAccessor, OnInit,
    * the component only shows what it holds; otherwise the initial value returns and is reported once when it differs.
    * It does not go through update(): read-only and disabled controls are reset too. */
   private resetFromForm(): void {
-    if (!this.formsBound && !sameValue(this.value, this.initial)) { this.value = copy(this.initial); this.valueChange.emit(this.value); }
+    if (!this.formsBound && !sameValue(this.value, this.initial)) { const initial = copy<T>(this.initial); this.value = initial; this.valueChange.emit(initial); }
     this.submissionInvalid = false; this.afterReset(); this.syncDom(); this.changeDetector.markForCheck();
   }
 }

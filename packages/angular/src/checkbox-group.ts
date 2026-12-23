@@ -9,8 +9,8 @@ import { HwTexts } from './text';
 @Component({ selector: 'hw-checkbox-group', standalone: true,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwCheckboxGroupComponent), multi: true }],
   template: choiceGroupTemplate('checkbox') })
-export class HwCheckboxGroupComponent extends HwChoiceGroup<string[]> {
-  override value: string[] = [];
+export class HwCheckboxGroupComponent extends HwChoiceGroup<string[], readonly string[]> {
+  override value: readonly string[] = [];
   /** Required text when `required` is set. */
   @Input() requiredMessage = '';
   protected readonly texts = new HwTexts('hw-checkbox-group');
@@ -18,7 +18,7 @@ export class HwCheckboxGroupComponent extends HwChoiceGroup<string[]> {
   protected choose(value: string, checked: boolean): void { this.pick(toggleOption(this.options, this.value, value, checked)); }
   protected get satisfied(): boolean { const enabled = this.options.filter(option => !option.disabled); return !this.required || this.disabled || !enabled.length || enabled.some(option => this.selected(option.value)); }
   /** Null, as a form model writes on reset, is the empty list. */
-  override writeValue(value: string[] | null): void { super.writeValue(value ?? []); }
+  override writeValue(value: readonly string[] | null): void { super.writeValue(value ?? []); }
   override ngDoCheck(): void {
     super.ngDoCheck();
     if (this.required) this.texts.need('requiredMessage', this.requiredMessage, 'required is set');
