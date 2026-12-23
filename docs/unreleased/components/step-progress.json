@@ -10,6 +10,9 @@
     "hw-stepper-ring",
     "hw-stepper-summary",
     "hw-stepper-position",
+    "hw-stepper-error",
+    "hw-stepper-description",
+    "hw-stepper-previous",
     "hw-stepper-next"
   ],
   "interaction": "composition",
@@ -137,7 +140,7 @@
         "step-progress-views vanilla [sph-forced-ring] forced colours fill the ring up to the current step, inside a thin circle",
         "step-progress-views vanilla [sph-print] paper keeps the ring, the markers, the check mark and the lines"
       ],
-      "scope": "Chrome on Windows: the displayed view at four widths, the movement of both views, the ring in both directions, its contrast of 3:1 in light and dark mode, text of 200 % beside the ring, forced colours and the print styles. With text of 200 % the list is wider than the page, beside a form at 1280 px and alone at 320 px, which a further test records as an expected failure. The same tests passed in the WebKit build of Playwright on Windows, which has no forced colours. Firefox and a screen reader were not used.",
+      "scope": "Chrome on Windows: the displayed view at four widths, the movement of both views, the ring in both directions, its contrast of 3:1 in light and dark mode, text of 200 % beside the ring, forced colours and the print styles. With text of 200 % the list stays inside the page, beside a form at 1280 px and alone at 320 px. The same tests passed in the WebKit build of Playwright on Windows, which has no forced colours. Firefox and a screen reader were not used.",
       "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/step-progress.spec.ts --workers 2",
       "result": "passed",
       "date": "2026-12-22"
@@ -156,7 +159,7 @@
         "step-progress-views react [sph-forced-ring] forced colours fill the ring up to the current step, inside a thin circle",
         "step-progress-views react [sph-print] paper keeps the ring, the markers, the check mark and the lines"
       ],
-      "scope": "Chrome on Windows: the displayed view at four widths, the movement of both views, the ring in both directions, its contrast of 3:1 in light and dark mode, text of 200 % beside the ring, forced colours and the print styles. With text of 200 % the list is wider than the page, beside a form at 1280 px and alone at 320 px, which a further test records as an expected failure. The same tests passed in the WebKit build of Playwright on Windows, which has no forced colours. Firefox and a screen reader were not used.",
+      "scope": "Chrome on Windows: the displayed view at four widths, the movement of both views, the ring in both directions, its contrast of 3:1 in light and dark mode, text of 200 % beside the ring, forced colours and the print styles. With text of 200 % the list stays inside the page, beside a form at 1280 px and alone at 320 px. The same tests passed in the WebKit build of Playwright on Windows, which has no forced colours. Firefox and a screen reader were not used.",
       "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/step-progress.spec.ts --workers 2",
       "result": "passed",
       "date": "2026-12-22"
@@ -175,7 +178,7 @@
         "step-progress-views vue [sph-forced-ring] forced colours fill the ring up to the current step, inside a thin circle",
         "step-progress-views vue [sph-print] paper keeps the ring, the markers, the check mark and the lines"
       ],
-      "scope": "Chrome on Windows: the displayed view at four widths, the movement of both views, the ring in both directions, its contrast of 3:1 in light and dark mode, text of 200 % beside the ring, forced colours and the print styles. With text of 200 % the list is wider than the page, beside a form at 1280 px and alone at 320 px, which a further test records as an expected failure. The same tests passed in the WebKit build of Playwright on Windows, which has no forced colours. Firefox and a screen reader were not used.",
+      "scope": "Chrome on Windows: the displayed view at four widths, the movement of both views, the ring in both directions, its contrast of 3:1 in light and dark mode, text of 200 % beside the ring, forced colours and the print styles. With text of 200 % the list stays inside the page, beside a form at 1280 px and alone at 320 px. The same tests passed in the WebKit build of Playwright on Windows, which has no forced colours. Firefox and a screen reader were not used.",
       "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/step-progress.spec.ts --workers 2",
       "result": "passed",
       "date": "2026-12-22"
@@ -194,7 +197,7 @@
         "step-progress-views angular [sph-forced-ring] forced colours fill the ring up to the current step, inside a thin circle",
         "step-progress-views angular [sph-print] paper keeps the ring, the markers, the check mark and the lines"
       ],
-      "scope": "Chrome on Windows: the displayed view at four widths, the movement of both views, the ring in both directions, its contrast of 3:1 in light and dark mode, text of 200 % beside the ring, forced colours and the print styles. With text of 200 % the list is wider than the page, beside a form at 1280 px and alone at 320 px, which a further test records as an expected failure. The same tests passed in the WebKit build of Playwright on Windows, which has no forced colours. Firefox and a screen reader were not used.",
+      "scope": "Chrome on Windows: the displayed view at four widths, the movement of both views, the ring in both directions, its contrast of 3:1 in light and dark mode, text of 200 % beside the ring, forced colours and the print styles. With text of 200 % the list stays inside the page, beside a form at 1280 px and alone at 320 px. The same tests passed in the WebKit build of Playwright on Windows, which has no forced colours. Firefox and a screen reader were not used.",
       "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/step-progress.spec.ts --workers 2",
       "result": "passed",
       "date": "2026-12-22"
@@ -212,7 +215,7 @@
     ],
     "vanilla": [
       "packages/vanilla/src/step-progress.ts",
-      "packages/styles/src/step-progress.css"
+      "packages/styles/src/components/step-progress.css"
     ],
     "core": [
       "packages/core/src/step-progress.ts"
@@ -221,7 +224,7 @@
   "notes": [
     "Moving between the steps, validation and storage belong to the application.",
     "One view is displayed at a time: the list from a viewport width of 60rem, the ring below it.",
-    "The description of a step stands beside its label. With text of 200 % the list can become wider than its container, and the page then scrolls sideways."
+    "The names of the steps are text. They are links with an address and buttons while the application listens to the choice."
   ],
   "documentation": "https://mohamedembarak.github.io/hawiyah/#component/step-progress"
 }

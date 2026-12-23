@@ -1,16 +1,16 @@
 ---
 source:
-  summary: dc26026a05f2
+  summary: dfcd37475a84
   example: 66f7a0ab75bc
-  variants-and-states: 607e59796afc
-  api: 3523767696eb
-  accessibility: c6a50a232262
-  rtl-and-localisation: 2f1f1925d497
-  platforms-code-reference: 69a052b4c37f
+  variants-and-states: 2dca4d66777d
+  api: 4363c2486ee2
+  accessibility: ed89a0478a4e
+  rtl-and-localisation: 26c92e397764
+  platforms-code-reference: 1595fc8447eb
 ---
 # تقدم الخطوات
 
-يبيّن مكوّن تقدم الخطوات موضع القارئ في عملية من عدة خطوات: بقائمة الخطوات على الشاشات العريضة، وبحلقة تقع بجانبها الخطوة الحالية والخطوة التالية على الشاشات الضيقة. وليس المكوّن وسيلة تنقل، ويتولّى التطبيق التقدّم.
+يبيّن مكوّن تقدم الخطوات موضع القارئ في عملية من عدة خطوات: بقائمة الخطوات على الشاشات العريضة، وبحلقة تقع بجانبها الخطوة الحالية والخطوة التالية على الشاشات الضيقة. ويتولّى التطبيق التقدّم.
 
 ## مثال
 
@@ -302,7 +302,7 @@ template: `<hw-step-progress
 
 ### القائمة في كل العروض
 
-تُظهر `display="list"` القائمة في كل العروض، وعلى الجوال أيضًا. ولا يظهر وصف الخطوة `description` إلا في القائمة. ويقع الوصف بجانب التسمية، ويتقاسمان العرض، فاجعله قصيرًا.
+تُظهر `display="list"` القائمة في كل العروض، وعلى الجوال أيضًا. ويقع وصف الخطوة `description` تحت تسميتها. ولا يظهر مع الحلقة إلا وصف الخطوة الحالية.
 
 ```html live example=list static differences=step-progress-adapter-markup
 <div class="hw-stepper-responsive" data-hw="step-progress" data-display="list" data-tone="primary"
@@ -367,7 +367,7 @@ template: `<hw-step-progress
 
 ### قبل الخطوة الأولى وبعد الأخيرة
 
-عندما تكون قيمة `activeIndex` هي -1 فإن العملية لم تبدأ، وعندما تساوي عدد البنود تكون كل الخطوات مكتملة؛ ولا توجد خطوة حالية في الحالتين. والموضع الذي تتلقاه `getProgressLabel` هو 0 قبل الخطوة الأولى. ويساوي الموضع العدد الكلي في الخطوة الأخيرة، وكذلك بعد اكتمال كل الخطوات، ولذلك يُرجع التطبيق نص النهاية بنفسه. وتستخدم الأمثلة اللون المحايد في `tone`، الذي يحلّ محلّ لون العلامة التجارية في الحلقة والعلامات.
+عندما تكون قيمة `activeIndex` هي -1 فإن العملية لم تبدأ، وعندما تساوي عدد البنود تكون كل الخطوات مكتملة؛ ولا توجد خطوة حالية في الحالتين. والموضع الذي تتلقاه `getProgressLabel` هو 0 قبل الخطوة الأولى. ويساوي الموضع العدد الكلي في الخطوة الأخيرة، وكذلك بعد اكتمال كل الخطوات. ولا تكون قيمة الوسيط الثالث `complete` هي true إلا عند اكتمالها، فيمكن للتطبيق أن يُرجع نصًّا آخر للنهاية؛ وتحمله في الترميز الخاصية `data-hw-progress-complete-label`. وتستخدم الأمثلة اللون المحايد في `tone`، الذي يحلّ محلّ لون العلامة التجارية في الحلقة والعلامات.
 
 ```html live example=ends static differences=step-progress-adapter-markup
 <div class="hw-stack">
@@ -501,9 +501,12 @@ template: `<div class="hw-stack">
 | `label` | `string` | `false` | — |
 | `completeLabel` | `string` | `false` | — |
 | `upcomingLabel` | `string` | `false` | — |
-| `getProgressLabel` | `(position: number, total: number) => string` | `false` | — |
+| `errorLabel` | `string` | `false` | — |
+| `getProgressLabel` | `(position: number, total: number, complete: boolean) => string` | `false` | — |
+| `getPreviousLabel` | `(item: StepProgressStep) => string` | `false` | — |
 | `getNextLabel` | `(item: StepProgressStep) => string` | `false` | — |
 | `formatValue` | `(value: number) => string` | `false` | — |
+| `onStepSelect` | `(value: string) => void` | `false` | — |
 
 اكتب عنصر `div` بالصنف `hw-stepper-responsive` والخاصيتين `data-display` و`data-tone`. ويحتوي على عنصر `ol` بالصنف `hw-stepper`، خطواته عناصر `li` بالصنف `hw-step`، وعلى عنصر `div` بالصنف `hw-stepper-mobile`، يحتوي على عنصر `span` بالصنف `hw-stepper-ring` وعنصر `div` بالصنف `hw-stepper-summary`. وتقرأ ورقة الأنماط `data-display` و`data-tone`؛ ولا يكتب المتحكم أيًّا منهما.
 
@@ -514,10 +517,10 @@ template: `<div class="hw-stack">
   data-hw-label="Request progress" data-hw-complete-label="Completed" data-hw-upcoming-label="Not started"
   data-hw-progress-label="Step {position} of {total}" data-hw-next-label="Next: {label}">
   <ol class="hw-stepper" aria-label="Request progress">
-    <li class="hw-step" data-hw-value="establishment" data-state="complete"><span>Establishment</span><span class="hw-sr-only" data-hw-step-status>Completed</span></li>
+    <li class="hw-step" data-hw-value="establishment" data-state="complete"><span>Establishment</span><span class="hw-sr-only" data-hw-step-status> Completed</span></li>
     <li class="hw-step" data-hw-value="documents" data-state="current" aria-current="step"><span>Documents</span></li>
-    <li class="hw-step" data-hw-value="review" data-state="upcoming"><span>Review</span><span class="hw-sr-only" data-hw-step-status>Not started</span></li>
-    <li class="hw-step" data-hw-value="submission" data-state="upcoming"><span>Submission</span><span class="hw-sr-only" data-hw-step-status>Not started</span></li>
+    <li class="hw-step" data-hw-value="review" data-state="upcoming"><span>Review</span><span class="hw-sr-only" data-hw-step-status> Not started</span></li>
+    <li class="hw-step" data-hw-value="submission" data-state="upcoming"><span>Submission</span><span class="hw-sr-only" data-hw-step-status> Not started</span></li>
   </ol>
   <div class="hw-stepper-mobile" role="group" aria-label="Request progress">
     <span class="hw-stepper-ring" aria-hidden="true" style="--hw-step-progress: 50%">2/4</span>
@@ -530,9 +533,11 @@ template: `<div class="hw-stack">
 </div>
 ```
 
-تُبقي الدالة `createStepProgress(root, options)` الشكلين على الخطوة نفسها، وتنشئ الدالة `enhance()` المتحكم للجذر الذي يحمل `data-hw="step-progress"`. وتضمّ الخطوة تسميتها في عنصر `span`، وعند الحاجة وصفها في عنصر `p` بالصنف `hw-hint`. وتحمل الخطوة قيمتها في `data-hw-value`، ويجوز أن تحمل حالة صريحة في `data-status`، وتتقدّم هذه الحالة على غيرها. ويكتب المتحكم حالة كل خطوة كما تكتبها `createStepper` في [مكوّن الخطوات](./stepper.md)، ويكتب تقدّم الحلقة في `--hw-step-progress`، والرقمين فيها، والنصوص الثلاثة بجانبها. وتتقدّم `activeIndex` على `current`؛ وإذا غابتا معًا كانت الخطوة الحالية هي التي يشير إليها `data-active-index` على القائمة، أو الخطوة التي تحمل `aria-current="step"`.
+تُبقي الدالة `createStepProgress(root, options)` الشكلين على الخطوة نفسها، وتنشئ الدالة `enhance()` المتحكم للجذر الذي يحمل `data-hw="step-progress"`. وتضمّ الخطوة تسميتها في عنصر `span`، وعند الحاجة وصفها في عنصر `p` بالصنف `hw-hint`. وتحمل الخطوة قيمتها في `data-hw-value`، ويجوز أن تحمل حالة صريحة في `data-status`، وتتقدّم هذه الحالة على غيرها. ويكتب المتحكم حالة كل خطوة كما تكتبها `createStepper` في [مكوّن الخطوات](./stepper.md)، ويكتب تقدّم الحلقة في `--hw-step-progress`، والرقمين فيها، والنصوص التي بجانبها. وتتقدّم `activeIndex` على `current`؛ وإذا غابتا معًا كانت الخطوة الحالية هي التي يشير إليها `data-active-index` على القائمة، أو الخطوة التي تحمل `aria-current="step"`.
 
-والخيارات `label` و`completeLabel` و`upcomingLabel` و`getProgressLabel` مطلوبة. ويكون كل نص خيارًا أو خاصيةً على الجذر، كما تكتبه مقاطع `html` في هذه الصفحة. ويكون نص `getProgressLabel` حينئذٍ قالبًا فيه {position} و{total}، ونص `getNextLabel` قالبًا فيه {label} و{value}. أما `formatValue` فخيار فقط. وتحتفظ القائمة أو المجموعة باسمها إذا كان لها اسم في الترميز. وللمتحكم المُرجَع `current`، وهي قيمة الخطوة الحالية، و`activeIndex` و`setCurrent(value)` و`setActiveIndex(index)` و`refresh()` و`destroy()`. وتلقّي `setCurrent` قيمة لا تحملها أي خطوة يعني أن العملية لم تبدأ. واستدعِ `refresh()` بعد تغيير الخطوات في الترميز: فتبقى الخطوة الحالية حالية ولو تغيّر موضعها. ولا يُرسل المتحكم أي حدث، لأن القارئ لا يغيّر شيئًا.
+والخيارات `label` و`completeLabel` و`upcomingLabel` و`getProgressLabel` مطلوبة، ويلزم `errorLabel` متى كانت حالة إحدى الخطوات error. ويكون كل نص خيارًا أو خاصيةً على الجذر، كما تكتبه مقاطع `html` في هذه الصفحة. ويكون نص `getProgressLabel` حينئذٍ قالبًا فيه {position} و{total}، ويكون نصّا `getPreviousLabel` و`getNextLabel`، في `data-hw-previous-label` و`data-hw-next-label`، قالبين فيهما {label} و{value}. أما `formatValue` فخيار فقط. وتحتفظ القائمة أو المجموعة باسمها إذا كان لها اسم في الترميز. وللمتحكم المُرجَع `current`، وهي قيمة الخطوة الحالية، و`activeIndex` و`setCurrent(value)` و`setActiveIndex(index)` و`refresh()` و`destroy()`. وتلقّي `setCurrent` قيمة لا تحملها أي خطوة يعني أن العملية لم تبدأ. واستدعِ `refresh()` بعد تغيير الخطوات في الترميز: فتبقى الخطوة الحالية حالية ولو تغيّر موضعها.
+
+ويجوز أن تكون تسمية الخطوة رابطًا، وهو عنصر `a` بالصنف `hw-step-trigger` ومعه `href`، أو زرًّا: فمع `onStepSelect` ينشئ المتحكم الأزرار بنفسه، ودون هذا الخيار اكتب عنصر `button` بالصنف نفسه. والخطوات المكتملة والخطوات التي فيها خطأ والخطوة الحالية عناصر تحكم، أما الخطوة القادمة فلا تكون كذلك إلا مع `data-hw-selectable="true"`، وتُبقي `data-hw-selectable="false"` تسمية الخطوة نصًّا عاديًّا. ويصل الاختيار إلى `onStepSelect(value)` وإلى الحدث `hw:change` في `detail.stepSelect`، ويجيب التطبيق بالاستدعاء `setCurrent(value)`.
 
 ### React
 
@@ -545,16 +550,21 @@ template: `<div class="hw-stack">
 | `activeIndex` | `number` | `false` | — |
 | `completeLabel` | `string` | `true` | — |
 | `upcomingLabel` | `string` | `true` | — |
-| `getProgressLabel` | `(position: number, total: number) => string` | `true` | — |
+| `errorLabel` | `string` | `false` | — |
+| `getProgressLabel` | `(position: number, total: number, complete: boolean) => string` | `true` | — |
+| `getPreviousLabel` | `(item: Item) => string` | `false` | — |
 | `getNextLabel` | `(item: Item) => string` | `false` | — |
 | `formatValue` | `(value: number) => string` | `false` | — |
+| `onStepSelect` | `(value: string) => void` | `false` | — |
 | `display` | `'responsive' \| 'radial' \| 'list'` | `false` | `'responsive'` |
 | `tone` | `'primary' \| 'neutral'` | `false` | `'primary'` |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `string` | `false` | — |
 
-الخاصية `items` هي قائمة الخطوات. وكل خطوة كائن من النوع `StepItem`، أو من نوع يوسّعه، له `value` و`label`، وعند الحاجة وصف وحالة قيمتها current أو complete أو upcoming. والخاصية `current` هي قيمة `value` للخطوة الحالية. وتبدأ `activeIndex` من الصفر، وتتقدّم على `current`، وتتقدّم الحالة الصريحة للبند عليهما معًا. والرقم الذي يقع خارج النطاق من -1 إلى عدد البنود يعني أن العملية لم تبدأ. وتُرجع `getProgressLabel` النص الظاهر الذي يذكر موضع القارئ بين الخطوات، وتُرجع `getNextLabel` نص الخطوة التي تلي الخطوة الحالية؛ ولا تُستدعى `getNextLabel` في الخطوة الأخيرة، ودونها لا تظهر خطوة تالية. وتكتب `formatValue` الرقمين في الحلقة، ودونها يكونان بالأرقام اللاتينية. وتلزم واحدة من `label` و`aria-label` و`aria-labelledby`، وهي تسمّي الشكلين كليهما. وتظهر تسمية الخطوة الحالية في الشكلين كليهما، فلا تكتب فيها `id` إذا كانت محتوى قابلًا للعرض وليست نصًّا. وتصل الخصائص الأخرى لعنصر `div` الأصلي إلى الجذر.
+الخاصية `items` هي قائمة الخطوات. وكل خطوة كائن من النوع `StepItem`، أو من نوع يوسّعه، له `value` و`label`، وعند الحاجة وصف، وحالة قيمتها current أو complete أو upcoming أو error، و`href` و`selectable`. وتتطلب الخطوة ذات الحالة error النص `errorLabel`؛ وهي ليست مكتملة، وتبقى الخطوة الحالية إذا كان القارئ فيها. والخاصية `current` هي قيمة `value` للخطوة الحالية. وتبدأ `activeIndex` من الصفر، وتتقدّم على `current`، وتتقدّم الحالة الصريحة للبند عليهما معًا. والرقم الذي يقع خارج النطاق من -1 إلى عدد البنود يعني أن العملية لم تبدأ. وتُرجع `getProgressLabel` النص الظاهر الذي يذكر موضع القارئ بين الخطوات، وتُرجع `getPreviousLabel` و`getNextLabel` نصَّي الخطوتين اللتين قبل الخطوة الحالية وبعدها؛ ولا تُستدعى أي منهما حيث لا توجد خطوة كهذه، ودون الدالة لا يظهر نص في موضعها. وتكتب `formatValue` الأرقام في الحلقة وفي علامات القائمة، ودونها تكون بالأرقام اللاتينية. وتلزم واحدة من `label` و`aria-label` و`aria-labelledby`، وهي تسمّي الشكلين كليهما. وتظهر تسمية الخطوة الحالية في الشكلين كليهما، فلا تكتب فيها `id` إذا كانت محتوى قابلًا للعرض وليست نصًّا. وتصل الخصائص الأخرى لعنصر `div` الأصلي إلى الجذر.
+
+وتكون تسمية الخطوة في القائمة رابطًا مع `href`، وزرًّا مع `onStepSelect` يبلّغ عن قيمة `value` للخطوة؛ ويجيب التطبيق بقيمة `current` التالية. والخطوات المكتملة والخطوات التي فيها خطأ والخطوة الحالية عناصر تحكم، أما الخطوة القادمة فلا تكون كذلك إلا مع `selectable: true`، وتُبقي `selectable: false` التسمية نصًّا عاديًّا. وتبقى التسميات بجانب الحلقة نصًّا دائمًا.
 
 ### Vue
 
@@ -568,13 +578,16 @@ template: `<div class="hw-stack">
 | `label` | prop | `string` | `false` | — |
 | `completeLabel` | prop | `string` | `true` | — |
 | `upcomingLabel` | prop | `string` | `true` | — |
-| `getProgressLabel` | prop | `(position: number, total: number) => string` | `true` | — |
+| `errorLabel` | prop | `string` | `false` | — |
+| `getProgressLabel` | prop | `(position: number, total: number, complete: boolean) => string` | `true` | — |
+| `getPreviousLabel` | prop | `(item: StepItem) => string` | `false` | — |
 | `getNextLabel` | prop | `(item: StepItem) => string` | `false` | — |
 | `formatValue` | prop | `(value: number) => string` | `false` | — |
 | `display` | prop | `'responsive' \| 'radial' \| 'list'` | `false` | `'responsive'` |
 | `tone` | prop | `'primary' \| 'neutral'` | `false` | `'primary'` |
+| `stepSelect` | event | `(value: string) => void` | `false` | — |
 
-تعمل الخصائص كما تعمل في React؛ والحقلان `label` و`description` للبند سلسلتان نصيتان. وتسمّي الخاصية `aria-label` أو `aria-labelledby` الشكلين كليهما بدلًا من `label`، وتصل الخصائص الأخرى إلى الجذر. وليس للمكوّن منفذ ولا حدث.
+تعمل الخصائص كما تعمل في React؛ والحقلان `label` و`description` للبند سلسلتان نصيتان. وتسمّي الخاصية `aria-label` أو `aria-labelledby` الشكلين كليهما بدلًا من `label`، وتصل الخصائص الأخرى إلى الجذر. وليس للمكوّن منفذ. ولا تكون تسميات الخطوات أزرارًا إلا ما دام للحدث `stepSelect` مستمع.
 
 ### Angular
 
@@ -591,13 +604,16 @@ template: `<div class="hw-stack">
 | `activeIndex` | input | `number` | `false` | — |
 | `completeLabel` | input | `string` | `true` | — |
 | `upcomingLabel` | input | `string` | `true` | — |
-| `getProgressLabel` | input | `(position: number, total: number) => string` | `true` | — |
+| `errorLabel` | input | `string` | `false` | — |
+| `getProgressLabel` | input | `(position: number, total: number, complete: boolean) => string` | `true` | — |
+| `getPreviousLabel` | input | `(item: HwStepItem) => string` | `false` | — |
 | `getNextLabel` | input | `(item: HwStepItem) => string` | `false` | — |
 | `formatValue` | input | `(value: number) => string` | `false` | — |
 | `display` | input | `'responsive' \| 'radial' \| 'list'` | `false` | `'responsive'` |
 | `tone` | input | `'primary' \| 'neutral'` | `false` | `'primary'` |
+| `stepSelected` | output | `string` | `false` | — |
 
-يُطبَّق `HwStepProgressComponent` على `hw-step-progress`، والعنصر المضيف هو الجذر: يحمل الصنف `hw-stepper-responsive` والخاصيتين `data-display` و`data-tone`. وتعمل المُدخلات كما تعمل الخصائص في React؛ والحقلان `label` و`description` في `HwStepItem` سلسلتان نصيتان. وإذا كُتبت `aria-label` أو `aria-labelledby` أو `aria-describedby` على العنصر المضيف، وصلت إلى القائمة وإلى مجموعة الحلقة، ولا يحتفظ العنصر المضيف بأي منها. وليس للمكوّن مُخرج، لأن القارئ لا يغيّر شيئًا.
+يُطبَّق `HwStepProgressComponent` على `hw-step-progress`، والعنصر المضيف هو الجذر: يحمل الصنف `hw-stepper-responsive` والخاصيتين `data-display` و`data-tone`. وتعمل المُدخلات كما تعمل الخصائص في React؛ والحقلان `label` و`description` في `HwStepItem` سلسلتان نصيتان. وإذا كُتبت `aria-label` أو `aria-labelledby` أو `aria-describedby` على العنصر المضيف، وصلت إلى القائمة وإلى مجموعة الحلقة، ولا يحتفظ العنصر المضيف بأي منها. ولا تكون تسميات الخطوات أزرارًا إلا ما دام المُخرج `stepSelected` مربوطًا.
 
 ## إمكانية الوصول
 
@@ -607,21 +623,23 @@ template: `<div class="hw-stack">
 
 | المفتاح | الإجراء |
 | --- | --- |
-| <kbd>Tab</kbd> | ينقل التركيز متجاوزًا المكوّن إلى عنصر التحكم التالي في الصفحة، لأن الخطوات غير تفاعلية. |
-| <kbd>Shift</kbd> + <kbd>Tab</kbd> | ينقل التركيز متجاوزًا المكوّن إلى عنصر التحكم السابق في الصفحة. |
+| <kbd>Tab</kbd> | ينقل التركيز إلى الخطوة التالية التي هي رابط أو زر، ومن آخرها إلى ما بعد المكوّن. ودون خطوات كهذه لا يتوقف التركيز عند المكوّن. |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd> | ينقل التركيز إلى الخطوة السابقة التي هي رابط أو زر، أو إلى عنصر التحكم السابق في الصفحة. |
+| <kbd>Enter</kbd> | يتبع رابط الخطوة، أو يبلّغ عن اختيار الخطوة التي هي زر. |
+| <kbd>Space</kbd> | يبلّغ عن اختيار الخطوة التي هي زر. |
 
 - الحلقة والرقمان فيها مخفية عن التقنيات المساعدة. وتذكر `getProgressLabel` المعنى نفسه بالكلمات بجانب الحلقة، فاجعلها تُرجع نصًّا كاملًا، مثل «الخطوة 2 من 4».
-- يذكر شكل الحلقة الخطوة الحالية والخطوة التالية، ولا يذكر خطوة سابقة؛ أما الزر الذي يعود بالقارئ إلى الخطوة السابقة فيضيفه التطبيق.
+- يذكر شكل الحلقة الخطوة الحالية، ويذكر مع `getPreviousLabel` و`getNextLabel` الخطوتين المجاورتين لها، وكلها نصوص؛ أما الزر الذي يعود بالقارئ إلى الخطوة السابقة فيضيفه التطبيق.
+- نص حالة الخطوة جزء من اسم رابطها أو زرها، مثل «المنشأة مكتملة».
 - لا يُعلَن تغيّر الخطوة. وينقل التطبيق التركيز إلى عنوان الخطوة الجديدة، ليتابع القارئ من هناك. فامنح ذلك العنوان `tabindex` بقيمة -1، وانقل التركيز إليه بعد عرض الخطوة، كما تبيّن صفحة المكوّن [لوحة تأكيد الطلب](./confirmation-panel.md) لعنوانها.
-- عند تكبير النص إلى ضعف حجمه قد تصبح القائمة أعرض من حاوية ضيقة، ولا سيما مع الأوصاف التي تقع بجانب التسميات، فتُمرَّر الصفحة أفقيًا. أظهر الحلقة عندما تكون الحاوية ضيقة؛ فنصها ينتقل إلى ما تحتها عندما تضيق المساحة بجانبها.
+- عند تكبير النص إلى ضعف حجمه تلتف تسميات القائمة وأوصافها على أكثر من سطر، وينتقل النص الذي بجانب الحلقة إلى ما تحتها عندما تضيق المساحة.
 
 ## الاتجاه والتوطين
 
-ليس في مكوّن تقدم الخطوات نص مدمج: يكتب التطبيق بلغة الصفحة الاسم وتسميات الخطوات وأوصافها ونصَّي الحالة ونصَّي `getProgressLabel` و`getNextLabel`. وتتبع القائمة والملخّص اتجاه الصفحة، وتمتلئ الحلقة من الأعلى مع اتجاه عقارب الساعة في اتجاهَي القراءة كليهما.
+ليس في مكوّن تقدم الخطوات نص مدمج: يكتب التطبيق بلغة الصفحة الاسم وتسميات الخطوات وأوصافها ونصوص الحالة ونصوص `getProgressLabel` و`getPreviousLabel` و`getNextLabel`. وتتبع القائمة والملخّص اتجاه الصفحة، وتمتلئ الحلقة من الأعلى مع اتجاه عقارب الساعة في اتجاهَي القراءة كليهما.
 
-- تُرجع `getProgressLabel` و`getNextLabel` النص كاملًا، لترتّب كل لغة الأرقام والكلمات بحسب حاجتها.
-- تكتب `formatValue` الرقمين في الحلقة، بالأرقام العربية المشرقية مثلًا؛ ولا يختار المكوّن الأرقام بحسب لغة الصفحة. واستخدم الأرقام نفسها في `getProgressLabel`.
-- ترقّم ورقة الأنماط علامات القائمة، بالأرقام اللاتينية دائمًا.
+- تُرجع `getProgressLabel` و`getPreviousLabel` و`getNextLabel` النص كاملًا، لترتّب كل لغة الأرقام والكلمات بحسب حاجتها.
+- تكتب `formatValue` الأرقام في الحلقة وفي علامات القائمة، بالأرقام العربية المشرقية مثلًا؛ ولا يختار المكوّن الأرقام بحسب لغة الصفحة. واستخدم الأرقام نفسها في `getProgressLabel`.
 
 ## مرجع كود المنصات
 
@@ -630,5 +648,5 @@ template: `<div class="hw-stack">
 ### المصادر
 
 - تسجّل [ملاحظات مرجع هيئة الحكومة الرقمية](../dga-reference.md) أن قالب النموذج يصف مؤشر خطوات دائريًا للأجهزة المحمولة والشاشات الصغيرة، وتستخلص منه التقدّم الحالي، وسياق الخطوات المحيطة به، ومكافئًا نصيًا. ولا يثبت بذلك عرض محدّد لنقطة التحوّل؛ فالعرض 60rem من اختيار هوية.
-- تصف [ملاحظات مكوّن الخطوات](../stepper-states.md) القائمة وحالاتها الثلاث ونصوص الحالة المخفية وترتيب الأولوية بين `activeIndex` و`current` والحالة الصريحة، وهي واحدة في مكوّن تقدم الخطوات ومكوّن الخطوات.
+- تصف [ملاحظات مكوّن الخطوات](../stepper-states.md) القائمة وحالاتها ونصوص الحالة المخفية وترتيب الأولوية بين `activeIndex` و`current` والحالة الصريحة، وهي واحدة في مكوّن تقدم الخطوات ومكوّن الخطوات.
 - يُدرج مكوّن تقدم الخطوات بين مكوّنات المحتوى والحالة الجديدة في [خارطة الطريق](../roadmap.md).

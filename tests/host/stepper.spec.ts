@@ -2,17 +2,18 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { qualityCases } from './quality';
 import { ADAPTERS, box, computed, middleRow, openCase, section } from './support';
 
-// The vanilla Stepper reads and writes data-active-index on its list, as in step-progress.spec.ts. The control of a step is no
-// higher than its name, but its ::after covers the whole step: [sth-target] measures that.
-qualityCases('stepper', { ignoreAttributes: ['data-active-index'], smallTargets: ['.hw-step-trigger'] });
+// The vanilla Stepper reads and writes data-active-index on its list, as in step-progress.spec.ts, and reads data-status on a step. The
+// control of a step is no higher than its name, but its ::after covers the whole step: [sth-target] measures that.
+qualityCases('stepper', { ignoreAttributes: ['data-active-index', 'data-status'], smallTargets: ['.hw-step-trigger'] });
 
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 /** Where the parts of each step stand, from the start edge and the top of the step: the middle of the marker, the first line of the
  * name, the description, and the line to the next step. */
 const parts = (list: Locator) => list.locator(':scope > li').evaluateAll((nodes) => nodes.map((node) => {
   const step = node.getBoundingClientRect(), style = getComputedStyle(node), rtl = style.direction === 'rtl', [marker, line] = ['::before', '::after'].map((pseudo) => getComputedStyle(node, pseudo));
-  const place = (rect: DOMRect) => ({ start: Math.round((rtl ? step.right - rect.right : rect.left - step.left) * 10) / 10, end: Math.round((rtl ? step.right - rect.left : rect.right - step.left) * 10) / 10, top: rect.top - step.top, bottom: rect.bottom - step.top, middle: (rect.top + rect.bottom) / 2 - step.top });
-  const text = (element: Element) => { const range = document.createRange(); range.selectNodeContents(element.firstChild!); return place(range.getClientRects()[0]!); };
+  const place = (rect: { left: number; right: number; top: number; bottom: number }) => ({ start: Math.round((rtl ? step.right - rect.right : rect.left - step.left) * 10) / 10, end: Math.round((rtl ? step.right - rect.left : rect.right - step.left) * 10) / 10, top: rect.top - step.top, bottom: rect.bottom - step.top, middle: (rect.top + rect.bottom) / 2 - step.top });
+  // A line with words of both directions has a box for each part of it.
+  const text = (element: Element) => { const range = document.createRange(); range.selectNodeContents(element.firstChild!); const boxes = [...range.getClientRects()], line = boxes.filter(({ top }) => Math.abs(top - boxes[0]!.top) < 4); return place({ left: Math.min(...line.map(({ left }) => left)), right: Math.max(...line.map(({ right }) => right)), top: boxes[0]!.top, bottom: boxes[0]!.bottom }); };
   const name = node.firstElementChild!, hint = node.querySelector('p');
   return {
     width: step.width, marker: parseFloat(style.paddingTop) + parseFloat(marker!.marginTop) + parseFloat(marker!.height) / 2, name: text(name), hint: hint && text(hint),

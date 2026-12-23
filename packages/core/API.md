@@ -643,4 +643,6 @@ import from it. The comment of each function in `src/` is its reference.
   `normalizePaginationTotal`, `normalizePaginationPage`. The type `NavigationEntry` is
   the next form of `NavigationItem`, with sections and actions; no component reads it yet.
 - State of one component: `createCopyFeedback`, `getStepProgressState`,
+  `getStepStates`, `getStepControl` and `isStepChosen`, which say what each step
+  shows, whether its name is a link or a button, and whether a click is a choice;
   `getSearchSuggestions`, `requestSearchDialogClose`.

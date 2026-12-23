@@ -184,8 +184,8 @@ is a function that returns the whole string, or a string with the same
 | `createSearchField` | `clearLabel`; `getResultsMessage(count)` when suggestions are given |
 | `createSkipLink` | `skipLabel`, when the link has no text of its own |
 | `createTreeView` | `getExpandLabel(node)`, `getCollapseLabel(node)` (or `data-hw-expand-label` / `data-hw-collapse-label` with `{label}`), unless the toggle has an authored `aria-label` |
-| `createStepper` | `label`, `completeLabel`, `upcomingLabel` (each step's visually hidden state text: a `span.hw-sr-only[data-hw-step-status]` created after the label, or an authored `[data-hw-step-status]` child; none on the current step) |
-| `createStepProgress` | `label`, `completeLabel`, `upcomingLabel`, `getProgressLabel(position, total)` (`position` is 0 before the first step); optional `getNextLabel(item)` |
+| `createStepper` | `label`, `completeLabel`, `upcomingLabel`, and `errorLabel` with a step of `data-status="error"` (each step's visually hidden state text: a `span.hw-sr-only[data-hw-step-status]` created after the label, or an authored `[data-hw-step-status]` child; none on the current step) |
+| `createStepProgress` | `label`, `completeLabel`, `upcomingLabel`, `errorLabel` as above, `getProgressLabel(position, total, complete)` (`position` is 0 before the first step; `data-hw-progress-complete-label` holds the text for the end); optional `getPreviousLabel(item)` and `getNextLabel(item)` |
 | `createSummaryList` | `getActionLabel(action, item)` for each link or button of a row that has no name in the markup |
 | `createTabs` | `overflowLabel` when overflow is `menu` |
 | `createTagInput` | `getRemoveLabel(tag)`; `requiredMessage` when required |
@@ -505,8 +505,31 @@ its copy button is enhanced: the CopyButton markup with `data-hw-text`,
 ## StepProgress
 
 `createStepProgress(root, options?)` (registered as `data-hw="step-progress"`)
-keeps the Stepper list and the ring on the same step. It holds no interactive
-element, so it takes no focus, and it dispatches no event.
+keeps the Stepper list and the ring on the same step. The ring view holds no
+interactive element; the steps of the list can be controls, as in Stepper below.
+
+## Stepper: steps the reader can go to
+
+`createStepper(list, options?)` (registered as `data-hw="stepper"`) makes the name
+of a step a control in two ways. A link in the markup, `<a class="hw-step-trigger"
+href="/request/details">`, leads to the page of the step. A button reports the
+choice: write `<button type="button" class="hw-step-trigger">`, or keep the plain
+`span` and pass `onStepSelect(value)`. Both report the `data-hw-value` of the step
+with `hw:change` and `detail.stepSelect`, a link only for a press that opens it in
+the same tab, and the current step never. The page answers with
+`setActiveIndex(index)`; nothing moves by itself.
+
+A complete step and the current one are controls. An upcoming step is one only with
+`data-hw-selectable="true"` on its `li`, and `data-hw-selectable="false"` keeps any
+name plain text. Where the state of a step allows no control, the controller puts a
+`span` in place of the link or the button and gives it back later and on `destroy()`.
+
+`data-orientation="vertical"` on the list puts the steps below each other at every
+width, `data-label-placement="bottom"` the names under their markers. The markers
+count by themselves; `formatValue(value)` prints the numbers in other digits, or
+write `data-hw-step-number` on each step. `data-status="error"` marks a step that
+needs attention: it needs `errorLabel` (`data-hw-error-label`), it is not complete,
+and at the current place it stays the current step.
 
 ## SideNavigation
 

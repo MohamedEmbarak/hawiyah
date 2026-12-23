@@ -1,6 +1,6 @@
 # StepProgress
 
-StepProgress shows where the reader is in a sequence of steps: as a list of the steps on wide screens, and as a ring with the current and the next step on narrow ones. It is not navigation, and the application owns the progress.
+StepProgress shows where the reader is in a sequence of steps: as a list of the steps on wide screens, and as a ring with the current and the next step on narrow ones. The application owns the progress.
 
 ## Example
 
@@ -292,7 +292,7 @@ template: `<hw-step-progress
 
 ### List at every width
 
-`display="list"` shows the list at every width, also on a phone. The `description` of a step is shown in the list only. It stands beside the label and the two share the width, so keep it short.
+`display="list"` shows the list at every width, also on a phone. The `description` of a step stands below its label. The ring shows the description of the current step only.
 
 ```html live example=list static differences=step-progress-adapter-markup
 <div class="hw-stepper-responsive" data-hw="step-progress" data-display="list" data-tone="primary"
@@ -357,7 +357,7 @@ template: `<hw-step-progress
 
 ### Before the first step and after the last
 
-An `activeIndex` of -1 means that the sequence has not started, and an `activeIndex` equal to the number of items means that every step is complete; no step is current then. The position that `getProgressLabel` receives is 0 before the first step. It equals the total on the last step and also once every step is complete, so the application returns the text for the end itself. The examples use the neutral `tone`, which replaces the brand colour of the ring and of the marks.
+An `activeIndex` of -1 means that the sequence has not started, and an `activeIndex` equal to the number of items means that every step is complete; no step is current then. The position that `getProgressLabel` receives is 0 before the first step. It equals the total on the last step and also once every step is complete. The third argument, `complete`, is true only then, so the application can return another text for the end; in the markup `data-hw-progress-complete-label` holds it. The examples use the neutral `tone`, which replaces the brand colour of the ring and of the marks.
 
 ```html live example=ends static differences=step-progress-adapter-markup
 <div class="hw-stack">
@@ -491,9 +491,12 @@ Table: Options of createStepProgress
 | `label` | `string` | `false` | — |
 | `completeLabel` | `string` | `false` | — |
 | `upcomingLabel` | `string` | `false` | — |
-| `getProgressLabel` | `(position: number, total: number) => string` | `false` | — |
+| `errorLabel` | `string` | `false` | — |
+| `getProgressLabel` | `(position: number, total: number, complete: boolean) => string` | `false` | — |
+| `getPreviousLabel` | `(item: StepProgressStep) => string` | `false` | — |
 | `getNextLabel` | `(item: StepProgressStep) => string` | `false` | — |
 | `formatValue` | `(value: number) => string` | `false` | — |
+| `onStepSelect` | `(value: string) => void` | `false` | — |
 
 Write a `div` with the class `hw-stepper-responsive`, `data-display` and `data-tone`. It holds the `ol` with the class `hw-stepper`, whose steps are `li` elements with the class `hw-step`, and a `div` with the class `hw-stepper-mobile`, which holds a `span` with the class `hw-stepper-ring` and a `div` with the class `hw-stepper-summary`. The stylesheet reads `data-display` and `data-tone`; the controller writes neither.
 
@@ -504,10 +507,10 @@ The ring and the summary may be empty, as in the examples, because the controlle
   data-hw-label="Request progress" data-hw-complete-label="Completed" data-hw-upcoming-label="Not started"
   data-hw-progress-label="Step {position} of {total}" data-hw-next-label="Next: {label}">
   <ol class="hw-stepper" aria-label="Request progress">
-    <li class="hw-step" data-hw-value="establishment" data-state="complete"><span>Establishment</span><span class="hw-sr-only" data-hw-step-status>Completed</span></li>
+    <li class="hw-step" data-hw-value="establishment" data-state="complete"><span>Establishment</span><span class="hw-sr-only" data-hw-step-status> Completed</span></li>
     <li class="hw-step" data-hw-value="documents" data-state="current" aria-current="step"><span>Documents</span></li>
-    <li class="hw-step" data-hw-value="review" data-state="upcoming"><span>Review</span><span class="hw-sr-only" data-hw-step-status>Not started</span></li>
-    <li class="hw-step" data-hw-value="submission" data-state="upcoming"><span>Submission</span><span class="hw-sr-only" data-hw-step-status>Not started</span></li>
+    <li class="hw-step" data-hw-value="review" data-state="upcoming"><span>Review</span><span class="hw-sr-only" data-hw-step-status> Not started</span></li>
+    <li class="hw-step" data-hw-value="submission" data-state="upcoming"><span>Submission</span><span class="hw-sr-only" data-hw-step-status> Not started</span></li>
   </ol>
   <div class="hw-stepper-mobile" role="group" aria-label="Request progress">
     <span class="hw-stepper-ring" aria-hidden="true" style="--hw-step-progress: 50%">2/4</span>
@@ -520,9 +523,11 @@ The ring and the summary may be empty, as in the examples, because the controlle
 </div>
 ```
 
-`createStepProgress(root, options)` keeps the two views on the same step, and `enhance()` creates it for a root with `data-hw="step-progress"`. A step holds its label in a `span` and, where needed, its description in a `p` with the class `hw-hint`. It carries its value in `data-hw-value` and may carry an explicit state in `data-status`, which takes precedence. The controller writes the state of each step as `createStepper` of [Stepper](./stepper.md) does, the progress of the ring in `--hw-step-progress`, its numbers, and the three texts beside it. `activeIndex` overrides `current`; without either, the index in `data-active-index` of the list or the step with `aria-current="step"` is current.
+`createStepProgress(root, options)` keeps the two views on the same step, and `enhance()` creates it for a root with `data-hw="step-progress"`. A step holds its label in a `span` and, where needed, its description in a `p` with the class `hw-hint`. It carries its value in `data-hw-value` and may carry an explicit state in `data-status`, which takes precedence. The controller writes the state of each step as `createStepper` of [Stepper](./stepper.md) does, the progress of the ring in `--hw-step-progress`, its numbers, and the texts beside it. `activeIndex` overrides `current`; without either, the index in `data-active-index` of the list or the step with `aria-current="step"` is current.
 
-`label`, `completeLabel`, `upcomingLabel` and `getProgressLabel` are required. Each text is an option or an attribute of the root, as the `html` blocks of this page write them. The text of `getProgressLabel` is then a template with {position} and {total}, and the text of `getNextLabel` one with {label} and {value}. `formatValue` is an option only. A list or a group that has a name in the markup keeps it. The returned controller has `current`, the value of the current step, and `activeIndex`, `setCurrent(value)`, `setActiveIndex(index)`, `refresh()` and `destroy()`. `setCurrent` with a value that no step has means that the sequence has not started. Call `refresh()` after the steps in the markup changed: the current step stays current, also at another place. The controller dispatches no event, because the reader changes nothing.
+`label`, `completeLabel`, `upcomingLabel` and `getProgressLabel` are required, and `errorLabel` as soon as a step has the state error. Each text is an option or an attribute of the root, as the `html` blocks of this page write them. The text of `getProgressLabel` is then a template with {position} and {total}, and the texts of `getPreviousLabel` and `getNextLabel`, in `data-hw-previous-label` and `data-hw-next-label`, are templates with {label} and {value}. `formatValue` is an option only. A list or a group that has a name in the markup keeps it. The returned controller has `current`, the value of the current step, and `activeIndex`, `setCurrent(value)`, `setActiveIndex(index)`, `refresh()` and `destroy()`. `setCurrent` with a value that no step has means that the sequence has not started. Call `refresh()` after the steps in the markup changed: the current step stays current, also at another place.
+
+The label of a step can be a link, `a` with the class `hw-step-trigger` and its `href`, or a button: with `onStepSelect` the controller makes the buttons itself, without the option write `button` with the same class. The complete steps, the steps with an error and the current one are controls, an upcoming step only with `data-hw-selectable="true"`, and `data-hw-selectable="false"` keeps the label of a step plain text. A choice reaches `onStepSelect(value)` and the event `hw:change` with `detail.stepSelect`, and the application answers with `setCurrent(value)`.
 
 ### React
 
@@ -535,16 +540,21 @@ Table: Props of StepProgress
 | `activeIndex` | `number` | `false` | — |
 | `completeLabel` | `string` | `true` | — |
 | `upcomingLabel` | `string` | `true` | — |
-| `getProgressLabel` | `(position: number, total: number) => string` | `true` | — |
+| `errorLabel` | `string` | `false` | — |
+| `getProgressLabel` | `(position: number, total: number, complete: boolean) => string` | `true` | — |
+| `getPreviousLabel` | `(item: Item) => string` | `false` | — |
 | `getNextLabel` | `(item: Item) => string` | `false` | — |
 | `formatValue` | `(value: number) => string` | `false` | — |
+| `onStepSelect` | `(value: string) => void` | `false` | — |
 | `display` | `'responsive' \| 'radial' \| 'list'` | `false` | `'responsive'` |
 | `tone` | `'primary' \| 'neutral'` | `false` | `'primary'` |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `string` | `false` | — |
 
-`items` holds the steps. Each of them is a `StepItem`, or a type that extends it: an object with a `value`, a `label` and, where needed, a description and a status, which is one of current, complete and upcoming. `current` is the `value` of the current step. `activeIndex` is zero-based and overrides `current`, and an explicit status of an item takes precedence over both. An index outside the range from -1 to the number of items means that the sequence has not started. `getProgressLabel` returns the visible text of the place in the sequence, and `getNextLabel` the text for the step after the current one; it is not called on the last step, and without it no next step is shown. `formatValue` prints the two numbers in the ring, which are otherwise in Latin digits. One of `label`, `aria-label` and `aria-labelledby` is required and names both views. The label of the current step stands in both views, so give it no `id` when it is a node. The other props of a native `div` reach the root.
+`items` holds the steps. Each of them is a `StepItem`, or a type that extends it: an object with a `value`, a `label` and, where needed, a description, a status, which is one of current, complete, upcoming and error, an `href` and `selectable`. A step with the status error needs `errorLabel`; it is not complete, and at the place of the reader it is still the current step. `current` is the `value` of the current step. `activeIndex` is zero-based and overrides `current`, and an explicit status of an item takes precedence over both. An index outside the range from -1 to the number of items means that the sequence has not started. `getProgressLabel` returns the visible text of the place in the sequence, and `getPreviousLabel` and `getNextLabel` the texts for the steps before and after the current one; neither is called where there is no such step, and without the function no text stands there. `formatValue` prints the numbers in the ring and in the marks of the list, which are otherwise in Latin digits. One of `label`, `aria-label` and `aria-labelledby` is required and names both views. The label of the current step stands in both views, so give it no `id` when it is a node. The other props of a native `div` reach the root.
+
+With an `href` the label of a step in the list is a link, and with `onStepSelect` a button, which reports the `value` of the step; the application answers with the next `current`. The complete steps, the steps with an error and the current one are controls, an upcoming step only with `selectable: true`, and `selectable: false` keeps a label plain text. The labels beside the ring are always text.
 
 ### Vue
 
@@ -558,13 +568,16 @@ Table: Props, events and slots of StepProgress
 | `label` | prop | `string` | `false` | — |
 | `completeLabel` | prop | `string` | `true` | — |
 | `upcomingLabel` | prop | `string` | `true` | — |
-| `getProgressLabel` | prop | `(position: number, total: number) => string` | `true` | — |
+| `errorLabel` | prop | `string` | `false` | — |
+| `getProgressLabel` | prop | `(position: number, total: number, complete: boolean) => string` | `true` | — |
+| `getPreviousLabel` | prop | `(item: StepItem) => string` | `false` | — |
 | `getNextLabel` | prop | `(item: StepItem) => string` | `false` | — |
 | `formatValue` | prop | `(value: number) => string` | `false` | — |
 | `display` | prop | `'responsive' \| 'radial' \| 'list'` | `false` | `'responsive'` |
 | `tone` | prop | `'primary' \| 'neutral'` | `false` | `'primary'` |
+| `stepSelect` | event | `(value: string) => void` | `false` | — |
 
-The props behave as in React; the `label` and the `description` of an item are strings. An `aria-label` or `aria-labelledby` attribute names both views in place of `label`, and other attributes reach the root. The component has no slot and no event.
+The props behave as in React; the `label` and the `description` of an item are strings. An `aria-label` or `aria-labelledby` attribute names both views in place of `label`, and other attributes reach the root. The component has no slot. The labels of the steps are buttons only while the event `stepSelect` has a listener.
 
 ### Angular
 
@@ -581,13 +594,16 @@ Table: Inputs, outputs and content of hw-step-progress
 | `activeIndex` | input | `number` | `false` | — |
 | `completeLabel` | input | `string` | `true` | — |
 | `upcomingLabel` | input | `string` | `true` | — |
-| `getProgressLabel` | input | `(position: number, total: number) => string` | `true` | — |
+| `errorLabel` | input | `string` | `false` | — |
+| `getProgressLabel` | input | `(position: number, total: number, complete: boolean) => string` | `true` | — |
+| `getPreviousLabel` | input | `(item: HwStepItem) => string` | `false` | — |
 | `getNextLabel` | input | `(item: HwStepItem) => string` | `false` | — |
 | `formatValue` | input | `(value: number) => string` | `false` | — |
 | `display` | input | `'responsive' \| 'radial' \| 'list'` | `false` | `'responsive'` |
 | `tone` | input | `'primary' \| 'neutral'` | `false` | `'primary'` |
+| `stepSelected` | output | `string` | `false` | — |
 
-`HwStepProgressComponent` applies to `hw-step-progress`, and the host element is the root: it carries the class `hw-stepper-responsive`, `data-display` and `data-tone`. The inputs behave as in React; the `label` and the `description` of an `HwStepItem` are strings. An `aria-label`, `aria-labelledby` or `aria-describedby` written on the host reaches the list and the group of the ring, and the host keeps none of them. The component has no output, because the reader changes nothing.
+`HwStepProgressComponent` applies to `hw-step-progress`, and the host element is the root: it carries the class `hw-stepper-responsive`, `data-display` and `data-tone`. The inputs behave as in React; the `label` and the `description` of an `HwStepItem` are strings. An `aria-label`, `aria-labelledby` or `aria-describedby` written on the host reaches the list and the group of the ring, and the host keeps none of them. The labels of the steps are buttons only while the output `stepSelected` is bound.
 
 ## Accessibility
 
@@ -597,21 +613,23 @@ Table: Keyboard interaction of StepProgress
 
 | Key | Action |
 | --- | --- |
-| <kbd>Tab</kbd> | Moves focus past the progress to the next control of the page, because the steps are not interactive. |
-| <kbd>Shift</kbd> + <kbd>Tab</kbd> | Moves focus past the progress to the previous control of the page. |
+| <kbd>Tab</kbd> | Moves focus to the next step that is a link or a button, and from the last of them past the progress. Without such steps the progress is no tab stop. |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd> | Moves focus to the previous step that is a link or a button, or to the previous control of the page. |
+| <kbd>Enter</kbd> | Follows the link of a step, or reports the choice of a step that is a button. |
+| <kbd>Space</kbd> | Reports the choice of a step that is a button. |
 
 - The ring and the numbers in it are hidden from assistive technology. `getProgressLabel` states the same in words beside the ring, so return a full text, such as "Step 2 of 4".
-- The view with the ring names the current and the next step, and no previous one; a button that leads back belongs to the application.
+- The view with the ring names the current step and, with `getPreviousLabel` and `getNextLabel`, the steps beside it, all as text; a button that leads back belongs to the application.
+- The state text of a step is part of the name of its link or button, such as "Establishment Completed".
 - A change of the step is not announced. The application moves focus to the heading of the new step, so that the reader continues there. Give that heading a `tabindex` of -1 and focus it once the step is rendered, as [ConfirmationPanel](./confirmation-panel.md) shows for its own heading.
-- With text of twice the size the list can become wider than a narrow container, above all with descriptions, which stand beside the labels, and the page then scrolls sideways. Show the ring where the container is narrow; its text moves below it when the space beside it is too small.
+- With text of twice the size the labels and the descriptions of the list wrap, and the text beside the ring moves below it when the space is too small.
 
 ## RTL and localisation
 
-StepProgress has no built-in text. The name, the labels and the descriptions of the steps, the two state texts and the texts of `getProgressLabel` and `getNextLabel` are written by the application in the language of the page. The list and the summary follow the direction of the page, and the ring fills clockwise from the top in both directions.
+StepProgress has no built-in text. The name, the labels and the descriptions of the steps, the state texts and the texts of `getProgressLabel`, `getPreviousLabel` and `getNextLabel` are written by the application in the language of the page. The list and the summary follow the direction of the page, and the ring fills clockwise from the top in both directions.
 
-- `getProgressLabel` and `getNextLabel` return the whole text, so that each language can order the numbers and the words as it needs.
-- `formatValue` prints the numbers in the ring, for example in Arabic-Indic digits; the component does not choose digits from the language of the page. Use the same digits in `getProgressLabel`.
-- The marks of the list are numbered by the stylesheet, always in Latin digits.
+- `getProgressLabel`, `getPreviousLabel` and `getNextLabel` return the whole text, so that each language can order the numbers and the words as it needs.
+- `formatValue` prints the numbers in the ring and in the marks of the list, for example in Arabic-Indic digits; the component does not choose digits from the language of the page. Use the same digits in `getProgressLabel`.
 
 ## Platforms Code reference
 
@@ -620,5 +638,5 @@ Hawiyah is a UI component library built to comply with the DGA Platforms Code. I
 ### Sources
 
 - The [foundation reference](../dga-reference.md) records that the Form template describes a radial stepper for mobile and small screens, and derives from it the current progress, the context of the steps around it and an equivalent in text. It establishes no fixed breakpoint; the width of 60rem is a choice of Hawiyah.
-- The [stepper notes](../stepper-states.md) describe the list, its three states, the hidden state texts and the precedence of `activeIndex`, `current` and an explicit status, which StepProgress shares with Stepper.
+- The [stepper notes](../stepper-states.md) describe the list, its states, the hidden state texts and the precedence of `activeIndex`, `current` and an explicit status, which StepProgress shares with Stepper.
 - StepProgress is listed among the new content and status components in the [roadmap](../roadmap.md).

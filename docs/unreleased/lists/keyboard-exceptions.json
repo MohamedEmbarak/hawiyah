@@ -44,8 +44,8 @@
     },
     {
       "component": "step-progress",
-      "reason": "The keyboard table of StepProgress states that the progress is no tab stop, as the installed packages describe it; its outcomes are not verified by the guide's checks.",
-      "reference": "@hawiyah/vanilla README.md: \"It holds no interactive element, so it takes no focus, and it dispatches no event.\"",
+      "reason": "The keyboard table of StepProgress documents the native links and buttons that the application can make of the steps, as the installed packages describe them; its outcomes are not verified by the guide's checks.",
+      "reference": "@hawiyah/vanilla README.md: \"The ring view holds no interactive element; the steps of the list can be controls, as in Stepper below.\"",
       "approvedBy": "lead"
     },
     {

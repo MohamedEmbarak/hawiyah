@@ -101,7 +101,7 @@ it('[sp-cleanup] [sp-rtl] enhance() fills the Arabic server markup, and cleanup 
 
 it('[sp-label] a step written as plain text, or with a hint, is named by its own label and not by the state text or the hint', () => {
   const root = setup(authored()); root.querySelector('ol')!.innerHTML = '<li class="hw-step" data-hw-value="a">Details<p class="hw-hint">Your data</p></li><li class="hw-step" data-hw-value="b">Review</li>';
-  const progress = createStepProgress(root, { current: 'a' }); expect(radial(root)).toEqual(['50%', '1/2', 'Step 1 of 2', 'Details', 'Next: Review']);
+  const progress = createStepProgress(root, { current: 'a' }); expect(radial(root)).toEqual(['50%', '1/2', 'Step 1 of 2', 'Details', 'Your data', 'Next: Review']);
   progress.setCurrent('b'); expect(radial(root)).toEqual(['100%', '2/2', 'Step 2 of 2', 'Review']); progress.destroy();
 });
 

@@ -21,9 +21,9 @@ beforeAll(() => {
 afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren(); });
 const library = Object.values(hawiyah).filter(value => typeof value === 'function' && ('ɵcmp' in value || 'ɵdir' in value)) as never[];
 let container: HTMLElement, settled: () => Promise<unknown>;
-const options = [{ value: 'a', label: 'First' }, { value: 'b', label: 'Second' }], three = [...options, { value: 'c', label: 'c' }];
+const options = [{ value: 'a', label: 'First' }, { value: 'b', label: 'Second' }], steps = [...options, { value: 'c', label: 'c' }, { value: 'd', label: 'd', status: 'error' }];
 const names = Object.keys(english);
-const state = { options, three, nothing: () => undefined, always: () => true, files: ['selected', 'uploading', 'complete', 'error'].map((status, index) => ({ id: String(index), name: status, status, progress: 1 })), tree: [{ id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] }] };
+const state = { options, steps, nothing: () => undefined, always: () => true, files: ['selected', 'uploading', 'complete', 'error'].map((status, index) => ({ id: String(index), name: status, status, progress: 1 })), tree: [{ id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] }] };
 const date = ['calendarLabel', 'openLabel', 'closeLabel', 'calendarSystemLabel', 'gregorianLabel', 'hijriLabel', 'previousLabel', 'nextLabel'];
 const rows: [component: string, expected: string[], template: string, step?: () => Promise<void>][] = [
   ['Alert', ['closeLabel'], `<hw-alert (dismissed)="nothing()">x</hw-alert>`],
@@ -62,8 +62,8 @@ const rows: [component: string, expected: string[], template: string, step?: () 
   ['ResultsView', ['retryLabel'], `<hw-results-view title="r" status="error" errorMessage="e" (retried)="nothing()">x</hw-results-view>`],
   ['SearchField', ['clearLabel', 'searchLabel', 'getResultsMessage'], `<hw-search-field label="s" showSearchButton [suggestions]="['first']" />`, async () => type('hw-search-field input', 'f')],
   ['SiteVerification', ['externalLabel'], `<hw-site-verification label="s" detailsLabel="d" domainLabel="d" domainDescription="d" httpsLabel="h" httpsDescription="h" registrationHref="/" registrationLabel="r" />`],
-  ['StepProgress', ['completeLabel', 'upcomingLabel'], `<hw-step-progress label="s" [items]="three" [activeIndex]="1" getProgressLabel="{position}" />`],
-  ['Stepper', ['completeLabel', 'upcomingLabel'], `<hw-stepper label="s" [items]="three" [activeIndex]="1" />`],
+  ['StepProgress', ['completeLabel', 'upcomingLabel', 'errorLabel'], `<hw-step-progress label="s" [items]="steps" [activeIndex]="1" getProgressLabel="{position}" />`],
+  ['Stepper', ['completeLabel', 'upcomingLabel', 'errorLabel'], `<hw-stepper label="s" [items]="steps" [activeIndex]="1" />`],
   ['SummaryList', ['getActionLabel', 'missingMessage'], `<hw-summary-list [items]="[{ id: '1', term: 't', actions: [{ value: 'c', label: 'getActionLabel' }] }]" (action)="nothing()" />`],
   ['Tabs', ['overflowLabel'], `<hw-tabs label="t"><hw-tab value="a" label="A">A</hw-tab></hw-tabs>`],
   ['TagInput', ['getRemoveLabel'], `<hw-tag-input label="t" [value]="['x']" />`],

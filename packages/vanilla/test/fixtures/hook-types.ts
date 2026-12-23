@@ -83,6 +83,8 @@ exactly<Equal<vanilla.RangeSliderChangeDetail, { value: [number, number] }>>();
 exactly<Equal<vanilla.RatingChangeDetail, { value: number }>>();
 exactly<Equal<vanilla.ResultsViewChangeDetail, { sort: string } | { pageSize: number } | { retry: true }>>();
 exactly<Equal<vanilla.SearchFieldChangeDetail, { value: string } | { search: string }>>();
+exactly<Equal<vanilla.StepProgressChangeDetail, { stepSelect: string }>>();
+exactly<Equal<vanilla.StepperChangeDetail, { stepSelect: string }>>();
 exactly<Equal<vanilla.SummaryListChangeDetail, { action: SummaryListActionEvent }>>();
 exactly<Equal<vanilla.TabsChangeDetail, { value: string }>>();
 exactly<Equal<vanilla.TagInputChangeDetail, { value: string[] }>>();

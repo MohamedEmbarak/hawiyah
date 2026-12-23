@@ -33,7 +33,8 @@ export function bindStepperSamples(root: ParentNode): () => void {
         controller.refresh();
       } else if (control.matches('[data-stepper-color]')) {
         const state = control.dataset.stepperColor!;
-        for (const suffix of ['color', 'background', 'border', 'connector', 'marker-color']) {
+        // The tick of a complete step is cut out of its marker, so only the number of the current one takes a colour.
+        for (const suffix of ['color', 'background', 'border', 'connector', ...state === 'current' ? ['marker-color'] : []]) {
           const property = `--hw-step-${state}-${suffix}`;
           if (control.value) list.style.setProperty(property, suffix === 'marker-color' ? '#fff' : control.value);
           else list.style.removeProperty(property);

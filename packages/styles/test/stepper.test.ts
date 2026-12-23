@@ -29,7 +29,7 @@ describe.each(palettes.map(look => [look.name, look] as const))('%s', (_, look) 
   it('[stepper-label-placement] the current name is strong and coloured, its description is as quiet as any other one', () => {
     for (const [name, attributes, inside] of forms) for (const [index, step] of steps(attributes, inside).entries()) {
       const hint = step.querySelector('p')!; expect([look.style(hint, 'color'), look.style(hint, 'font-weight'), look.style(hint, 'margin')], name).toEqual([look.token('color-text-muted'), '400', '0']);
-      expect([look.style(step.firstElementChild!, 'color'), look.style(step.firstElementChild!, 'font-weight')], name).toEqual(index === 2 ? [look.token('color-primary-text'), '600'] : [look.token('color-text-muted'), index ? '' : 'inherit'].map((value, at) => at && value !== '600' ? expect.not.stringMatching(/600/) : value));
+      const label = step.firstElementChild!; expect(look.style(label, 'color'), name).toBe(look.token(index === 2 ? 'color-primary-text' : 'color-text-muted')); expect(look.style(label, 'font-weight') === '600', name).toBe(index === 2);
     }
   });
 

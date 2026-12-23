@@ -91,8 +91,9 @@ compiler, or CSS-in-JS runtime.
 | Results view | `hw-results` on the `section`, with `data-status="ready|loading|empty|error"` |
 | Results view parts | `hw-results-header`, `hw-results-title`, `hw-results-status`, `hw-results-controls`, `hw-results-control`, `hw-results-content`, `hw-results-pagination` |
 | Workflow | `hw-toolbar`, `hw-chip`, `hw-empty`, `hw-stepper`, `hw-step`, `hw-timeline`, `hw-upload`, `hw-tooltip` |
+| Stepper | `hw-stepper` on the `ol`, with `data-orientation="vertical"` or `data-label-placement="bottom"`; `hw-step` on each `li`, with `data-state="complete|current|upcoming|error"` and optional `data-hw-step-number`; `hw-step-trigger` on the link or the button that holds the name |
 | Step progress | `hw-stepper-responsive` with `data-display="responsive|radial|list"` and `data-tone="primary|neutral"` |
-| Step progress parts | `hw-stepper-mobile`, `hw-stepper-ring` (`--hw-step-progress` sets its fill), `hw-stepper-summary` |
+| Step progress parts | `hw-stepper-mobile`, `hw-stepper-ring` (`--hw-step-progress` sets its fill), `hw-stepper-summary` with `hw-stepper-position`, `hw-stepper-error`, `hw-stepper-description`, `hw-stepper-previous` and `hw-stepper-next` |
 | Layout | `hw-stack`, `hw-cluster`, `hw-container`, `hw-sr-only` |
 | Code | `hw-code-block` (`figure`; `data-wrap="true"` wraps lines), `hw-code-block-header`, `hw-code-block-title`, `hw-code-block-actions`, `hw-code-block-content` (`pre`), `hw-code`, `hw-kbd`; syntax roles `hw-code-token-comment`, `-punctuation`, `-keyword`, `-property`, `-string`, `-constant`, `-attribute`, `-tag`, `-type`, `-function`; [contract and accessibility notes](../../docs/code-and-prose.md) |
 | Prose | `hw-prose` on a container styles class-less content inside it and leaves classed elements and their contents alone; [mapping and limits](../../docs/code-and-prose.md#prose) |
@@ -363,7 +364,8 @@ flow. `hw-stepper-responsive` groups the desktop list with a mobile summary;
 `hw-stepper-ring` uses `--hw-step-progress` for its decorative progress ring.
 Provide an accessible current/total label alongside that ring:
 `hw-stepper-summary` holds the place in the sequence (`hw-stepper-position`), the
-current step in a `strong` element and the next step (`hw-stepper-next`).
+current step in a `strong` element, its description (`hw-stepper-description`), and the
+previous and the next step (`hw-stepper-previous`, `hw-stepper-next`).
 
 Keep source order meaningful: progress summary, form, then contextual guidance.
 Portal headers/footers retain their public `hw-portal-*` classes. The adapters

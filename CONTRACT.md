@@ -167,7 +167,7 @@ no language registry, no translations and no default strings.
   attributes (see Angular hosts); vanilla uses authored markup.
 - An optional action (dismiss, mark as read, preferences, remove or retry a file) is rendered only while
   the application has bound its handler, and its text is required under that
-  condition. An optional status whose text is a function (FileDropzone
+  condition. The name of a step is a button under the same condition, and text without it. An optional status whose text is a function (FileDropzone
   `getSelectedMessage`) is rendered only when the function is supplied.
 - A component reads every text through the function of its adapter, where the text
   would be rendered: `text()` of `shared` in React and Vue, `HwTexts` in Angular,
@@ -538,7 +538,7 @@ and three members derived from it.
 - An action is not state and is named by its verb with the same payload in
   every adapter (Menu `action`, CookieConsent `consent`, Feedback `feedback`,
   PinInput `complete`, which reports the code once when the reader has entered its
-  last digit, after the value change).
+  last digit, after the value change; Stepper and StepProgress `stepSelect`).
   It has one channel on the component; an item carries data, not a callback.
 - Nothing is stored. A component reports a choice, and the application keeps it
   (CookieConsent).
@@ -586,6 +586,7 @@ Something that happened in the component is a past participle.
 | `rejected` | `hw-file-dropzone` | the rejected files |
 | `removed` | `hw-chip`, `hw-applied-filters`, `hw-file-upload-list` | nothing; the id of the filter or file |
 | `retried` | `hw-results-view`, `hw-file-upload-list` | nothing; the id of the file |
+| `stepSelected` | `hw-stepper`, `hw-step-progress` | the `value` of the step |
 | `dismissed` | `hw-alert`, `hw-toast-region`, `hw-notification-list` | nothing; the id of the message or notification |
 | `markedRead` | `hw-notification-list` | the id of the notification |
 | `preferencesRequested` | `hw-cookie-consent` | nothing |
@@ -603,7 +604,8 @@ An action with a name of its own has the same noun in every adapter.
 
 The optional actions of "Text and localisation" are rendered only while their
 output is bound: `cleared`, `removed`, `retried`, `dismissed`, `markedRead`,
-`preferencesRequested` and the `action` of SummaryList.
+`preferencesRequested` and the `action` of SummaryList. The names of steps are buttons
+only while `stepSelected` is bound.
 
 ## Triggers and panels
 
@@ -689,7 +691,7 @@ read the location during server rendering.
 ## Routed links
 
 Packaged links (Breadcrumb, NavigationDrawer, SideNavigation, SecondaryNav,
-PortalHeader, PortalFooter, Card, ServiceCard, SummaryList, Link) are plain `a[href]` anchors
+PortalHeader, PortalFooter, Card, ServiceCard, SummaryList, Stepper, Link) are plain `a[href]` anchors
 in every adapter and stay so: pages work without script, and "open in new tab"
 and "copy link" keep working. No adapter depends on a router. An application with
 a client-side router calls core `bindLinkNavigation(root, {navigate, base?})`

@@ -1,8 +1,8 @@
 # Stepper state and styling
 
 Stepper is a progress indicator: an ordered list with `hw-stepper` on the list,
-`hw-step` on each item and `aria-current="step"` on the current item. It adds no
-buttons, tab stops or step navigation. The application owns progress and decides
+`hw-step` on each item and `aria-current="step"` on the current item, or on the
+link or button that holds its name. The application owns progress and decides
 when a previous step is complete. The list name is application text: pass
 `label` (for example `label="التقدم"`), or an `aria-label` / `aria-labelledby`
 (Angular forwards both to the list). The component has no default name.
@@ -14,27 +14,58 @@ state does not depend on the check mark or colour: the required texts
 `span.hw-sr-only` after each step's label; the current step has none, because
 `aria-current="step"` exposes it. Do not write the state into the step label.
 
-The same three public state values work across the native adapters and static
-HTML: `complete` (previous), `current` (active), and `upcoming` (pending).
-Existing CSS aliases `completed` and `active` remain supported. Changes to the
-controlled index update the previous and current states in either direction;
-there is no hidden history or automatic advancement on field edits.
+The same public state values work across the native adapters and static HTML:
+`complete` (previous), `current` (active), `upcoming` (pending) and `error` (needs
+attention). Changes to the controlled index update the previous and current states in
+either direction; there is no hidden history or automatic advancement on field edits.
+
+A step with the explicit status `error` shows an exclamation mark and needs
+`errorLabel` as its state text. It is not complete. At the place of the reader it is
+still the current step, so it carries both the error and `aria-current="step"`. Say
+what is wrong in the description of the step and in the error summary of the form.
+
+## Steps the reader can go to
+
+Without an address and without a listener the names are plain text, with no tab stop.
+Two ways make them controls:
+
+| Way | React | Vue | Angular | Vanilla |
+| --- | --- | --- | --- | --- |
+| A page for each step | `item.href` | `item.href` | `item.href` | `<a class="hw-step-trigger" href>` around the name |
+| A choice that the application answers | `onStepSelect(value)` | `@step-select` | `(stepSelected)` | `onStepSelect(value)`, or `<button type="button" class="hw-step-trigger">`, with `hw:change` and `detail.stepSelect` |
+
+Complete steps, wrong ones and the current one are controls. An upcoming step is one
+only with `selectable: true` as well (vanilla: `data-hw-selectable="true"`), and
+`selectable: false` keeps the name of any step plain text. The control holds the label
+and the state text, so its name is "Documents Completed", and it takes over
+`aria-current`. The whole step is its target. The current step keeps its control, so the
+focus stays where it is when the application moves on; choosing it reports nothing. A
+press that opens a link in another tab is not reported either. After a choice the
+application sets the next `current` and moves the focus to the heading of that step.
+
+## Layout
+
+The steps stand side by side from 40rem and below each other under it, inside
+StepProgress, and at every width with `orientation="vertical"` (vanilla:
+`data-orientation="vertical"` on the list). Vertical is the layout for long labels.
+The description stands under the name. `labelPlacement="bottom"` (vanilla:
+`data-label-placement="bottom"`) puts both under the marker of steps that stand side by
+side. `formatValue(value)` prints the numbers in the markers, for example in Arabic
+digits; vanilla authors can write `data-hw-step-number` on each step instead.
 
 ## Controlled progress
 
-| Adapter | Existing API, retained | Additive API |
-| --- | --- | --- |
-| React | `items`, string `current` matching `item.value`, optional `item.status` | `activeIndex?: number` |
-| Vue | `items`, string `current` matching `item.value`, optional `item.status` | `activeIndex?: number` |
-| Angular | `items`, string `current` matching `item.value`, optional `item.status` | `activeIndex?: number` |
-| Vanilla | Semantic static list markup | `createStepper(list, { activeIndex, label, completeLabel, upcomingLabel })`, `setActiveIndex(index)`, `refresh()`, `destroy()` |
+| Adapter | API |
+| --- | --- |
+| React, Vue, Angular | `items`, string `current` matching `item.value` or `activeIndex?: number`, optional `item.status` |
+| Vanilla | Semantic static list markup and `createStepper(list, { activeIndex, label, completeLabel, upcomingLabel, errorLabel })`, `setActiveIndex(index)`, `refresh()`, `destroy()` |
 
 `activeIndex` is zero-based and takes precedence over the adapter's existing
 `current` prop/input. `-1` means not started (all upcoming); the item count means
 all complete. An absent `activeIndex` preserves the existing `current` behavior.
 Non-integers, non-finite numbers and values outside `[-1, itemCount]` resolve to
-not started. Explicit `status: 'complete' | 'current' | 'upcoming'` on an item has
-the highest precedence, including at the not-started and all-complete boundaries.
+not started. Explicit `status: 'complete' | 'current' | 'upcoming' | 'error'` on an item
+has the highest precedence, including at the not-started and all-complete boundaries.
 Keep explicit statuses coherent so at most one item is current.
 
 React and Vue:
@@ -82,21 +113,20 @@ progress.destroy();
 
 The vanilla controller updates only direct `li.hw-step` children. It leaves label
 content, nested lists and focus untouched. `data-status` is the optional explicit
-override; `data-state` is its rendered output. Without an index, initial progress
-is inferred from the first `aria-current="step"`, `data-state="current"` or
-`data-state="active"` item. The controller preserves an existing accessible name
-and restores attributes it owns on destruction. `refresh()` reads changed items
+override; `data-state` is its rendered output, and an authored `data-state="error"`
+stays. Without an index, initial progress is inferred from the first item with
+`aria-current="step"` or `data-state="current"`. The controller preserves an existing
+accessible name and restores what it changed on destruction. `refresh()` reads changed items
 and overrides; `setActiveIndex()` updates progress. Static HTML without a
 controller can continue setting `data-state` and `aria-current` directly.
 
 ## Styling active, previous and pending steps
 
 Scope custom properties on a list, an Angular component host, or a parent theme.
-No class or token was renamed. The defaults retain the existing Hawiyah treatment
-and the form sidebar's filled completed markers; theme semantic colors continue
-to provide light/dark and custom-theme values.
+Without them the marker and the line of a complete step have the primary text color of
+the theme, the current marker its primary color, in light and dark mode.
 
-Each prefix below accepts the same six suffixes:
+Each prefix below accepts these suffixes:
 
 | Prefix | State |
 | --- | --- |
@@ -108,34 +138,31 @@ Each prefix below accepts the same six suffixes:
 | --- | --- |
 | `color` | Label text color |
 | `weight` | Label font weight |
-| `background` | Number/check marker background |
-| `marker-color` | Number/check marker foreground |
+| `background` | Marker background |
+| `marker-color` | Number in the marker, of the current and of an upcoming step. The tick of a complete step is cut out of its marker, so it shows what is under it |
 | `border` | Marker border color |
-| `connector` | Connector after this item, when shown |
+| `connector` | Line after this item |
 
-`--hw-step-current-ring` additionally accepts a `box-shadow` value or `none`.
-For example, these settings distinguish active and previous steps while following
-the selected theme:
+`--hw-step-current-ring` additionally accepts a `box-shadow` value; there is none
+without it. For example, these settings distinguish active and previous steps while
+following the selected theme:
 
 ```css
 .application-progress {
   --hw-step-current-background: var(--hw-color-surface);
   --hw-step-current-marker-color: var(--hw-color-primary-text);
   --hw-step-current-border: var(--hw-color-primary);
-  --hw-step-current-ring: none;
-  --hw-step-complete-background: var(--hw-color-primary);
-  --hw-step-complete-marker-color: var(--hw-color-on-primary);
+  --hw-step-current-ring: 0 0 0 4px var(--hw-color-primary-subtle);
   --hw-step-complete-color: var(--hw-color-primary-text);
-  --hw-step-complete-connector: var(--hw-color-primary);
 }
 ```
 
 The existing `data-state` selectors also support application CSS for individual
 states. Keep contrast sufficient in all themes; retain numbers/check marks and
-`aria-current` and the rendered state text so color is not the only distinction. Forced-colors mode uses a
-system-color current marker. Layout remains logical for RTL/LTR and follows the
-existing responsive rules. State changes introduce no animation. This is an
-API/style extension, not evidence of official DGA certification or a new visual
+`aria-current` and the rendered state text so color is not the only distinction. In
+forced colors the markers, their signs and the lines are drawn in system colors. The
+layout follows the direction of the text. State changes introduce no animation. This is
+an API/style extension, not evidence of official DGA certification or a new visual
 parity claim. A mobile progress ring that is composed separately remains application
 owned and must be updated alongside the list. StepProgress composes the list and the
 ring and keeps both on the same step.

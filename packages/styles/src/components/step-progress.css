@@ -26,8 +26,10 @@
 /* The summary moves below the ring when enlarged text leaves too little space beside it. */
 .hw-stepper-responsive[data-display] .hw-stepper-mobile { flex-wrap: wrap; }
 .hw-stepper-responsive[data-display] .hw-stepper-summary { flex: 1 1 8rem; overflow-wrap: anywhere; }
-/* The numbers of these two lines keep their width, so the words do not move with the step. */
-.hw-stepper-position, .hw-stepper-next { font-variant-numeric: tabular-nums; }
+/* The numbers of these lines keep their width, so the words do not move with the step. */
+.hw-stepper-position, .hw-stepper-previous, .hw-stepper-next { font-variant-numeric: tabular-nums; }
+/* The description belongs to the current step, so the names of its neighbours stand a little further away. */
+.hw-stepper-summary .hw-stepper-description { margin-block-end: var(--hw-space-1); }
 .hw-stepper-summary .hw-stepper-error { color: var(--hw-color-danger); font-size: inherit; line-height: inherit; }
 /* The neutral tone replaces the brand colour of the markers, the connectors and the ring. */
 .hw-stepper-responsive[data-tone='neutral'] {
