@@ -38,14 +38,14 @@ const fixture: FixtureCase = {
     html(root, `<form>${text.examples.map((item) => {
       const own = `vanilla-${item.id}`, look = `${item.size ? ` data-size="${item.size}"` : ''}${item.variant ? ` data-variant="${item.variant}"` : ''}`;
       const state = `${item.readOnly ? ' data-hw-readonly="true"' : ''}${item.disabled ? ' disabled' : ''}${item.error ? ` aria-invalid="true" aria-describedby="${own}-error"` : item.hint ? ` aria-describedby="${own}-hint"` : ''}`;
-      return `<fieldset class="hw-field hw-rating" data-example="${item.id}"${look}${state}><legend class="hw-label">${item.label}${item.required ? '<span class="hw-required-marker" aria-hidden="true"> *</span>' : ''}</legend>${
+      return `<fieldset class="hw-field hw-rating" data-fixture="${item.id}"${look}${state}><legend class="hw-label">${item.label}${item.required ? '<span class="hw-required-marker" aria-hidden="true"> *</span>' : ''}</legend>${
         [1, 2, 3, 4, 5].map((value) => item.step === 0.5 ? `<span class="hw-rating-item">${star(item, value - 0.5, ' data-half="start"')}${star(item, value, ' data-half="end"')}</span>` : star(item, value)).join('')}${
         item.words ? '<span class="hw-rating-text" aria-hidden="true"></span>' : ''}${item.hint ? `<p class="hw-hint" id="${own}-hint">${item.hint}</p>` : ''}${item.error ? `<p class="hw-error" id="${own}-error">${item.error}</p>` : ''}</fieldset>`;
     }).join('')}</form>${text.scores.map(({ value, size, variant, label }) => `<div class="hw-rating-display" data-size="${size}"${variant ? ` data-variant="${variant}"` : ''} role="img" aria-label="${text.getValueLabel(label)(value, 5)}"><span class="hw-rating-stars" aria-hidden="true">${
       [0, 1, 2, 3, 4].map((index) => `<span class="hw-rating-star"><span class="hw-rating-fill" style="--hw-rating-fill: ${Math.min(1, Math.max(0, value - index)) * 100}%"></span></span>`).join('')}</span><span class="hw-rating-score" aria-hidden="true">${text.formatValue(value, 5)}</span></div>`).join('')}`);
     // The first one has its words in the markup, the read-only one from the script.
-    const first = root.querySelector<HTMLElement>('[data-example="service"]')!; first.dataset.hwValueMessages = JSON.stringify(text.words);
-    const controllers = text.examples.map(({ id, words }) => createRating(root.querySelector<HTMLElement>(`[data-example="${id}"]`)!, { getValueMessage: words && id !== 'service' ? text.getValueMessage : undefined, onValueChange: (value) => note(id, 'value', value) }));
+    const first = root.querySelector<HTMLElement>('[data-fixture="service"]')!; first.dataset.hwValueMessages = JSON.stringify(text.words);
+    const controllers = text.examples.map(({ id, words }) => createRating(root.querySelector<HTMLElement>(`[data-fixture="${id}"]`)!, { getValueMessage: words && id !== 'service' ? text.getValueMessage : undefined, onValueChange: (value) => note(id, 'value', value) }));
     return () => controllers.forEach((controller) => controller.destroy());
   },
   react(root, { t }) {

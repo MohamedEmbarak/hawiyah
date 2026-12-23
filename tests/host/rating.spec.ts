@@ -66,7 +66,7 @@ test('[rating-half] a half shows its own side of the star, and the two make a wh
   await openLook(page, 'rating');
   for (const adapter of ADAPTERS) {
     const root = rating(page, adapter, 'visit'), third = root.locator('.hw-rating-item').nth(2), picture = async (value: number) => { await radio(root, value).evaluate((node: HTMLInputElement) => node.click()); await page.mouse.move(0, 0); await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur()); return third.screenshot({ animations: 'disabled' }); };
-    const { x, y, width, height } = (await third.boundingBox())!, inside = async (value: number, side: 'left' | 'right') => { await picture(value); return page.screenshot({ clip: { x: side === 'left' ? x : x + width / 2 + 1, y, width: width / 2 - 1, height }, animations: 'disabled' }); };
+    await third.scrollIntoViewIfNeeded(); const { x, y, width, height } = (await third.boundingBox())!, inside = async (value: number, side: 'left' | 'right') => { await picture(value); return page.screenshot({ clip: { x: side === 'left' ? x : x + width / 2 + 1, y, width: width / 2 - 1, height }, animations: 'disabled' }); };
     // With 2.5 the left side of the third star looks as in a full one, and the right side as in an empty one.
     expect((await inside(2.5, 'left')).equals(await inside(3, 'left')), `${adapter} left`).toBe(true); expect((await inside(2.5, 'right')).equals(await inside(2, 'right')), `${adapter} right`).toBe(true); expect((await inside(2.5, 'left')).equals(await inside(2, 'left')), `${adapter} filled`).toBe(false);
   }
@@ -77,12 +77,12 @@ for (const lang of LANGUAGES) test(`[rating-text] a word follows the pointer, re
   for (const width of [1100, 320]) {
     await openCase(page, 'rating', { lang, viewport: { width, height: 1200 } });
     for (const adapter of ADAPTERS) {
-      const root = rating(page, adapter, 'service'), word = root.locator('.hw-rating-text'), where = `${adapter} at ${width}`, places = () => root.evaluate((field) => [field, ...field.querySelectorAll('label, p')].map((part) => { const { left, top, height } = part.getBoundingClientRect(); return [left, top, height].map(Math.round).join(); }));
+      const root = rating(page, adapter, 'service'), word = root.locator('.hw-rating-text'), where = `${adapter} at ${width}`, places = () => root.evaluate((field) => [field, ...field.querySelectorAll('label, p')].map((part) => { const { left, top, height } = part.getBoundingClientRect(); return [left, top + window.scrollY, height].map(Math.round).join(); }));
       await page.mouse.move(0, 0); await expect(word, where).toHaveText(words[2]!); await expect(word).toHaveAttribute('aria-hidden', 'true'); const rest = await places();
       for (const [index, text] of words.entries()) { await root.locator('label').nth(index).hover(); await expect(word, where).toHaveText(text); expect(await places(), where).toEqual(rest); }
       await page.mouse.move(0, 0); await expect(word, where).toHaveText(words[2]!); expect(await reported(page, adapter, 'service')).toEqual([]);
       // Beside the stars where there is room, else under them.
-      const text = await box(word), star = await box(root.locator('label').first()); if (width === 320) expect(text.top, where).toBeGreaterThanOrEqual(star.bottom); else expect(text.top, where).toBeLessThan(star.bottom);
+      const [text, star] = await Promise.all([box(word), box(root.locator('label').first())]); if (width === 320) expect(text.top, where).toBeGreaterThanOrEqual(star.bottom); else expect(text.top, where).toBeLessThan(star.bottom);
       await root.locator('label').nth(3).click(); await page.mouse.move(0, 0); await expect(word, where).toHaveText(words[3]!);
     }
   }

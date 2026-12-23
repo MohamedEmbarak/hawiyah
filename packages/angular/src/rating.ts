@@ -29,7 +29,7 @@ export class HwRatingComponent extends HwExpandedValueControl<number> {
   protected readonly texts = new HwTexts('hw-rating');
   constructor() {
     super();
-    observeHost(host => observeRatingPointer(host, value => { this.pointed = value; if (this.getValueMessage) this.changeDetector.markForCheck(); }));
+    observeHost(host => observeRatingPointer(host.querySelector('fieldset')!, value => { this.pointed = value; if (this.getValueMessage) this.changeDetector.markForCheck(); }));
   }
   protected get total() { return normalizeRatingMax(this.max); }
   /** The value as the stars show it. */
