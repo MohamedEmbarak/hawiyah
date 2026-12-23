@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCombobox } from '../src/combobox.js';
 import { createMultiSelect } from '../src/multi-select.js';
+import { reach } from '../../core/test/fixtures/reader-focus.js';
 
 afterEach(() => { vi.restoreAllMocks(); document.body.replaceChildren(); });
 
@@ -28,7 +29,7 @@ function layout(list: HTMLElement, rows: number) {
 describe('vanilla combobox keys', () => {
   it('commits the top visible match with Enter when no option is active', () => {
     const { root, input, controller } = mount();
-    input.focus(); type(input, 'cert');
+    reach(input); type(input, 'cert');
     expect(press(input, 'Enter')).toBe(true);
     expect(controller.value).toBe('v2'); expect(input.value).toBe('Copy of birth certificate'); expect(controller.open).toBe(false);
     type(input, 'birth');
@@ -38,7 +39,7 @@ describe('vanilla combobox keys', () => {
   });
   it('leaves Enter to the form without a typed query, a match or with a committed value', () => {
     const { input, controller } = mount();
-    input.focus();
+    reach(input);
     expect(press(input, 'Enter')).toBe(false);
     type(input, 'missing'); expect(press(input, 'Enter')).toBe(false); expect(controller.value).toBe('');
     controller.select('v1'); controller.show();
@@ -47,7 +48,7 @@ describe('vanilla combobox keys', () => {
   it('pages the active option by the options visible in the list', () => {
     const { root, input, list, controller } = mount();
     layout(list, 4);
-    input.focus();
+    reach(input);
     expect(press(input, 'PageDown')).toBe(true); expect(active(root)).toBe('Birth');
     expect(press(input, 'PageDown')).toBe(true); expect(active(root)).toBe('Item 2');
     press(input, 'PageDown'); press(input, 'PageDown'); press(input, 'PageDown');
@@ -58,14 +59,14 @@ describe('vanilla combobox keys', () => {
   });
   it('pages ten options where the list has no layout, and leaves a closed list alone', () => {
     const { root, input, controller } = mount();
-    input.focus(); controller.close();
+    reach(input); controller.close();
     expect(press(input, 'PageDown')).toBe(false); expect(controller.open).toBe(false);
     controller.show();
     press(input, 'PageDown'); expect(active(root)).toBe('Item 4');
   });
   it('leaves Home and End to the caret and returns visual focus to the input', () => {
     const { root, input, controller } = mount();
-    input.focus(); type(input, 'i');
+    reach(input); type(input, 'i');
     expect(press(input, 'Home')).toBe(false);
     press(input, 'ArrowDown'); expect(active(root)).toBe('Dialog');
     expect(press(input, 'End')).toBe(false);
@@ -75,7 +76,7 @@ describe('vanilla combobox keys', () => {
   });
   it('filters by data-hw-keywords without showing them, and folds Arabic letter variants', () => {
     const { root, input } = mount();
-    input.focus();
+    reach(input);
     type(input, 'Modal'); expect(visible(root)).toEqual(['Dialog']);
     type(input, 'popup'); expect(visible(root)).toEqual(['Dialog']);
     type(input, 'نافذه'); expect(visible(root)).toEqual(['Dialog']);

@@ -64,6 +64,7 @@
 @import './components/results-view.css';
 @import './components/identifier-field.css';
 @import './components/badge.css';
+@import './components/indicator.css';
 @import './components/layout.css';
 @import './components/drawer.css';
 @import './components/feedback.css';

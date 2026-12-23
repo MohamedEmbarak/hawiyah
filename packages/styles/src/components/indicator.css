@@ -1,0 +1,22 @@
+/* Indicator: a count or a dot on the corner of one element, or alone in a line of text. The mark is that of foundations.css,
+   which the components with a badge of their own draw too. One markup in the four adapters:
+   <span class="hw-indicator" data-placement="top-end" data-anchor="circle">
+     <span class="hw-avatar" role="img" aria-label="Sara Alharbi">SA</span>
+     <span class="hw-indicator-mark hw-badge" data-tone="danger" data-size="sm" aria-hidden="true">3</span>
+     <span class="hw-sr-only">3 open requests</span>
+   </span>
+   A dot is <span class="hw-indicator-mark" data-dot data-tone="success" aria-hidden="true"></span>, and a count in a line of
+   text <span class="hw-indicator" data-inline><span class="hw-indicator-mark hw-badge" data-tone="danger" data-size="sm">12</span></span>.
+   On a button or a link there are no words: the name of the control has them. */
+.hw-indicator { --_hw-indicator-inset: 0px; --_hw-indicator-shift: 25%; position: relative; display: inline-flex; max-inline-size: 100%; vertical-align: middle; }
+.hw-indicator:empty { display: none; }
+/* The point where a circle meets the diagonal of its box, with the middle of the mark on it. */
+.hw-indicator[data-anchor='circle'] { --_hw-indicator-inset: 14.65%; --_hw-indicator-shift: 50%; }
+.hw-indicator > .hw-indicator-mark.hw-indicator-mark {
+  inset-block: var(--_hw-indicator-inset) auto;
+  inset-inline: auto var(--_hw-indicator-inset);
+  transform: translate(calc(var(--_hw-inline-sign, 1) * var(--_hw-indicator-x, 1) * var(--_hw-indicator-shift)), calc(var(--_hw-indicator-y, -1) * var(--_hw-indicator-shift)));
+}
+.hw-indicator[data-placement^='bottom'] > .hw-indicator-mark.hw-indicator-mark { --_hw-indicator-y: 1; inset-block: auto var(--_hw-indicator-inset); }
+.hw-indicator[data-placement$='start'] > .hw-indicator-mark.hw-indicator-mark { --_hw-indicator-x: -1; inset-inline: var(--_hw-indicator-inset) auto; }
+.hw-indicator[data-inline] > .hw-indicator-mark.hw-indicator-mark { position: static; box-shadow: none; transform: none; }

@@ -190,6 +190,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Icon
     IconButton
     IdentifierField
+    Indicator
     Inline
     InputGroup
     Link
@@ -298,6 +299,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Icon
     IconButton
     IdentifierField
+    Indicator
     Inline
     InputGroup
     Link
@@ -409,6 +411,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwIconComponent
     HwIdSource
     HwIdentifierFieldComponent
+    HwIndicatorComponent
     HwInlineComponent
     HwInputEndDirective
     HwInputGroupComponent

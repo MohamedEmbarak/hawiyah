@@ -75,7 +75,7 @@ compiler, or CSS-in-JS runtime.
 | Dialog | `hw-dialog` on native `dialog`; `hw-dialog-header`, `hw-dialog-body`, `hw-dialog-footer` |
 | Combobox | `hw-combobox`, `hw-input`, `hw-listbox`, `hw-option`; `data-active` for keyboard focus, `aria-selected` for committed selection; `--hw-listbox-max-block-size` sets the height of the open list (default `18rem`), and an option row is `--hw-control-height` tall, padding included, unless its label wraps |
 | Surfaces | `hw-card`, `hw-card-header`, `hw-card-body`, `hw-card-footer` |
-| Feedback | `hw-badge` and `hw-alert`; `data-tone="neutral|success|warning|danger|info"` (neutral is badge default); badges support `data-variant="soft|outline|dot"` and `hw-badges` wrapping groups; [source notes](../../docs/nic-badges.md) |
+| Feedback | `hw-badge` and `hw-alert`; `data-tone="neutral|success|warning|danger|info"` (neutral is badge default); badges also have the tone `primary`, `data-variant="soft|neutral|outline|inverted|ghost|dot"`, an `hw-icon` before or after the text and `hw-badges` wrapping groups; [source notes](../../docs/nic-badges.md) |
 | Error summary | `hw-error-summary`, with `hw-error-summary-title` on its heading and `hw-error-summary-list` on its list of links |
 | Data | `hw-table-wrap`, `hw-table`, `hw-pagination`, `hw-breadcrumb`; native table semantics, `aria-current="page"`; `data-numeric` on numeric cells; `data-selected` on the `tr` of a selected row |
 | Pagination | `hw-pagination-item`, `hw-pagination-arrow`, `hw-pagination-gap` (`details`), `hw-pagination-gap-trigger` (`summary`), `hw-pagination-menu`, `hw-pagination-jump`; [source and keyboard notes](../../docs/nic-pagination.md) |
@@ -84,6 +84,7 @@ compiler, or CSS-in-JS runtime.
 | Popover and menu | `hw-popover`, `hw-popover-panel`, `hw-menu`, `hw-menu-content`, `hw-menu-item`; `data-align="start|end"` on the root; an open panel is moved by the controller-owned `--hw-panel-shift` to stay inside the viewport |
 | Status | `hw-progress`, `hw-skeleton`, `hw-spinner`, `hw-avatar`, `hw-divider` |
 | Mark on a corner | `hw-indicator-mark`; `data-dot`; `data-tone="danger|primary|neutral|info|success|warning"`; [shared rules](#rules-that-components-share) |
+| Indicator | `hw-indicator` around one element and its `hw-indicator-mark`, with `data-placement="top-end|top-start|bottom-end|bottom-start"` and `data-anchor="circle"`; `data-inline` for a mark in a line of text, which also takes the class `hw-badge` and `data-size="sm"` |
 | Colored surface | `data-on-color="true|false"` on the surface; what stands on it reads `--hw-on-color`, `--hw-on-color-hover` and `--hw-on-color-pressed`; [shared rules](#rules-that-components-share) |
 | Avatar options | `hw-avatar`; `data-size="40|64|80|120|sm|md|lg|xl"`, `data-variant="circle|square"`; [geometry and theme notes](../../docs/nic-avatars.md) |
 | Filter panel | `hw-filter-panel` on the `form`, with `data-open="true|false"`, the state of the content below 48rem |
@@ -301,17 +302,26 @@ commit recorded with its SHA-256 in `assets/icons/provenance.json`:
 | Display preferences | `sun-03`, `moon-02`, `translate`, `left-to-right-list-bullet`, `right-to-left-list-bullet` |
 | Brand | `github` |
 
+`saudi-riyal` is the sign of the currency. It comes with `riyal.css`, not from Hugeicons, and
+is used in the same way.
+
 An icon mirrors in right-to-left only with `data-directional="true"`. The components
 write it for `arrow-left-01`, `arrow-right-01`, `arrow-left-02`, `arrow-right-02` and
 `arrow-up-right-01` (their `directionalOptIn` in the provenance file). The two
 text-direction icons, `play` and the brand mark keep their physical orientation.
 
+A name without artwork draws nothing; in development React, Vue and Angular say so in the console.
+
 An icon of the application is a CSS rule that sets `--hw-icon-image`. Any single-colour
 SVG or PNG with a transparent ground serves; the mask draws it in the colour of the text:
 
 ```css
-.hw-icon[data-icon='stamp'] { --hw-icon-image: url('./stamp.svg'); }
+.hw-icon[data-icon='stamp'] { --hw-icon-image: url('/icons/stamp.svg'); }
 ```
+
+Write the address from the root of the site, as here. The browser looks for a relative one
+beside the stylesheet of Hawiyah, where the mask stands; it is right only when a bundler
+rewrites it.
 
 An own arrow that means forward or back takes `data-directional="true"` too.
 

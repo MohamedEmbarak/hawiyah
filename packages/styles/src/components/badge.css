@@ -32,6 +32,7 @@
 }
 .hw-badges { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .hw-badge {
+  --hw-icon-context-size: 1rem;
   --hw-tone: var(--hw-color-badge-neutral-text);
   --hw-tone-bg: var(--hw-color-badge-neutral-background);
   --hw-tone-border: var(--hw-color-badge-neutral-border);
@@ -48,8 +49,15 @@
 .hw-badge[data-tone='success'] { --hw-tone: var(--hw-color-badge-success-text); --hw-tone-bg: var(--hw-color-badge-success-background); --hw-tone-border: var(--hw-color-badge-success-border); --hw-badge-dot-color: currentColor; }
 .hw-badge[data-tone='warning'] { --hw-tone: var(--hw-color-badge-warning-text); --hw-tone-bg: var(--hw-color-badge-warning-background); --hw-tone-border: var(--hw-color-badge-warning-border); --hw-badge-dot-color: currentColor; }
 .hw-badge[data-tone='danger'] { --hw-tone: var(--hw-color-badge-danger-text); --hw-tone-bg: var(--hw-color-badge-danger-background); --hw-tone-border: var(--hw-color-badge-danger-border); --hw-badge-dot-color: currentColor; }
-/* The outline variant is an existing Hawiyah extension to the source. */
+.hw-badge[data-tone='primary'] { --hw-tone: var(--hw-color-link); --hw-tone-bg: var(--hw-color-primary-subtle); --hw-tone-border: var(--hw-color-primary-subtle-hover); --hw-badge-dot-color: currentColor; }
+/* The styles of a tag in the Platforms Code beside the soft one. Each takes its colours from those of the tone, so that none
+   needs a token of its own. */
+.hw-badge[data-variant='neutral'] { border-color: var(--hw-color-badge-neutral-border); background: var(--hw-color-badge-neutral-background); }
 .hw-badge[data-variant='outline'] { border-color: currentColor; background: transparent; }
+.hw-badge[data-variant='inverted'] { border-color: var(--hw-tone); background: var(--hw-tone); color: var(--hw-color-surface); }
+.hw-badge[data-variant='inverted'][data-tone='primary'] { --hw-tone: var(--hw-color-primary); color: var(--hw-color-on-primary); }
+/* The edge has no colour but keeps its width, so that the text stays where it is in the other styles. */
+.hw-badge[data-variant='ghost'] { border-color: transparent; background: transparent; }
 .hw-badge[data-variant='dot'] {
   min-inline-size: 0; min-block-size: var(--hw-profile-badge-status-height, 0px);
   gap: var(--hw-profile-badge-status-gap, var(--hw-space-1));
@@ -61,6 +69,6 @@
   flex: none; background: var(--hw-badge-dot-color);
 }
 @media (forced-colors: active) {
-  .hw-badge, .hw-badge[data-variant='outline'] { border-color: CanvasText; color: CanvasText; background: Canvas; }
+  .hw-badge, .hw-badge[data-variant], .hw-badge[data-variant][data-tone] { border-color: CanvasText; color: CanvasText; background: Canvas; }
   .hw-badge[data-variant='dot']::before { background: CanvasText; forced-color-adjust: none; }
 }

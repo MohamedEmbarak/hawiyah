@@ -103,6 +103,15 @@ document.querySelector('#request')?.addEventListener('hw:change', event => {
 `HwChangeEvent<TabsChangeDetail>` is the event with that detail, for a function that
 takes it.
 
+A controller whose root is not the control has `focus(options?: FocusOptions)`. It moves
+the focus to the control: the input of a field, the checked or first enabled choice of a
+group, the day of `createCalendar` or the row of `createTreeView` in the tab order (or
+the row with a value, `focus(value)`), the selected tab, the trigger of a popover or a
+menu, the first answer of `createFeedback`, the title of `createResultsView`, the
+summary of `createErrorSummary`. A disabled control does not take it, and a list does not
+open: the combobox and the search field open when the reader reaches the input with Tab
+or a click, or with `show()` of the combobox.
+
 ## Scope
 
 The [expansion markup contract](./EXPANSION-API.md) covers password visibility,
@@ -332,6 +341,10 @@ opens therefore returns focus to the trigger when it closes; an action that
 moves focus elsewhere keeps it there. An Escape that a control inside a popover
 or menu panel, or the application, has cancelled (`preventDefault`) leaves the
 panel open.
+
+The controllers of both have `open`, `show()`, `close(restore?)` and `destroy()`.
+`close()` returns focus that is inside the panel to the trigger; `close(true)`
+focuses the trigger in any case and `close(false)` never.
 
 `createPopover` and `createMenu` keep an open panel inside the viewport: it is
 shifted on opening and on resize, in both directions of text. `data-align="end"`
@@ -886,6 +899,30 @@ no `dl`.
   <p class="hw-stat-description">This month</p>
   <span class="hw-stat-trend" data-tone="success"><span class="hw-icon" data-icon="arrow-up-01" aria-hidden="true"></span>12%</span>
 </div>
+```
+
+#### Badge
+
+A label that is no control. `data-tone` is `neutral`, `primary`, `success`, `warning`,
+`danger` or `info`, and `data-variant` is `soft`, `neutral`, `outline`, `inverted`, `ghost`
+or `dot`. An icon is decoration: the text says the same.
+
+```html
+<span class="hw-badge" data-tone="success"><span class="hw-icon" data-icon="checkmark-circle-02" aria-hidden="true"></span>Verified</span>
+<span class="hw-badge" data-tone="primary" data-variant="outline">Opens the municipality site<span class="hw-icon" data-icon="link-square-02" aria-hidden="true"></span></span>
+```
+
+#### Indicator
+
+A count or a dot on the corner of one element, or alone in a line of text. The mark is
+hidden and the words after it are read in its place. On a button or a link leave the words
+out and put them into the name of the control. With nothing to tell, leave the mark out. It
+announces nothing: say once and in words what is new.
+
+```html
+<span class="hw-indicator" data-placement="top-end" data-anchor="circle"><span class="hw-avatar" role="img" aria-label="Sara Alharbi">SA</span><span class="hw-indicator-mark hw-badge" data-tone="danger" data-size="sm" aria-hidden="true">3</span><span class="hw-sr-only">3 open requests</span></span>
+<span class="hw-indicator" data-placement="bottom-start"><span class="hw-avatar" role="img" aria-label="Sara Alharbi">SA</span><span class="hw-indicator-mark" data-dot data-tone="success" aria-hidden="true"></span><span class="hw-sr-only">Online</span></span>
+<span class="hw-indicator" data-inline><span class="hw-indicator-mark hw-badge" data-tone="danger" data-size="sm">12</span></span>
 ```
 
 #### Timeline

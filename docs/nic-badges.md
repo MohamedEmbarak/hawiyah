@@ -32,8 +32,8 @@ visual parity. A named medium source font maps to Hawiyah's bundled medium weigh
 
 ## Usage and intentional adaptations
 
-React/Vue `Badge` and Angular `hw-badge` accept `tone` and
-`variant="soft|outline|dot"`. Vanilla uses the corresponding `data-tone` and
+React/Vue `Badge` and Angular `hw-badge` accept `tone`,
+`variant="soft|neutral|outline|inverted|ghost|dot"`, `icon` and `iconEnd`. Vanilla uses the corresponding `data-tone` and
 `data-variant` attributes on a `span`. React/Vue continue accepting native data
 attributes; a typed `variant` takes precedence. In Angular the `hw-badge` host is
 the badge itself (`hw-badge.hw-badge`), so `class`, `id` and ARIA attributes
@@ -47,11 +47,17 @@ region. Never communicate status by color or a dot alone.
 <div class="hw-badges">
   <span class="hw-badge" data-tone="success">تم حفظ الطلب</span>
   <span class="hw-badge" data-tone="info" data-variant="dot">قيد المراجعة</span>
+  <span class="hw-badge" data-tone="primary" data-variant="outline"><span class="hw-icon" data-icon="link-square-02" aria-hidden="true"></span>يفتح الموقع</span>
 </div>
 ```
 
-The outline variant remains a Hawiyah extension, with a transparent background
-and current-color border. Source default-badge margins are represented by the
+An icon is decoration of 16px beside the text and never stands alone.
+
+The Platforms Code page of the tags has five styles, which the page of the NIC does
+not: outline, neutral, inverted and ghost stand beside the soft one, and `primary`
+is the tone of the brand. They take their colors from those of the tone, and the
+text of each reaches 4.5:1 on a card and on the page in both themes and modes
+(`packages/styles/test/badge.test.ts`). Source default-badge margins are represented by the
 consistent group gap, rather than giving only neutral badges extra margins.
 Status labels can grow when text wraps; the dot never shrinks. Long labels can
 wrap inside narrow containers. Badges are informational, so their heights are
@@ -63,10 +69,10 @@ the tone color. Custom themes inherit DGA geometry and can override
 `--hw-color-badge-{tone}-text`, `--hw-color-badge-{tone}-background`,
 `--hw-color-badge-{tone}-border` and `--hw-color-badge-neutral-dot`.
 The existing `--hw-tone` / `--hw-tone-bg` component overrides remain available.
-Forced colors uses system text/borders and preserves the decorative dot.
+Forced colors gives every variant system text and a border and preserves the decorative dot.
 No animation, calendar calculations or interactive input behavior changes.
 
-All five tones and three variants appear in the guide's ready examples and
+The first five tones and three variants appear in the guide's ready examples and
 native React/Vue/Angular editor projects, with imports and localized labels.
 The vanilla main preview shows all five tones; its ready gallery covers all
 three variants.

@@ -78,3 +78,26 @@ export const searchResultsMarkup = {
 export const searchSections = [
   { id: 'services', title: 'Services', items: [searchResults.items[0], searchResults.items[2]] }, { id: 'news', title: 'News', items: [] }, { id: 'documents', title: 'Documents', items: [searchResults.items[1]] },
 ] as const;
+
+/** The marks of an Indicator: on the corner of an element, or alone in a line. */
+const indicatorMark = (text: string, hidden = true, tone = 'danger') => `<span${hidden ? ' aria-hidden="true"' : ''} class="hw-indicator-mark hw-badge" data-size="sm" data-tone="${tone}">${text}</span>`;
+const indicatorDot = (tone: string) => `<span aria-hidden="true" class="hw-indicator-mark" data-dot="" data-tone="${tone}"></span>`;
+const onPerson = (rest: string, attributes = '') => `<span class="hw-indicator"${attributes} data-placement="top-end"><b>SA</b>${rest}</span>`;
+export const indicatorMarkup = {
+  count: onPerson(`${indicatorMark('3')}<span class="hw-sr-only">3 open requests</span>`, ' data-anchor="circle"'),
+  dot: `<span class="hw-indicator" data-placement="bottom-start"><b>SA</b>${indicatorDot('success')}<span class="hw-sr-only">Online</span></span>`,
+  /** What stands on a button has no words of its own. */
+  silent: onPerson(indicatorMark('3')),
+  nothing: onPerson(''),
+  alone: `<span class="hw-indicator" data-inline="">${indicatorMark('12', false)}</span>`,
+  aloneWords: `<span class="hw-indicator" data-inline="">${indicatorMark('12', true, 'neutral')}<span class="hw-sr-only">12 open requests</span></span>`,
+  empty: '<span class="hw-indicator" data-inline=""></span>',
+} as const;
+
+/** Badges with icons beside their text. */
+const badgeIcon = (name: string) => `<span aria-hidden="true" class="hw-icon" data-icon="${name}"></span>`;
+export const badgeMarkup = {
+  before: `<span class="hw-badge" data-tone="success">${badgeIcon('checkmark-circle-02')}Verified</span>`,
+  after: `<span class="hw-badge" data-tone="primary" data-variant="outline">Opens the municipality site${badgeIcon('link-square-02')}</span>`,
+  plain: '<span class="hw-badge" data-tone="neutral">Draft</span>',
+} as const;
