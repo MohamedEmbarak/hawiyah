@@ -12,8 +12,8 @@ const mount: MountDialog = async (kind, first) => {
   const container = document.createElement('div'); document.body.append(container); const log: string[] = [];
   const state = reactive({ open: first.open ?? false, options: first as DialogOptions });
   const app = createApp({ render() {
-    const { open: _open, refuse, title = true, description = true, content = true, showCloseButton = true, look: { icon, ...look } = {}, ...rest } = state.options;
-    const given = { ...rest, ...look, open: state.open, 'onUpdate:open': (value: boolean) => { log.push(`open:${value}`); state.open = value; }, onOpenChangeComplete: (value: boolean) => { log.push(`complete:${value}`); },
+    const { open: _open, refuse, hold, title = true, description = true, content = true, showCloseButton = true, look: { icon, ...look } = {}, ...rest } = state.options;
+    const given = { ...rest, ...look, open: state.open, 'onUpdate:open': (value: boolean) => { log.push(`open:${value}`); if (!hold) state.open = value; }, onOpenChangeComplete: (value: boolean) => { log.push(`complete:${value}`); },
       onCloseRequest: (request: { reason: string; preventDefault(): void }) => { log.push(`request:${request.reason}`); if (refuse) request.preventDefault(); } };
     const trigger = ({ attrs }: { attrs: object }) => h('button', { id: 'opener', ...attrs }, 'Open');
     const body = () => content ? [h('input', { type: 'file', id: 'file' }), h('button', { id: 'inside' }, 'Inside'), h(Dialog, { title: 'Sure?', closeLabel: 'No', 'onUpdate:open': (value: boolean) => { log.push(`inner:${value}`); } }, { trigger: ({ attrs }: { attrs: object }) => h('button', { id: 'ask', ...attrs }, 'Ask') })] : [];

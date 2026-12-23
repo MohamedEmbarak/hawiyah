@@ -19,6 +19,8 @@ export interface DialogOptions {
   initialFocus?: 'title' | (() => HTMLElement | null); finalFocus?: () => HTMLElement | null;
   /** Whether the application refuses every close request. */
   refuse?: boolean;
+  /** Whether the application keeps its state when the dialog asks for another one. React and Vue have it. */
+  hold?: boolean;
   title?: boolean; description?: boolean;
   /** Whether the dialog holds something of the application (default true). */
   content?: boolean;
@@ -149,6 +151,11 @@ export function dialogCases(adapter: string, kinds: readonly DialogKind[], mount
       await opened(page); await page.run(() => press(at('inside'))); expect(document.activeElement).toBe(at('opener'));
       // An assistive technology presses the button while the focus stays in another control.
       at('next').focus(); await opened(page); await page.run(() => press(at('inside'))); expect(document.activeElement).toBe(at('opener'));
+    });
+    if (adapter === 'React' || adapter === 'Vue') it('[DIALOG-TRIGGER-02] a button whose opening the application did not accept gives way to the one that is pressed later', async () => {
+      const page = await start(kind, { hold: true }); await page.run(() => at('opener').click()); expect(outer().open).toBe(false); expect(page.log).toEqual(['open:true']);
+      at('next').focus(); await page.run(() => at('next').click()); await page.update({ hold: false, open: true }); expect(outer().open).toBe(true);
+      await page.run(() => press(at('inside'))); expect(outer().open).toBe(false); expect(document.activeElement).toBe(at('next'));
     });
     if (adapter !== 'vanilla' && kind !== 'NavigationDrawer') it('[DIALOG-MARKUP-01] the packaged dialog and the parts have the same markup', async () => {
       await start(kind, { content: false });

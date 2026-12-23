@@ -130,6 +130,11 @@ describe('createModal', () => {
     part('opener').focus(); outer.modal.opener = part('other'); outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('other')); part('opener').focus(); outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('opener'));
     const remove = vi.spyOn(document, 'removeEventListener'); outer.modal.destroy(); expect(remove).toHaveBeenCalledWith('click', expect.any(Function), true);
   });
+  it('[MODAL-23] a control that was named for an opening that never came gives way to the one that is pressed later', () => {
+    const outer = make('outer'); outer.modal.opener = part('opener'); part('other').focus(); part('other').click(); outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('other'));
+    // It still counts when the opening comes late, also after a press beside every control.
+    part('other').focus(); outer.modal.opener = part('opener'); document.body.click(); outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('opener'));
+  });
   it('[MODAL-15] gives the focus to finalFocus, else to the opener, and warns once when neither is left', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); const outer = make('outer');
     outer.settings.finalFocus = () => { log.push(`asked:${outer.open}`); return part('other'); }; outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('other')); expect(log).toContain('asked:false');
