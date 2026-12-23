@@ -36,9 +36,11 @@ const unsettled: Record<string, string> = {
   'hw-calendar-day[data-today]': 'only without a framework, beside the `aria-current` of all four',
   'hw-pagination-gap-trigger[aria-disabled]': 'in a disabled fieldset, where the pagination without a framework has no such button',
   'hw-menu[data-side]': 'no component writes it, and no page explains it', 'hw-popover[data-side]': 'the same',
-  'hw-pin-input[data-size]': 'on an input that has the class itself; the component has no size yet',
+  'hw-pin-input[data-size]': 'on an input that has the class itself; the component has no size yet', 'input.hw-pin-input': 'the component has the class on its field',
 };
 const css = ['packages/styles/src', 'packages/styles/src/components'].flatMap(folder => readdirSync(folder).filter(file => file.endsWith('.css')).map(file => readFileSync(`${folder}/${file}`, 'utf8'))).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+/** Each element that a rule names beside a class, such as `img.hw-avatar`. */
+const tagged = [...css.matchAll(/(?<![\w.#-])([a-z][a-z0-9-]*)((?:\.[a-z][\w-]*)+)/g)].flatMap(([, tag, chain]) => [...chain!.matchAll(/\.(hw-[a-z0-9-]+)/g)].map(match => [tag!, match[1]!] as const));
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 beforeAll(() => {
@@ -104,10 +106,12 @@ describe('The parts of the components', () => {
     expect(parts.map(part => part.class).filter((name, index, all) => all.indexOf(name) !== index)).toEqual([]);
     expect([...styled].filter(name => !byClass.has(name) && !inside.has(name)).sort()).toEqual([]);
     expect(parts.filter(part => styled.has(part.class) === Boolean(part.hook)).map(part => part.class)).toEqual([]);
+    // An element that a rule names beside a class is one that the list names.
+    expect(tagged.filter(([tag, name]) => { const element = byClass.get(name)?.element ?? '*'; return element !== '*' && !element.split(', ').includes(tag) && !(`${tag}.${name}` in unsettled); }).map(pair => pair.join('.'))).toEqual([]);
   });
 
   it('[PARTS-05] every state that the stylesheet draws is listed', async () => {
-    const all: Rendered[] = [], problems = new Set<string>(), drawn = new Set<string>(); for (const adapter of adapters) all.push(...await everything(adapter));
+    const all: Rendered[] = [], problems = new Set<string>(), drawn = new Set(tagged.map(pair => pair.join('.'))); for (const adapter of adapters) all.push(...await everything(adapter));
     for (const [, name, list] of css.matchAll(/\.(hw-[a-z0-9-]+)((?:\[[^\]]+\]|:(?!has\()[a-z-]+(?:\([^()]*\))?)+)/g)) for (const [, attribute, value] of list!.matchAll(/\[([\w-]+)(?:[~|^$*]?=['"]?([^'"\]]*)['"]?)?\]/g)) {
       drawn.add(`${name}[${attribute}]`);
       const part = byClass.get(name!); if (!part || !isState(attribute!) || `${name}[${attribute}]` in unsettled) continue;

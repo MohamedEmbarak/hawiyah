@@ -3,7 +3,7 @@
   "parts": [
     {
       "class": "hw-number-field",
-      "element": "div",
+      "element": "div, input",
       "description": "The field; without a label it is the row of the buttons or the input.",
       "since": "0.2.0"
     },
