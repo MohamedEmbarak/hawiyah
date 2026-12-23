@@ -1,7 +1,7 @@
 // page-header: the head of a page with every region, and the head of a section that has a title alone. The first action opens
 // the next page as a router does: the application renders the new head, focuses its title and changes the title of the
 // document. `stack=1` in the address stacks the actions on a phone.
-import { afterNextRender, Component, inject, Injector, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, inject, Injector, signal, ViewChild } from '@angular/core';
 import { HwBadgeComponent, HwBreadcrumbComponent, HwButtonDirective, HwPageHeaderComponent } from '@hawiyah/angular';
 import { Badge, Breadcrumb, Button, PageHeader } from '@hawiyah/react';
 import { Badge as VueBadge, Breadcrumb as VueBreadcrumb, Button as VueButton, PageHeader as VuePageHeader } from '@hawiyah/vue';
@@ -16,7 +16,7 @@ const texts = ({ t, adapter, params }: FixtureContext) => ({
     t('Request to renew the commercial licence of an establishment with several branches', 'طلب تجديد الرخصة التجارية لمنشأة لها عدة فروع في أكثر من منطقة إدارية'),
     t('Documents of the request', 'مستندات الطلب'),
   ],
-  breadcrumbs: [{ label: t('Home', 'الرئيسية'), href: '#home' }, { label: t('My requests', 'طلباتي'), href: '#requests' }],
+  breadcrumbs: [{ label: t('Home', 'الرئيسية'), href: '#home' }, { label: t('My requests', 'طلباتي'), href: '#requests' }, { label: t('Request', 'الطلب') }],
   path: t('Path', 'المسار'),
   status: t('Under review', 'قيد المراجعة'),
   reference: 'HW-2026-004512',
@@ -31,7 +31,7 @@ const fixture: FixtureCase = {
   vanilla(root, context) {
     const text = texts(context);
     html(root, `<header class="hw-page-header" id="${text.id}"${text.narrowLayout ? ' data-narrow-layout="stack"' : ''}>
-      <nav class="hw-breadcrumb" aria-label="${text.path}"><ol>${text.breadcrumbs.map(({ label, href }) => `<li><a href="${href}">${label}</a></li>`).join('')}</ol></nav>
+      <nav class="hw-breadcrumb" aria-label="${text.path}"><ol>${text.breadcrumbs.map(({ label, href }) => `<li>${href ? `<a href="${href}">${label}</a>` : `<span aria-current="page">${label}</span>`}</li>`).join('')}</ol></nav>
       <div class="hw-page-header-main">
         <div><h1 class="hw-page-header-title" id="${text.id}-title" tabindex="-1">${text.titles[0]}</h1><div class="hw-page-header-meta"><span class="hw-badge" data-tone="info">${text.status}</span><bdi>${text.reference}</bdi></div><p>${text.description}</p></div>
         <div class="hw-page-header-actions"><button class="hw-button" type="button" data-variant="primary" data-size="md">${text.next}</button>${text.others.map((label) => `<button class="hw-button" type="button" data-variant="secondary" data-size="md">${label}</button>`).join('')}</div>
@@ -95,12 +95,12 @@ const fixture: FixtureCase = {
     class FixturePageHeader {
       text = text;
       page = signal(0);
-      head = viewChild.required<HwPageHeaderComponent>('head');
+      @ViewChild('head') head!: HwPageHeaderComponent;
       injector = inject(Injector);
       open() {
         this.page.update((page) => page + 1);
         document.title = text.titles[this.page() % 2]!;
-        afterNextRender(() => this.head().focus(), { injector: this.injector });
+        afterNextRender(() => this.head.focus(), { injector: this.injector });
       }
     }
     return mountAngular(root, FixturePageHeader);

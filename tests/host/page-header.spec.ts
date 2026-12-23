@@ -31,7 +31,7 @@ test(`${id}: the size of the title keeps to two steps of the type scale, and a s
   for (const [width, h1, h2] of [[767, ['24px', '32px'], ['20px', '30px']], [768, ['30px', '38px'], ['24px', '32px']], [1440, ['30px', '38px'], ['24px', '32px']]] as const) {
     await page.setViewportSize({ width, height: 900 });
     for (const adapter of ADAPTERS) for (const [level, expected] of [[1, h1], [2, h2]] as const) {
-      const look = await computed(section(page, adapter).getByRole('heading', { level }), ['font-size', 'line-height', 'font-weight', 'margin-top', 'margin-bottom']);
+      const look = await computed(section(page, adapter).locator('.hw-page-header').getByRole('heading', { level }), ['font-size', 'line-height', 'font-weight', 'margin-top', 'margin-bottom']);
       expect.soft([look['font-size'], look['line-height']], `${adapter} h${level} at ${width}px`).toEqual(expected);
       expect.soft([look['font-weight'], look['margin-top'], look['margin-bottom']]).toEqual(['700', '0px', '0px']);
     }

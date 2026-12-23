@@ -17,7 +17,7 @@ const methods: Record<string, string[]> = {
   // HW_FIELD: what a field offers to the control inside it.
   HwFieldComponent: ['descriptionIds', 'invalid', 'labelId'],
   HwSearchFieldComponent: ['focus'], HwDateFieldsComponent: ['focus'], HwIdentifierFieldComponent: ['focus'],
-  HwIconButtonComponent: ['focus'], HwCopyButtonComponent: ['focus'], HwErrorSummaryComponent: ['focus'], HwConfirmationPanelComponent: ['focus'], HwResultsViewComponent: ['focus'],
+  HwIconButtonComponent: ['focus'], HwCopyButtonComponent: ['focus'], HwErrorSummaryComponent: ['focus'], HwConfirmationPanelComponent: ['focus'], HwPageHeaderComponent: ['focus'], HwResultsViewComponent: ['focus'],
   HwDialogComponent: ['close', 'show'], HwDrawerComponent: ['close', 'show'], HwNavigationDrawerComponent: ['close', 'show'],
   HwPopoverComponent: ['close', 'show', 'toggle'], HwMenuComponent: ['close', 'show', 'toggle'], HwPortalHeaderComponent: ['close'],
 };
