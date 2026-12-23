@@ -238,6 +238,21 @@ describe.each(palettes.map(look => [look.name, look] as const))('%s', (_, look) 
     expect(edge('<input class="hw-slider" type="range" aria-invalid="true">', 'input', '--_hw-slider-edge')).toBe(color('danger'));
     expect(edge('<fieldset class="hw-field hw-range-slider" aria-invalid="true"><input type="range"></fieldset>', 'input', '--_hw-slider-edge')).toBe(color('danger'));
   });
+  it('[error-group] the edge of a star and the edges of a slider are seen in an error, and nothing moves', () => {
+    const star = (more: string, checked = '') => show(`<fieldset class="hw-field hw-rating" ${more}><label><input type="radio" ${checked}><span aria-hidden="true">★</span></label></fieldset>`, 'span')[0]!;
+    // An empty star has its outline alone; a chosen one keeps its fill.
+    expect(look.ratio(look.style(star('aria-invalid="true"'), '-webkit-text-stroke').replace('1px ', ''))).toBeGreaterThanOrEqual(3);
+    expect(look.style(star('aria-invalid="true"', 'checked'), 'color')).toBe(look.style(star('', 'checked'), 'color'));
+    for (const [html, selector] of [['<input class="hw-slider" type="range">', 'input'], ['<fieldset class="hw-field hw-range-slider"><input type="range"></fieldset>', 'input']] as const) {
+      const wrong = show(html.replace('>', ' aria-invalid="true">'), selector)[0]!; for (const part of ['edge', 'ring']) expect(look.ratio(look.style(wrong, `--_hw-slider-${part}`)), `${html} ${part}`).toBeGreaterThanOrEqual(3);
+      const size = look.style(wrong, 'block-size'); expect(look.style(show(html, selector)[0]!, 'block-size')).toBe(size);
+    }
+  });
+  it('[slider-size] a small slider has the height of a small control', () => {
+    for (const html of ['<input class="hw-slider" type="range" data-size="SIZE">', '<fieldset class="hw-field hw-range-slider" data-size="SIZE"><input class="hw-slider" type="range"></fieldset>']) {
+      expect(['sm', 'md'].map(size => look.style(show(html.replace('SIZE', size), 'input')[0]!, 'block-size')), html).toEqual([look.token('control-height-sm'), look.token('control-height')]);
+    }
+  });
   it('[value-boxes] every box that holds a value has the radius of a field and an edge of 3:1', () => {
     const field = look.style(show('<input class="hw-input">', 'input')[0]!, 'border-radius');
     for (const [html, selector] of [

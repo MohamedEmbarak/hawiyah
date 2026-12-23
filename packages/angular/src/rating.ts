@@ -2,17 +2,21 @@ import { booleanAttribute, Component, forwardRef, Input } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { normalizeRatingMax, normalizeRatingValue } from '@hawiyah/core';
 import { isDisabled } from '@hawiyah/core/internal';
+import { HwButtonComponent } from './button';
+import { choiceClear, HwChoiceAnswer } from './choice-answer';
+import { controlAria, fieldEnd, groupFocus } from './field-templates';
 import { HwTexts } from './text';
-import { controlAria, fieldEnd, fieldLegend, groupFocus } from './field-templates';
-import { HwExpandedValueControl } from './value-control';
 
-@Component({selector: 'hw-rating', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwRatingComponent), multi: true}], template: `<fieldset class="hw-field hw-rating" [disabled]="disabled" [attr.data-hw-readonly]="readOnly || null" ${controlAria} ${groupFocus}>${fieldLegend}@for (rating of ratings; track rating) {<label><input type="radio" [name]="name || controlId" [attr.form]="form" [value]="rating" [checked]="currentInput === rating" [required]="required" [attr.aria-disabled]="readOnly || null" (click)="guardClick($event)" (keydown)="guardKey($event)" (change)="changed($event, rating)" (blur)="touch()"><span aria-hidden="true">★</span><span class="hw-sr-only">{{ texts.call('getRatingLabel', getRatingLabel, [rating, total]) }}</span></label>}${fieldEnd}</fieldset>`})
-export class HwRatingComponent extends HwExpandedValueControl<number> {
+/** A choice of one to `max` stars. 0 is no answer. */
+@Component({selector: 'hw-rating', standalone: true, imports: [HwButtonComponent], providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwRatingComponent), multi: true}], template: `<fieldset class="hw-field hw-rating" role="radiogroup" [attr.aria-required]="required || null" [disabled]="disabled" [attr.data-hw-readonly]="readOnly || null" ${controlAria} ${groupFocus}>@if (label) {<legend class="hw-label" [id]="decorationId + '-legend'">{{ label }}@if (required) {<span class="hw-required-marker" aria-hidden="true"> *</span>}</legend>}@for (rating of ratings; track rating) {<label [attr.data-selected]="rating <= currentInput || null"><input type="radio" [name]="name || controlId" [attr.form]="form" [value]="rating" [checked]="currentInput === rating" [required]="required" [attr.aria-label]="texts.call('getRatingLabel', getRatingLabel, [rating, total]) || null" [attr.aria-disabled]="readOnly || null" (click)="guardClick($event)" (keydown)="guardKey($event)" (change)="changed($event, rating)" (blur)="touch()"><span aria-hidden="true">★</span></label>}${choiceClear}${fieldEnd}</fieldset>`})
+export class HwRatingComponent extends HwChoiceAnswer<number> {
   override value = 0; protected emptyValue() { return 0; }
   @Input() max = 5;
   /** Accessible name of each rating option. */
   @Input() getRatingLabel?: string | ((value: number, max: number) => string);
   protected readonly texts = new HwTexts('hw-rating');
+  constructor() { super(); this.texts.watch(() => this.checkAnswer()); }
+  protected get hasAnswer() { return this.currentInput > 0; }
   protected get total() { return normalizeRatingMax(this.max); }
   protected get currentInput() { return Math.floor(normalizeRatingValue(this.value, this.total)); }
   protected get ratings() { return Array.from({length: this.total}, (_, i) => i + 1); }

@@ -9,6 +9,8 @@ export const RangeSlider = defineComponent({
   inheritAttrs: false,
   props: {
     ...numberProps,
+    /** 'sm' makes each row lower. The thumbs and the tracks stay as they are. */
+    size: { type: String as PropType<"sm" | "md">, default: "md" },
     modelValue: Array as unknown as PropType<readonly [number, number]>,
     /** No declared default: the empty value is [min, max]. */
     defaultValue: {
@@ -63,6 +65,7 @@ export const RangeSlider = defineComponent({
         mergeProps(attrs, {
           ref: group,
           class: "hw-field hw-range-slider",
+          "data-size": props.size,
           disabled: props.disabled,
           "aria-describedby": field.controlAttrs.value["aria-describedby"],
           "aria-invalid": field.controlAttrs.value["aria-invalid"],

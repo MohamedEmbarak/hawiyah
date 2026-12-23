@@ -1,7 +1,7 @@
 // Compiled by public-members.test.ts with the Angular compiler; no test imports it.
 // Accepted binds every list input, accepted() calls every documented method, and each line of rejected uses a member that is not public.
 import { Component, signal } from '@angular/core';
-import { HwAccordionComponent, HwCheckboxGroupComponent, HwComboboxComponent, HwConfirmationPanelComponent, HwCopyButtonComponent, HwDateFieldsComponent, HwDialogComponent, HwDrawerComponent, HwErrorSummaryComponent, HwFileDropzoneComponent, HwFileUploadComponent, HwIconButtonComponent, HwIdentifierFieldComponent, HwMenuComponent, HwMultiSelectComponent, HwNavigationDrawerComponent, HwPopoverComponent, HwPortalHeaderComponent, HwRangeSliderComponent, HwResultsViewComponent, HwSearchFieldComponent, HwTabComponent, HwTabsComponent, HwTagInputComponent, HwTextFieldComponent, HwToggleGroupComponent, HwTreeViewComponent } from '@hawiyah/angular';
+import { HwAccordionComponent, HwCheckboxGroupComponent, HwComboboxComponent, HwConfirmationPanelComponent, HwCopyButtonComponent, HwDateFieldsComponent, HwDialogComponent, HwDrawerComponent, HwErrorSummaryComponent, HwFileDropzoneComponent, HwFileUploadComponent, HwIconButtonComponent, HwIdentifierFieldComponent, HwMenuComponent, HwMultiSelectComponent, HwNavigationDrawerComponent, HwPopoverComponent, HwPortalHeaderComponent, HwRangeSliderComponent, HwRatingComponent, HwResultsViewComponent, HwSearchFieldComponent, HwSliderComponent, HwTabComponent, HwTabsComponent, HwTagInputComponent, HwTextFieldComponent, HwToggleGroupComponent, HwTreeViewComponent } from '@hawiyah/angular';
 
 const group = 'label="Sites" [options]="options"';
 const search = `${group} searchLabel="Filter" emptyMessage="None" [getResultsMessage]="count"`;
@@ -9,18 +9,20 @@ const tags = 'label="Tags" [getRemoveLabel]="name"';
 const tree = 'label="Sections" [items]="[]" [getExpandLabel]="node" [getCollapseLabel]="node"';
 const range = 'label="Fee" lowerLabel="From" upperLabel="To"';
 
-@Component({ selector: 'app-accepted', standalone: true, imports: [HwAccordionComponent, HwCheckboxGroupComponent, HwFileDropzoneComponent, HwFileUploadComponent, HwMultiSelectComponent, HwRangeSliderComponent, HwTagInputComponent, HwToggleGroupComponent, HwTreeViewComponent], template: `
+@Component({ selector: 'app-accepted', standalone: true, imports: [HwAccordionComponent, HwCheckboxGroupComponent, HwFileDropzoneComponent, HwFileUploadComponent, HwMultiSelectComponent, HwRangeSliderComponent, HwRatingComponent, HwSliderComponent, HwTagInputComponent, HwToggleGroupComponent, HwTreeViewComponent], template: `
 <hw-checkbox-group ${group} [value]="given" (valueChange)="held = $event" /><hw-checkbox-group ${group} [(value)]="held" /><hw-checkbox-group ${group} [(value)]="signalled" />
 <hw-multi-select ${search} [value]="given" (valueChange)="held = $event" /><hw-multi-select ${search} [(value)]="held" /><hw-multi-select ${search} [(value)]="signalled" />
 <hw-tag-input ${tags} [value]="given" (valueChange)="held = $event" /><hw-tag-input ${tags} [(value)]="held" /><hw-tag-input ${tags} [(value)]="signalled" />
 <hw-toggle-group ${group} multiple [value]="given" (valueChange)="chosen = $event" /><hw-toggle-group ${group} multiple [(value)]="chosen" />
+<hw-toggle-group label="Requests" [options]="folders" [itemTemplate]="own" clearLabel="Clear" clearedMessage="Cleared" requiredMessage="Choose one" orientation="vertical" fullWidth iconOnly [(value)]="chosen" /><ng-template #own let-item><b>{{ item.count }}</b></ng-template>
+<hw-rating label="Score" getRatingLabel="{value} of {max}" clearLabel="Clear" clearedMessage="Cleared" requiredMessage="Choose" [(value)]="total" /><hw-slider label="Distance" size="sm" [(value)]="total" />
 <hw-tree-view ${tree} [expanded]="given" (expandedChange)="held = $event" /><hw-tree-view ${tree} [(expanded)]="held" /><hw-tree-view ${tree} [(expanded)]="signalled" />
 <hw-accordion [items]="[]" [expanded]="given" (expandedChange)="held = $event" /><hw-accordion [items]="[]" [(expanded)]="held" />
 <hw-file-upload label="Files" [value]="givenFiles" (valueChange)="files = $event" /><hw-file-upload label="Files" [(value)]="files" />
 <hw-file-dropzone label="Files" dropLabel="Drop" [value]="givenFiles" (valueChange)="files = $event" (rejected)="files = $event" /><hw-file-dropzone label="Files" dropLabel="Drop" [(value)]="files" />
-<hw-range-slider ${range} [value]="givenPair" (valueChange)="pair = $event" /><hw-range-slider ${range} [(value)]="pair" />` })
+<hw-range-slider ${range} size="sm" [value]="givenPair" (valueChange)="pair = $event" /><hw-range-slider ${range} [(value)]="pair" />` })
 export class Accepted {
-  options = [{ value: 'a', label: 'A' }];
+  options = [{ value: 'a', label: 'A' }]; folders = [{ value: 'open', label: 'Open, 12', count: 12 }]; total = 0;
   given: readonly string[] = ['a']; held: string[] = []; signalled = signal<string[]>([]); chosen: string | string[] = [];
   givenFiles: readonly File[] = []; files: File[] = []; givenPair: readonly [number, number] = [0, 1]; pair: [number, number] = [0, 1];
   count = (value: number) => String(value); name = (value: string) => value; node = (value: { label: string }) => value.label;

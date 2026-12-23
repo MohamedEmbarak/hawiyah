@@ -2,7 +2,8 @@ import { defineComponent, h, mergeProps, nextTick, ref } from "vue";
 import type { PropType } from "vue";
 import { normalizeRatingMax, normalizeRatingValue } from "@hawiyah/core";
 import { isDisabled } from "@hawiyah/core/internal";
-import { cssValue, optionalText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { choiceAnswerProps, useChoiceClear } from "./choice-clear.js";
+import { cssValue, optionalText, requiredMarker, sharedText, textOf, useFailedSubmission, useField, useFormReset, useRequiredMessage, useSettings, useValue } from "./shared.js";
 import { numberProps } from "./value-props.js";
 
 // A rating counts from 1 in whole stars.
@@ -14,13 +15,16 @@ export const Rating = defineComponent({
     ...ratingNumberProps,
     defaultValue: { type: Number, default: 0 },
     max: { type: Number, default: 5 },
+    /** The name of each star, such as "3 of 5". */
     getRatingLabel: [String, Function] as PropType<string | ((value: number, max: number) => string)>,
+    ...choiceAnswerProps,
   },
   emits: { "update:modelValue": (_value: number) => true },
   setup(props, { attrs, emit }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
-    const group = ref<HTMLElement>();
+    const group = ref<HTMLElement>(), settings = useSettings();
+    useRequiredMessage(group, () => sharedText("Rating", "requiredMessage", props.requiredMessage, settings));
     useFailedSubmission(group, field.failed);
     const model = useValue(
       () => props.modelValue,
@@ -35,21 +39,27 @@ export const Rating = defineComponent({
       });
     };
     useFormReset(element, () => model.set(props.defaultValue), syncRadios);
+    const clear = useChoiceClear("Rating", group, props, () => { model.set(0); void nextTick(syncRadios); });
     return () => {
       const count = normalizeRatingMax(props.max);
       const current = Math.floor(normalizeRatingValue(model.value.value, count));
+      // The radio buttons take the name and the form, not the fieldset.
+      const { name, form, ...rest } = attrs, legend = `${field.id.value}-legend`, named = attrs["aria-label"] || attrs["aria-labelledby"];
+      const labelledBy = props.label && !named ? legend : field.controlAttrs.value["aria-labelledby"] as string | undefined;
       return h(
         "fieldset",
-        mergeProps(attrs, {
+        mergeProps({ role: "radiogroup" }, rest, {
           ref: group,
           class: "hw-field hw-rating",
           disabled: props.disabled,
           "data-hw-readonly": props.readonly || undefined,
+          "aria-labelledby": labelledBy,
+          "aria-required": props.required || undefined,
           "aria-describedby": field.controlAttrs.value["aria-describedby"],
           "aria-invalid": field.controlAttrs.value["aria-invalid"],
         }),
         [
-          props.label && h("legend", { class: "hw-label" }, [props.label, props.required && requiredMarker()]),
+          props.label && h("legend", { class: "hw-label", id: legend }, [props.label, props.required && requiredMarker()]),
           ...Array.from({ length: count }, (_, index) =>
             h(
               "label",
@@ -60,12 +70,11 @@ export const Rating = defineComponent({
                 h("input", {
                   ref: index === 0 ? element : undefined,
                   type: "radio",
-                  name: attrs.name ?? `${field.id.value}-rating`,
-                  form: attrs.form,
+                  name: name ?? `${field.id.value}-rating`,
+                  form,
                   value: index + 1,
                   checked: current === index + 1,
                   required: props.required,
-                  disabled: props.disabled,
                   "aria-label": textOf("Rating", "getRatingLabel", props.getRatingLabel, [index + 1, count]),
                   "aria-disabled": props.readonly || undefined,
                   onClick: (event: MouseEvent) => {
@@ -90,6 +99,7 @@ export const Rating = defineComponent({
               ],
             ),
           ),
+          clear({ shown: current > 0 && !props.disabled && !props.readonly, required: props.required, labelledBy }),
           props.hint &&
             h(
               "p",

@@ -365,14 +365,16 @@ for (const id of ['LOOK-02', 'LOOK-03']) for (const lang of languages) test(`${i
   for (const theme of themes) {
     await wear(page, theme); const reference = await wording(page, 'vanilla', 'error'), standard = Object.values(reference).find((words) => words.label)!;
     for (const adapter of ADAPTERS) {
-      const all = await wording(page, adapter, 'error'); expect(all, `${theme} ${adapter} against vanilla`).toEqual(reference);
+      // The hawiyah theme draws a box around the default segments. In the markup of 0.4, which the vanilla case keeps, no element
+      // is the box, so its edge and padding stand between the segments and the label.
+      const boxed = (name: string) => theme === 'hawiyah' && /^(segments|several) /.test(name);
+      const all = await wording(page, adapter, 'error'); expect(all, `${theme} ${adapter} against vanilla`).toEqual(adapter === 'vanilla' ? reference : Object.fromEntries(Object.entries(reference).map(([name, words]) => [name, boxed(name) && words.label ? { ...words, label: { ...words.label, gap: 8 } } : words])));
       for (const [name, { label, hint, error }] of Object.entries(all)) {
         const where = `${theme} ${adapter} ${name}`; expect([(label ?? standard.label)!.text, hint!.text, error!.text], where).toEqual([standard.label!.text, standard.hint!.text, standard.error!.text]);
         // The rows in the frame of a multi-select and of a file area stand 12px apart. DGA sets the error 4px nearer to the hint everywhere.
         const control = name.split(' ')[0]!, framed = ['file', 'multi'].includes(control), row = framed ? 12 : 8;
         expect([hint!.gap, error!.gap], where).toEqual([row, theme === 'hawiyah' ? row : row - 4]);
-        // The hawiyah theme draws a box around the default segments. Its edge and padding stand between them and the label.
-        if (label && !framed) expect(label.gap, where).toBe(theme === 'hawiyah' && ['segments', 'several'].includes(control) ? 13 : 8);
+        if (label && !framed) expect(label.gap, where).toBe(adapter === 'vanilla' && boxed(name) ? 13 : 8);
       }
     }
   }

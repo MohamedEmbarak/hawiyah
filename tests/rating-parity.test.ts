@@ -1,134 +1,153 @@
+// The answer of a Rating: its markup, its role and name, the way back from it and the words for a missing one. The same cases
+// in the four adapters.
 import '@angular/compiler';
-import {Component} from '@angular/core';
-import {TestBed} from '@angular/core/testing';
-import {BrowserTestingModule, platformBrowserTesting} from '@angular/platform-browser/testing';
-import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {HwRatingComponent, HwRatingDisplayComponent} from '../packages/angular/dist/fesm2022/hawiyah-angular.mjs';
-import {act, createElement as r} from 'react';
-import {createRoot} from 'react-dom/client';
-import {renderToStaticMarkup} from 'react-dom/server';
-import {createApp, createSSRApp, h, nextTick, reactive} from 'vue';
-import {renderToString} from 'vue/server-renderer';
-import {afterEach, beforeAll, expect, it, vi} from 'vitest';
-import { Rating as ReactRating, RatingDisplay as ReactRatingDisplay } from '../packages/react/src/rating';
-import { Rating as VueRating, RatingDisplay as VueRatingDisplay } from '../packages/vue/src/rating';
+import { TestBed } from '@angular/core/testing';
+import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
+import { createElement as r, act } from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { renderToString as renderReact } from 'react-dom/server';
+import { createApp, createSSRApp, h, nextTick, shallowReactive } from 'vue';
+import { renderToString as renderVue } from 'vue/server-renderer';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { resetTextWarnings } from '../packages/core/dist/index.js';
+import { ratingMarkup, type RatingShape } from '../apps/fixture-host/src/shared/rating-markup';
+import { provideHawiyah } from '../packages/angular/dist/fesm2022/hawiyah-angular.mjs';
+import { page } from '../packages/angular/test/fixtures/page';
+import { HawiyahProvider as ReactProvider, Rating as ReactRating } from '../packages/react/src/index';
+import { createRating, enhance, type RatingController } from '../packages/vanilla/src/index';
+import { HawiyahProvider as VueProvider, Rating as VueRating } from '../packages/vue/src/index';
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-const cleanup: Array<() => void | Promise<void>> = [];
-beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
-afterEach(async () => {for (const fn of cleanup.splice(0)) await fn(); TestBed.resetTestingModule(); document.body.replaceChildren();});
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const frameworks = ['react', 'vue', 'angular'] as const, adapters = ['vanilla', ...frameworks] as const;
+type Adapter = typeof adapters[number];
+interface Mounted { form: HTMLFormElement; group: () => HTMLFieldSetElement; stars: () => HTMLInputElement[]; changes: unknown[]; set: (props: Partial<RatingShape>) => Promise<void>; press: (control: HTMLElement) => Promise<void>; controller?: RatingController }
+const cleanup: Array<() => unknown> = [], nameOf = (value: number, max: number) => `${value} of ${max}`;
+let warn: ReturnType<typeof vi.spyOn>;
+const warnings = () => (warn.mock.calls as unknown[][]).map(call => String(call[0])).filter(message => message.startsWith('Hawiyah:'));
 
-// The application's copy: the root name is the whole text alternative (decision D: no separate label).
-const getValueLabel = (value: number, max: number) => `تقييم الخدمة: ${value} من ${max}`;
-const getRatingLabel = (value: number, max: number) => `${value} من ${max}`;
-async function display(adapter: string) {
+beforeAll(() => { TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()); });
+beforeEach(() => { vi.useFakeTimers(); resetTextWarnings(); warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined); });
+afterEach(async () => {
+  for (const end of cleanup.splice(0).reverse()) await end();
+  vi.runAllTimers(); TestBed.resetTestingModule(); document.body.replaceChildren(); vi.restoreAllMocks(); vi.useRealTimers();
+});
+
+const score: RatingShape = { id: 'score', label: 'How was the service?', name: 'score' };
+const reactProps = ({ value, ...shape }: RatingShape) => ({ ...shape, defaultValue: value, getRatingLabel: nameOf });
+const vueProps = ({ value, readOnly, ...shape }: RatingShape) => ({ ...shape, defaultValue: value, readonly: readOnly, getRatingLabel: nameOf });
+const angularInputs = ['controlId', 'label', 'name', 'max', 'required', 'disabled', 'readOnly', 'hint', 'error', 'clearLabel', 'clearedMessage', 'requiredMessage'] as const;
+
+async function mount(adapter: Adapter, shape: RatingShape): Promise<Mounted> {
+  const host = document.createElement('div'), changes: unknown[] = []; document.body.append(host);
+  const group = () => host.querySelector<HTMLFieldSetElement>('.hw-rating')!, stars = () => [...group().querySelectorAll<HTMLInputElement>('input[type="radio"]')], base = { group, stars, changes };
+  let current = shape;
+  if (adapter === 'vanilla') {
+    host.innerHTML = `<form>${ratingMarkup(shape, nameOf)}</form>`;
+    const controller = createRating(group(), { onValueChange: value => changes.push(value) }); cleanup.push(() => controller.destroy());
+    return { ...base, form: host.querySelector('form')!, controller, press: async control => { control.click(); await Promise.resolve(); }, set: async props => {
+      if ('disabled' in props) group().disabled = Boolean(props.disabled); if ('readOnly' in props) group().dataset.hwReadonly = String(Boolean(props.readOnly)); await Promise.resolve();
+    } };
+  }
+  if (adapter === 'react') {
+    const root = createRoot(host), draw = () => act(async () => root.render(r('form', null, r(ReactRating, { ...reactProps(current), onValueChange: value => changes.push(value) }))));
+    await draw(); cleanup.push(() => act(async () => root.unmount()));
+    return { ...base, form: host.querySelector('form')!, press: control => act(async () => control.click()), set: async props => { current = { ...current, ...props }; await draw(); } };
+  }
+  if (adapter === 'vue') {
+    const state = shallowReactive({ shape }), app = createApp({ render: () => h('form', null, [h(VueRating, { ...vueProps(state.shape), 'onUpdate:modelValue': (value: number) => { changes.push(value); } })]) });
+    app.mount(host); await nextTick(); cleanup.push(() => app.unmount());
+    return { ...base, form: host.querySelector('form')!, press: async control => { control.click(); await nextTick(); await nextTick(); }, set: async props => { state.shape = { ...state.shape, ...props }; await nextTick(); } };
+  }
+  const inputs = (next: RatingShape) => ({ max: 5, hint: '', error: '', clearLabel: '', clearedMessage: '', requiredMessage: '', name: '', ...next, controlId: next.id });
+  const scene = page(`<form><hw-rating [getRatingLabel]="nameOf" ${angularInputs.map(name => `[${name}]="p.${name}"`).join(' ')} [(value)]="value" (valueChange)="changes.push($event)" /></form>`, { p: inputs(shape), value: shape.value ?? 0, nameOf, changes });
+  host.append(scene.fixture.nativeElement); cleanup.push(() => scene.fixture.destroy());
+  return { ...base, form: host.querySelector('form')!, press: async control => { control.click(); scene.update(); }, set: async props => { current = { ...current, ...props }; scene.update({ p: inputs(current) }); } };
+}
+/** The markup of the group, with every id of the group as its place in the page. */
+function markup(group: HTMLElement): string {
+  const ids = [...group.querySelectorAll('[id]')].map(element => element.id), known = (value: string) => value.split(' ').map(id => ids.includes(id) ? `#${ids.indexOf(id)}` : id).join(' ');
+  const write = (node: Node): string => {
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+    if (node.nodeType !== Node.ELEMENT_NODE) return '';
+    const element = node as HTMLElement, names = [...element.attributes].filter(({ name }) => !/^(_ng|ng-|data-hw|hwbutton$|checked$|value$|variant$|size$|class$)/.test(name) && !(element === group && name === 'id')).map(({ name, value }) => ` ${name}="${/^(id|aria-labelledby|aria-describedby)$/.test(name) ? known(value) : value}"`).sort();
+    return `<${element.localName}.${[...element.classList].sort().join('.')}${names.join('')}>${[...element.childNodes].map(write).join('')}</${element.localName}>`;
+  };
+  return write(group);
+}
+const answer = ({ stars, group }: Mounted) => [stars().findIndex(star => star.checked) + 1, group().querySelectorAll('label[data-selected="true"]').length];
+const clearButton = ({ group }: Mounted) => group().querySelector<HTMLButtonElement>('.hw-choice-clear');
+const said = () => [...document.querySelectorAll('[data-hw-announcer]')].map(region => region.textContent).join('');
+const wait = async (ms: number) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); };
+
+const shapes: Record<string, RatingShape> = {
+  'an answer with a hint': { ...score, value: 3, hint: 'Your answer has no name on it.' }, 'no answer yet': { ...score, max: 3 }, 'a required answer that is missing': { ...score, required: true, error: 'Choose a number of stars.' },
+  'an answer that can be taken back': { ...score, value: 2, clearLabel: 'Clear the answer', hint: 'Your answer has no name on it.' }, 'a read-only answer': { ...score, value: 4, readOnly: true, clearLabel: 'Clear the answer' }, 'an answer that is unavailable': { ...score, value: 4, disabled: true, clearLabel: 'Clear the answer' },
+};
+it.each(frameworks.flatMap(adapter => Object.keys(shapes).map(name => [adapter, name] as const)))('[RATING-20] %s writes the documented markup: %s', async (adapter, name) => {
+  const reference = await mount('vanilla', shapes[name]!), own = await mount(adapter, shapes[name]!);
+  expect(markup(own.group())).toBe(markup(reference.group())); expect(answer(own)).toEqual([shapes[name]!.value ?? 0, shapes[name]!.value ?? 0]); expect(warnings()).toEqual([]);
+});
+
+it.each(adapters)('[RATING-21] %s is a radiogroup with the name of its legend and what it requires', async adapter => {
+  const { group, set } = await mount(adapter, { ...score, required: true }), legend = group().querySelector('legend')!;
+  expect(legend.id).not.toBe(''); expect(['role', 'aria-labelledby', 'aria-required'].map(name => group().getAttribute(name))).toEqual(['radiogroup', legend.id, 'true']);
+  if (adapter !== 'vanilla') { await set({ required: false }); expect(group().hasAttribute('aria-required')).toBe(false); }
+});
+it('[RATING-21] vanilla adds the role, the name and what it requires to markup without them, and takes them back', () => {
+  document.body.innerHTML = '<fieldset class="hw-rating"><legend>Score</legend><label><input type="radio" name="score" value="1" required checked>1</label><label><input type="radio" name="score" value="2" required>2</label></fieldset>';
+  const written = document.body.innerHTML, group = document.querySelector('fieldset')!, controller = createRating(group);
+  expect([group.getAttribute('role'), group.getAttribute('aria-labelledby') === group.querySelector('legend')!.id, group.getAttribute('aria-required')]).toEqual(['radiogroup', true, 'true']); controller.destroy(); expect(document.body.innerHTML).toBe(written);
+});
+it.each(frameworks)('[RATING-21] %s keeps the name that the application gives, and writes no empty legend', async adapter => {
+  const host = document.createElement('div'); document.body.append(host); host.innerHTML = '<h2 id="heading">Score</h2><div></div>'; const place = host.lastElementChild as HTMLElement, own = { 'aria-labelledby': 'heading', getRatingLabel: nameOf };
+  if (adapter === 'react') { const root = createRoot(place); cleanup.push(() => act(async () => root.unmount())); await act(async () => root.render(r(ReactRating, own))); }
+  if (adapter === 'vue') { const app = createApp({ render: () => h(VueRating, own) }); app.mount(place); cleanup.push(() => app.unmount()); }
+  if (adapter === 'angular') place.append(page('<hw-rating aria-labelledby="heading" [getRatingLabel]="nameOf" />', { nameOf }).fixture.nativeElement);
+  expect(place.querySelector('fieldset')!.getAttribute('aria-labelledby')).toBe('heading'); expect(place.querySelector('legend')).toBeNull();
+});
+
+it.each(adapters)('[RATING-22] %s takes the answer back: 0 is reported once, the focus moves to the first star and the message is said', async adapter => {
+  const mounted = await mount(adapter, { ...score, clearLabel: 'Clear the answer', clearedMessage: 'The answer is cleared' }), { stars, changes, form, press, set, group } = mounted;
+  expect(clearButton(mounted)).toBeNull(); await press(stars()[3]!); expect(changes).toEqual([4]); expect(answer(mounted)).toEqual([4, 4]);
+  const button = clearButton(mounted)!; expect([button.textContent, button.type, button.dataset.variant, button.dataset.size, button.getAttribute('aria-describedby'), button.previousElementSibling!.localName]).toEqual(['Clear the answer', 'button', 'link', 'sm', group().querySelector('legend')!.id, 'label']);
+  await act(async () => button.focus()); await press(button); await wait(200);
+  expect(changes).toEqual([4, 0]); expect(answer(mounted)).toEqual([0, 0]); expect(new FormData(form).get('score')).toBeNull(); expect(clearButton(mounted)).toBeNull(); expect(document.activeElement).toBe(stars()[0]); expect(said()).toBe('The answer is cleared');
+  await press(stars()[1]!); expect(clearButton(mounted)).not.toBeNull(); await set({ readOnly: true }); expect(clearButton(mounted)).toBeNull(); await set({ readOnly: false, disabled: true }); expect(clearButton(mounted)).toBeNull(); expect(warnings()).toEqual([]);
+});
+it.each(adapters)('[RATING-22] %s says nothing without a message, and offers no way back from a required answer', async adapter => {
+  const quiet = await mount(adapter, { ...score, value: 2, clearLabel: 'Clear the answer' }); await quiet.press(clearButton(quiet)!); await wait(200); expect(said()).toBe(''); expect(quiet.changes).toEqual([0]);
+  const required = await mount(adapter, { ...score, id: 'needed', name: 'needed', value: 2, required: true, clearLabel: 'Clear the answer' }); expect(clearButton(required)).toBeNull(); expect(warnings()).toEqual([expect.stringMatching(/ating ignores "clearLabel" while required is set/)]);
+});
+it.each(adapters)('[RATING-22] %s: a reset gives the first answer back, also after it was taken back', async adapter => {
+  const mounted = await mount(adapter, { ...score, value: 3, clearLabel: 'Clear the answer' }), { form, press, changes } = mounted; await press(clearButton(mounted)!); expect(answer(mounted)).toEqual([0, 0]);
+  await act(async () => { form.reset(); await Promise.resolve(); await Promise.resolve(); }); await mounted.set({}); expect(answer(mounted)).toEqual([3, 3]); expect(changes).toEqual([0, 3]); expect(clearButton(mounted)).not.toBeNull();
+});
+
+it.each(adapters)('[RATING-23] %s: a required answer is asked for in the words of the application, only while it is missing', async adapter => {
+  const { stars, press, form } = await mount(adapter, { ...score, required: true, requiredMessage: 'Choose a number of stars' });
+  expect(form.checkValidity()).toBe(false); expect(stars()[0]!.validationMessage).toBe('Choose a number of stars'); await press(stars()[2]!); expect(form.checkValidity()).toBe(true); expect(stars()[0]!.validationMessage).toBe('');
+  const plain = await mount(adapter, { ...score, id: 'plain', name: 'plain', required: true }); expect(plain.stars()[0]!.validity.customError).toBe(false); expect(plain.form.checkValidity()).toBe(false); expect(warnings()).toEqual([]);
+});
+it.each(adapters)('[RATING-23] %s takes the words from what the application gives once for all', async adapter => {
+  const texts = { requiredMessage: 'Give an answer' }, shape = { ...score, required: true }, host = document.createElement('div'); document.body.append(host);
+  if (adapter === 'vanilla') { host.innerHTML = ratingMarkup(shape, nameOf); cleanup.push(enhance(host, { texts })); }
+  if (adapter === 'react') { const root = createRoot(host); cleanup.push(() => act(async () => root.unmount())); await act(async () => root.render(r(ReactProvider, { texts }, r(ReactRating, reactProps(shape))))); }
+  if (adapter === 'vue') { const app = createApp({ render: () => h(VueProvider, { texts }, () => h(VueRating, vueProps(shape))) }); app.mount(host); cleanup.push(() => app.unmount()); await nextTick(); }
+  if (adapter === 'angular') { TestBed.configureTestingModule({ providers: [provideHawiyah({ texts })] }); host.append(page('<hw-rating label="Score" name="score" required [getRatingLabel]="nameOf" />', { nameOf }).fixture.nativeElement); }
+  expect(host.querySelector('input')!.validationMessage).toBe('Give an answer');
+});
+
+it.each(['react', 'vue'] as const)('[RATING-24] %s: the server writes what the browser starts from', async adapter => {
+  // A mark that a script sets on a control that it asks for its value.
+  const asWritten = (host: HTMLElement) => host.innerHTML.replace(/ data-hw-filled="[^"]*"/g, '');
+  for (const [name, shape] of Object.entries(shapes)) {
+    const host = document.createElement('div'); document.body.append(host); const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    if (adapter === 'react') { const node = r(ReactRating, reactProps(shape)); host.innerHTML = renderReact(node); const written = host.innerHTML; let root!: ReturnType<typeof hydrateRoot>; await act(async () => { root = hydrateRoot(host, node); }); expect(asWritten(host), name).toBe(written); await act(async () => root.unmount()); }
+    else { const render = () => h(VueRating, vueProps(shape)); host.innerHTML = await renderVue(createSSRApp({ render })); const written = host.innerHTML, app = createSSRApp({ render }); app.mount(host); await nextTick(); expect(asWritten(host), name).toBe(written); app.unmount(); }
+    expect(errors, name).not.toHaveBeenCalled(); expect(warnings(), name).toEqual([]); errors.mockRestore(); host.remove();
+  }
+});
+it('[RATING-25] vanilla leaves the page as it was written, also with an answer that was taken back', () => {
   const host = document.createElement('div'); document.body.append(host);
-  const state = {value: 3.5, max: 5, showValue: true}; let sync: () => Promise<void>;
-  if (adapter === 'react') {
-    const root = createRoot(host); cleanup.push(async () => {await act(() => root.unmount());});
-    sync = async () => {await act(() => root.render(r(ReactRatingDisplay, {...state, getValueLabel, id: 'score', className: 'consumer-score', dir: 'rtl'})));};
-  } else if (adapter === 'vue') {
-    const model = reactive({...state}); const app = createApp({render: () => h(VueRatingDisplay, {...model, getValueLabel, id: 'score', class: 'consumer-score', dir: 'rtl'})}); app.mount(host); cleanup.push(() => app.unmount());
-    sync = async () => {Object.assign(model, state); await nextTick();};
-  } else {
-    const fixture = TestBed.createComponent(HwRatingDisplayComponent); host.append(fixture.nativeElement); cleanup.push(() => fixture.destroy());
-    sync = async () => {fixture.componentRef.setInput('getValueLabel', getValueLabel); for (const [key, value] of Object.entries(state)) fixture.componentRef.setInput(key, value); fixture.detectChanges();};
-  }
-  await sync(); return {host, state, sync};
-}
-function expectScore(host: HTMLElement, score: number, max: number) {
-  const root = host.querySelector<HTMLElement>('.hw-rating-display')!;
-  expect(root.getAttribute('role')).toBe('img'); expect(root.getAttribute('aria-label')).toBe(`تقييم الخدمة: ${score} من ${max}`);
-  expect(root.querySelector('.hw-rating-stars')?.getAttribute('aria-hidden')).toBe('true');
-  const fills = [...root.querySelectorAll<HTMLElement>('.hw-rating-fill')]; expect(fills).toHaveLength(max);
-  fills.forEach((fill, index) => expect(fill.style.getPropertyValue('--hw-rating-fill')).toBe(`${Math.min(1, Math.max(0, score - index)) * 100}%`));
-  expect(root.querySelector('input, button, [tabindex]')).toBeNull();
-}
-
-async function input(adapter: string, controlled = false) {
-  const host = document.createElement('form'); document.body.append(host);
-  const state = {value: 3.9, max: 5, readOnly: false, disabled: false}; const changed = vi.fn(); let sync: () => Promise<void>;
-  if (adapter === 'react') {
-    const root = createRoot(host); cleanup.push(async () => {await act(() => root.unmount());});
-    sync = async () => {await act(() => root.render(r(ReactRating, {label: 'التقييم', getRatingLabel, value: controlled ? state.value : undefined, defaultValue: state.value, max: state.max, readOnly: state.readOnly, disabled: state.disabled, name: 'score', required: true, onValueChange: changed})));};
-  } else if (adapter === 'vue') {
-    const model = reactive({...state}); const app = createApp({render: () => h(VueRating, {label: 'التقييم', getRatingLabel, modelValue: controlled ? model.value : undefined, defaultValue: model.value, max: model.max, readonly: model.readOnly, disabled: model.disabled, name: 'score', required: true, 'onUpdate:modelValue': changed})}); app.mount(host); cleanup.push(() => app.unmount());
-    sync = async () => {Object.assign(model, state); await nextTick();};
-  } else {
-    const fixture = TestBed.createComponent(HwRatingComponent); host.append(fixture.nativeElement); cleanup.push(() => fixture.destroy()); fixture.componentInstance.valueChange.subscribe(changed);
-    sync = async () => {fixture.componentRef.setInput('label', 'التقييم'); fixture.componentRef.setInput('getRatingLabel', getRatingLabel); fixture.componentRef.setInput('name', 'score'); fixture.componentRef.setInput('required', true); for (const [key, value] of Object.entries(state)) fixture.componentRef.setInput(key, value); fixture.detectChanges();};
-  }
-  await sync(); return {host, state, sync, changed, click: async (value: number) => {await act(async () => {host.querySelector<HTMLInputElement>(`input[value="${value}"]`)!.click(); await nextTick();}); await sync();}};
-}
-// React and Vue name each radio with aria-label, Angular with visually hidden text inside its label.
-const optionName = (node: HTMLInputElement) => node.getAttribute('aria-label') ?? node.closest('label')?.querySelector('.hw-sr-only')?.textContent ?? null;
-function selected(host: HTMLElement) {return host.querySelector<HTMLInputElement>('input:checked')?.value ?? '';}
-
-for (const adapter of ['react', 'vue', 'angular']) {
-  it(`${adapter}: fractional aggregate display exposes one named score and decorative fill, without form controls`, async () => {
-    const m = await display(adapter); expectScore(m.host, 3.5, 5); expect(m.host.querySelector('.hw-rating-score')?.textContent).toBe('3.5/5');
-    m.state.value = 1.25; await m.sync(); expectScore(m.host, 1.25, 5);
-    m.state.showValue = false; await m.sync(); expect(m.host.querySelector('.hw-rating-score')).toBeNull(); expectScore(m.host, 1.25, 5);
-    if (adapter !== 'angular') {const root = m.host.querySelector('.hw-rating-display')!; expect(root.id).toBe('score'); expect(root.classList.contains('consumer-score')).toBe(true); expect(root.getAttribute('dir')).toBe('rtl');}
-  });
-  it(`${adapter}: nonfinite values and bounded maxima cannot create invalid aggregate scores`, async () => {
-    const m = await display(adapter);
-    for (const [value, max, expectedValue, expectedMax] of [[NaN, NaN, 0, 5], [Infinity, Infinity, 0, 5], [-Infinity, -Infinity, 0, 5], [-2, 0, 0, 1], [99, 99, 20, 20], [3.8, 3.9, 3, 3]]) {
-      m.state.value = value; m.state.max = max; await m.sync(); expectScore(m.host, expectedValue, expectedMax);
-    }
-  });
-  it(`${adapter}: integer input normalizes prefilled scores and maximum consistently without change emissions`, async () => {
-    const m = await input(adapter, true); expect(selected(m.host)).toBe('3'); expect(m.host.querySelectorAll('input')).toHaveLength(5); expect(m.host.querySelector('input')?.required).toBe(true);
-    for (const [value, max, expected, count] of [[NaN, NaN, '', 5], [Infinity, Infinity, '', 5], [-2, 0, '', 1], [99, 99, '20', 20], [3.8, 3.9, '3', 3]]) {
-      m.state.value = value; m.state.max = max; await m.sync(); expect(selected(m.host)).toBe(expected); expect(m.host.querySelectorAll('input')).toHaveLength(count);
-    }
-    expect(m.changed).not.toHaveBeenCalled(); expect(new FormData(m.host).get('score')).toBe('3');
-    expect([...m.host.querySelectorAll('input')].map(optionName)).toEqual(['1 من 3', '2 من 3', '3 من 3']);
-  });
-  it(`${adapter}: selection emits an integer and readonly or inherited disabled controls reject changes`, async () => {
-    const m = await input(adapter); await m.click(4); expect(selected(m.host)).toBe('4'); expect(m.changed).toHaveBeenLastCalledWith(4);
-    m.state.readOnly = true; await m.sync(); const before = selected(m.host); await m.click(2); expect(selected(m.host)).toBe(before); expect(m.changed).toHaveBeenCalledTimes(1);
-    const key = new KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true, cancelable: true}); m.host.querySelector('input:checked')!.dispatchEvent(key); expect(key.defaultPrevented).toBe(true);
-    m.state.readOnly = false; await m.sync(); const disabled = document.createElement('fieldset'); disabled.disabled = true; m.host.before(disabled); disabled.append(m.host);
-    await m.click(1); expect(selected(m.host)).toBe(before); expect(m.changed).toHaveBeenCalledTimes(1); expect(new FormData(m.host).has('score')).toBe(false);
-  });
-}
-
-// A native reset is a value change made by the form, in the three adapters (Angular without Angular Forms).
-for (const adapter of ['react', 'vue', 'angular']) it(`${adapter}: uncontrolled radio input resets to its original normalized score`, async () => {
-  const m = await input(adapter); await m.click(5); expect(selected(m.host)).toBe('5'); const before = m.changed.mock.calls.length;
-  await act(async () => {m.host.reset(); await new Promise(resolve => queueMicrotask(resolve)); await nextTick();}); await m.sync();
-  expect(selected(m.host)).toBe('3'); expect(new FormData(m.host).get('score')).toBe('3'); expect(m.changed).toHaveBeenCalledTimes(before + 1); expect(m.changed).toHaveBeenLastCalledWith(3.9);
-  await act(async () => {m.host.reset(); await new Promise(resolve => queueMicrotask(resolve)); await nextTick();}); await m.sync();
-  expect(m.changed).toHaveBeenCalledTimes(before + 1);
-});
-
-it('angular: rating CVA preserves touch, reset and disabled behavior', () => {
-  class Host {score = new FormControl(3); ratingLabel = getRatingLabel;}
-  Component({standalone: true, imports: [ReactiveFormsModule, HwRatingComponent], template: '<hw-rating label="التقييم" name="score" [getRatingLabel]="ratingLabel" [formControl]="score" />'})(Host);
-  const fixture = TestBed.createComponent(Host); document.body.append(fixture.nativeElement); cleanup.push(() => fixture.destroy()); fixture.detectChanges();
-  const host = fixture.nativeElement as HTMLElement; const control = fixture.componentInstance.score;
-  host.querySelector<HTMLInputElement>('input[value="4"]')!.click(); fixture.detectChanges(); expect(control.value).toBe(4);
-  host.querySelector<HTMLInputElement>('input[value="4"]')!.dispatchEvent(new Event('blur')); expect(control.touched).toBe(true);
-  control.reset(); fixture.detectChanges(); expect(selected(host)).toBe(''); expect(control.value).toBeNull();
-  control.disable(); fixture.detectChanges(); host.querySelector<HTMLInputElement>('input[value="2"]')!.click(); fixture.detectChanges(); expect(control.value).toBeNull(); expect(selected(host)).toBe('');
-});
-
-it('React and Vue SSR retain fractional fills and the supplied accessible Arabic score', async () => {
-  const renderings = [renderToStaticMarkup(r(ReactRatingDisplay, {getValueLabel, value: 2.5})), await renderToString(createSSRApp({render: () => h(VueRatingDisplay, {getValueLabel, value: 2.5})}))];
-  for (const html of renderings) {const host = document.createElement('div'); host.innerHTML = html; expectScore(host, 2.5, 5); expect(host.querySelector('.hw-rating-score')?.textContent).toBe('2.5/5');}
-});
-
-it('React and Vue render no invented score name or option names when the texts are missing', async () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  try {
-    const renderings = [renderToStaticMarkup(r(ReactRatingDisplay, {value: 2.5} as Parameters<typeof ReactRatingDisplay>[0])), await renderToString(createSSRApp({render: () => h(VueRatingDisplay, {value: 2.5})})),
-      renderToStaticMarkup(r(ReactRating, {label: 'التقييم', name: 'score'} as Parameters<typeof ReactRating>[0])), await renderToString(createSSRApp({render: () => h(VueRating, {label: 'التقييم', name: 'score'})}))];
-    for (const html of renderings) {
-      const host = document.createElement('div'); host.innerHTML = html;
-      expect(host.querySelector('.hw-rating-display')?.hasAttribute('aria-label') ?? false).toBe(false);
-      expect([...host.querySelectorAll('input')].some(node => node.hasAttribute('aria-label'))).toBe(false);
-      expect(host.textContent).not.toMatch(/ من /u);
-    }
-  } finally { warn.mockRestore(); }
+  for (const shape of Object.values(shapes)) { host.innerHTML = ratingMarkup(shape, nameOf); const written = host.innerHTML, group = host.firstElementChild as HTMLElement, controller = createRating(group); group.querySelectorAll('input')[1]!.click(); host.querySelector<HTMLButtonElement>('.hw-choice-clear')?.click(); controller.destroy(); expect(host.innerHTML).toBe(written); }
 });

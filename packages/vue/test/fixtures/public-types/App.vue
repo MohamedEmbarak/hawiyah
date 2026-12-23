@@ -1,9 +1,11 @@
 <!-- Checked by public-types.test.ts with vue-tsc and strict templates. No test renders it. -->
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Accordion, Calendar, CheckboxGroup, Combobox, Dialog, Drawer, FileDropzone, FileUpload, HawiyahProvider, Menu, MultiSelect, NavigationDrawer, Popover, Pagination, RangeSlider, ResultsView, TagInput, TextField, ToggleGroup, TreeView } from '@hawiyah/vue';
+import { Accordion, Calendar, CheckboxGroup, Combobox, Dialog, Drawer, FileDropzone, FileUpload, HawiyahProvider, Menu, MultiSelect, NavigationDrawer, Popover, Pagination, RangeSlider, Rating, ResultsView, Slider, TagInput, TextField, ToggleGroup, TreeView } from '@hawiyah/vue';
 
 const given: readonly string[] = ['a'], options = [{ value: 'a', label: 'A' }], text = (value: unknown) => String(value);
+/** A record of the application, with a field of its own. */
+const folders = [{ value: 'open', label: 'Open, 12', count: 12 }], total = ref(0);
 const values = ref<string[]>([]), value = ref('a'), either = ref<string | string[]>([]), several = ref(false), files = ref<File[]>([]), pair = ref<[number, number]>([0, 1]);
 
 const field = ref<InstanceType<typeof TextField>>(), city = ref<InstanceType<typeof Combobox>>(), month = ref<InstanceType<typeof Calendar>>(), results = ref<InstanceType<typeof ResultsView>>();
@@ -27,7 +29,13 @@ defineExpose({ use });
   <ToggleGroup v-model="values" label="Days" multiple :options="options" />
   <ToggleGroup v-model="value" label="Day" :options="options" />
   <ToggleGroup v-model="either" label="Days" :multiple="several" :options="options" />
-  <RangeSlider label="Fee" lower-label="From" upper-label="To" :model-value="[0, 1] as const" @update:model-value="pair = $event" />
+  <ToggleGroup label="Requests" :options="folders" clear-label="Clear" cleared-message="Cleared" required-message="Choose one" orientation="vertical" full-width icon-only @update:model-value="(next, folder) => { value = next; total = folder?.count ?? 0; }">
+    <template #item="{ item, index }">{{ item.count.toFixed(index) }}</template>
+  </ToggleGroup>
+  <ToggleGroup label="Requests" :options="folders" multiple @update:model-value="(next, chosen) => { values = next; total = chosen.reduce((sum, folder) => sum + folder.count, 0); }" />
+  <Rating v-model="total" label="Score" get-rating-label="{value} of {max}" clear-label="Clear" cleared-message="Cleared" required-message="Choose" />
+  <Slider v-model="total" label="Distance" size="sm" />
+  <RangeSlider label="Fee" lower-label="From" upper-label="To" size="sm" :model-value="[0, 1] as const" @update:model-value="pair = $event" />
   <FileUpload label="Files" @update:files="files = $event" />
   <FileDropzone label="Files" drop-label="Drop" @update:files="files = $event" @reject="files = $event" />
   <HawiyahProvider :texts="{ closeLabel: 'Close', getPageLabel: 'Page {page}', getGapLabel: (start, end) => `${start.toFixed()} to ${end.toFixed()}`, components: { Dialog: { closeLabel: 'Close window' } } }" locale="en-GB" calendar="islamic-umalqura">

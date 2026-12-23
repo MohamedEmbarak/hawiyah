@@ -1,7 +1,8 @@
 // Type fixture for react.rich-inputs.test.tsx. It is compiled, never run: every element marked
 // with @ts-expect-error must be rejected by the compiler (an unused marker is itself an error),
 // and every unmarked element must compile.
-import { Combobox, FileDropzone, FileUploadList, InputGroup, MultiSelect, NumberField, PasswordField, PortalFooter, SearchField, Select, Textarea, TextField, ToggleGroup } from '../src/index.js';
+import type { Option } from '@hawiyah/core';
+import { Combobox, FileDropzone, FileUploadList, InputGroup, MultiSelect, NumberField, PasswordField, PortalFooter, RangeSlider, Rating, SearchField, Select, Slider, Textarea, TextField, ToggleGroup } from '../src/index.js';
 import type { FileUploadItem } from '../src/index.js';
 
 const options = [{ value: 'a', label: 'A' }];
@@ -10,6 +11,9 @@ const multiTexts = { options, searchLabel: 'Filter', emptyMessage: 'None', getRe
 const rejectedMessage = (files: readonly File[]) => `${files.length} rejected`;
 const files: FileUploadItem[] = [{ id: 'a', name: 'a.pdf', size: '2 KB', href: '/a.pdf', status: 'complete' }, { id: 'b', name: 'b.pdf', status: 'error', message: 'Too large', removable: false }];
 const amount: number | null = null;
+/** A record of the application, with a field of its own. */
+interface Folder extends Option { count: number }
+const folders: readonly Folder[] = [{ value: 'open', label: 'Open, 12', count: 12 }];
 declare const editable: ((id: string) => void) | undefined;
 
 export const accepted = <>
@@ -22,6 +26,10 @@ export const accepted = <>
   <MultiSelect label="Services" options={options} emptyMessage="None" getSelectedMessage="{count} selected" />
   <ToggleGroup label="View" options={options} hint="Hint" error="Error" required />
   <ToggleGroup aria-labelledby="view-heading" options={options} />
+  <ToggleGroup label="Requests" options={folders} renderItem={(folder, index) => folder.count + index} onValueChange={(value, folder) => value === folder?.value && folder.count.toFixed()} clearLabel="Clear" clearedMessage="Cleared" requiredMessage="Choose one" orientation="vertical" fullWidth iconOnly />
+  <ToggleGroup label="Requests" options={folders} multiple requiredMessage="Choose one" onValueChange={(values, chosen) => values.push(...chosen.map(folder => folder.count.toFixed()))} />
+  <Rating label="Score" getRatingLabel="{value} of {max}" clearLabel="Clear" clearedMessage="Cleared" requiredMessage="Choose" />
+  <Slider label="Distance" size="sm" /><RangeSlider label="Price" lowerLabel="From" upperLabel="To" size="sm" />
   <NumberField label="Seats" value={amount} onValueChange={(value: number | null) => value} onChange={event => event.currentTarget.value} incrementLabel="More" decrementLabel="Fewer" min={1} size="sm" variant="filled" />
   <NumberField label="Seats" defaultValue={null} />
   <TextField label="Name" size="lg" variant="filled" /><Textarea label="Notes" size="sm" variant="outline" /><Select label="City" size="lg" variant="filled"><option /></Select>
@@ -41,6 +49,12 @@ export const rejected = <>
   <MultiSelect label="Services" options={options} />
   {/* @ts-expect-error [NAME-04] a label, an aria-label or an aria-labelledby is required */}
   <ToggleGroup options={options} />
+  {/* @ts-expect-error several choices are taken back one by one */}
+  <ToggleGroup label="View" multiple options={options} clearLabel="Clear" />
+  {/* @ts-expect-error a record of the application has no field "total" */}
+  <ToggleGroup label="Requests" options={folders} renderItem={folder => folder.total} />
+  {/* @ts-expect-error a slider has two sizes */}
+  <Slider label="Distance" size="lg" />
   {/* @ts-expect-error [nf-type] a number, not the text of the input */}
   <NumberField label="Seats" value="3" />
   {/* @ts-expect-error [nf-type] a number, not the text of the input */}

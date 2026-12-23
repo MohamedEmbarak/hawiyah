@@ -1,3 +1,16 @@
+/* Rating: a choice of one to five stars, made of radio buttons.
+
+     <fieldset class="hw-field hw-rating" role="radiogroup" aria-labelledby="score-legend">
+       <legend class="hw-label" id="score-legend">How was the service?</legend>
+       <label data-selected="true"><input type="radio" name="score" value="1" aria-label="1 of 5"><span aria-hidden="true">★</span></label>
+       <label data-selected="true"><input type="radio" name="score" value="2" aria-label="2 of 5" checked><span aria-hidden="true">★</span></label>
+       <label><input type="radio" name="score" value="3" aria-label="3 of 5"><span aria-hidden="true">★</span></label>
+       <button class="hw-button hw-choice-clear" type="button" data-variant="link" data-size="sm" aria-describedby="score-legend">Clear</button>
+       <p class="hw-hint" id="score-hint">Your answer has no name on it.</p>
+     </fieldset>
+
+   The scripts write data-selected on the stars up to the answer for a browser without :has(); the others read the radio
+   buttons themselves. RatingDisplay (hw-rating-display) shows a score and takes none. */
 .hw-rating { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-1); margin: 0; padding: 0; border: 0; }
 .hw-rating > legend { padding: 0; margin-block-end: var(--hw-space-2); }
 .hw-rating label { position: relative; display: inline-grid; place-items: center; min-inline-size: 2.5rem; min-block-size: var(--hw-control-height); border-radius: var(--hw-radius-sm); color: var(--hw-color-primary-text); font-size: 1.75rem; line-height: 1; cursor: pointer; }
@@ -94,4 +107,18 @@
   .hw-rating-star { color: Canvas; -webkit-text-stroke-color: CanvasText; forced-color-adjust: none; }
   .hw-rating-fill { color: Highlight; -webkit-text-stroke-color: Highlight; forced-color-adjust: none; }
   .hw-rating[aria-invalid='true'] > label:not(:has(input:focus-visible)) { outline: 1px dashed CanvasText; outline-offset: -1px; }
+}
+/* Without :has() a label does not know its radio button: data-selected says the answer, and the radio button fills its label and
+   draws the ring itself. No other rule reads the attribute, because a browser that restores an answer tells no script of it. */
+@supports not selector(:has(*)) {
+  .hw-rating > label > input { appearance: none; inset: 0; inline-size: 100%; block-size: 100%; border: 0; border-radius: inherit; background: none; clip-path: none; cursor: inherit; }
+  .hw-rating > label > input:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
+  .hw-rating > label[data-selected='true'] { background: var(--hw-color-primary-subtle); }
+  .hw-rating > label[data-selected='true'] > span[aria-hidden='true'] { color: var(--hw-color-rating-fill); -webkit-text-stroke-color: currentColor; }
+  .hw-rating:is([data-hw-readonly='true'], [aria-readonly='true']) > label[data-selected='true'] { background: var(--hw-color-surface-hover); }
+  .hw-rating:disabled > label { background: transparent; cursor: not-allowed; }
+  .hw-rating:disabled > label > span[aria-hidden='true'] { color: transparent; -webkit-text-stroke-color: var(--hw-color-on-disabled); }
+  .hw-rating:disabled > label[data-selected='true'] > span[aria-hidden='true'] { color: var(--hw-color-on-disabled); }
+  .hw-rating[aria-invalid='true']:not(:disabled) > label > span[aria-hidden='true'] { -webkit-text-stroke: 1px var(--hw-color-danger); }
+  @media (forced-colors: active) { .hw-rating > label[data-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; } }
 }

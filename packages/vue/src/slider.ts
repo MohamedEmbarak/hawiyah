@@ -1,4 +1,5 @@
 import { defineComponent, h, mergeProps, ref } from "vue";
+import type { PropType } from "vue";
 import { isDisabled } from "@hawiyah/core/internal";
 import { decorate } from "./field.js";
 import { showHeldText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
@@ -7,7 +8,11 @@ import { numberProps } from "./value-props.js";
 export const Slider = defineComponent({
   name: "HwSlider",
   inheritAttrs: false,
-  props: { ...numberProps, showValue: Boolean },
+  props: {
+    ...numberProps, showValue: Boolean,
+    /** 'sm' makes the row lower. The thumb and the track stay as they are. */
+    size: { type: String as PropType<"sm" | "md">, default: "md" },
+  },
   emits: { "update:modelValue": (_value: number) => true },
   setup(props, { attrs, emit, expose }) {
     const field = useField(props, attrs);
@@ -36,6 +41,7 @@ export const Slider = defineComponent({
           mergeProps(attrs, field.controlAttrs.value, {
             ref: element,
             class: "hw-slider",
+            "data-size": props.size,
             type: "range",
             min: props.min,
             max: props.max,
