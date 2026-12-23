@@ -12,6 +12,8 @@ export interface OpenOptions {
   mode?: 'light' | 'dark';
   adapters?: readonly Adapter[];
   viewport?: { width: number; height: number };
+  /** What the case itself reads from the address. */
+  params?: Record<string, string>;
 }
 
 /** Opens one fixture case and waits until every requested adapter has mounted. */
@@ -23,6 +25,7 @@ export async function openCase(page: Page, id: string, options: OpenOptions = {}
     dir: options.dir ?? (lang === 'ar' ? 'rtl' : 'ltr'),
     mode: options.mode ?? 'light',
     adapters: (options.adapters ?? ADAPTERS).join(','),
+    ...options.params,
   });
   if (options.viewport) await page.setViewportSize(options.viewport);
   const errors: string[] = [];
@@ -82,6 +85,17 @@ export async function box(locator: Locator): Promise<{ left: number; top: number
     const round = (value: number) => Math.round(value * 10) / 10;
     return { left: round(rect.left), top: round(rect.top), right: round(rect.right), bottom: round(rect.bottom), width: round(rect.width), height: round(rect.height) };
   });
+}
+
+/** Brings up an on-screen keyboard that leaves `height` pixels of the window free, or takes it away with `null`. No browser of a
+ * test has one, so the visible part of the window says what it would say on a phone. */
+export async function screenKeyboard(page: Page, height: number | null): Promise<void> {
+  await page.evaluate((value) => {
+    const visual = window.visualViewport!;
+    if (value === null) delete (visual as { height?: number }).height;
+    else Object.defineProperty(visual, 'height', { configurable: true, value });
+    visual.dispatchEvent(new Event('resize'));
+  }, height);
 }
 
 /** Gives the next programmatic focus the keyboard modality, so :focus-visible matches. */

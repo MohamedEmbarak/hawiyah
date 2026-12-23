@@ -63,7 +63,7 @@ mobileGuides['navigation-drawer'] = {
   accessibility:['Use page-link navigation, not menu or tree roles.', 'Native modal focus containment and visible keyboard focus remain; disabled groups expose no active descendants.', 'Links and summaries have 44px minimum rows. Current pages have aria-current and a leading indicator.'],
   variants:['Logical start or end','Nested groups','Optional user and footer content'],related:['mobile-top-bar','drawer','secondary-nav'],
   frameworkNotes:'NavigationDrawer composes the existing native Drawer in React/Vue; Angular uses hw-navigation-drawer. Vanilla exports createNavigationDrawer or data-hw="navigation-drawer" enhancement. Application routers own destination focus and current-route updates.',
-  limitations:['327px preferred width is constrained by the viewport; example 840px device height is not copied. Existing Drawer motion remains; no source entrance timing was established.'],source:'docs/navigation-drawer.md',
+  limitations:['327px preferred width is constrained by the viewport; example 840px device height is not copied. It moves as Drawer does, from the edge at which it stands; no source timing was established.'],source:'docs/navigation-drawer.md',
 };
 arabicMobileGuides['navigation-drawer'] = {
   ...mobileGuides['navigation-drawer'],summary:'درج تنقل بحوار أصلي وروابط صفحات ومجموعات قابلة للطي ومؤشر للصفحة الحالية.',usage:navigationDrawerMarkup('navigation-example','ar'),
@@ -72,5 +72,5 @@ arabicMobileGuides['navigation-drawer'] = {
   accessibility:['استخدم روابط صفحات دون أدوار menu أو tree.','يحصر الحوار الأصلي التركيز داخله ويبقى التركيز ظاهرًا؛ لا تحتوي المجموعات المعطلة إجراءات نشطة.','ارتفاع الصف 44 بكسل على الأقل، وتحدد aria-current الصفحة الحالية مع مؤشر في البداية المنطقية.'],
   variants:['البداية أو النهاية المنطقية','مجموعات متداخلة','محتوى مستخدم وتذييل اختياري'],
   frameworkNotes:'يركب NavigationDrawer فوق Drawer الأصلي في React وVue، ويستخدم Angular المكوّن hw-navigation-drawer. تستخدم النسخة المباشرة createNavigationDrawer أو data-hw="navigation-drawer". يملك التطبيق التركيز بعد التوجيه وحالة المسار الحالي.',
-  limitations:['العرض المفضّل 327 بكسل مقيد بعرض الشاشة؛ لا يُنسخ ارتفاع إطار الجهاز. تبقى حركة Drawer الحالية دون استنتاج توقيت دخول من المصدر.'],
+  limitations:['العرض المفضّل 327 بكسل مقيد بعرض الشاشة؛ لا يُنسخ ارتفاع إطار الجهاز. يتحرك كما يتحرك Drawer من الحافة التي يقف عندها، ولا يذكر المصدر توقيتًا للحركة.'],
 };

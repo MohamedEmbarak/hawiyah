@@ -3,13 +3,20 @@
 // the calendar of DatePicker. Core `createModal` holds the behaviour. Internal: index.ts exports the types alone.
 import { cloneElement, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, ComponentPropsWithRef, ReactElement, ReactNode, RefObject } from 'react';
-import type { CloseRequest, FocusTarget } from '@hawiyah/core';
+import type { CloseRequest, ContentMount, FocusTarget } from '@hawiyah/core';
 import { createModal, type Modal, type ModalSettings } from '@hawiyah/core/internal';
+import { useContentMount } from './content-mount.js';
 import { assignRef, cx, useControllable } from './shared.js';
 
 /** What the content of a dialog receives when it is a function. `close` closes without `onCloseRequest`: the application has decided. */
 export interface DialogContentContext { close: () => void }
 export type DialogContent = ReactNode | ((context: DialogContentContext) => ReactNode);
+/** What a dialog takes whose content can come with its opening. */
+export interface DialogMount {
+  /** When the content is rendered: `all` from the start (default), `visited` with the first opening, after which it stays with
+   * what the reader typed, and `active` only while the dialog is open. */
+  mount?: ContentMount;
+}
 /** What every dialog takes. */
 export interface ModalProps extends Omit<ComponentPropsWithRef<'dialog'>, 'open' | 'children' | 'title'> {
   open?: boolean;
@@ -98,22 +105,24 @@ function elementOf<T extends FocusTarget | 'title' | undefined>(target: T | RefO
   return target && typeof target === 'object' && 'current' in target ? target.current : target as T;
 }
 
-interface DialogFrameProps extends ModalProps, Omit<DialogLook, 'narrowLayout'>, Omit<DrawerLook, 'narrowLayout'> {
+interface DialogFrameProps extends ModalProps, DialogMount, Omit<DialogLook, 'narrowLayout'>, Omit<DrawerLook, 'narrowLayout'> {
   component: string;
   narrowLayout?: DialogLook['narrowLayout'] | DrawerLook['narrowLayout'];
   /** What takes the first focus when the application names nothing. */
   defaultFocus?: ModalSettings['defaultFocus'];
-  children: (context: DialogContentContext, open: boolean) => ReactNode;
+  /** `present` is whether the content of the application is rendered. */
+  children: (context: DialogContentContext, state: { open: boolean; present: boolean }) => ReactNode;
 }
-export function DialogFrame({ component, open: controlled, defaultOpen = false, onOpenChange, onCloseRequest, onOpenChangeComplete, closeOnBackdrop = true, closeOnEscape = true, initialFocus, finalFocus, defaultFocus, trigger, side, size, variant, tone, placement, narrowLayout, surface, children, ref, className, onCancel, onClose, onClick, onPointerDown, onPointerCancel, ...props }: DialogFrameProps) {
+export function DialogFrame({ component, open: controlled, defaultOpen = false, onOpenChange, onCloseRequest, onOpenChangeComplete, closeOnBackdrop = true, closeOnEscape = true, initialFocus, finalFocus, defaultFocus, trigger, side, size, variant, tone, placement, narrowLayout, surface, mount, children, ref, className, onCancel, onClose, onClick, onPointerDown, onPointerCancel, ...props }: DialogFrameProps) {
   const [open, setOpen] = useControllable(controlled, defaultOpen, onOpenChange);
+  const [present, ended] = useContentMount(mount, open);
   const [nativeCloseVersion, setNativeCloseVersion] = useState(0);
   const dialog = useRef<HTMLDialogElement | null>(null); const modal = useRef<Modal | undefined>(undefined);
   const autoFocus = useAutoFocus(); const close = () => setOpen(false);
   const settings = useRef<() => ModalSettings>(undefined!);
   settings.current = () => {
     const focus = elementOf(initialFocus);
-    return { component, closeOnBackdrop, closeOnEscape, initialFocus: focus ?? autoFocus.wanted(dialog.current) ?? focus, defaultFocus, finalFocus: elementOf(finalFocus), onCloseRequest, onClose: close, onOpenChangeComplete };
+    return { component, closeOnBackdrop, closeOnEscape, initialFocus: focus ?? autoFocus.wanted(dialog.current) ?? focus, defaultFocus, finalFocus: elementOf(finalFocus), onCloseRequest, onClose: close, onOpenChangeComplete: reached => { ended(reached); onOpenChangeComplete?.(reached); } };
   };
   // The parts come and go without a render of this component, so their ids are written here and not in the markup. A name
   // that the application gives the dialog itself stays.
@@ -155,7 +164,7 @@ export function DialogFrame({ component, open: controlled, defaultOpen = false, 
       onPointerDown={event => { onPointerDown?.(event); modal.current?.pointerDown(event.nativeEvent); }}
       onPointerCancel={event => { onPointerCancel?.(event); modal.current?.pointerCancel(); }}
       onClick={event => { onClick?.(event); modal.current?.click(event.nativeEvent); }}>
-      {children({ close }, open)}
+      {children({ close }, { open, present })}
     </dialog>
   </DialogContext>;
 }

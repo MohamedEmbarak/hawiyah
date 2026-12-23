@@ -1,7 +1,7 @@
 // Every helper for something that opens, moves or scrolls is started, brought into the middle of its work, and ended twice.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { observeOverflow, reserveBottomSpace } from '../src/index.js';
-import { bindSwipeDismiss, createHoverTimer, createModal, createSwipe, holdFields, lockPageScroll, observeItemOverflow, observeOpenModal, observeOutsidePress, observeScrollableBody, observeVisibleArea, openInTopLayer, placePanel, watchCloseRequest } from '../src/internal.js';
+import { bindSwipeDismiss, bindToastSwipe, createHoverTimer, createModal, createSwipe, holdFields, lockPageScroll, observeItemOverflow, observeOpenModal, observeOutsidePress, observeScrollableBody, observeVisibleArea, openInTopLayer, placePanel, watchCloseRequest } from '../src/internal.js';
 import { countListeners, giveBox, giveWindow, stubObservers, watched } from './fixtures/layout';
 
 let dialog: HTMLDialogElement; let body: HTMLElement; let trigger: HTMLElement;
@@ -26,6 +26,7 @@ const helpers: Record<string, () => () => void> = {
   createHoverTimer: () => { const timer = createHoverTimer(document, { openDelay: 300, closeDelay: 100, onChange: () => {} }); timer.bind(trigger, body); pointer(trigger, 'pointerdown'); vi.advanceTimersByTime(500); pointer(trigger, 'pointerup'); return timer.destroy; },
   createSwipe: () => { const { destroy } = createSwipe(body, { getIndex: () => 0, getCount: () => 2, canMove: () => true, onMove: () => {}, onEnd: () => {} }); pointer(body, 'pointerdown'); pointer(body, 'pointermove', 50); return destroy; },
   bindSwipeDismiss: () => { const stop = bindSwipeDismiss(body, { edge: () => 'end', onDismiss: () => true }); body.style.overflow = ''; pointer(body, 'pointerdown'); pointer(body, 'pointermove', 50); return stop; },
+  bindToastSwipe: () => { body.innerHTML = '<p data-hw-toast="a" style="--_hw-swipe-edge: end;">Text<button data-hw-dismiss=""></button></p>'; const authored = body.innerHTML; const toast = body.querySelector('p')!; const stop = bindToastSwipe(body, () => {}); body.style.overflow = ''; pointer(toast, 'pointerdown'); pointer(toast, 'pointermove', 50); return () => { stop(); if (body.innerHTML === authored) body.innerHTML = '<p>Text</p>'; }; },
   observeVisibleArea: () => { const stop = observeVisibleArea(body); visualViewport!.dispatchEvent(new Event('resize')); return stop; },
   observeScrollableBody: () => { const stop = observeScrollableBody(body, 'title'); body.dispatchEvent(new Event('scroll')); return stop; },
   reserveBottomSpace: () => reserveBottomSpace(body),

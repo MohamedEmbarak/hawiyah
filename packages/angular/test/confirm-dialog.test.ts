@@ -6,7 +6,7 @@ import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-
 import { beforeAll, expect, it } from 'vitest';
 import { HwConfirmDialogComponent } from '@hawiyah/angular';
 import { confirmDialogCases, fieldsOf, texts, type ConfirmCase, type MountConfirm, type MountQuestions } from '../../../tests/helpers/confirm-dialog-cases';
-import { stubNativeDialog } from '../../../tests/helpers/native-dialog';
+import { stubLateNativeDialog, stubNativeDialog } from '../../../tests/helpers/native-dialog';
 import { page } from './fixtures/page';
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
@@ -29,7 +29,7 @@ const mountQuestions: MountQuestions = async () => {
 confirmDialogCases('Angular', mount, mountQuestions);
 
 it('[CONFIRM-ASK-06] the native close event of one question comes before the next one is rendered, and does not take it away', async () => {
-  stubNativeDialog({ lateClose: true }); const view = page('<hw-confirm-dialog (openChange)="log.push($event)" />', { log: [] as boolean[] }), dialog = view.root.querySelector('dialog')!, answers: string[] = [];
+  stubLateNativeDialog(); const view = page('<hw-confirm-dialog (openChange)="log.push($event)" />', { log: [] as boolean[] }), dialog = view.root.querySelector('dialog')!, answers: string[] = [];
   const { confirm } = { confirm: (title: string) => { void component.confirm({ ...texts, title }).then(answer => answers.push(`${title}:${answer}`)); } }, component = view.fixture.debugElement.query(By.directive(HwConfirmDialogComponent)).componentInstance as HwConfirmDialogComponent;
   confirm('First'); view.update(); expect(dialog.open).toBe(true); confirm('Second'); await new Promise(resolve => setTimeout(resolve, 10)); view.update();
   expect(dialog.open).toBe(true); expect(view.root.querySelector('h2')!.textContent).toBe('Second'); expect(answers).toEqual(['First:false']); expect(view.state.log).toEqual([true, false, true]);

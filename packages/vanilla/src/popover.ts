@@ -1,8 +1,10 @@
-import { createCleanup, focusClickedTrigger, keepPanelInView, isDisabled, restoreFocus } from '@hawiyah/core/internal';
+import { afterMotion, createCleanup, focusClickedTrigger, keepPanelInView, isDisabled, restoreFocus } from '@hawiyah/core/internal';
 import { emit, ensureId, eventElement, remember, required } from './dom.js';
 
 export interface PopoverOptions {
   onOpenChange?: (open: boolean) => void; focusOnOpen?: boolean;
+  /** The movement of opening or closing has ended, with the state that was reached. */
+  onOpenChangeComplete?: (open: boolean) => void;
   /** The edge of the trigger that the panel lines up with (data-align on the root); 'start' without it. */
   align?: 'start' | 'end';
 }
@@ -17,11 +19,13 @@ export function createPopover(root: HTMLElement, options: PopoverOptions = {}): 
   if (!panel.hasAttribute('role')) panel.setAttribute('role', 'region');
   let open = !panel.hidden; let release: (() => void) | undefined; scope.add(() => release?.());
   const render = () => { panel.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); release?.(); release = open ? keepPanelInView(panel) : undefined; };
-  const close = (restore = false) => { if (scope.destroyed || !open) return; open = false; render(); if (restore) restoreFocus(trigger); emit<'Popover'>(root, { open }); options.onOpenChange?.(open); };
+  let endMotion: (() => void) | undefined; scope.add(() => endMotion?.());
+  const settle = () => { endMotion?.(); endMotion = afterMotion(panel, () => { emit<'Popover'>(root, { openChangeComplete: open }); options.onOpenChangeComplete?.(open); }); };
+  const close = (restore = false) => { if (scope.destroyed || !open) return; open = false; render(); if (restore) restoreFocus(trigger); settle(); emit<'Popover'>(root, { open }); options.onOpenChange?.(open); };
   const show = () => {
     if (scope.destroyed || open || isDisabled(trigger)) return; open = true; render();
     if (options.focusOnOpen) { const focus = panel.querySelector<HTMLElement>('input:not(:disabled), button:not(:disabled), a[href], select:not(:disabled), textarea:not(:disabled), [tabindex="0"]'); if (focus) focus.focus(); else { panel.tabIndex = -1; panel.focus(); } }
-    emit<'Popover'>(root, { open }); options.onOpenChange?.(open);
+    settle(); emit<'Popover'>(root, { open }); options.onOpenChange?.(open);
   };
   scope.listen(trigger, 'click', event => { if (isDisabled(trigger)) return; event.preventDefault(); focusClickedTrigger(trigger); if (open) close(); else show(); });
   scope.listen(root, 'click', event => { if (eventElement(event)?.closest('[data-hw-close]')) { event.preventDefault(); close(true); } });
@@ -29,6 +33,6 @@ export function createPopover(root: HTMLElement, options: PopoverOptions = {}): 
   scope.listen(root, 'keydown', event => { if ((event as KeyboardEvent).key === 'Escape' && open && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); close(true); } });
   scope.listen(root.ownerDocument, 'pointerdown', event => { if (!root.contains(event.target as Node | null)) close(); });
   scope.listen(root, 'focusout', event => { const next = (event as FocusEvent).relatedTarget as Node | null; if (next && !root.contains(next)) close(); });
-  render();
+  render(); if (open) settle();
   return { get open() { return open; }, show, close, destroy() { if (scope.destroyed) return; if (open && panel.contains(root.ownerDocument.activeElement)) restoreFocus(trigger); scope.destroy(); } };
 }

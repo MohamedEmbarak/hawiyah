@@ -66,7 +66,7 @@ export function ConfirmDialog({ title, description, confirmLabel, cancelLabel, t
   const id = useId();
   return <DialogFrame {...props} component="ConfirmDialog" role="alertdialog" className={cx('hw-confirm-dialog', className)} variant="notification" tone={tone} closeOnBackdrop={false} closeOnEscape={!loading} defaultFocus={dialog => getConfirmFocus(dialog, tone)}
     aria-labelledby={props['aria-labelledby'] ?? `${id}-title`} aria-describedby={props['aria-describedby'] ?? `${id}-description`}>
-    {({ close }, open) => <ConfirmContent {...{ id, open, close, title, description, confirmLabel, cancelLabel, tone, icon, headingLevel, loading, loadingMessage, onConfirm, children }} />}
+    {({ close }, { open }) => <ConfirmContent {...{ id, open, close, title, description, confirmLabel, cancelLabel, tone, icon, headingLevel, loading, loadingMessage, onConfirm, children }} />}
   </DialogFrame>;
 }
 

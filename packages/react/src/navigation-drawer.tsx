@@ -17,7 +17,7 @@ export interface NavigationDrawerItem extends NavigationItem {
 }
 /** The same item model; one array feeds SideNavigation and NavigationDrawer. */
 export type SideNavigationItem = NavigationDrawerItem;
-export interface NavigationDrawerProps extends Omit<DrawerProps, 'children' | 'side' | 'size' | 'tone' | 'icon' | 'narrowLayout'> {
+export interface NavigationDrawerProps extends Omit<DrawerProps, 'children' | 'side' | 'size' | 'tone' | 'icon' | 'narrowLayout' | 'mount'> {
   items: readonly NavigationDrawerItem[];
   /** Name of the navigation landmark. `closeLabel` names the close button. */
   navigationLabel: string;

@@ -7,18 +7,18 @@ import { hasText } from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import type { ButtonProps } from './button.js';
 import { DialogFrame, useDialogPart } from './dialog-frame.js';
-import type { DialogContent, DialogLook, DrawerLook, ModalProps } from './dialog-frame.js';
+import type { DialogContent, DialogLook, DialogMount, DrawerLook, ModalProps } from './dialog-frame.js';
 import { FeaturedIcon } from './featured-icon.js';
 import { Icon } from './icon.js';
 import { cx, headingTag, sharedText, text, useControlRef } from './shared.js';
 
-export interface DialogRootProps extends ModalProps, DialogLook { children?: DialogContent }
+export interface DialogRootProps extends ModalProps, DialogMount, DialogLook { children?: DialogContent }
 /** A dialog that the application puts together: this is the native dialog with its behaviour, and the parts go inside. */
-export function DialogRoot({ children, ...props }: DialogRootProps) { return <DialogFrame {...props} component="DialogRoot">{context => typeof children === 'function' ? children(context) : children}</DialogFrame>; }
+export function DialogRoot({ children, ...props }: DialogRootProps) { return <DialogFrame {...props} component="DialogRoot">{(context, { present }) => present && (typeof children === 'function' ? children(context) : children)}</DialogFrame>; }
 
-export interface DrawerRootProps extends ModalProps, DrawerLook { children?: DialogContent }
+export interface DrawerRootProps extends ModalProps, DialogMount, DrawerLook { children?: DialogContent }
 /** DialogRoot at an edge of the window. */
-export function DrawerRoot({ side = 'end', children, ...props }: DrawerRootProps) { return <DialogFrame {...props} component="DrawerRoot" side={side}>{context => typeof children === 'function' ? children(context) : children}</DialogFrame>; }
+export function DrawerRoot({ side = 'end', children, ...props }: DrawerRootProps) { return <DialogFrame {...props} component="DrawerRoot" side={side}>{(context, { present }) => present && (typeof children === 'function' ? children(context) : children)}</DialogFrame>; }
 
 export interface DialogHeaderProps extends ComponentPropsWithRef<'header'> {
   /** Icon before the title, in the colour of the `tone` of the dialog. A tone brings its own icon; `false` leaves it out. */

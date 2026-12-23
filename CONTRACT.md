@@ -658,6 +658,12 @@ report, the focus, then the movement and its report. Nothing waits for a movemen
   must not be lost is kept.
 - `closeOnEscape`, `closeOnBackdrop` and `showCloseButton` are on by default. A dialog
   with all three off needs an action that closes it, and the first focus belongs there.
+- A finger or a pen pushes a drawer over the edge at which it stands, and a sheet and a
+  drawer at the lower edge down by the header, because the body scrolls that way. A dialog
+  in the middle and one that fills a narrow window have no swipe. `closeOnBackdrop`
+  switches it off together with the press beside the dialog: neither aims at a button.
+  Fields, sliders, selected text and what scrolls sideways keep the movement for
+  themselves, and so does an area with `data-hw-no-swipe`, such as a map.
 - `openChangeComplete` (`(openChangeCompleted)` in Angular) reports the state that was
   reached when the movement has ended, and at once where nothing moves.
 - While a dialog is open the page behind it does not scroll, and one backdrop darkens

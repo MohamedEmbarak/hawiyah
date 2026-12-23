@@ -20,8 +20,8 @@ for (const [framework,language,locale] of formats) {
     const region = page.frameLocator('.hw-ide-frame').locator('[data-notice-project]');
     const outcome = region.locator('[data-notice-outcome]');
     for (const [tone, variants] of [
-      ['success',['primary']], ['info',[]], ['warning',['primary','secondary']],
-      ['danger',['primary','secondary']], ['neutral',['secondary']],
+      ['success',['primary']], ['info',[]], ['warning',['secondary','primary']],
+      ['danger',['secondary','primary']], ['neutral',['secondary']],
     ] as const) await test.step(tone, async () => {
       const opener = region.locator(`[data-notice-open="${tone}"]`);
       const dialog = region.locator('dialog[open]');
@@ -36,11 +36,8 @@ for (const [framework,language,locale] of formats) {
       };
       await open();
       await expect(dialog.locator('[data-notice-action]')).toHaveCount(variants.length);
-      const glyph = await dialog.locator('.hw-dialog-header').evaluate(header => {
-        const badge = getComputedStyle(header,'::before');
-        return [badge.width,badge.height];
-      });
-      expect(glyph).toEqual(['48px','48px']);
+      const glyph = dialog.locator('.hw-dialog-header > .hw-dialog-icon');
+      await expect(glyph).toHaveCSS('width','48px'); await expect(glyph).toHaveCSS('height','48px');
       const lastOutcome = await outcome.textContent();
       await dialog.locator('.hw-dialog-header button').press('Escape');
       await expect(dialog).toHaveCount(0);
@@ -85,11 +82,12 @@ for (const locale of ['ar','en'] as const) test(`notification ready examples at 
     expect(bounds?.width).toBe(width === 320 ? 260 : 500);
     const footer = dialog.locator('footer');
     await expect(footer).toHaveCSS('gap','12px');
-    await expect(footer).toHaveCSS('flex-direction', width === 320 ? 'column' : 'row');
+    // The main action is the last one: at the end of the row, and above the other in a narrow window.
+    await expect(footer).toHaveCSS('flex-direction', width === 320 ? 'column-reverse' : 'row');
     if (width === 320) {
       const actions = await footer.locator('button').all();
       const [first,second] = await Promise.all(actions.map(button => button.boundingBox()));
-      expect(first && second && first.x === second.x && first.y < second.y).toBe(true);
+      expect(first && second && first.x === second.x && first.y > second.y).toBe(true);
     }
     await footer.locator('button').last().click();
     await expect(opener).toBeFocused();
@@ -98,9 +96,9 @@ for (const locale of ['ar','en'] as const) test(`notification ready examples at 
   await opener.click();
   const dialog = group.getByRole('dialog');
   await expect(dialog).toHaveCSS('border-inline-start-width','4px');
-  const visibleIcon = await dialog.locator('.hw-dialog-header').evaluate(header => {
-    const icon = getComputedStyle(header,'::after');
-    return icon.maskImage !== 'none' && icon.backgroundColor !== 'rgba(0, 0, 0, 0)';
+  const visibleIcon = await dialog.locator('.hw-dialog-icon .hw-icon').evaluate(node => {
+    const icon = getComputedStyle(node);
+    return icon.maskImage !== 'none' && icon.backgroundColor !== 'rgba(0, 0, 0, 0)' && icon.backgroundColor !== getComputedStyle(node.closest('dialog')!).backgroundColor;
   });
   expect(visibleIcon).toBe(true);
   await dialog.locator('.hw-dialog-header button').press('Escape');

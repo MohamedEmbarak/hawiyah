@@ -266,7 +266,7 @@ describe('forced colours', () => {
 describe('the sheets', () => {
   const directory = resolve(import.meta.dirname, '../src'), rules = sheets.flatMap(name => [...sheet(name).matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(match => ({ name, selector: match[1]!.trim(), body: match[2]! })));
   it('[surface-hover] no fill of the pointer or of read-only is the static muted surface, which a dark card hides', () => {
-    const wrong = rules.filter(rule => /:hover|:active|\[readonly\]|readonly='true'|\[data-active\]/.test(rule.selector) && rule.body.includes('--hw-color-surface-muted') || /--[\w-]*hover[\w-]*\s*:[^;]*--hw-color-surface-muted/.test(rule.body));
+    const wrong = rules.filter(rule => /:hover|:active|\[readonly\]|readonly='true'|\[data-active\]/.test(rule.selector) && rule.body.includes('var(--hw-color-surface-muted)') || /--[\w-]*hover[\w-]*\s*:[^;]*--hw-color-surface-muted\)/.test(rule.body));
     expect(wrong.map(rule => `${rule.name}: ${rule.selector}`)).toEqual([]);
     expect(rules.filter(rule => rule.body.includes('--hw-color-surface-hover')).length).toBeGreaterThan(20);
   });

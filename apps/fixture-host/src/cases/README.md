@@ -14,6 +14,7 @@ branch, not the published ones, and it is not the public guide.
   English and can be set on its own.
 - `mode` sets `data-hw-mode`; the theme is `dga` and the density `comfortable`.
 - `adapters` limits the adapters rendered, in the order given.
+- A case can read more from the address through `context.params`; a test passes it with the option `params` of `openCase`.
 
 Each adapter renders into
 `section[data-adapter][lang][dir][data-hw-theme][data-hw-mode][data-hw-density]`

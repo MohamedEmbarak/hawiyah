@@ -82,6 +82,12 @@ describe('createSwipe', () => {
     // Also after a swipe that returned; and a browser that sends no click costs nothing.
     swipe(target, slowly([200, 50], [180, 50])); click(target); expect(heard).toHaveBeenCalledTimes(2); swipe(target, slowly([200, 50], [180, 50])); vi.advanceTimersByTime(400); click(target); expect(heard).toHaveBeenCalledTimes(3);
   });
+  it('[SWIPE-04] stops the click also when the swipe area ends with the swipe, as it does in a component that closes', () => {
+    for (const how of ['in the handler', 'after it']) {
+      const heard = vi.fn(); document.addEventListener('click', heard); ends.push(() => document.removeEventListener('click', heard)); const { target, control } = pages('<a href="#">Link</a>', { onEnd: () => { if (how === 'in the handler') control.destroy(); } });
+      swipe(target, slowly([200, 50], [100, 50])); control.destroy(); expect(click(target).defaultPrevented, how).toBe(true); expect(heard, how).not.toHaveBeenCalled(); click(target); expect(heard, how).toHaveBeenCalledTimes(1);
+    }
+  });
   it('[SWIPE-06] keeps the browser from dragging a link or an image away under a pen, and leaves a finger that rests to it', () => {
     const pen = { pointerType: 'pen' }; const drag = (target: EventTarget) => { const event = new Event('dragstart', { bubbles: true, cancelable: true }); target.dispatchEvent(event); return !event.defaultPrevented; };
     for (const markup of ['<a href="#">Link</a>', '<img alt="">', '<a href="#" draggable="false">Link</a>']) {
@@ -93,7 +99,9 @@ describe('createSwipe', () => {
   });
   it('[SWIPE-05] ends in the middle of a swipe with the item in view, and leaves nothing behind', () => {
     const left = countListeners(); const { target, turns, control } = pages(); send(target, 'pointerdown', [200, 50, 0]); send(target, 'pointermove', [100, 50, 100]); control.destroy(); control.destroy(); expect(turns).toEqual([0]); expect(left()).toEqual([]); expect(vi.getTimerCount()).toBe(0);
-    const second = pages(); swipe(second.target, slowly([200, 50], [100, 50])); second.control.destroy(); expect(left()).toEqual([]); expect(vi.getTimerCount()).toBe(0); swipe(second.target, slowly([200, 50], [100, 50])); expect(second.turns).toEqual([1]);
+    const second = pages(); swipe(second.target, slowly([200, 50], [100, 50])); second.control.destroy();
+    // The click of the finger is still on its way. The wait for it is all that is left, and it ends by itself.
+    expect(left()).toEqual(['window:click', 'window:pointerdown', 'window:keydown']); vi.advanceTimersByTime(400); expect(left()).toEqual([]); expect(vi.getTimerCount()).toBe(0); swipe(second.target, slowly([200, 50], [100, 50])); expect(second.turns).toEqual([1]);
   });
 });
 
@@ -132,6 +140,13 @@ describe('bindSwipeDismiss', () => {
   it('[SWIPE-11] with reduced motion it still follows the finger, and leaves without a movement', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' })); const { element, target, onDismiss } = drawer(); send(target, 'pointerdown', [0, 0, 0]); send(target, 'pointermove', [200, 0, 1000]); expect(offset(element)).toBe('200px'); send(target, 'pointerup', [200, 0, 2000]); expect(onDismiss).toHaveBeenCalledTimes(1); expect(offset(element)).toBe('200px'); vi.advanceTimersByTime(120); expect(element.hasAttribute('style')).toBe(false);
   });
+  it('[SWIPE-13] asks the stylesheet at every press for its edge, and has no swipe where that names none', () => {
+    const { element, target, onDismiss } = drawer({ edge: undefined }); const canStart = vi.fn(() => true); const all = () => { for (const [x, y] of [[300, 0], [-300, 0], [0, 150], [0, -150]] as const) { swipe(target, slowly([500, 500], [500 + x, 500 + y])); vi.advanceTimersByTime(120); } return onDismiss.mock.calls.splice(0).length; };
+    for (const word of ['', 'none', 'middle']) { element.style.setProperty('--_hw-swipe-edge', word); expect(all(), word).toBe(0); }
+    for (const word of ['start', 'end', 'top', 'bottom']) { element.style.setProperty('--_hw-swipe-edge', word); expect(all(), word).toBe(1); }
+    // Without an edge there is nothing to ask the component, and with one it hears which it is.
+    const other = drawer({ edge: () => undefined, canStart }); swipe(other.target, slowly([0, 0], [300, 0])); expect(canStart).not.toHaveBeenCalled(); const last = drawer({ canStart }); swipe(last.target, slowly([0, 0], [300, 0])); expect(canStart).toHaveBeenCalledWith(expect.objectContaining({ type: 'pointerdown' }), 'end');
+  });
   it('[SWIPE-11] begins only where the component allows it, and leaves the mouse and the content that scrolls alone', () => {
     const { target, onDismiss } = drawer({ canStart: event => (event.target as Element).matches('h2') }, false, '<h2>Title</h2><p>Text</p>'); swipe(target.nextElementSibling!, slowly([0, 0], [300, 0])); swipe(target, slowly([0, 0], [300, 0]), { pointerType: 'mouse' }); expect(onDismiss).not.toHaveBeenCalled(); swipe(target, slowly([0, 0], [300, 0])); expect(onDismiss).toHaveBeenCalledTimes(1);
     const sheet = drawer({ edge: () => 'bottom' }, false, '<div style="overflow-y: auto"></div>'); size(sheet.target, { clientHeight: 100, scrollHeight: 500, scrollTop: 40 }); swipe(sheet.target, slowly([0, 0], [0, 150])); expect(sheet.onDismiss).not.toHaveBeenCalled(); (sheet.target as HTMLElement).scrollTop = 0; swipe(sheet.target, slowly([0, 0], [0, 150])); expect(sheet.onDismiss).toHaveBeenCalledTimes(1);
@@ -140,6 +155,7 @@ describe('bindSwipeDismiss', () => {
   it('[SWIPE-12] ends at any moment, also while onDismiss runs, and leaves nothing behind', () => {
     const left = countListeners(); const during = drawer(); send(during.target, 'pointerdown', [0, 0, 0]); send(during.target, 'pointermove', [300, 0, 100]); during.stop(); during.stop(); expect(during.element.getAttributeNames()).toEqual([]);
     const leaving = drawer(); swipe(leaving.target, slowly([0, 0], [300, 0])); leaving.stop(); expect(leaving.element.getAttributeNames()).toEqual([]);
-    let stop: () => void = () => {}; const built = drawer({ onDismiss: () => { stop(); return true; } }); stop = built.stop; swipe(built.target, slowly([0, 0], [300, 0])); expect(built.element.getAttributeNames()).toEqual([]); expect(left()).toEqual([]); expect(vi.getTimerCount()).toBe(0);
+    let stop: () => void = () => {}; const built = drawer({ onDismiss: () => { stop(); return true; } }); stop = built.stop; swipe(built.target, slowly([0, 0], [300, 0])); expect(built.element.getAttributeNames()).toEqual([]);
+    expect(left()).toEqual(['window:click', 'window:pointerdown', 'window:keydown']); vi.advanceTimersByTime(400); expect(left()).toEqual([]); expect(vi.getTimerCount()).toBe(0);
   });
 });

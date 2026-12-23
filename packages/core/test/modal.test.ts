@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetTextWarnings } from '../src/index.js';
 import { createModal, type Modal, type ModalSettings } from '../src/internal.js';
 import { stubNativeDialog } from '../../../tests/helpers/native-dialog';
+import { giveSize, swipe, touch } from '../../../tests/helpers/swipe';
 import { FakeResizeObserver, giveBox, report, stubObservers } from './fixtures/layout';
 
 const part = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -144,6 +145,33 @@ describe('createModal', () => {
   it('[MODAL-17] reports only the state that was reached when a change is reversed, and nothing after the end', async () => {
     const outer = make('outer'); outer.set(true); outer.set(false); outer.set(true); await settled(); expect(log.filter(entry => /arrived|left/.test(entry))).toEqual(['outer:arrived']);
     log = []; outer.set(false); outer.modal.destroy(); await settled(); expect(log).toEqual(['outer:closed']); outer.modal.sync(true); expect(outer.dialog.open).toBe(false);
+  });
+  describe('[MODAL-19] a finger that pushes it over the edge', () => {
+    function drawer(edge: string, settings: Partial<ModalSettings> = {}) {
+      const outer = make('outer', settings); outer.dialog.style.setProperty('--_hw-swipe-edge', edge); giveSize(outer.dialog, 200);
+      outer.dialog.insertAdjacentHTML('afterbegin', '<header><span id="bar"></span></header><p id="text">Text</p>'); outer.set(true); return outer;
+    }
+    it('asks with the reason swipe and closes; what the application refuses comes back', () => {
+      const asked: string[] = []; let refuse = true; const outer = drawer('end', { onCloseRequest: request => { asked.push(request.reason, request.event.type); if (refuse) request.preventDefault(); } });
+      swipe(part('text'), 120, 0); expect(asked).toEqual(['swipe', 'pointerup']); expect(outer.open).toBe(true); expect(outer.dialog.style.getPropertyValue('--hw-swipe-offset')).toBe(''); expect(document.activeElement).toBe(part('outer-button'));
+      swipe(part('text'), -120, 0); swipe(part('text'), 60, 0); swipe(part('text'), 120, 0, { pointerType: 'mouse' }); expect(asked).toHaveLength(2);
+      refuse = false; swipe(part('text'), 120, 0); expect(outer.open).toBe(false); expect(outer.dialog.open).toBe(false); expect(document.activeElement).toBe(part('opener'));
+      expect(outer.dialog.hasAttribute('data-hw-swiping')).toBe(false); expect(outer.dialog.style.getPropertyValue('--hw-swipe-offset')).toBe('');
+    });
+    it('is off with closeOnBackdrop, for a dialog in the middle, on a field, beside the panel and in a dialog inside', () => {
+      const onCloseRequest = vi.fn(); const outer = drawer('end', { onCloseRequest, closeOnBackdrop: false }); swipe(part('text'), 120, 0); outer.settings.closeOnBackdrop = true;
+      swipe(part('file'), 120, 0); touch(outer.dialog, 'pointerdown', [50, 150, 0]); touch(outer.dialog, 'pointermove', [250, 150, 500]); touch(outer.dialog, 'pointerup', [250, 150, 1000]);
+      outer.dialog.append(part('inner')); const inner = make('inner'); inner.set(true); swipe(part('inner-button'), 120, 0); inner.set(false);
+      outer.dialog.style.setProperty('--_hw-swipe-edge', 'none'); swipe(part('text'), 120, 0); expect(onCloseRequest).not.toHaveBeenCalled(); expect(outer.open).toBe(true);
+      outer.dialog.style.setProperty('--_hw-swipe-edge', 'end'); swipe(part('text'), 120, 0); expect(onCloseRequest).toHaveBeenCalledTimes(1);
+    });
+    it('begins on the header at the lower edge, because the body scrolls that way', () => {
+      const outer = drawer('bottom'); swipe(part('text'), 0, 120); expect(outer.open).toBe(true); swipe(part('bar'), 0, 120); expect(outer.open).toBe(false);
+    });
+    it('ends with the dialog: nothing listens to a closed one, and a finger that is still down moves nothing', () => {
+      const outer = drawer('end'); touch(part('text'), 'pointerdown', [150, 150, 0]); touch(part('text'), 'pointermove', [200, 150, 500]); expect(outer.dialog.style.getPropertyValue('--hw-swipe-offset')).toBe('50px');
+      outer.set(false); expect(outer.dialog.getAttribute('style')).not.toContain('--hw-swipe-offset'); touch(part('text'), 'pointermove', [220, 150, 600]); touch(part('text'), 'pointerup', [300, 150, 700]); expect(outer.dialog.hasAttribute('data-hw-swiping')).toBe(false); expect(log.filter(entry => entry === 'outer:closed')).toHaveLength(1);
+    });
   });
   it('[MODAL-18] leaves a dialog alone that the application opened with its own call', () => {
     const outer = make('outer', { onCloseRequest: vi.fn() }); outer.dialog.showModal(); expect(outer.modal.cancel(Object.assign(new Event('cancel', { cancelable: true })))).toBe(false);
