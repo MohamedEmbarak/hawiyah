@@ -38,7 +38,7 @@ jobs:
       - run: tar xzf built.tgz
       - name: Run
         run: |
-          pnpm exec vitest run --reporter=default packages/angular/test packages/styles/test packages/vanilla/test packages/core/test tests/public-surface.test.ts 2>&1 | tee try.log
+          pnpm exec vitest run --reporter=default packages/angular/test packages/styles/test packages/vanilla/test packages/core/test tests/public-surface.test.ts packages/react packages/vue/test 2>&1 | tee try.log
       - name: Report
         if: always()
         run: node .github/try-report.mjs unit-1
@@ -82,7 +82,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 stepper step-progress 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 stepper step-progress collapsible 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: chromium }
       - name: Report
         if: always()

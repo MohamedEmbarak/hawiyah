@@ -47,7 +47,8 @@ application sets the next `current` and moves the focus to the heading of that s
 
 The steps stand side by side from 40rem and below each other under it, inside
 StepProgress, and at every width with `orientation="vertical"` (vanilla:
-`data-orientation="vertical"` on the list). Vertical is the layout for long labels.
+`data-orientation="vertical"` on the list). Side by side, steps that find no room go on
+in a second row. Vertical is the layout for long labels.
 The description stands under the name. `labelPlacement="bottom"` (vanilla:
 `data-label-placement="bottom"`) puts both under the marker of steps that stand side by
 side. `formatValue(value)` prints the numbers in the markers, for example in Arabic

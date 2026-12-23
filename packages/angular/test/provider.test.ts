@@ -56,7 +56,7 @@ it('[angular-provider-owner] reads and reports the texts of a drawer, a date fie
     <hw-navigation-drawer title="Menu" navigationLabel="Main" [items]="[]"><div hwNavigationDrawerUser><hw-drawer title="Account" /></div></hw-navigation-drawer>
     <hw-date-picker label="Date" locale="en-GB" invalidMessage="Not a date" /><hw-step-progress label="Steps" [items]="options" [activeIndex]="1" getProgressLabel="{position} of {total}" />`, [provideHawiyah({ texts })], { options });
   expect(all('dialog > header button').map(button => button.getAttribute('aria-label'))).toEqual(['Close drawer', 'Close window', 'Close navigation', 'Close drawer', 'Close calendar']);
-  expect(name('.hw-calendar-prev')).toBe('Earlier month'); expect(root.querySelector('[data-hw-step-status]')!.textContent).toBe('Finished');
+  expect(name('.hw-calendar-prev')).toBe('Earlier month'); expect(root.querySelector('[data-hw-step-status]')!.textContent).toBe(' Finished');
   expect(warnings).toEqual([]);
   texts.set(undefined); await fixture.whenStable();
   const reports = warnings.map(message => message.match(/^Hawiyah: (hw-[a-z-]+) requires "(\w+)"/)!.slice(1).join('.'));

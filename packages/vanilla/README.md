@@ -103,6 +103,15 @@ document.querySelector('#request')?.addEventListener('hw:change', event => {
 `HwChangeEvent<TabsChangeDetail>` is the event with that detail, for a function that
 takes it.
 
+A controller whose root is not the control has `focus(options?: FocusOptions)`. It moves
+the focus to the control: the input of a field, the checked or first enabled choice of a
+group, the day of `createCalendar` or the row of `createTreeView` in the tab order (or
+the row with a value, `focus(value)`), the selected tab, the trigger of a popover or a
+menu, the first answer of `createFeedback`, the title of `createResultsView`, the
+summary element of `createCollapsible`, the summary of `createErrorSummary`. A disabled control does not take it, and a list does not
+open: the combobox and the search field open when the reader reaches the input with Tab
+or a click, or with `show()` of the combobox.
+
 ## Scope
 
 The [expansion markup contract](./EXPANSION-API.md) covers password visibility,

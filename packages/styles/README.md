@@ -225,7 +225,8 @@ without it.
 about cookies and a floating button write their sizes to `html`: `--hw-sticky-offset`,
 `--hw-floating-offset`, `--hw-cookie-consent-size` and `--hw-floating-block-size`. The heading
 that a link leads to and the control that receives the focus then stop beside them, not under
-them (`scroll-padding`). Each is 0 until something writes it.
+them (`scroll-padding`). Each is 0 until something writes it. A field and a group stop
+`--hw-space-2` further, and a control with room for the label above it (`scroll-margin`).
 
 **The page behind a modal dialog.** `data-hw-scroll-locked` on `html` keeps it still on the
 screen and leaves it whole on paper; the value `gutter` keeps the place of a scroll bar that
@@ -313,8 +314,12 @@ An icon of the application is a CSS rule that sets `--hw-icon-image`. Any single
 SVG or PNG with a transparent ground serves; the mask draws it in the colour of the text:
 
 ```css
-.hw-icon[data-icon='stamp'] { --hw-icon-image: url('./stamp.svg'); }
+.hw-icon[data-icon='stamp'] { --hw-icon-image: url('/icons/stamp.svg'); }
 ```
+
+Write the address from the root of the site, as here. The browser looks for a relative one
+beside the stylesheet of Hawiyah, where the mask stands; it is right only when a bundler
+rewrites it.
 
 An own arrow that means forward or back takes `data-directional="true"` too.
 

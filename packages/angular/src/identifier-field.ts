@@ -1,9 +1,9 @@
 import { Component, ElementRef, forwardRef, Input, ViewChild, type AfterViewChecked, type OnChanges, type SimpleChanges } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ValidationErrors, type Validator } from '@angular/forms';
 import { formatIdentifier, getIdentifierViolation, normalizeIdentifier, type IdentifierFormat, type IdentifierViolation } from '@hawiyah/core';
-import { getIdentifierInputMode, isDisabled, observeFieldFocus, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core/internal';
+import { getIdentifierInputMode, observeFieldFocus, reportViolation, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core/internal';
 import { HwExpandedValueControl } from './value-control';
-import { controlFocus, fieldEnd, fieldLabel } from './field-templates';
+import { controlAria, controlFocus, HwFieldFrameComponent } from './field';
 import { observeHost, setConstraintValidity } from './platform';
 import { HwTexts } from './text';
 
@@ -11,14 +11,14 @@ export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
 /** An identity, registration or account number of a known format. The value is the canonical identifier: Latin digits,
  * upper-case letters, no separators. It can be incomplete or invalid; as a validator it then reports `identifier`. */
 @Component({
-  selector: 'hw-identifier-field', standalone: true,
+  selector: 'hw-identifier-field', exportAs: 'hwIdentifierField', standalone: true, imports: [HwFieldFrameComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwIdentifierFieldComponent), multi: true }, { provide: NG_VALIDATORS, useExisting: forwardRef(() => HwIdentifierFieldComponent), multi: true }],
-  template: `<div class="hw-field">${fieldLabel}
-    <input #input class="hw-input hw-identifier-field" [attr.data-size]="size" [attr.data-variant]="variant" type="text" dir="ltr" spellcheck="false" [id]="controlId" [attr.inputmode]="mode" [attr.autocapitalize]="mode === 'text' ? 'characters' : 'off'" [attr.name]="grouped ? null : name || null" [attr.form]="form" [value]="shown" [disabled]="disabled" [readOnly]="readOnly" [required]="required" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null"
-      [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="labelledBy ?? (label && !ariaLabel ? decorationId + '-label' : null)" [attr.aria-describedby]="descriptionIds" [attr.aria-invalid]="invalid"
+  template: `@let field = frame;<div class="hw-field" [hw-field-frame]="field">
+    <input #input class="hw-input hw-identifier-field" [attr.data-size]="field.size" [attr.data-variant]="field.variant" type="text" dir="ltr" spellcheck="false" [id]="controlId" [attr.inputmode]="mode" [attr.autocapitalize]="mode === 'text' ? 'characters' : 'off'" [attr.name]="grouped ? null : name || null" [attr.form]="form" [value]="shown" [disabled]="disabled" [readOnly]="readOnly" [required]="required" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null"
+      ${controlAria}
       (input)="type($any($event.target))" ${controlFocus} (compositionstart)="composing = true" (compositionend)="composing = false; type($any($event.target))">
     @if (grouped && name) {<input type="hidden" [name]="name" [attr.form]="form" [disabled]="disabled" [value]="current">}
-    ${fieldEnd}</div>`,
+  </div>`,
 })
 export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> implements OnChanges, AfterViewChecked, Validator {
   override value = '';
@@ -32,8 +32,8 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
   @Input({ required: true }) invalidMessage = '';
   @Input() placeholder = '';
   @Input() autocomplete = '';
-  @Input() size: 'sm' | 'md' | 'lg' = 'md';
-  @Input() variant: 'outline' | 'filled' = 'outline';
+  @Input() override size?: 'sm' | 'md' | 'lg';
+  @Input() override variant?: 'outline' | 'filled';
   @ViewChild('input') private input?: ElementRef<HTMLInputElement>;
   protected readonly texts = new HwTexts('hw-identifier-field');
   protected composing = false;
@@ -55,7 +55,7 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
     }));
   }
   override ngDoCheck(): void {
-    super.ngDoCheck(); if (!this.named) this.texts.need('label', this.label);
+    super.ngDoCheck();
     // Before the view is rendered: settled after it, a value that the application corrected would keep aria-invalid.
     if (this.submissionInvalid) this.settle();
   }
@@ -67,9 +67,10 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
   protected get shown(): string { const { current, draft } = this; return draft !== undefined && this.normalize(draft) === current ? draft : this.editing ? current : formatIdentifier(current, this.format); }
   private get violation(): IdentifierViolation { return getIdentifierViolation(this.current, this.format); }
   private get reported(): boolean { return (this.committed || this.submissionInvalid) && this.violation !== ''; }
-  protected override get shownError(): string { return this.error || (this.reported ? this.texts.need('invalidMessage', this.invalidMessage) ?? '' : ''); }
-  protected override get invalid(): true | null { return super.invalid || this.reported ? true : null; }
-  focus(): void { const input = this.input?.nativeElement; if (input && !isDisabled(input)) input.focus(); }
+  protected override resolveFrame() {
+    const frame = super.resolveFrame({ texts: this.texts });
+    return this.reported ? reportViolation(frame, this.texts.need('invalidMessage', this.invalidMessage) ?? undefined) : frame;
+  }
 
   protected type(input: HTMLInputElement): void {
     // A composed text is rewritten when its composition ends, so that the input method keeps its place.
@@ -92,6 +93,7 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
     }
     this.validatorChanged();
   }
+  protected override fieldChanged(): void { this.validatorChanged(); }
   // The rule only: the base class ends a failed submission after the render, and asks for the render that shows it.
   ngAfterViewChecked(): void { this.constrain(); }
   protected override settle(): void {

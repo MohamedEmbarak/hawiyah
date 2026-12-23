@@ -23,13 +23,13 @@ export const ErrorSummary = defineComponent({
     const root = ref<HTMLElement>();
     const list = ref<HTMLElement>();
     const shown = computed(() => getErrorSummaryEntries(props.items.filter(item => needText('ErrorSummary', 'message', item.message))));
-    /** For a repeated failed submission with the same errors. Shows the summary from its title on. */
-    const focus = () => { if (root.value) focusErrorSummary(root.value); };
-    const appear = () => { if (props.autoFocus && shown.value.length) focus(); };
+    /** `focus` serves a repeated failed submission with the same errors. Shows the summary from its title on. */
+    const handle = { element: root, focus: (options?: FocusOptions) => { if (root.value) focusErrorSummary(root.value, options); } };
+    const appear = () => { if (props.autoFocus && shown.value.length) handle.focus(); };
     onMounted(appear);
     watch(() => shown.value.length > 0, appear, { flush: 'post' });
     useFragmentLinks(() => [...list.value?.querySelectorAll('a') ?? []], () => ({ navigate: (_id, element) => focusErrorTarget(element) }));
-    expose({ focus });
+    expose(handle);
     return () => {
       const title = needText('ErrorSummary', 'title', props.title);
       if (!shown.value.length) return null;

@@ -8,7 +8,7 @@ qualityCases('stepper', { ignoreAttributes: ['data-active-index', 'data-status']
 
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 /** Where the parts of each step stand, from the start edge and the top of the step: the middle of the marker, the first line of the
- * name, the description, and the line to the next step. */
+ * name, the end of its column, the description, and the line to the next step. */
 const parts = (list: Locator) => list.locator(':scope > li').evaluateAll((nodes) => nodes.map((node) => {
   const step = node.getBoundingClientRect(), style = getComputedStyle(node), rtl = style.direction === 'rtl', [marker, line] = ['::before', '::after'].map((pseudo) => getComputedStyle(node, pseudo));
   const place = (rect: { left: number; right: number; top: number; bottom: number }) => ({ start: Math.round((rtl ? step.right - rect.right : rect.left - step.left) * 10) / 10, end: Math.round((rtl ? step.right - rect.left : rect.right - step.left) * 10) / 10, top: rect.top - step.top, bottom: rect.bottom - step.top, middle: (rect.top + rect.bottom) / 2 - step.top });
@@ -16,7 +16,7 @@ const parts = (list: Locator) => list.locator(':scope > li').evaluateAll((nodes)
   const text = (element: Element) => { const range = document.createRange(); range.selectNodeContents(element.firstChild!); const boxes = [...range.getClientRects()], line = boxes.filter(({ top }) => Math.abs(top - boxes[0]!.top) < 4); return place({ left: Math.min(...line.map(({ left }) => left)), right: Math.max(...line.map(({ right }) => right)), top: boxes[0]!.top, bottom: boxes[0]!.bottom }); };
   const name = node.firstElementChild!, hint = node.querySelector('p');
   return {
-    width: step.width, marker: parseFloat(style.paddingTop) + parseFloat(marker!.marginTop) + parseFloat(marker!.height) / 2, name: text(name), hint: hint && text(hint),
+    width: step.width, marker: parseFloat(style.paddingTop) + parseFloat(marker!.marginTop) + parseFloat(marker!.height) / 2, name: text(name), column: place(name.getBoundingClientRect()).end, hint: hint && text(hint),
     line: line!.content === 'none' || line!.display === 'none' ? null : { width: parseFloat(line!.width), height: parseFloat(line!.height), start: parseFloat(rtl ? line!.right : line!.left), top: parseFloat(line!.top), bottom: parseFloat(line!.bottom) },
   };
 }));
@@ -31,9 +31,21 @@ for (const adapter of ADAPTERS) {
         expect(Math.abs(step.name.middle - step.marker), `${lang} ${width} ${index}: middle of the first line and of the marker`).toBeLessThanOrEqual(1.5); expect(step.name.start).toBeCloseTo(44, 0);
         if (step.hint) { expect(step.hint.start).toBeCloseTo(step.name.start, 0); expect(step.hint.top).toBeGreaterThanOrEqual(step.name.bottom - 1); }
         // The line fills what the name leaves free, at least 16 px, and ends at the edge of its step; the next one begins 16 px after that.
-        if (index < 3) { expect(step.line!.width).toBeCloseTo(step.width - step.name.end - 12, 0); expect(step.line!.width).toBeGreaterThanOrEqual(15.5); expect(step.line!.height).toBe(2); expect(Math.abs(lang === 'ar' ? boxes[index]!.left - boxes[index + 1]!.right : boxes[index + 1]!.left - boxes[index]!.right)).toBeCloseTo(16, 0); }
+        if (index < 3) { expect(step.line!.width).toBeCloseTo(step.width - step.column - 12, 0); expect(step.line!.width).toBeGreaterThanOrEqual(15.5); expect(step.line!.height).toBe(2); expect(Math.abs(lang === 'ar' ? boxes[index]!.left - boxes[index + 1]!.right : boxes[index + 1]!.left - boxes[index]!.right)).toBeCloseTo(16, 0); }
       }
-      expect(steps.at(-1)!.line, 'none after the last step').toBeNull(); expect(steps.at(-1)!.width, 'no empty space behind the last step').toBeCloseTo(steps.at(-1)!.name.end, 0); expect(await overflow(page)).toBeLessThanOrEqual(0);
+      expect(steps.at(-1)!.line, 'none after the last step').toBeNull(); expect(steps.at(-1)!.width, 'no empty space behind the last step').toBeCloseTo(steps.at(-1)!.column, 0); expect(await overflow(page)).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test(`stepper ${adapter} [sth-narrow] in a narrow place of a wide page the steps go on in a second row, inside the list and without a broken word`, async ({ page }) => {
+    for (const lang of ['en', 'ar'] as const) {
+      await openCase(page, 'stepper', { adapters: [adapter], lang }); const list = section(page, adapter).locator('ol').first();
+      const found = await list.evaluate((node) => {
+        node.style.inlineSize = '420px';
+        const words = [...node.querySelectorAll('li > :first-child, li > p')].flatMap((part) => { const text = part.firstChild!; return [...text.nodeValue!.matchAll(/\S+/g)].map(({ 0: word, index }) => { const range = document.createRange(); range.setStart(text, index); range.setEnd(text, index + word.length); return { word, lines: new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size }; }); });
+        return { rows: new Set([...node.children].map((step) => step.getBoundingClientRect().top)).size, wider: node.scrollWidth - node.clientWidth, broken: words.filter(({ lines }) => lines > 1), words: words.length };
+      });
+      expect(found, lang).toEqual({ rows: 2, wider: 0, broken: [], words: expect.any(Number) }); expect(found.words).toBeGreaterThan(10);
     }
   });
 

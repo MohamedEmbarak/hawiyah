@@ -1,7 +1,8 @@
 # Expansion markup contract
 
 All roots below use `data-hw` and the matching `.hw-*` class. `enhance(root)`
-discovers them; direct `create{Name}` controllers return idempotent `destroy()`.
+discovers them; direct `create{Name}` controllers return idempotent `destroy()`, and
+`focus(options?)` where the root is not the control.
 Every option `on<Name>` has a bubbling `hw:change` event whose `detail` key is
 `<name>` (a state without "Change": `onValueChange` is `detail.value`, `onAction`
 is `detail.action`); its type is `{Name}ChangeDetail`. Supply visible
@@ -431,8 +432,9 @@ toggle has an authored `aria-label`, which stays when neither is given. Its
 `.hw-icon` shows `add-01` collapsed and `minus-sign` expanded. Pressing it expands
 or collapses without selecting, also in a read-only tree, and focuses the item.
 The `expanded` option (`readonly string[]`) sets the initial expansion; the
-controller exposes `expanded`, `onExpandedChange(expanded)` reports changes and
-`hw:change` carries `{ expanded }`; a selection reports `onValueChange(value)` and
+controller exposes `expanded` and `focus()`, which goes to the row in the tab
+order, or with a value to the shown row that has it. `onExpandedChange(expanded)`
+reports changes and `hw:change` carries `{ expanded }`; a selection reports `onValueChange(value)` and
 `{ value }`. Arrows follow RTL expansion direction and visible
 nodes; Enter/Space selects. Type-ahead follows the Menu rules over the visible
 nodes. Carousel protects inactive slides with hidden/inert
@@ -571,7 +573,7 @@ Collapsible is a native `details` element and works without script. With
 
 `createCollapsible(details, { onOpenChange })` needs one content wrapper after the
 summary, which it names in `aria-controls`, and returns
-`{ open, setOpen(open), destroy() }`. `onOpenChange(open)` and `hw:change` with
+`{ open, setOpen(open), focus(), destroy() }`; `focus()` goes to the summary. `onOpenChange(open)` and `hw:change` with
 `detail.open` report each change once, also when the browser opens the part itself.
 `aria-disabled="true"` on the summary keeps the reader from opening or closing it.
 

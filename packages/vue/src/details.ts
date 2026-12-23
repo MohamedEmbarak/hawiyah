@@ -9,7 +9,7 @@ interface DetailsState {
 }
 /** The `details` element of Accordion and Collapsible: the motion of core and the events that ask for a change. `request` hears
  * what the reader or the browser asks for: this state, or without one the other state. The two functions return the
- * properties of the element and of its summary while it renders; `content` is the ref of the part that folds. */
+ * properties of the element and of its summary while it renders; `element` and `content` are the refs of the root and of the part that folds. */
 export function useDetails(state: () => DetailsState, request: (open?: boolean) => void) {
   const element = ref<HTMLDetailsElement>(), content = ref<HTMLElement>();
   const initialOpen = state().open;
@@ -32,6 +32,7 @@ export function useDetails(state: () => DetailsState, request: (open?: boolean) 
     event.preventDefault(); if (!state().disabled) request();
   };
   return {
+    element,
     details: () => ({ ref: element, name: state().name, open: initialOpen, onToggle: () => motion?.nativeToggle() }),
     summary: () => ({ 'aria-disabled': state().disabled || undefined, onClick: press }),
     content,

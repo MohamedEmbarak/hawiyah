@@ -201,10 +201,10 @@ it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-siz
     `Can't bind to 'visualVariant' since it isn't a known property of 'hw-text-field'`,
     `Can't bind to 'visualVariant' since it isn't a known property of 'hw-textarea'`,
     `Required input 'files' from component HwFileUploadListComponent must be specified`,
-    `Type '"active"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
-    `Type '"completed"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
+    `Type '"active"' is not assignable to type '"complete" | "current" | "upcoming" | "error" | undefined'`,
+    `Type '"completed"' is not assignable to type '"complete" | "current" | "upcoming" | "error" | undefined'`,
     `Type '"subtle"' is not assignable to type '"default" | "neutral" | "standalone" | undefined'`,
-    `Type '4' is not assignable to type '"sm" | "md" | "lg"'`,
+    `Type '4' is not assignable to type '"sm" | "md" | "lg" | undefined'`,
     `Type '7' is not assignable to type 'HeadingLevel'`,
     `Type 'string' is not assignable to type 'number'`,
   ]);

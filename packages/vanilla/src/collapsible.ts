@@ -1,6 +1,6 @@
 import { createCleanup } from '@hawiyah/core/internal';
 import { foldDetails } from './details.js';
-import { emit, ensureId, remember } from './dom.js';
+import { emit, ensureId, focusOn, remember } from './dom.js';
 
 export interface CollapsibleOptions {
   onOpenChange?: (open: boolean) => void;
@@ -8,6 +8,8 @@ export interface CollapsibleOptions {
 export interface CollapsibleController {
   readonly open: boolean;
   setOpen(open: boolean): void;
+  /** Moves the focus to the summary. */
+  focus(options?: FocusOptions): void;
   destroy(): void;
 }
 
@@ -21,5 +23,5 @@ export function createCollapsible(details: HTMLDetailsElement, options: Collapsi
     motion.setOpen(open); emit<'Collapsible'>(details, { open }); options.onOpenChange?.(open);
   };
   if (!summary.hasAttribute('aria-controls')) { remember(scope, summary, ['aria-controls']); summary.setAttribute('aria-controls', ensureId(scope, content, 'collapsible')); }
-  return { get open() { return motion.open; }, setOpen, destroy: () => scope.destroy() };
+  return { get open() { return motion.open; }, setOpen, focus: focusOn(scope, () => summary), destroy: () => scope.destroy() };
 }

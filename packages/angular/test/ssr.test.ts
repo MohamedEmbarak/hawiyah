@@ -141,7 +141,7 @@ describe('Angular server rendering', () => {
     // The only reports are the three development warnings: nothing throws and core is never called without a locale.
     expect(errors.map(error => error.split('. ')[0]).sort()).toEqual(['console.warn: Hawiyah: hw-calendar requires "locale"', 'console.warn: Hawiyah: hw-data-table requires "locale"', 'console.warn: Hawiyah: hw-date-picker requires "locale"']);
     expect(html).not.toMatch(/hw-calendar-toolbar|hw-calendar-grid|<th scope="col">/); expect(html.match(/<div class="hw-field hw-calendar"/g)).toHaveLength(2);
-    expect(html).toMatch(/<input type="hidden"[^>]*name="day"[^>]*value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"[^>]*name="date"[^>]*value="2024-03-11"/);
+    expect(html).toMatch(/<input type="hidden"(?=[^>]* name="day")[^>]* value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"(?=[^>]* name="date")[^>]* value="2024-03-11"/);
     expect(html).toMatch(/<output[^>]*hidden=""[^>]*><\/output>/); expect(html).toMatch(/<input[^>]*type="text"[^>]*value="2024-03-11"/);
     expect([...html.replace(/<!--.*?-->/g, '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(match => match[1])).toEqual(['b', 'c', 'a']); expect(html).toMatch(/<th[^>]*aria-sort="ascending"/);
     // With a locale the same page renders the grids, the formatted date and the sorted rows, and reports nothing.
@@ -301,8 +301,8 @@ describe('Angular server rendering', () => {
   it('[SSR-01][RICH-04][STATE-05][nav-a-14][layout-3][portal-shell-4][E04] renders templates, state texts, the heading level, the open menu and the brand as the client does', async () => {
     const steps = await render(named('breadcrumb, pagination and stepper'));
     const stepsHtml = canonical(steps.html);
-    expect(stepsHtml).toContain('<span>Details</span><span class="hw-sr-only" data-hw-step-status="">Complete</span><p class="hw-hint">About you</p>');
-    expect(stepsHtml).toMatch(/<li[^>]*aria-current="step"[^>]*><span>Review<\/span><\/li>/); expect(stepsHtml).toContain('<span>Send</span><span class="hw-sr-only" data-hw-step-status="">Not started</span>');
+    expect(stepsHtml).toContain('<span>Details</span><span class="hw-sr-only" data-hw-step-status=""> Complete</span><p class="hw-hint">About you</p>');
+    expect(stepsHtml).toMatch(/<li[^>]*aria-current="step"[^>]*><span>Review<\/span><\/li>/); expect(stepsHtml).toContain('<span>Send</span><span class="hw-sr-only" data-hw-step-status=""> Not started</span>');
     expect(stepsHtml).toMatch(/<nav[^>]*aria-labelledby="trail"/); expect(stepsHtml).toContain('<span aria-current="page">Permits</span>'); expect(stepsHtml).toMatch(/<a href="https:\/\/example.org\/archive">Archive<\/a>/);
     // The last page: Next is aria-disabled and not disabled.
     expect(canonical(steps.html)).toMatch(/<button aria-disabled="true" aria-label="Next page" class="hw-button hw-pagination-arrow" data-hw-next="" data-variant="ghost" type="button">/);

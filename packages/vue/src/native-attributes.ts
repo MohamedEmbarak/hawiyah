@@ -12,7 +12,6 @@ import { PasswordField as PasswordFieldBase } from './password-field.js';
 import { SearchField as SearchFieldBase } from './search-field.js';
 import { NumberField as NumberFieldBase } from './number-field.js';
 import { Slider as SliderBase } from './slider.js';
-import { Rating as RatingBase } from './rating.js';
 import { PinInput as PinInputBase } from './pin-input.js';
 import { TagInput as TagInputBase } from './tag-input.js';
 import { MultiSelect as MultiSelectBase } from './multi-select.js';
@@ -20,7 +19,6 @@ import { FileDropzone as FileDropzoneBase } from './file-dropzone.js';
 import { Combobox as ComboboxBase } from './combobox.js';
 import { Dialog as DialogBase } from './dialog.js';
 import { Drawer as DrawerBase } from './drawer.js';
-import { Menu as MenuBase } from './menu.js';
 import { Popover as PopoverBase } from './popover.js';
 import { ToggleGroup as ToggleGroupBase } from './toggle-group.js';
 import { Calendar as CalendarBase } from './calendar.js';
@@ -35,6 +33,17 @@ import {DateFields as DateFieldsBase} from './date-fields.js';
 import {IdentifierField as IdentifierFieldBase} from './identifier-field.js';
 import {ConfirmationPanel as ConfirmationPanelBase} from './confirmation-panel.js';
 import {ResultsView as ResultsViewBase} from './results-view.js';
+import { Card as CardBase } from './card.js';
+import { Collapsible as CollapsibleBase } from './collapsible.js';
+import { Feedback as FeedbackBase } from './feedback.js';
+import { FilterGroup as FilterGroupBase } from './filter-panel.js';
+import { Link as LinkBase } from './link.js';
+import { Menu as MenuBase } from './menu.js';
+import { PageHeader as PageHeaderBase } from './page-header.js';
+import { RangeSlider as RangeSliderBase } from './range-slider.js';
+import { Rating as RatingBase } from './rating.js';
+import { Tabs as TabsBase } from './tabs.js';
+import { TreeView as TreeViewBase } from './tree-view.js';
 
 // Vue forwards $attrs at runtime. Describe those native attributes to template
 // checkers without turning them into runtime props or consuming DOM listeners.
@@ -53,9 +62,9 @@ type Offered<Component extends AnyComponent, Unused extends string> = [Unused] e
 // template ref holds. packages/vue/test/public-types.test.ts compares them with the exposed members of each component.
 type WithExposed<Component extends new (...args: never[]) => object, Exposed> =
   Pick<Component, keyof Component> & (new (...args: ConstructorParameters<Component>) => InstanceType<Component> & Exposed);
-interface Focusable { focus(): void }
-/** `element` is the native element that holds the control. */
-interface NativeElement<Native extends Element> extends Focusable { readonly element: Native | null | undefined }
+/** What a component with a control exposes (CONTRACT.md "Refs and focus"): `element`, the native control or the root around
+ * it, and `focus()`, which goes to the control. */
+interface NativeElement<Native extends Element = HTMLElement> { readonly element: Native | null | undefined; focus(options?: FocusOptions): void }
 interface Overlay { show(): void; close(): void }
 /** `trigger` is the element that opened the dialog, or the event of its activation; it receives the focus on close. */
 interface ModalOverlay extends Overlay { readonly element: HTMLDialogElement | null | undefined; show(trigger?: HTMLElement | Event): void }
@@ -76,7 +85,7 @@ export const Textarea = TextareaBase as unknown as WithNativeAttributes<typeof T
 export const Select = SelectBase as unknown as WithNativeAttributes<typeof SelectBase, SelectHTMLAttributes, NativeElement<HTMLSelectElement>>;
 export const FileUpload = FileUploadBase as unknown as WithNativeAttributes<typeof FileUploadBase, FileInput, NativeElement<HTMLInputElement>>;
 
-export const IconButton = IconButtonBase as unknown as WithNativeAttributes<typeof IconButtonBase, Omit<ButtonHTMLAttributes, 'aria-label'>, Focusable>;
+export const IconButton = IconButtonBase as unknown as WithNativeAttributes<typeof IconButtonBase, Omit<ButtonHTMLAttributes, 'aria-label'>, NativeElement<HTMLButtonElement>>;
 
 export const PasswordField = PasswordFieldBase as unknown as WithNativeAttributes<typeof PasswordFieldBase, FixedInput, NativeElement<HTMLInputElement>>;
 export const SearchField = SearchFieldBase as unknown as WithNativeAttributes<typeof SearchFieldBase, FixedInput, NativeElement<HTMLInputElement>>;
@@ -84,7 +93,7 @@ export const NumberField = NumberFieldBase as unknown as WithNativeAttributes<ty
 export const Slider = SliderBase as unknown as WithNativeAttributes<typeof SliderBase, FixedInput, NativeElement<HTMLInputElement>>;
 export const PinInput = PinInputBase as unknown as WithNativeAttributes<typeof PinInputBase, TypedControl, NativeElement<HTMLInputElement>>;
 export const TagInput = TagInputBase as unknown as WithNativeAttributes<typeof TagInputBase, TypedControl, NativeElement<HTMLInputElement>>;
-export const MultiSelect = MultiSelectBase as WithNativeAttributes<typeof MultiSelectBase, TypedControl>;
+export const MultiSelect = MultiSelectBase as unknown as WithNativeAttributes<typeof MultiSelectBase, TypedControl, NativeElement<HTMLFieldSetElement>>;
 export const FileDropzone = FileDropzoneBase as unknown as WithNativeAttributes<typeof FileDropzoneBase, NamedControl, NativeElement<HTMLInputElement>>;
 
 export const Combobox = ComboboxBase as unknown as WithNativeAttributes<typeof ComboboxBase, TypedControl, NativeElement<HTMLInputElement> & Overlay>;
@@ -94,7 +103,7 @@ export const DatePicker = DatePickerBase as unknown as WithNativeAttributes<type
 export const NavigationDrawer = NavigationDrawerBase as unknown as WithNativeAttributes<typeof NavigationDrawerBase, Pick<HTMLAttributes, 'id'>, ModalOverlay>;
 
 // class and style go to the root span; every other native attribute and listener goes to the button.
-export const CopyButton = CopyButtonBase as unknown as WithNativeAttributes<typeof CopyButtonBase, Omit<ButtonHTMLAttributes, 'type' | 'aria-label'>, Focusable>;
+export const CopyButton = CopyButtonBase as unknown as WithNativeAttributes<typeof CopyButtonBase, Omit<ButtonHTMLAttributes, 'type' | 'aria-label'>, NativeElement<HTMLButtonElement>>;
 // Every native attribute reaches the nav; aria-label or aria-labelledby names it in place of label.
 export const SideNavigation = SideNavigationBase as WithNativeAttributes<typeof SideNavigationBase, HTMLAttributes>;
 
@@ -104,24 +113,33 @@ export const DateFields = DateFieldsBase as unknown as WithNativeAttributes<type
 // constraints: a maxlength would cut a pasted text. Every other native attribute reaches the input.
 export const IdentifierField = IdentifierFieldBase as unknown as WithNativeAttributes<typeof IdentifierFieldBase, Omit<FixedInput, 'dir' | 'inputmode' | 'spellcheck' | 'autocapitalize' | 'maxlength' | 'minlength' | 'pattern' | 'min' | 'max' | 'step'>, NativeElement<HTMLInputElement>>;
 // Every native attribute reaches the fieldset; aria-label or aria-labelledby names it in place of label.
-export const RadioGroup = RadioGroupBase as WithNativeAttributes<typeof RadioGroupBase, FieldsetHTMLAttributes>;
-export const CheckboxGroup = CheckboxGroupBase as WithNativeAttributes<typeof CheckboxGroupBase, FieldsetHTMLAttributes>;
-export const Rating = RatingBase as WithNativeAttributes<typeof RatingBase, FieldsetHTMLAttributes>;
+export const RadioGroup = RadioGroupBase as unknown as WithNativeAttributes<typeof RadioGroupBase, FieldsetHTMLAttributes, NativeElement<HTMLFieldSetElement>>;
+export const CheckboxGroup = CheckboxGroupBase as unknown as WithNativeAttributes<typeof CheckboxGroupBase, FieldsetHTMLAttributes, NativeElement<HTMLFieldSetElement>>;
 // Every native attribute reaches the root; title is the heading of the summary, never a tooltip.
-export const ErrorSummary = ErrorSummaryBase as unknown as WithNativeAttributes<typeof ErrorSummaryBase, HTMLAttributes, Focusable>;
+export const ErrorSummary = ErrorSummaryBase as unknown as WithNativeAttributes<typeof ErrorSummaryBase, HTMLAttributes, NativeElement>;
 
 export const Dialog = DialogBase as unknown as WithExposed<typeof DialogBase, ModalOverlay>;
 export const Drawer = DrawerBase as unknown as WithExposed<typeof DrawerBase, ModalOverlay>;
-export const Popover = PopoverBase as unknown as WithExposed<typeof PopoverBase, Overlay>;
-export const Menu = MenuBase as unknown as WithExposed<typeof MenuBase, Overlay>;
-export const Calendar = CalendarBase as unknown as WithNativeAttributes<typeof CalendarBase, NamedControl, Focusable>;
-export const ConfirmationPanel = ConfirmationPanelBase as unknown as WithExposed<typeof ConfirmationPanelBase, Focusable>;
+export const Popover = PopoverBase as unknown as WithExposed<typeof PopoverBase, NativeElement & Overlay>;
+export const Menu = MenuBase as unknown as WithExposed<typeof MenuBase, NativeElement & Overlay>;
+export const Calendar = CalendarBase as unknown as WithNativeAttributes<typeof CalendarBase, NamedControl, NativeElement>;
+export const ConfirmationPanel = ConfirmationPanelBase as unknown as WithExposed<typeof ConfirmationPanelBase, NativeElement>;
+export const Link = LinkBase as unknown as WithExposed<typeof LinkBase, NativeElement<HTMLAnchorElement>>;
+export const Card = CardBase as unknown as WithExposed<typeof CardBase, NativeElement>;
+export const PageHeader = PageHeaderBase as unknown as WithExposed<typeof PageHeaderBase, NativeElement>;
+export const Collapsible = CollapsibleBase as unknown as WithExposed<typeof CollapsibleBase, NativeElement<HTMLDetailsElement>>;
+export const FilterGroup = FilterGroupBase as unknown as WithExposed<typeof FilterGroupBase, NativeElement<HTMLDetailsElement>>;
+export const Tabs = TabsBase as unknown as WithExposed<typeof TabsBase, NativeElement>;
+export const TreeView = TreeViewBase as unknown as WithExposed<typeof TreeViewBase, NativeElement>;
+export const Rating = RatingBase as unknown as WithNativeAttributes<typeof RatingBase, FieldsetHTMLAttributes, NativeElement<HTMLFieldSetElement>>;
+export const RangeSlider = RangeSliderBase as unknown as WithExposed<typeof RangeSliderBase, NativeElement<HTMLFieldSetElement>>;
+export const Feedback = FeedbackBase as unknown as WithExposed<typeof FeedbackBase, NativeElement>;
 // With `multiple` the value is a list and without it a string, so a strict template takes a string ref or a list ref.
 type Chosen<Multiple extends boolean, List> = Multiple extends true ? List : string;
 type ToggleGroupProps<Multiple extends boolean> = Omit<InstanceType<typeof ToggleGroupBase>['$props'], 'multiple' | 'modelValue' | 'defaultValue' | 'onUpdate:modelValue'> & {
   multiple?: Multiple; modelValue?: Chosen<Multiple, readonly string[]>; defaultValue?: Chosen<Multiple, readonly string[]>; 'onUpdate:modelValue'?: (value: Chosen<Multiple, string[]>) => unknown;
 };
-type WithMultiple<Component extends AnyComponent> = Pick<Component, keyof Component> &
-  (new <Multiple extends boolean = false>(props: ToggleGroupProps<Multiple>, ...rest: ConstructorParameters<Component>) => Omit<InstanceType<Component>, '$props'> & { $props: ToggleGroupProps<Multiple> });
-export const ToggleGroup = ToggleGroupBase as unknown as WithMultiple<typeof ToggleGroupBase>;
-export const ResultsView = ResultsViewBase as unknown as WithExposed<typeof ResultsViewBase, { focus(options?: FocusOptions): void }>;
+type WithMultiple<Component extends AnyComponent, Exposed> = Pick<Component, keyof Component> &
+  (new <Multiple extends boolean = false>(props: ToggleGroupProps<Multiple>, ...rest: ConstructorParameters<Component>) => Omit<InstanceType<Component>, '$props'> & Exposed & { $props: ToggleGroupProps<Multiple> });
+export const ToggleGroup = ToggleGroupBase as unknown as WithMultiple<typeof ToggleGroupBase, NativeElement<HTMLFieldSetElement>>;
+export const ResultsView = ResultsViewBase as unknown as WithExposed<typeof ResultsViewBase, NativeElement>;

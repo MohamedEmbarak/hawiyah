@@ -14,7 +14,7 @@ import { forwardedAriaHost } from './host-attributes';
  * but not open or close it; the application still can. */
 export interface HwAccordionItem { value: string; title: string; content?: string; open?: boolean; disabled?: boolean }
 /** Moves the content of a details element. `aria-disabled="true"` on its summary makes it unavailable to the reader. */
-@Directive({selector: 'details[hwAccordionOpen]', standalone: true, host: { '[attr.open]': 'initialOpen ? "" : null' }})
+@Directive({selector: 'details[hwAccordionOpen]', exportAs: 'hwAccordionOpen', standalone: true, host: { '[attr.open]': 'initialOpen ? "" : null' }})
 export class HwAccordionMotionDirective implements AfterViewChecked, AfterViewInit, OnChanges, OnDestroy {
   private readonly element = inject<ElementRef<HTMLDetailsElement>>(ElementRef).nativeElement;
   private readonly browser = injectIsBrowser();
@@ -62,7 +62,7 @@ export class HwAccordionMotionDirective implements AfterViewChecked, AfterViewIn
   ngOnDestroy() { this.motion?.destroy(); }
 }
 const title = '<ng-container [ngTemplateOutlet]="heading" [ngTemplateOutletContext]="{$implicit: item, index: index}" />';
-@Component({selector: 'hw-accordion', standalone: true, imports: [HwAccordionMotionDirective, NgTemplateOutlet], host: forwardedAriaHost, template: `<ng-template #heading let-item let-index="index">@if (titleTemplate) {<ng-container [ngTemplateOutlet]="titleTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.title }}</ng-container>}</ng-template>
+@Component({selector: 'hw-accordion', exportAs: 'hwAccordion', standalone: true, imports: [HwAccordionMotionDirective, NgTemplateOutlet], host: forwardedAriaHost, template: `<ng-template #heading let-item let-index="index">@if (titleTemplate) {<ng-container [ngTemplateOutlet]="titleTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.title }}</ng-container>}</ng-template>
 <div class="hw-accordion" [attr.role]="ariaLabel || ariaLabelledby ? 'group' : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">
   @for (item of items; track item.value; let index = $index) {
     <details class="hw-accordion-item" [hwAccordionOpen]="current.includes(item.value)" [hwAccordionGroup]="exclusive ? groupName : undefined" (hwAccordionOpenChange)="request(item.value, $event)">
