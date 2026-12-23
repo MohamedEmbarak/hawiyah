@@ -34,6 +34,20 @@ table row carries `data-selected` (present, or `true`) on its `tr`: `aria-select
 belongs to rows of a grid or a treegrid, which a plain table is not. Reset
 must be separately importable; base components do not globally reset applications.
 
+### Light and dark
+
+- A color that differs in dark is a token, or `light-dark(<light>, <dark>)` of two tokens inside
+  `@supports (color: light-dark(white, black))`. It follows the nearest boundary, also
+  `data-hw-mode="system"`, which is the mode of the device, and it is light on paper.
+- What is no color, such as an opacity or one of two pictures, and the value for a browser without
+  `light-dark()` read the switch of `foundations.css`:
+  `var(--_hw-dark-on, <light>) var(--_hw-dark-off, <dark>)`. No other sheet asks for a mode or for
+  `prefers-color-scheme`.
+- Without the attribute a page is light on every device.
+
+`packages/styles/test/color-mode.test.ts` holds the rule, and `tests/host/color-mode.spec.ts`
+compares the colors of the three modes on a light and on a dark device.
+
 ### Paper
 
 `print.css` is the last sheet of `styles.css` and decides for all components what a printed

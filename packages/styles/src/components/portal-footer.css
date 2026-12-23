@@ -87,8 +87,8 @@
   --hw-profile-footer-link-hover-opacity: initial;
 }
 /* The source's 80% white is too faint on the brighter DGA dark footer.
-   Keep full foreground contrast in dark mode and caller-defined palettes. */
-:where([data-hw-mode='dark'], [data-hw-theme='custom']) {
+   Keep full foreground contrast in dark mode (at the link itself) and caller-defined palettes. */
+:where([data-hw-theme='custom']) {
   --hw-profile-footer-link-hover-opacity: 1;
 }
 .hw-portal-footer { row-gap: var(--hw-profile-footer-row-gap, var(--hw-space-8)); }
@@ -112,7 +112,7 @@
   text-underline-offset: 0.2em;
   overflow-wrap: anywhere;
 }
-.hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-legal, .hw-portal-footer-support) a:not(.hw-button):hover { color: inherit; text-decoration: underline; opacity: var(--hw-profile-footer-link-hover-opacity, 1); }
+.hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-legal, .hw-portal-footer-support) a:not(.hw-button):hover { color: inherit; text-decoration: underline; opacity: var(--_hw-dark-on, var(--hw-profile-footer-link-hover-opacity, 1)) var(--_hw-dark-off, 1); }
 .hw-portal-footer a:focus-visible, .hw-portal-footer button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; opacity: 1; }
 .hw-portal-footer-brand { display: grid; align-content: start; gap: var(--hw-space-4); }
 .hw-portal-footer-brand :is(p, strong) { margin: 0; color: inherit; }

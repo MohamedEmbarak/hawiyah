@@ -51,7 +51,7 @@ function submit() {
   <a class="skip-link" href="#main">{{ t('انتقل إلى المحتوى', 'Skip to content') }}</a>
   <header class="masthead">
     <div class="hw-container hw-service-container masthead-inner">
-      <a class="brand" href="#main"><img :src="mode === 'dark' ? brandReverse : brand" alt="هوية · Hawiyah" /></a>
+      <a class="brand" href="#main"><picture><source v-if="mode === 'system'" media="(prefers-color-scheme: dark)" :srcset="brandReverse" /><img :src="mode === 'dark' ? brandReverse : brand" alt="هوية · Hawiyah" /></picture></a>
       <div class="hw-cluster"><Badge tone="info">Vue 3</Badge><Tooltip :content="t('نموذج تفاعلي للخدمات الرقمية', 'An interactive digital services example')"><Button variant="ghost">{{ t('عن التجربة', 'About this example') }}</Button></Tooltip><Avatar :name="t('زائر هوية', 'Hawiyah guest')" :initials="t('ن', 'N')" /></div>
     </div>
   </header>
@@ -60,13 +60,13 @@ function submit() {
       <Select :label="t('اللغة', 'Language')" v-model="locale" :options="[{value:'ar',label:'العربية'},{value:'en',label:'English'}]" />
       <Select :label="t('الاتجاه', 'Direction')" v-model="direction" :options="[{value:'rtl',label:'RTL'},{value:'ltr',label:'LTR'}]" />
       <Select :label="t('السمة', 'Theme')" v-model="theme" :options="[{value:'dga',label:t('مستوحاة من الهيئة','DGA informed')},{value:'hawiyah',label:t('هوية','Hawiyah')},{value:'custom',label:t('مخصصة','Custom')}]" />
-      <Select :label="t('المظهر', 'Mode')" v-model="mode" :options="[{value:'light',label:t('فاتح','Light')},{value:'dark',label:t('داكن','Dark')}]" />
+      <Select :label="t('المظهر', 'Mode')" v-model="mode" :options="[{value:'light',label:t('فاتح','Light')},{value:'dark',label:t('داكن','Dark')},{value:'system',label:t('حسب الجهاز','As on this device')}]" />
       <Select :label="t('الكثافة', 'Density')" v-model="density" :options="[{value:'auto',label:t('حسب الجهاز','As on this device')},{value:'comfortable',label:t('مريحة','Comfortable')},{value:'compact',label:t('مكثفة','Compact')}]" />
     </div>
     <Breadcrumb :label="t('مسار التصفح', 'Breadcrumb')" :items="[{label:t('الرئيسية','Home'),href:'#main'},{label:t('الخدمات الرقمية','Digital services')} ]" />
     <section class="hero" aria-labelledby="page-title">
       <div><span class="eyebrow">{{ t('خطوات واضحة. تجربة مترابطة.', 'Clear steps. Connected experiences.') }}</span><h1 id="page-title">{{ t('خدماتك، بهوية أوضح.', 'Your services, with a clearer identity.') }}</h1><p>{{ t('قدّم طلبك، راجع تفاصيله، وتابع حالته في مساحة واحدة.', 'Start your application, review its details, and follow its progress in one place.') }}</p><div class="hw-cluster"><Badge tone="success">{{ t('متاح على مدار الساعة', 'Available around the clock') }}</Badge><span class="hw-hint">{{ t('وقت الإكمال: 5 دقائق', 'Completion time: 5 minutes') }}</span></div></div>
-      <div class="hero-art" aria-hidden="true"><img :src="mode === 'dark' ? symbolReverse : symbol" alt="" /><i></i><b></b></div>
+      <div class="hero-art" aria-hidden="true"><picture><source v-if="mode === 'system'" media="(prefers-color-scheme: dark)" :srcset="symbolReverse" /><img :src="mode === 'dark' ? symbolReverse : symbol" alt="" /></picture><i></i><b></b></div>
     </section>
     <Alert v-if="success" tone="success" :title="t('تم إرسال طلبك بنجاح', 'Your request has been submitted')">{{ t('يمكنك متابعة الحالة من قائمة الطلبات أدناه.', 'Follow its progress in the request list below.') }}</Alert>
     <Tabs v-model="tab" :label="t('مساحة الخدمات', 'Service workspace')" :overflow-label="t('المزيد من التبويبات', 'More tabs')" :items="[{value:'apply',label:t('طلب جديد','New application')},{value:'requests',label:t('طلباتي','My requests')},{value:'components',label:t('المكونات','Components')}]">

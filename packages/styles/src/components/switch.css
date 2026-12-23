@@ -54,12 +54,12 @@
   }
 }
 @supports not (color: light-dark(white, black)) {
-  :where([data-hw-mode='dark']) .hw-switch {
-    --_hw-switch-off: var(--hw-dga-on, var(--hw-color-text-subtle)) var(--hw-dga-off, var(--hw-color-border));
-    --_hw-switch-off-hover: var(--hw-dga-on, var(--hw-color-text)) var(--hw-dga-off, var(--hw-color-border));
-    --_hw-switch-off-edge: var(--hw-dga-on, var(--hw-color-text)) var(--hw-dga-off, var(--hw-color-field-hover));
-    --_hw-switch-on-edge: var(--hw-dga-on, var(--hw-color-primary-hover)) var(--hw-dga-off, var(--hw-color-primary-text));
-    --_hw-switch-thumb: var(--hw-dga-on, var(--hw-color-surface)) var(--hw-dga-off, var(--hw-color-text));
+  .hw-switch {
+    --_hw-switch-off: var(--hw-dga-on, var(--hw-color-text-subtle)) var(--hw-dga-off, var(--_hw-dark-on, var(--hw-color-text-subtle)) var(--_hw-dark-off, var(--hw-color-border)));
+    --_hw-switch-off-hover: var(--hw-dga-on, var(--hw-color-text)) var(--hw-dga-off, var(--_hw-dark-on, var(--hw-color-text)) var(--_hw-dark-off, var(--hw-color-border)));
+    --_hw-switch-off-edge: var(--hw-dga-on, var(--hw-color-text)) var(--hw-dga-off, var(--_hw-dark-on, var(--hw-color-text)) var(--_hw-dark-off, var(--hw-color-field-hover)));
+    --_hw-switch-on-edge: var(--hw-dga-on, var(--hw-color-primary-hover)) var(--hw-dga-off, var(--_hw-dark-on, var(--hw-color-primary-hover)) var(--_hw-dark-off, var(--hw-color-primary-text)));
+    --_hw-switch-thumb: var(--hw-dga-on, var(--hw-color-surface)) var(--hw-dga-off, var(--_hw-dark-on, var(--hw-color-surface)) var(--_hw-dark-off, var(--hw-color-text)));
   }
 }
 .hw-switch::before { background: var(--_hw-switch-thumb); }
