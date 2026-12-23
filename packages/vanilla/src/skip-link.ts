@@ -25,6 +25,8 @@ export function createSkipLink(link: HTMLAnchorElement): SkipLinkController {
     const component = link.parentElement && componentOf(link.parentElement) === 'PortalHeader' ? 'PortalHeader' : 'SkipLink';
     const scope = createCleanup(), nodes = [...link.childNodes], write = bindSettings(scope, link, component);
     entry = { binding: bindFragmentLink(link), scope, references: 1 }; bindings.set(link, entry);
+    // Before the text, so that a link whose text cannot be read is not held.
+    const { binding } = entry; scope.add(() => { bindings.delete(link); binding.destroy(); });
     if (!hasText(link.textContent) && !hasText(link.getAttribute('aria-label'))) {
       scope.add(() => link.replaceChildren(...nodes));
       write(() => {
@@ -34,6 +36,6 @@ export function createSkipLink(link: HTMLAnchorElement): SkipLinkController {
     }
   }
   const held = entry, scope = createCleanup();
-  scope.add(() => { if (--held.references === 0) { bindings.delete(link); held.binding.destroy(); held.scope.destroy(); } });
+  scope.add(() => { if (--held.references === 0) held.scope.destroy(); });
   return { activate: () => !scope.destroyed && held.binding.activate(), destroy: () => scope.destroy() };
 }

@@ -13,9 +13,9 @@ import { resetTextWarnings } from '../packages/core/dist/index.js';
 import { buttonMarkup, type ButtonShape } from '../apps/fixture-host/src/shared/button-markup';
 import { provideHawiyah } from '../packages/angular/dist/fesm2022/hawiyah-angular.mjs';
 import { page } from '../packages/angular/test/fixtures/page';
-import { Button as ReactButton, ButtonGroup as ReactGroup, HawiyahProvider as ReactProvider, IconButton as ReactIconButton, Tooltip as ReactTooltip } from '../packages/react/src/index';
+import { Button as ReactButton, ButtonGroup as ReactGroup, HawiyahProvider as ReactProvider, IconButton as ReactIconButton, Menu as ReactMenu, Tooltip as ReactTooltip } from '../packages/react/src/index';
 import { createButton, enhance, getController, type ButtonController } from '../packages/vanilla/src/index';
-import { Button as VueButton, ButtonGroup as VueGroup, HawiyahProvider as VueProvider, IconButton as VueIconButton, Tooltip as VueTooltip } from '../packages/vue/src/index';
+import { Button as VueButton, ButtonGroup as VueGroup, HawiyahProvider as VueProvider, IconButton as VueIconButton, Menu as VueMenu, Tooltip as VueTooltip } from '../packages/vue/src/index';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 type Props = Record<string, unknown>;
@@ -247,6 +247,16 @@ it('[ICON-BUTTON-04] inside a Tooltip of the application only that one shows', a
   const app = createApp({ render: () => h(VueTooltip, { content: 'Search the archive' }, () => h(VueIconButton, { label: 'Search', icon: 'search-01' })) }); app.mount(vue); cleanup.push(() => app.unmount());
   const angular = page('<hw-tooltip content="Search the archive"><button hwIconButton hwTooltipTrigger label="Search" icon="search-01"></button></hw-tooltip>'); cleanup.push(() => angular.fixture.destroy());
   for (const host of [react, vue, angular.root]) { expect(host.querySelector('.hw-icon-button')!.getAttribute('aria-label')).toBe('Search'); expect(host.querySelectorAll('.hw-icon-button .hw-tooltip')).toHaveLength(0); expect(host.querySelectorAll('.hw-tooltip')).toHaveLength(1); }
+});
+it.each(frameworks)('[ICON-BUTTON-05] %s: as the trigger of a menu it opens the menu, whose place its name leaves free, and gets the focus back', async adapter => {
+  const host = document.createElement('div'), items = [{ value: 'copy', label: 'Copy' }], chosen: string[] = []; document.body.append(host);
+  if (adapter === 'react') { const root = createRoot(host); await act(async () => root.render(r(ReactMenu, { label: 'Request actions', items, onAction: (value: string) => chosen.push(value), trigger: r(ReactIconButton, { label: 'Actions', icon: 'menu-01' }) }))); cleanup.push(() => act(async () => root.unmount())); }
+  if (adapter === 'vue') { const app = createApp({ render: () => h(VueMenu, { label: 'Request actions', items, onAction: (value: string) => { chosen.push(value); } }, { trigger: ({ attrs, open }: { attrs: Props; open: boolean }) => h(VueIconButton, { label: 'Actions', icon: open ? 'cancel-01' : 'menu-01', ...attrs }) }) }); app.mount(host); cleanup.push(() => app.unmount()); }
+  if (adapter === 'angular') { const view = page('<hw-menu label="Request actions" [items]="items" (action)="chosen.push($event)"><button hwIconButton hwMenuTrigger label="Actions" icon="menu-01"></button></hw-menu>', { items, chosen }); host.append(view.fixture.nativeElement); cleanup.push(() => view.fixture.destroy()); refresh.push(() => view.update()); }
+  const button = () => host.querySelector<HTMLElement>('.hw-icon-button')!, bubble = () => button().querySelector<HTMLElement>('.hw-icon-button-tooltip')!, open = () => host.querySelector('[role="menu"]:not([hidden])');
+  expect([button().getAttribute('aria-haspopup'), button().getAttribute('aria-expanded')]).toEqual(['menu', 'false']); await act(async () => button().focus()); expect(bubble().hidden).toBe(false);
+  await press(button()); await settle(); expect(open()).not.toBeNull(); expect([button().getAttribute('aria-expanded'), bubble().hidden]).toEqual(['true', true]); if (adapter === 'vue') expect(button().querySelector('[data-icon]')!.getAttribute('data-icon')).toBe('cancel-01');
+  const item = host.querySelector<HTMLElement>('[role="menuitem"]')!; await press(item); await settle(); expect(chosen).toEqual(['copy']); expect([open(), document.activeElement === button(), button().getAttribute('aria-expanded')]).toEqual([null, true, 'false']);
 });
 
 const groups: Record<typeof frameworks[number], (props: Props) => Promise<HTMLElement>> = {

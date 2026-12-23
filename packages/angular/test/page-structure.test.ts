@@ -149,7 +149,7 @@ describe('first focus of hw-dialog and hw-drawer', () => {
     it(`[OUTPUT-02] ${tag}: (closed) carries the return value given to close(), once, after (openChange)`, () => {
       const { root, state, fixture, update } = page(`<${tag} #overlay ${texts} [open]="true" (openChange)="events.push($event)" (closed)="events.push($event)"><button type="button" id="save" (click)="overlay.close('saved')">Save</button><button type="button" id="again" (click)="overlay.show()">Open again</button></${tag}>`, { events: [] as unknown[] });
       state.events.length = 0; root.querySelector<HTMLElement>('#save')!.click(); fixture.detectChanges(); expect(state.events).toEqual([false, 'saved']);
-      root.querySelector<HTMLElement>('#again')!.click(); update({}); state.events.length = 0; root.querySelector('dialog')!.returnValue = ''; root.querySelector<HTMLElement>('dialog header button')!.click(); fixture.detectChanges(); expect(state.events).toEqual([false, '']);
+      root.querySelector<HTMLElement>('#again')!.click(); update({}); state.events.length = 0; root.querySelector<HTMLElement>('dialog header button')!.click(); fixture.detectChanges(); expect(state.events).toEqual([false, '']);
     });
   }
 });
@@ -203,7 +203,7 @@ it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-siz
     `Type '"active"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"completed"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"subtle"' is not assignable to type '"default" | "neutral" | "standalone" | undefined'`,
-    `Type '4' is not assignable to type '"sm" | "md" | "lg"'`,
+    `Type '4' is not assignable to type '"sm" | "md" | "lg" | undefined'`,
     `Type '7' is not assignable to type 'HeadingLevel'`,
     `Type 'string' is not assignable to type 'number'`,
   ]);

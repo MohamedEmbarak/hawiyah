@@ -56,7 +56,7 @@ const fixture: FixtureCase = {
   vue(root, context) {
     const log = recorder(root);
     return mountVue(root, { render: () => vueRow(groups(context).map((group) => {
-      const { id: _id, drawn, value, ...shape } = group;
+      const { drawn, value, ...shape } = group;
       return [nameOf(group), vh(VueToggleGroup as never, { ...shape, defaultValue: value, 'onUpdate:modelValue': (next: unknown) => log(next) }, drawn ? { item: ({ item: { title, count } }: { item: Folder }) => [vh('span', title), ' ', vh('small', count)] } : undefined)] as const;
     })) });
   },

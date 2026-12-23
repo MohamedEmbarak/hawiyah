@@ -13,9 +13,9 @@
      </fieldset>
 
    A choice of several is made of <button class="hw-button" type="button" data-variant="secondary" data-size="md"
-   aria-pressed="false"> in the list, and the fieldset has no role of its own. A segment that is an icon alone names itself
-   with a bubble, which is its last child: aria-labelledby="view-2-name" on the radio button or on the button, and
-   <span class="hw-tooltip" role="tooltip" id="view-2-name" hidden>Cards</span>. On the fieldset, data-orientation="vertical"
+   aria-pressed="false"> in the list; the fieldset has no role of its own, and its legend names it without an id. A segment
+   that is an icon alone names itself with a bubble, which is its last child: aria-labelledby="view-2-name" on the radio
+   button or on the button, and <span class="hw-tooltip" role="tooltip" id="view-2-name" hidden>Cards</span>. On the fieldset, data-orientation="vertical"
    (with aria-orientation="vertical" where it is a radiogroup) puts the segments under each other and data-full-width="true"
    gives them equal columns over the whole width. The scripts write data-selected and data-disabled for a browser without
    :has(); the others read the radio button itself.

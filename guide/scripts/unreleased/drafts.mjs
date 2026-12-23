@@ -34,6 +34,7 @@ const LEAD_LISTS = {
   'keyboard-exceptions': { dir: 'equivalence', key: ['component', 'key'] },
   defaults: { dir: 'api-tables', key: ['id', 'framework', 'name'] },
   'vocabulary-exceptions': { dir: 'api-tables', key: ['file', 'text'] },
+  'vue-slot-patterns': { dir: 'api-tables', key: ['id', 'expression'] },
   'arabic-exceptions': { dir: 'content', key: ['file', 'text'] },
   'claim-exceptions': { dir: 'content', key: ['file', 'text'] },
   'live-component-exceptions': { dir: 'content', key: ['file', 'example'] },

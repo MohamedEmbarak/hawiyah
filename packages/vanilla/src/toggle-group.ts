@@ -1,8 +1,8 @@
 import { observeFormReset, sameValue } from '@hawiyah/core';
-import { bindTooltipBubble, createCleanup, isDisabled, moveGroupFocus, observeReadonlyChoice, toggleOption } from '@hawiyah/core/internal';
+import { bindTooltipBubble, createCleanup, getGroupControl, isDisabled, moveGroupFocus, observeReadonlyChoice, toggleOption } from '@hawiyah/core/internal';
 import { bindChoiceAnswer } from './choice-answer.js';
 import type { ChoiceAnswerOptions } from './choice-answer.js';
-import { emit, eventElement, readOnly, remember, text, validityMessage, ownItems, buttonType, blocked, watchDisabled } from './dom.js';
+import { emit, eventElement, focusOn, readOnly, remember, text, validityMessage, ownItems, buttonType, blocked, watchDisabled } from './dom.js';
 import { bindSettings } from './provider.js';
 import type { ValueController } from './value-controller.js';
 import { markFailedSubmission } from './failed-submission.js';
@@ -111,5 +111,5 @@ export function createToggleGroup(root: HTMLElement, options: ToggleGroupOptions
   });
   scope.add(() => reset.destroy());
   const ReadonlyObserver = root.ownerDocument.defaultView?.MutationObserver; if (ReadonlyObserver) { const observer = new ReadonlyObserver(render); observer.observe(root, {attributes: true, attributeFilter: ['data-hw-readonly', 'aria-readonly', 'data-hw-required']}); scope.add(() => observer.disconnect()); }
-  watchDisabled(scope, root, render); render(); return { get value() { return getValue(); }, select, destroy: () => scope.destroy() };
+  watchDisabled(scope, root, render); render(); return { get value() { return getValue(); }, select, focus: focusOn(scope, () => getGroupControl(root)), destroy: () => scope.destroy() };
 }

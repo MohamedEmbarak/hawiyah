@@ -312,6 +312,8 @@
   translate: calc(-50% * var(--_hw-inline-sign, 1) + var(--hw-panel-shift, 0px)) 0;
   margin: 0;
   border: 0;
+  /* The browser makes a scroll area of a [popover]. */
+  overflow: visible;
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -325,8 +327,8 @@
 }
 :is(.hw-button:focus-visible:not([aria-expanded='true']) > .hw-icon-button-tooltip, .hw-toggle-group button:focus-visible > .hw-tooltip, .hw-toggle-group input:focus-visible ~ .hw-tooltip):not([data-hw-bound]) { display: block !important; animation: hw-tooltip-wait 0.3s step-end; }
 @keyframes hw-tooltip-wait { from { visibility: hidden; } }
-/* A long press on it shows the name, not the menu of the picture in it. A link keeps its own menu. */
-button.hw-icon-button { -webkit-touch-callout: none; }
+/* A long press shows the name, not the menu of the picture, and selects none of its words. A link keeps its own menu. */
+:is(button.hw-icon-button, .hw-toggle-group :is(button, label):has(> .hw-tooltip)) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 @media (prefers-reduced-motion: reduce) {
   .hw-button { transition: none; }
 }

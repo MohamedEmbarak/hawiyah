@@ -4,6 +4,7 @@ import '@angular/compiler';
 import { Component, inject, PendingTasks, type Type } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import * as hawiyah from '@hawiyah/angular';
+import { labelledControls } from '../../../core/test/fixtures/labelled-controls.ts';
 
 /** Every exported class that Angular can place in a template, keyed by export name. */
 export const declarations = Object.entries(hawiyah).flatMap(([name, value]) => {
@@ -81,8 +82,15 @@ export const controlScenarios: Scenario[] = Object.entries(controls).flatMap(([n
   ];
 });
 
+/** Every labelled control with all the parts of its frame, and with a hint of its own inside a field. */
+const framed = labelledControls.filter(control => control.tag);
+const frameScenario: Scenario = {
+  name: 'every labelled control in its frame and in a field', covers: ['HwFieldComponent', ...Object.entries(controls).filter(([, { tag }]) => framed.some(control => control.tag === tag)).map(([name]) => name)], state: () => ({ given: framed.map(control => control.props) }),
+  template: framed.map(({ tag, props }, index) => { const texts = Object.keys(props ?? {}).map(name => `[${name}]="given[${index}]['${name}']"`).join(' '); return `<${tag} ${texts} label="Label" hint="Hint" error="Error" required /><hw-field label="Field" hint="Field hint"><${tag} ${texts} hint="Own hint" /></hw-field>`; }).join(''),
+};
 export const scenarios: Scenario[] = [
   ...controlScenarios,
+  frameScenario,
   { name: 'toggle group in multiple mode', covers: ['HwToggleGroupComponent'], state: () => ({ cities, value: ['riyadh'] }), template: `<hw-toggle-group label="Days" name="days" [options]="cities" multiple variant="outline" [(value)]="value" /><hw-toggle-group label="Read only" [options]="cities" readOnly value="riyadh" />` },
   { name: 'segments with icons, own content and a reason, and an answer that can be taken back', covers: ['HwToggleGroupComponent', 'HwRatingComponent'], state: () => ({ views: [{ value: 'list', label: 'List', icon: 'left-to-right-list-bullet' }, { value: 'map', label: 'Map', icon: 'location-01', disabled: true, disabledReason: 'Opens in January' }] }), template: `<hw-toggle-group label="View" [options]="views" value="list" clearLabel="Clear the view" orientation="vertical" fullWidth /><hw-toggle-group label="Views" [options]="views" multiple iconOnly [value]="['list']" /><hw-toggle-group label="Own content" [options]="views" [itemTemplate]="own" /><ng-template #own let-item><b>{{ item.value }}</b></ng-template><hw-rating label="Score" [getRatingLabel]="text.rating" [value]="2" clearLabel="Clear the score" />` },
   // Forwarded attributes: on the server the inner control or fieldset carries them and the host does not.

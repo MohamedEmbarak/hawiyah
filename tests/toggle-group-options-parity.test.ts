@@ -42,7 +42,7 @@ const [list, grid, map] = view.options as [SegmentShape, SegmentShape, SegmentSh
 const why = 'The map opens in January.', closed: SegmentShape = { ...map, disabled: true, disabledReason: why };
 
 const reactProps = ({ value, ...shape }: ToggleShape, drawn?: Drawn) => ({ ...shape, defaultValue: value, ...(drawn ? { renderItem: (item: SegmentShape, index: number): ReactNode => r('b', null, drawn(item, index)) } : {}) });
-const vueProps = ({ id: _id, value, readOnly, ...shape }: ToggleShape) => ({ ...shape, defaultValue: value, readonly: readOnly });
+const vueProps = ({ value, readOnly, ...shape }: ToggleShape) => ({ ...shape, defaultValue: value, readonly: readOnly });
 const angularInputs = ['controlId', 'label', 'options', 'multiple', 'name', 'variant', 'orientation', 'fullWidth', 'iconOnly', 'labelHidden', 'required', 'disabled', 'readOnly', 'hint', 'error', 'clearLabel', 'clearedMessage', 'requiredMessage'] as const;
 
 /** Draws the group in a form. `drawn` is the own content of a segment, a text in <b>. */
@@ -81,7 +81,7 @@ function markup(group: HTMLElement): string {
     if (node.nodeType !== Node.ELEMENT_NODE) return '';
     const element = node as HTMLElement, tag = element.localName === 'hw-icon' ? 'span' : element.localName;
     if (element.matches('input[type="hidden"], input.hw-sr-only') || element instanceof HTMLSpanElement && element.hidden && !element.className) return '';
-    const names = [...element.attributes].filter(({ name, value }) => !/^(_ng|ng-|data-hw|hwbutton$|name$|checked$|value$|disabled$|focuseswhendisabled|focusablewhendisabled$|variant$|size$|class$)/.test(name) && !(name === 'aria-invalid' && value === 'false') && !(element === group && name === 'id')).map(({ name, value }) => `${name}="${/^(id|aria-labelledby|aria-describedby)$/.test(name) ? known(value) : value}"`);
+    const names = [...element.attributes].filter(({ name, value }) => !/^(_ng|ng-|data-hw|hwbutton$|name$|checked$|value$|disabled$|focuseswhendisabled|focusablewhendisabled$|variant$|size$|class$)/.test(name) && !(name === 'aria-invalid' && value === 'false')).map(({ name, value }) => `${name}="${/^(id|aria-labelledby|aria-describedby)$/.test(name) ? known(value) : value}"`);
     if ((element as HTMLInputElement).disabled && !element.closest('fieldset:disabled')) names.push('disabled');
     return `<${tag}.${[...element.classList].filter(name => name.startsWith('hw-')).sort().join('.')}${names.sort().map(name => ` ${name}`).join('')}>${[...element.childNodes].map(write).join('')}</${tag}>`;
   };

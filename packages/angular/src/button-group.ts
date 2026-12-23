@@ -7,7 +7,7 @@ import { HwTexts } from './text';
 
 /** The host is the group. role and aria-label are written only while the component has a value for them: an aria-label or
  * aria-labelledby the application writes on the host names the group when `label` is not given. */
-@Component({selector: 'hw-button-group', standalone: true, providers: [{provide: HW_BUTTON_DEFAULTS, useFactory: () => inject(HwButtonGroupComponent).defaults}], host: {class: 'hw-button-group', '[attr.data-variant]': 'variant', '[attr.data-orientation]': 'orientation', '[attr.data-narrow-layout]': "narrowLayout === 'stack' ? 'stack' : null", '[attr.data-on-color]': 'onColor'}, template: `<ng-content />`})
+@Component({selector: 'hw-button-group', exportAs: 'hwButtonGroup', standalone: true, providers: [{provide: HW_BUTTON_DEFAULTS, useFactory: () => inject(HwButtonGroupComponent).defaults}], host: {class: 'hw-button-group', '[attr.data-variant]': 'variant', '[attr.data-orientation]': 'orientation', '[attr.data-narrow-layout]': "narrowLayout === 'stack' ? 'stack' : null", '[attr.data-on-color]': 'onColor'}, template: `<ng-content />`})
 export class HwButtonGroupComponent implements DoCheck {
   private readonly ownSize = signal<'sm' | 'md' | 'lg' | undefined>(undefined);
   private readonly ownDisabled = signal(false);

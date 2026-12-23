@@ -5,7 +5,7 @@ import { HwIconComponent } from './icon';
 import { HwTexts } from './text';
 
 /** The host is the application's own button or anchor; its content is the label. */
-@Component({selector: 'button[hwButton],a[hwButton]', standalone: true, imports: [HwIconComponent], providers: [{provide: HwButtonRoot, useExisting: HwButtonComponent}], host: {'[attr.data-full-width]': 'fullWidth || null'}, template: `@if (icon) {<hw-icon [name]="icon" />}<ng-content />@if (iconEnd) {<hw-icon [name]="iconEnd" />}@if (external && !native) {<span class="hw-sr-only"> {{ texts.need('externalLabel', externalLabel, 'external is set') }}</span>}`})
+@Component({selector: 'button[hwButton],a[hwButton]', exportAs: 'hwButton', standalone: true, imports: [HwIconComponent], providers: [{provide: HwButtonRoot, useExisting: HwButtonComponent}], host: {'[attr.data-full-width]': 'fullWidth || null'}, template: `@if (icon) {<hw-icon [name]="icon" />}<ng-content />@if (iconEnd) {<hw-icon [name]="iconEnd" />}@if (external && !native) {<span class="hw-sr-only"> {{ texts.need('externalLabel', externalLabel, 'external is set') }}</span>}`})
 export class HwButtonComponent extends HwButtonRoot {
   /** An icon before the label: what the action is. It is decoration, so the label says everything. */
   @Input() icon?: IconName;

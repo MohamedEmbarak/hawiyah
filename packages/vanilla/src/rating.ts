@@ -1,9 +1,9 @@
 import { observeFormReset } from '@hawiyah/core';
-import { createCleanup, isDisabled } from '@hawiyah/core/internal';
+import { createCleanup, getGroupControl, isDisabled } from '@hawiyah/core/internal';
 import { bindChoiceAnswer } from './choice-answer.js';
 import type { ChoiceAnswerOptions } from './choice-answer.js';
 import { markFailedSubmission } from './failed-submission.js';
-import { emit, readOnly, remember, watchDisabled } from './dom.js';
+import { emit, focusOn, readOnly, remember, watchDisabled } from './dom.js';
 import { bindSettings } from './provider.js';
 import type { ValueController } from './value-controller.js';
 
@@ -51,5 +51,5 @@ export function createRating(root: HTMLElement, options: RatingOptions = {}): Ra
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) { const observer = new Observer(readonlyState); observer.observe(root, { attributes: true, attributeFilter: ['data-hw-readonly', 'aria-readonly'] }); scope.add(() => observer.disconnect()); }
   watchDisabled(scope, root, () => answer.refresh()); readonlyState(); show();
-  return { get value() { return value; }, destroy: () => scope.destroy() };
+  return { get value() { return value; }, focus: focusOn(scope, () => getGroupControl(root)), destroy: () => scope.destroy() };
 }

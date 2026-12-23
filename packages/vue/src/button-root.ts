@@ -3,7 +3,7 @@ import type { ExtractPropTypes, PropType, VNode, VNodeArrayChildren } from 'vue'
 import { warnIgnored } from '@hawiyah/core/internal';
 import { buttonDefaultsKey } from './button-context.js';
 import { useLoadingMessage, vGuardPress } from './press.js';
-import { needText, useValue } from './shared.js';
+import { controlHandle, needText, useValue } from './shared.js';
 
 /** The look of a Button, also used by the packaged triggers of Menu and Popover. */
 export type ButtonVariant = 'primary' | 'default' | 'secondary' | 'outline' | 'outline-white' | 'light' | 'danger' | 'outline-danger' | 'ghost-danger' | 'ghost' | 'soft' | 'link';
@@ -52,7 +52,7 @@ export function useButtonRoot(component: string, props: ExtractPropTypes<typeof 
   const held = useValue(() => props.pressed, props.defaultPressed ?? false, pressed => emit('update:pressed', pressed));
   const toggles = () => props.pressed !== undefined || props.defaultPressed !== undefined || Boolean(instance.vnode.props?.['onUpdate:pressed']);
   const toggle = (event: MouseEvent) => { if (!event.defaultPrevented) held.set(!held.asked()); };
-  expose({ element, focus: () => element.value?.focus() });
+  expose(controlHandle(element));
   const render = (own: Record<string, unknown>, content: VNodeArrayChildren, newTab: (message: string) => VNode = message => h('span', { class: 'hw-sr-only' }, ` ${message}`)): VNode => {
     const look = { class: 'hw-button', ref: element, 'data-variant': props.variant, 'data-size': props.size ?? around?.value.size ?? 'md', 'data-on-color': props.onColor ?? attrs['data-on-color'] };
     if (!leads()) {

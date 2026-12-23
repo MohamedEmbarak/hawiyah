@@ -1,11 +1,11 @@
 'use client';
 import { useContext, useId } from 'react';
 import type { IconName } from '@hawiyah/core';
-import { hasText } from '@hawiyah/core/internal';
+import { hasText, joinIds } from '@hawiyah/core/internal';
 import { ButtonRoot } from './button.js';
 import type { ButtonActionProps, ButtonLinkProps } from './button.js';
 import { Icon } from './icon.js';
-import { cx, descriptionIds, ownText, rootLabel, text } from './shared.js';
+import { cx, ownText, rootLabel, text } from './shared.js';
 import { TooltipTriggerContext, useTooltipBubble } from './tooltip-trigger.js';
 
 export type IconButtonProps = (ButtonActionProps | ButtonLinkProps) & {
@@ -33,8 +33,8 @@ export function IconButton({ label, icon, shape, variant = 'ghost', tooltip = tr
   const counted = hasText(badge), words = counted ? text('IconButton', 'badgeLabel', badgeLabel, 'badge is given') : ownText('IconButton', 'badgeLabel', badgeLabel);
   // The number is a visible text, so the name has to hold it: the button names itself, whose aria-label counts, and the words.
   return <ButtonRoot component="IconButton" {...props} id={words ? id : props.id} variant={variant} data-shape={shape ?? props['data-shape']} aria-label={rootLabel('IconButton', props, label)}
-    aria-labelledby={words ? descriptionIds(hasText(props['aria-labelledby']) ? props['aria-labelledby'] : id, `${id}-badge`) : props['aria-labelledby']}
-    aria-describedby={descriptionIds(props['aria-describedby'], props.external ? `${id}-external` : undefined)} className={cx('hw-icon-button', className)}
+    aria-labelledby={words ? joinIds(hasText(props['aria-labelledby']) ? props['aria-labelledby'] : id, `${id}-badge`) : props['aria-labelledby']}
+    aria-describedby={joinIds(props['aria-describedby'], props.external ? `${id}-external` : undefined)} className={cx('hw-icon-button', className)}
     newTab={message => <span id={`${id}-external`} hidden>{message}</span>}>
     <span aria-hidden="true">{icon ? <Icon name={icon} /> : children}{(counted || words) && <span className="hw-indicator-mark" data-dot={counted ? undefined : ''} aria-hidden="true">{badge}</span>}</span>
     {words && <span id={`${id}-badge`} hidden>{words}</span>}

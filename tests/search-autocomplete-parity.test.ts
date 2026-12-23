@@ -11,6 +11,7 @@ import {afterEach,beforeAll,expect,it,vi} from 'vitest';
 import {resetTextWarnings} from '../packages/core/dist/index.js';
 import {SearchField as ReactSearch} from '../packages/react/src/search-field';
 import {SearchField as VueSearch} from '../packages/vue/src/search-field';
+import {reach} from '../packages/core/test/fixtures/reader-focus.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const cleanups:Array<()=>void|Promise<void>>=[];
@@ -48,43 +49,43 @@ for(const adapter of ['react','vue','angular']){
   it(`${adapter}: optional combobox keeps native field associations, matched text and bounded options`,async()=>{
     const m=await mount(adapter);expect(m.input().getAttribute('role')).toBe('combobox');expect(m.input().getAttribute('autocomplete')).toBe('off');expect(m.input().getAttribute('aria-expanded')).toBe('false');expect(m.input().getAttribute('aria-controls')).toBe(m.list().id);expect(m.input().getAttribute('aria-invalid')).toBe('true');
     for(const id of m.input().getAttribute('aria-describedby')!.split(' '))expect(document.getElementById(id)).not.toBeNull();expect(m.host.querySelector('label')!.htmlFor).toBe(m.input().id);
-    await m.run(()=>m.input().focus());expect(m.list().hidden).toBe(false);expect(m.list().querySelectorAll('[role="option"]')).toHaveLength(2);for(const option of m.list().querySelectorAll('[role="option"]'))expect(option.getAttribute('dir')).toBe('auto');expect(m.list().querySelector('strong')!.textContent).toBe('خدمة');expect(m.host.querySelector('[role="status"]')!.textContent).toBe('2 اقتراحات متاحة');
+    await m.run(()=>reach(m.input()));expect(m.list().hidden).toBe(false);expect(m.list().querySelectorAll('[role="option"]')).toHaveLength(2);for(const option of m.list().querySelectorAll('[role="option"]'))expect(option.getAttribute('dir')).toBe('auto');expect(m.list().querySelector('strong')!.textContent).toBe('خدمة');expect(m.host.querySelector('[role="status"]')!.textContent).toBe('2 اقتراحات متاحة');
     expect(m.host.querySelector('.hw-search-submit')!.getAttribute('aria-label')).toBe('بحث');expect(m.host.querySelector('.hw-search-clear')!.getAttribute('aria-label')).toBe('مسح البحث');expect(new FormData(m.form).get('query')).toBe('خدمة');
     if(adapter==='react')expect(m.forwarded.current).toBe(m.input());if(adapter==='vue'){expect(m.instance.element).toBe(m.input());expect(typeof m.instance.focus).toBe('function');}if(adapter==='angular')expect(typeof m.instance.focus).toBe('function');
   });
   it(`${adapter}: missing texts leave the buttons unnamed and the live region empty`,async()=>{
     // React and Vue name the component alike, and each text is reported once.
     resetTextWarnings();const warn=vi.spyOn(console,'warn').mockImplementation(()=>{});
-    const m=await mount(adapter,{},false,{});await m.run(()=>m.input().focus());
+    const m=await mount(adapter,{},false,{});await m.run(()=>reach(m.input()));
     expect(m.list().querySelectorAll('[role="option"]')).toHaveLength(2);
     expect(m.host.querySelector('[role="status"]')?.textContent??'').toBe('');
     expect(m.host.querySelector('.hw-search-submit')?.hasAttribute('aria-label')).toBe(false);expect(m.host.querySelector('.hw-search-clear')?.hasAttribute('aria-label')).toBe(false);
     expect(m.host.textContent).not.toMatch(/اقتراحات|مسح البحث/u);expect(warn).toHaveBeenCalled();
   });
   it(`${adapter}: wrapping arrow navigation selects a suggestion without search or form submission`,async()=>{
-    const m=await mount(adapter);await m.run(()=>m.input().focus());await m.key('ArrowUp');expect(m.input().getAttribute('aria-activedescendant')).toBe(`${m.list().id}-1`);await m.key('ArrowDown');expect(m.input().getAttribute('aria-activedescendant')).toBe(`${m.list().id}-0`);
+    const m=await mount(adapter);await m.run(()=>reach(m.input()));await m.key('ArrowUp');expect(m.input().getAttribute('aria-activedescendant')).toBe(`${m.list().id}-1`);await m.key('ArrowDown');expect(m.input().getAttribute('aria-activedescendant')).toBe(`${m.list().id}-0`);
     const enter=await m.key('Enter');expect(enter.defaultPrevented).toBe(true);expect(m.input().value).toBe(suggestions[0]);expect(m.changes).toHaveBeenLastCalledWith(suggestions[0]);expect(m.searches).not.toHaveBeenCalled();expect(m.list().hidden).toBe(true);expect(m.input().hasAttribute('aria-activedescendant')).toBe(false);expect(document.activeElement).toBe(m.input());
     expect(new FormData(m.form).get('query')).toBe(suggestions[0]);
   });
   it(`${adapter}: primary pointer selection and clearing retain focus without activating on pointerdown`,async()=>{
-    const m=await mount(adapter);await m.run(()=>m.input().focus());const option=m.list().querySelector<HTMLElement>('[role="option"]')!,down=new MouseEvent('pointerdown',{bubbles:true,cancelable:true,button:0});
+    const m=await mount(adapter);await m.run(()=>reach(m.input()));const option=m.list().querySelector<HTMLElement>('[role="option"]')!,down=new MouseEvent('pointerdown',{bubbles:true,cancelable:true,button:0});
     await m.run(()=>option.dispatchEvent(down));expect(down.defaultPrevented).toBe(true);expect(m.changes).not.toHaveBeenCalled();await m.run(()=>option.click());expect(m.input().value).toBe(suggestions[0]);expect(document.activeElement).toBe(m.input());
     const clear=m.host.querySelector<HTMLButtonElement>('.hw-search-clear')!,clearDown=new MouseEvent('pointerdown',{bubbles:true,cancelable:true,button:0});await m.run(()=>clear.dispatchEvent(clearDown));expect(clearDown.defaultPrevented).toBe(true);await m.run(()=>clear.click());expect(m.input().value).toBe('');expect(m.list().hidden).toBe(true);expect(document.activeElement).toBe(m.input());
     await m.reset();expect(m.input().value).toBe('خدمة');expect(m.list().hidden).toBe(true);
   });
   it(`${adapter}: plain Enter searches trimmed free text but leaves form submission available`,async()=>{
-    const m=await mount(adapter,{value:'  خدمة  '});await m.run(()=>m.input().focus());const enter=await m.key('Enter');expect(enter.defaultPrevented).toBe(false);expect(m.searches).toHaveBeenLastCalledWith('خدمة');expect(m.list().hidden).toBe(true);
+    const m=await mount(adapter,{value:'  خدمة  '});await m.run(()=>reach(m.input()));const enter=await m.key('Enter');expect(enter.defaultPrevented).toBe(false);expect(m.searches).toHaveBeenLastCalledWith('خدمة');expect(m.list().hidden).toBe(true);
     await m.type('سؤال حر');const free=await m.key('Enter');expect(free.defaultPrevented).toBe(false);expect(m.searches).toHaveBeenLastCalledWith('سؤال حر');
     await m.type('   ');const count=m.searches.mock.calls.length;await m.key('Enter');await m.run(()=>m.host.querySelector<HTMLButtonElement>('.hw-search-submit')!.click());expect(m.searches).toHaveBeenCalledTimes(count);
   });
   it(`${adapter}: composition and modifiers never select or search, and Escape respects the dialog layer`,async()=>{
     const m=await mount(adapter);const dialog=document.createElement('dialog');document.body.append(dialog);dialog.append(m.form);dialog.open=true;const parentEscape=vi.fn();dialog.addEventListener('keydown',event=>{if(event.key==='Escape' && !event.defaultPrevented){parentEscape();dialog.open=false;}});
-    await m.run(()=>m.input().focus());await m.key('Escape');expect(m.list().hidden).toBe(true);expect(dialog.open).toBe(true);expect(parentEscape).not.toHaveBeenCalled();await m.key('Escape');expect(dialog.open).toBe(false);expect(parentEscape).toHaveBeenCalledTimes(1);
+    await m.run(()=>reach(m.input()));await m.key('Escape');expect(m.list().hidden).toBe(true);expect(dialog.open).toBe(true);expect(parentEscape).not.toHaveBeenCalled();await m.key('Escape');expect(dialog.open).toBe(false);expect(parentEscape).toHaveBeenCalledTimes(1);
     await m.run(()=>m.input().dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true})));await m.key('ArrowDown');await m.key('Enter');expect(m.list().hidden).toBe(true);expect(m.searches).not.toHaveBeenCalled();
     await m.run(()=>m.input().dispatchEvent(new CompositionEvent('compositionend',{bubbles:true})));for(const modifiers of [{isComposing:true},{ctrlKey:true},{metaKey:true},{altKey:true},{shiftKey:true}]){await m.key('Enter',modifiers);await m.key('ArrowDown',modifiers);}expect(m.searches).not.toHaveBeenCalled();expect(m.input().hasAttribute('aria-activedescendant')).toBe(false);
   });
   it(`${adapter}: readonly remains searchable, while native disabled state blocks all changes and closes suggestions`,async()=>{
-    const m=await mount(adapter);await m.run(()=>m.input().focus());m.state.readOnly=true;await m.sync();expect(m.list().hidden).toBe(true);await m.key('ArrowDown');await m.run(()=>m.host.querySelector<HTMLButtonElement>('.hw-search-clear')!.click());expect(m.changes).not.toHaveBeenCalled();await m.key('Enter');expect(m.searches).toHaveBeenLastCalledWith('خدمة');
+    const m=await mount(adapter);await m.run(()=>reach(m.input()));m.state.readOnly=true;await m.sync();expect(m.list().hidden).toBe(true);await m.key('ArrowDown');await m.run(()=>m.host.querySelector<HTMLButtonElement>('.hw-search-clear')!.click());expect(m.changes).not.toHaveBeenCalled();await m.key('Enter');expect(m.searches).toHaveBeenLastCalledWith('خدمة');
     m.state.readOnly=false;await m.sync();await m.key('ArrowDown');expect(m.list().hidden).toBe(false);await m.run(()=>{m.fieldset.disabled=true;});expect(m.list().hidden).toBe(true);const count=m.searches.mock.calls.length;await m.key('Enter');await m.run(()=>m.host.querySelector<HTMLButtonElement>('.hw-search-submit')!.click());expect(m.searches).toHaveBeenCalledTimes(count);expect(m.changes).not.toHaveBeenCalled();
     await m.run(()=>{m.fieldset.disabled=false;});await m.key('ArrowDown');expect(m.list().hidden).toBe(false);
   });
@@ -93,14 +94,14 @@ for(const adapter of ['react','vue','angular']){
     const originalMatches=dialog.matches.bind(dialog);vi.spyOn(dialog,'matches').mockImplementation(selector=>selector===':modal'?true:originalMatches(selector));
     const requestClose=vi.fn(()=>{const cancel=new Event('cancel',{cancelable:true});dialog.dispatchEvent(cancel);if(!cancel.defaultPrevented){dialog.open=false;dialog.dispatchEvent(new Event('close'));}});
     Object.defineProperty(dialog,'requestClose',{configurable:true,value:requestClose});
-    await m.run(()=>m.input().focus());const first=await m.key('Escape');expect(first.defaultPrevented).toBe(true);expect(requestClose).not.toHaveBeenCalled();expect(dialog.open).toBe(true);
+    await m.run(()=>reach(m.input()));const first=await m.key('Escape');expect(first.defaultPrevented).toBe(true);expect(requestClose).not.toHaveBeenCalled();expect(dialog.open).toBe(true);
     const second=await m.key('Escape');expect(second.defaultPrevented).toBe(true);expect(requestClose).toHaveBeenCalledTimes(1);expect(dialog.open).toBe(false);expect(m.input().value).toBe('خدمة');expect(m.changes).not.toHaveBeenCalled();
     dialog.open=true;dialog.addEventListener('cancel',event=>event.preventDefault(),{once:true});const canceled=await m.key('Escape');expect(canceled.defaultPrevented).toBe(true);expect(requestClose).toHaveBeenCalledTimes(2);expect(dialog.open).toBe(true);expect(m.input().value).toBe('خدمة');
     await m.key('Escape',{isComposing:true});await m.key('Escape',{ctrlKey:true});expect(requestClose).toHaveBeenCalledTimes(2);
     dialog.setAttribute('closedby','none');const blocked=await m.key('Escape');expect(requestClose).toHaveBeenCalledTimes(2);expect(blocked.defaultPrevented).toBe(false);
   });
   it(`${adapter}: changed suggestions, limits, outside press and blur clear stale active descendants`,async()=>{
-    const m=await mount(adapter);await m.run(()=>m.input().focus());await m.key('ArrowDown');m.state.suggestions=['خدمة جديدة'];await m.sync();expect(m.list().hidden).toBe(true);expect(m.input().hasAttribute('aria-activedescendant')).toBe(false);
+    const m=await mount(adapter);await m.run(()=>reach(m.input()));await m.key('ArrowDown');m.state.suggestions=['خدمة جديدة'];await m.sync();expect(m.list().hidden).toBe(true);expect(m.input().hasAttribute('aria-activedescendant')).toBe(false);
     await m.key('ArrowDown');expect(m.list().querySelectorAll('[role="option"]')).toHaveLength(1);m.state.maxSuggestions=0;await m.sync();expect(m.list().hidden).toBe(true);expect(m.input().getAttribute('aria-expanded')).toBe('false');
     m.state.maxSuggestions=8;await m.sync();await m.key('ArrowDown');await m.run(()=>document.body.dispatchEvent(new MouseEvent('pointerdown',{bubbles:true,button:0})));expect(m.list().hidden).toBe(true);
     await m.key('ArrowDown');await m.run(()=>m.input().blur());expect(m.list().hidden).toBe(true);
@@ -110,7 +111,7 @@ for(const adapter of ['react','vue','angular']){
   });
 }
 for(const adapter of ['react','vue'])it(`${adapter}: controlled owners retain the value when a suggestion change is rejected`,async()=>{
-  const m=await mount(adapter,{},true);await m.run(()=>m.input().focus());await m.key('ArrowDown');await m.key('Enter');expect(m.changes).toHaveBeenLastCalledWith(suggestions[0]);expect(m.input().value).toBe('خدمة');expect(m.list().hidden).toBe(true);
+  const m=await mount(adapter,{},true);await m.run(()=>reach(m.input()));await m.key('ArrowDown');await m.key('Enter');expect(m.changes).toHaveBeenLastCalledWith(suggestions[0]);expect(m.input().value).toBe('خدمة');expect(m.list().hidden).toBe(true);
   m.state.value='معلومات';await m.sync();expect(m.input().value).toBe('معلومات');expect(m.input().hasAttribute('aria-activedescendant')).toBe(false);
 });
 it('React and Vue SSR render closed suggestions without claiming an active option',async()=>{
@@ -121,7 +122,7 @@ it('React SearchField preserves callback-ref cleanup across value and suggestion
   const host=document.createElement('div');document.body.append(host);const root=createRoot(host),cleaned=vi.fn(),forwarded=vi.fn(()=>cleaned);
   await act(()=>root.render(r(ReactSearch,{label:'Search',defaultValue:'خدمة',suggestions,ref:forwarded})));
   const input=host.querySelector<HTMLInputElement>('input')!;expect(forwarded).toHaveBeenCalledTimes(1);expect(forwarded).toHaveBeenCalledWith(input);
-  await act(()=>{input.focus();input.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));});
+  await act(()=>{reach(input);input.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));});
   await act(()=>input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true})));expect(cleaned).not.toHaveBeenCalled();expect(forwarded).toHaveBeenCalledTimes(1);
   await act(()=>root.unmount());expect(cleaned).toHaveBeenCalledTimes(1);expect(input.hasAttribute('data-hw-filled')).toBe(false);
 });

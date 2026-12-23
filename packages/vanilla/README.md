@@ -18,8 +18,16 @@ hook in the root, which is the document when it is left out.
 
 | Option | Use |
 | --- | --- |
-| `onError(error, { element, name })` | Called for an element whose controller cannot start, for example because a required part is missing. The element stays as it was written and all others start. Without the option the error goes to the console. A callback that throws ends the start: everything is released and `enhance` throws that error, which suits a test. |
+| `texts`, `locale`, `calendar` | The texts, the language and the calendar that the controllers in the root share; see [Common texts, language and calendar](#common-texts-language-and-calendar). |
+| `onError(error, { element, name })` | Called for an element whose controller cannot start, for example because a required part is missing. The element stays as it was written and all others start. Also called for a controller that runs and cannot take the texts, the language or the calendar of a later `enhance`. Without the option the error goes to the console. A callback that throws ends the start: everything is released and `enhance` throws that error, which suits a test. |
 | `observe: true` | Also starts the hooks in content that a script adds to the root later, and releases those in content that it removes. This is for pages that load parts by script, such as htmx, Turbo or a content system. An element that only moves keeps its controller. A change of the parts inside a running component is not a start: replace the element with its hook. Never use it on a tree of React, Vue or Angular. |
+
+A controller starts from the markup as it was written. A copy of a page on which
+components run also holds what their controllers added, and one that starts from the
+copy adds it again: a calendar then shows its month twice. Turbo and htmx keep such
+copies for the back button. Let them ask the server instead, with
+`<meta name="turbo-cache-control" content="no-cache">` or `hx-history="false"`, or
+release before the copy is made and call `enhance` again afterwards.
 
 `getController(element, name)` returns the controller that `enhance` started on the
 element, with its type, or `undefined`. `enhance` ends it, so do not call its
@@ -28,9 +36,6 @@ element, with its type, or `undefined`. `enhance` ends it, so do not call its
 ```js
 getController(document.querySelector('#request'), 'tabs')?.select('documents');
 ```
-
-A second argument gives the texts, the language and the calendar that the controllers
-in the root share; see [Common texts, language and calendar](#common-texts-language-and-calendar).
 
 See [the behavior contract](../core/API.md) for exact markup and direct typed
 controllers. Repeated `enhance` calls are reference counted; the final cleanup
@@ -82,9 +87,30 @@ document.addEventListener('hw:change', event => {
 });
 ```
 
-`event.detail` has each key of each controller, all optional. The detail of one
-controller is `<Name>ChangeDetail`, and `HwChangeEvent<TabsChangeDetail>` the event
-with it.
+`event.detail` has each key of each controller, all optional, because a listener
+receives the event of every component. One that knows its component names the detail of
+that controller, `<Name>ChangeDetail`:
+
+```ts
+import type { TabsChangeDetail } from '@hawiyah/vanilla';
+
+document.querySelector('#request')?.addEventListener('hw:change', event => {
+  const { value } = event.detail as TabsChangeDetail;
+  showPart(value);
+});
+```
+
+`HwChangeEvent<TabsChangeDetail>` is the event with that detail, for a function that
+takes it.
+
+A controller whose root is not the control has `focus(options?: FocusOptions)`. It moves
+the focus to the control: the input of a field, the checked or first enabled choice of a
+group, the day of `createCalendar` or the row of `createTreeView` in the tab order (or
+the row with a value, `focus(value)`), the selected tab, the trigger of a popover or a
+menu, the first answer of `createFeedback`, the title of `createResultsView`, the
+summary of `createErrorSummary`. A disabled control does not take it, and a list does not
+open: the combobox and the search field open when the reader reaches the input with Tab
+or a click, or with `show()` of the combobox.
 
 ## Scope
 
@@ -315,6 +341,10 @@ opens therefore returns focus to the trigger when it closes; an action that
 moves focus elsewhere keeps it there. An Escape that a control inside a popover
 or menu panel, or the application, has cancelled (`preventDefault`) leaves the
 panel open.
+
+The controllers of both have `open`, `show()`, `close(restore?)` and `destroy()`.
+`close()` returns focus that is inside the panel to the trigger; `close(true)`
+focuses the trigger in any case and `close(false)` never.
 
 `createPopover` and `createMenu` keep an open panel inside the viewport: it is
 shifted on opening and on resize, in both directions of text. `data-align="end"`

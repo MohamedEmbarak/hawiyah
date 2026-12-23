@@ -23,10 +23,11 @@ export class HwHostAttribute {
     if (current === written) { if (this.authored === null) this.renderer.removeAttribute(this.host, this.name); else this.renderer.setAttribute(this.host, this.name, this.authored); }
     this.written = undefined;
   }
-  /** `set` for a value that gives way to one of the application, as the `label` of a component does to an aria-label. */
-  fallback(value: string | null): void {
+  /** As set, but only while the application has written nothing here: an aria-label of the application names the
+   * component before its own label does, as in every adapter (CONTRACT.md, Accessible names). */
+  offer(value: string | null): void {
     const current = this.host.getAttribute(this.name);
-    if (current !== value && current !== (this.written ?? null) || current === null && this.written === undefined) this.authored = current;
+    if (current !== this.written && current !== value) this.authored = current;
     this.set(this.authored?.trim() ? null : value);
   }
   /** Adds ids to those that the application wrote, as in aria-describedby. Where it wrote none, `otherwise` stands for them. */

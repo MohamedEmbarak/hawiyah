@@ -1,6 +1,6 @@
 import { getView, isRecent } from './browser-view.js';
 import { createCleanup, type CleanupScope } from './cleanup.js';
-import { suppressClick } from './suppress-click.js';
+import { CLICK_WAIT, suppressClick } from './suppress-click.js';
 
 /** Within this time after one has closed, the next one opens without its delay: the reader looks through a row of buttons. */
 const WARM = 400;
@@ -58,7 +58,8 @@ function isFocusVisible(element: Element): boolean {
  * - A mouse or a pen opens it after `openDelay`, or at once while another one is open or has just closed; opening one closes
  *   the other. It closes `closeDelay` after the pointer has left the trigger and the panel.
  * - The keyboard opens a tooltip as soon as the trigger has the visible focus, and closes it when the focus leaves.
- * - A press on the trigger closes a tooltip. It stays closed until the pointer has left or the focus has moved.
+ * - A press on the trigger closes a tooltip. It stays closed until the pointer has left or the focus has moved. The click
+ *   that the browser makes on the radio button which an arrow key has reached is no press.
  * - A finger opens a tooltip by resting on a button, or on a trigger with `longPress`, for half a second. It then stays until
  *   the next touch, a scroll, or the end of the dialog around it, and the click that follows this one press is held back.
  * - While the trigger has `aria-expanded="true"` nothing opens over its menu or panel.
@@ -71,8 +72,8 @@ export function createHoverTimer(document: Document, options: HoverTimerOptions)
   const record = recordOf(document, kind);
   let open = false; let timer: number | undefined; let bound: CleanupScope | undefined;
   let trigger: HTMLElement | undefined; let panel: HTMLElement | null | undefined;
-  /** Where the pointer is, whether the keyboard focus holds a tooltip open, and whether a press on the trigger goes on. */
-  let overTrigger = false; let overPanel = false; let focused = false; let pressed = false;
+  /** Where the pointer is, whether the keyboard focus holds a tooltip open, and until when a focus belongs to a press. */
+  let overTrigger = false; let overPanel = false; let focused = false; let pressedUntil = -Infinity;
   let whileOpen: CleanupScope | undefined; let finger: CleanupScope | undefined; let endClickWait: (() => void) | undefined;
 
   const isExpanded = () => trigger?.getAttribute('aria-expanded') === 'true';
@@ -112,7 +113,7 @@ export function createHoverTimer(document: Document, options: HoverTimerOptions)
     // A menu for the area around the button stays closed: this long press asks for the name of the button.
     press.listen(button, 'contextmenu', event => event.preventDefault());
     listen('pointermove', (event, own) => { if (own && !shown && Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) >= LONG_PRESS_SLIP) press.destroy(); });
-    listen('pointerup', (_, own) => { if (own) { press.destroy(); if (shown) { pressed = false; endClickWait = suppressClick(view, true); } } });
+    listen('pointerup', (_, own) => { if (own) { press.destroy(); if (shown) endClickWait = suppressClick(view, true); } });
     listen('pointercancel', (_, own) => { if (own) press.destroy(); });
     listen('pointerdown', (_, own) => { if (!own) press.destroy(); });
   };
@@ -127,20 +128,22 @@ export function createHoverTimer(document: Document, options: HoverTimerOptions)
       if (open || isExpanded()) return;
       if (record.open || isRecent(view, record.closedAt, WARM)) change(true); else wait(options.openDelay, () => { if (!isExpanded()) change(true); });
     });
-    hover(button, 'pointerleave', () => { overTrigger = false; pressed = false; left(); });
+    hover(button, 'pointerleave', () => { overTrigger = false; pressedUntil = -Infinity; left(); });
     if (kind === 'panel') scope.listen(button, 'pointerdown', () => { if (!open) stopWaiting(); });
     else {
       // A press can bring the focus, which then opens nothing. Without a new focus or a new pointer it stays closed.
       listen(button, 'pointerdown', event => {
-        pressed = true;
+        pressedUntil = Infinity;
         if (event.pointerType !== 'touch') change(false); else if (options.longPress || button.matches(BUTTON)) longPress(event, button);
       });
-      scope.listen(button, 'pointercancel', () => { pressed = false; });
-      scope.listen(button, 'click', () => { pressed = false; change(false); });
-      scope.listen(button, 'focusin', event => { if (!pressed && !isExpanded() && isFocusVisible(event.target as Element)) { change(true); focused = true; } });
+      // The focus and the click of a tap come after the finger. One that has slipped off the trigger brings neither.
+      scope.listen(button, 'pointerup', () => { pressedUntil = view.performance.now() + CLICK_WAIT; });
+      scope.listen(button, 'pointercancel', () => { pressedUntil = -Infinity; });
+      scope.listen(button, 'click', event => { pressedUntil = -Infinity; if ((event as MouseEvent).detail || !(event.target as Element).matches('input[type="radio"]')) change(false); });
+      scope.listen(button, 'focusin', event => { if (view.performance.now() >= pressedUntil && !isExpanded() && isFocusVisible(event.target as Element)) { change(true); focused = true; } });
       scope.listen(button, 'focusout', event => {
         if (button.contains((event as FocusEvent).relatedTarget as Node | null)) return;
-        focused = false; pressed = false; if (!overTrigger && !overPanel) change(false);
+        focused = false; pressedUntil = -Infinity; if (!overTrigger && !overPanel) change(false);
       });
     }
     if (nextPanel) {
@@ -148,7 +151,7 @@ export function createHoverTimer(document: Document, options: HoverTimerOptions)
       hover(nextPanel, 'pointerleave', () => { overPanel = false; left(); });
       if (kind === 'panel') scope.listen(nextPanel, 'focusout', event => { if (!nextPanel.contains((event as FocusEvent).relatedTarget as Node | null)) left(); });
     }
-    scope.add(() => { stopWaiting(); finger?.destroy(); overTrigger = false; overPanel = false; focused = false; pressed = false; });
+    scope.add(() => { stopWaiting(); finger?.destroy(); overTrigger = false; overPanel = false; focused = false; pressedUntil = -Infinity; });
     return scope.destroy;
   };
 

@@ -23,8 +23,8 @@ beforeAll(() => {
 }, 60_000);
 afterEach(() => { application?.destroy(); application = undefined; vi.restoreAllMocks(); });
 
-/** Loads a server-rendered page into the document and starts the same application on it. */
-async function hydrate(scenario: Scenario) {
+/** Loads a server-rendered page into the document and starts the same application on it. `arrive` runs in between. */
+async function hydrate(scenario: Scenario, arrive = () => {}) {
   const page = pages.find(entry => entry.name === scenario.name)!;
   expect(page.errors).toEqual([]);
   // Projected content that Angular cannot reach from its own view is located from document.body,
@@ -38,6 +38,7 @@ async function hydrate(scenario: Scenario) {
   expect(bodyPaths).toEqual([]);
   // Assigning markup does not run the event-replay scripts; their position in the body is what matters here.
   document.documentElement.innerHTML = page.html.slice(page.html.indexOf('<head>'), page.html.lastIndexOf('</html>'));
+  arrive();
   const host = document.querySelector('ssr-host')!;
   const before = [...host.querySelectorAll('*')];
   const serverIds = [...host.querySelectorAll('[id]')].map(element => element.id);
@@ -106,6 +107,18 @@ describe('Angular hydration of server-rendered components', () => {
     expect([...host.querySelector('hw-sidebar')!.children].map(child => child.localName)).toEqual(['nav', 'div']);
     const shells = [...host.querySelectorAll('hw-app-shell')];
     expect([...shells[0]!.children].map(child => child.localName)).toEqual(['a', 'div', 'aside', 'main', 'div']); expect(shells[1]!.querySelector('.hw-app-shell-sidebar')!.childElementCount).toBe(0); expect(shells[1]!.getAttribute('data-side')).toBe('end');
+  });
+
+  // The guide "Content policy": without style-src-attr the browser refuses the values that the server wrote into style attributes.
+  it.each(['layout primitives', 'avatars and rating display', 'step progress', 'carousel and toast region', 'hw-tree-view with [(value)]'])('[CONTENT-POLICY-08] %s: hydration sets each value again that the policy has refused', async name => {
+    const values = ({ style }: HTMLElement) => Array.from(style, property => `${property}: ${style.getPropertyValue(property)}`);
+    let styled: { element: HTMLElement; written: string[] }[] = [];
+    await hydrate(scenarios.find(scenario => scenario.name === name)!, () => {
+      styled = [...document.querySelectorAll<HTMLElement>('ssr-host [style]')].map(element => ({ element, written: values(element) }));
+      for (const { element } of styled) element.removeAttribute('style');
+    });
+    expect(errors).toEqual([]); expect(styled.length).toBeGreaterThan(0);
+    expect(styled.map(({ element }) => element.isConnected ? values(element) : 'rendered again')).toEqual(styled.map(({ written }) => written));
   });
 
   // The server markup of a page and the hydrated markup, for the two components; a first client render changes neither.

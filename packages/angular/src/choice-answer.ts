@@ -5,9 +5,9 @@ import { injectIsBrowser } from './platform';
 import type { HwTexts } from './text';
 import { HwExpandedValueControl } from './value-control';
 
-/** The button that takes the answer back. It stands after the options, before the hint and the error, and needs
- * HwButtonComponent in the imports. */
-export const choiceClear = `@if (clearText; as text) {<button hwButton class="hw-choice-clear" variant="link" size="sm" [attr.aria-describedby]="labelledBy" (click)="clearAnswer()">{{ text }}</button>}`;
+/** The button that takes the answer back. It stands after the options, before the hint and the error, where the template
+ * holds the frame as `field`, and needs HwButtonComponent in the imports. */
+export const choiceClear = `@if (clearText; as text) {<button hwButton class="hw-choice-clear" variant="link" size="sm" [attr.aria-describedby]="field.labelId" (click)="clearAnswer()">{{ text }}</button>}`;
 
 /** What a group of radio buttons offers for an answer that is not there, or not any more. Internal: not exported from
  * public-api.ts, a consumer sees its inputs through hw-toggle-group and hw-rating. */
@@ -36,8 +36,6 @@ export abstract class HwChoiceAnswer<T extends Given, Given = T> extends HwExpan
   }
   protected get missingText(): string | null { return this.texts.shared('requiredMessage', this.requiredMessage); }
   protected checkAnswer(): void { this.missing?.refresh(); }
-  /** The legend names the group by its id: how a browser treats the legend of another role than "group" is its own matter. */
-  protected override get labelledBy(): string | null { return super.labelledBy ?? (this.ariaLabel || !this.label ? null : `${this.decorationId}-legend`); }
   protected get clearText(): string | null {
     const text = this.texts.own('clearLabel', this.clearLabel);
     if (text && this.required) this.texts.ignored('clearLabel', 'while required is set');

@@ -1,10 +1,11 @@
 import { defineComponent, h, inject, useId, withDirectives } from 'vue';
 import type { PropType } from 'vue';
 import type { IconName } from '@hawiyah/core';
+import { joinIds } from '@hawiyah/core/internal';
 import { buttonEmits, buttonProps, useButtonRoot } from './button-root.js';
 import type { ButtonVariant } from './button-root.js';
 import { Icon } from './icon.js';
-import { joinIds, needText, optionalText, ownText, rootLabel } from './shared.js';
+import { needText, optionalText, ownText, rootLabel } from './shared.js';
 import { tooltipTriggerKey, vTooltipBubble } from './tooltip-trigger.js';
 
 export const IconButton = defineComponent({
@@ -33,13 +34,13 @@ export const IconButton = defineComponent({
     const { attrs, slots } = context, render = useButtonRoot('IconButton', props, context), generated = `hw-button-${useId()}`;
     const inTooltip = inject(tooltipTriggerKey, false), placement = () => props.tooltipPlacement;
     return () => {
-      const id = attrs.id ?? generated, shown = optionalText(props.label) ?? optionalText(attrs['aria-label'] as string | undefined);
+      const id = attrs.id as string | undefined ?? generated, shown = optionalText(props.label) ?? optionalText(attrs['aria-label'] as string | undefined);
       const badge = optionalText(props.badge), words = badge ? needText('IconButton', 'badgeLabel', props.badgeLabel, 'badge is given') : ownText('IconButton', 'badgeLabel', props.badgeLabel);
       return render({
         class: 'hw-icon-button', 'data-shape': props.shape ?? attrs['data-shape'], 'aria-label': rootLabel('IconButton', props.label, attrs),
         // The number is a visible text, so the name has to hold it: the button names itself, whose aria-label counts, and the words.
         ...words ? { id, 'aria-labelledby': joinIds(optionalText(attrs['aria-labelledby'] as string | undefined) ?? id, `${id}-badge`) } : {},
-        'aria-describedby': joinIds(attrs['aria-describedby'], props.href !== undefined && props.external && `${id}-external`),
+        'aria-describedby': joinIds(attrs['aria-describedby'] as string | undefined, props.href !== undefined && props.external && `${id}-external`),
       }, [
         h('span', { 'aria-hidden': 'true' }, [
           ...props.icon ? [h(Icon, { name: props.icon })] : slots.default?.() ?? [],

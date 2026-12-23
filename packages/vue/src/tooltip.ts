@@ -1,6 +1,6 @@
 import { cloneVNode, defineComponent, h, isVNode, mergeProps, onBeforeUnmount, provide, ref, useId, watch } from 'vue';
 import type { PropType } from 'vue';
-import { joinIds } from './shared.js';
+import { joinIds } from '@hawiyah/core/internal';
 import { tooltipTriggerKey } from './tooltip-trigger.js';
 
 export const Tooltip = defineComponent({

@@ -69,7 +69,7 @@ function markup(group: HTMLElement): string {
   const write = (node: Node): string => {
     if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
     if (node.nodeType !== Node.ELEMENT_NODE) return '';
-    const element = node as HTMLElement, names = [...element.attributes].filter(({ name }) => !/^(_ng|ng-|data-hw|hwbutton$|checked$|value$|variant$|size$|class$)/.test(name) && !(element === group && name === 'id')).map(({ name, value }) => ` ${name}="${/^(id|aria-labelledby|aria-describedby)$/.test(name) ? known(value) : value}"`).sort();
+    const element = node as HTMLElement, names = [...element.attributes].filter(({ name }) => !/^(_ng|ng-|data-hw|hwbutton$|checked$|value$|variant$|size$|class$)/.test(name)).map(({ name, value }) => ` ${name}="${/^(id|aria-labelledby|aria-describedby)$/.test(name) ? known(value) : value}"`).sort();
     return `<${element.localName}.${[...element.classList].sort().join('.')}${names.join('')}>${[...element.childNodes].map(write).join('')}</${element.localName}>`;
   };
   return write(group);

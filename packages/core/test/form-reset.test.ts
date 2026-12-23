@@ -97,6 +97,24 @@ describe('observeFormReset', () => {
     second.destroy();
   });
 
+  it('[FORM-RESET-09] reports before the next key, press or click when that comes before the timer, but not while the reset is still being dispatched', async () => {
+    vi.useFakeTimers();
+    const root = page('<form><input name="x"></form>'), form = root.querySelector('form')!, onReset = vi.fn();
+    const listeners: EventListener[] = [];
+    const add = vi.spyOn(document, 'addEventListener').mockImplementation((_type, listener) => { listeners.push(listener as EventListener); });
+    const observer = observeFormReset(form.querySelector('input')!, onReset);
+    add.mockRestore();
+    for (const type of ['keydown', 'pointerdown', 'click']) {
+      const act = () => root.dispatchEvent(new Event(type, { bubbles: true }));
+      const reset = { type: 'reset', target: form, eventPhase: 2, defaultPrevented: false };
+      onReset.mockClear(); listeners[0]!(reset as unknown as Event); await Promise.resolve();
+      act(); expect(onReset, type).not.toHaveBeenCalled();
+      reset.eventPhase = 0; act(); expect(onReset, type).toHaveBeenCalledTimes(1);
+      vi.runAllTimers(); act(); expect(onReset, type).toHaveBeenCalledTimes(1);
+    }
+    observer.destroy();
+  });
+
   it('[FORM-RESET-08] does nothing on a DOM that cannot listen', () => {
     const control = { ownerDocument: {}, matches: () => true, form: null } as unknown as Element;
     const observer = observeFormReset(control, () => { throw new Error('unreachable'); });

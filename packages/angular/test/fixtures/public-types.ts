@@ -1,7 +1,7 @@
 // Compiled by public-members.test.ts with the Angular compiler; no test imports it.
 // Accepted binds every list input, accepted() calls every documented method, and each line of rejected uses a member that is not public.
 import { Component, signal } from '@angular/core';
-import { HwAccordionComponent, HwCheckboxGroupComponent, HwComboboxComponent, HwConfirmationPanelComponent, HwCopyButtonComponent, HwDateFieldsComponent, HwDialogComponent, HwDrawerComponent, HwErrorSummaryComponent, HwFileDropzoneComponent, HwFileUploadComponent, HwIconButtonComponent, HwIdentifierFieldComponent, HwMenuComponent, HwMultiSelectComponent, HwNavigationDrawerComponent, HwPopoverComponent, HwPortalHeaderComponent, HwRangeSliderComponent, HwRatingComponent, HwResultsViewComponent, HwSearchFieldComponent, HwSliderComponent, HwTabComponent, HwTabsComponent, HwTagInputComponent, HwTextFieldComponent, HwToggleGroupComponent, HwTreeViewComponent } from '@hawiyah/angular';
+import { HwAccordionComponent, HwButtonComponent, HwCalendarComponent, HwCheckboxGroupComponent, HwComboboxComponent, HwConfirmationPanelComponent, HwCopyButtonComponent, HwDateFieldsComponent, HwDialogComponent, HwDrawerComponent, HwErrorSummaryComponent, HwFileDropzoneComponent, HwFileUploadComponent, HwIconButtonComponent, HwIdentifierFieldComponent, HwLinkDirective, HwMenuComponent, HwMultiSelectComponent, HwNavigationDrawerComponent, HwPopoverComponent, HwPortalHeaderComponent, HwRadioGroupComponent, HwRangeSliderComponent, HwRatingComponent, HwResultsViewComponent, HwSearchFieldComponent, HwSliderComponent, HwTabComponent, HwTabsComponent, HwTagInputComponent, HwTextFieldComponent, HwToggleGroupComponent, HwTreeViewComponent } from '@hawiyah/angular';
 
 const group = 'label="Sites" [options]="options"';
 const search = `${group} searchLabel="Filter" emptyMessage="None" [getResultsMessage]="count"`;
@@ -28,18 +28,24 @@ export class Accepted {
   count = (value: number) => String(value); name = (value: string) => value; node = (value: { label: string }) => value.label;
 }
 
+/** A template reads a component under its selector in camel case, and a directive through the same name. */
+@Component({ selector: 'app-named', standalone: true, imports: [HwButtonComponent, HwLinkDirective, HwPopoverComponent, HwTextFieldComponent], template: `
+<hw-text-field #field="hwTextField" label="Name" /><a hwLink #next="hwLink" href="/next">Next</a><hw-popover #panel="hwPopover" label="Help" triggerLabel="Help">Text</hw-popover>
+<button hwButton #save="hwButton" type="button" (click)="field.focus({ preventScroll: true }); next.focus(); panel.close(); save.focus()">Save</button>` })
+export class Named {}
+
 /** The components as template references and queries give them. */
 interface Page {
   dialog: HwDialogComponent; drawer: HwDrawerComponent; navigation: HwNavigationDrawerComponent; popover: HwPopoverComponent; menu: HwMenuComponent; header: HwPortalHeaderComponent;
   search: HwSearchFieldComponent; date: HwDateFieldsComponent; identifier: HwIdentifierFieldComponent; icon: HwIconButtonComponent; copy: HwCopyButtonComponent; summary: HwErrorSummaryComponent;
-  confirmation: HwConfirmationPanelComponent; results: HwResultsViewComponent; combobox: HwComboboxComponent; field: HwTextFieldComponent; tabs: HwTabsComponent; tab: HwTabComponent;
+  confirmation: HwConfirmationPanelComponent; results: HwResultsViewComponent; combobox: HwComboboxComponent; field: HwTextFieldComponent; tabs: HwTabsComponent; tab: HwTabComponent; group: HwRadioGroupComponent; calendar: HwCalendarComponent;
 }
 
 export function accepted(page: Page, trigger: HTMLElement): void {
   for (const modal of [page.dialog, page.drawer]) { modal.show(); modal.show(trigger); modal.close(); modal.close('saved'); }
   page.navigation.show(trigger); page.navigation.close(); page.header.close();
   for (const popup of [page.popover, page.menu]) { popup.show(); popup.toggle(); popup.close(); popup.close(true); }
-  for (const target of [page.search, page.date, page.identifier, page.icon, page.copy, page.summary, page.confirmation]) target.focus();
+  for (const target of [page.search, page.date, page.identifier, page.icon, page.copy, page.summary, page.confirmation, page.combobox, page.field, page.tabs, page.group, page.calendar, page.popover, page.menu]) target.focus();
   page.results.focus({ preventScroll: true });
 }
 

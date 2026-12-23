@@ -1,26 +1,25 @@
-import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, watchEffect, withDirectives } from "vue";
+import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watchEffect, withDirectives } from "vue";
 import type { PropType } from "vue";
-import { checkSegmentOptions, moveGroupFocus, observeReadonlyChoice, toggleOption, warnIgnored } from "@hawiyah/core/internal";
+import { checkSegmentOptions, getGroupControl, moveGroupFocus, observeReadonlyChoice, toggleOption, warnIgnored } from "@hawiyah/core/internal";
 import type { Option } from "@hawiyah/core";
 import { Button } from "./button.js";
 import { choiceAnswerProps, useChoiceClear } from "./choice-clear.js";
+import { fieldDecorationProps, fieldStateProps, renderGroup, useFieldControl } from "./field.js";
 import { Icon } from "./icon.js";
-import { hasContent, joinIds, needText, optionalText, requiredMarker, sharedText, useFailedSubmission, useFormReset, useRequiredMessage, useSettings, useValue, validity } from "./shared.js";
+import { controlHandle, hasContent, optionalText, sharedText, useFormReset, useRequiredMessage, useSettings, useValue, validity } from "./shared.js";
 import { vTooltipBubble } from "./tooltip-trigger.js";
 
 export const ToggleGroup = defineComponent({
   name: "HwToggleGroup",
   inheritAttrs: false,
   props: {
+    /** `label` is the legend text; optional only when aria-label, aria-labelledby or a Field names the group. With `required`
+     * every radio of a single selection is required, and a multiple one needs at least one option, with `requiredMessage`. */
+    ...fieldDecorationProps,
+    ...fieldStateProps,
     /** The segments, in the order in which they stand and in which several values are reported. An option may carry fields
      * of its own: the slot and the event give the record back. */
     options: { type: Array as PropType<readonly Option[]>, required: true },
-    /** Legend text; optional only when aria-label or aria-labelledby names the group. */
-    label: String,
-    hint: String,
-    error: String,
-    /** Single selection: every radio is required. Multiple: at least one option, with `requiredMessage`. */
-    required: Boolean,
     /** `requiredMessage` is asked for when `multiple` and `required` are set. The other two belong to a single choice. */
     ...choiceAnswerProps,
     name: String,
@@ -29,8 +28,6 @@ export const ToggleGroup = defineComponent({
     /** No declared default: the empty value is '' in single mode and [] in multiple mode. */
     defaultValue: [String, Array] as PropType<string | readonly string[]>,
     multiple: Boolean,
-    disabled: Boolean,
-    readonly: Boolean,
     /** Hides the legend visually; it stays the accessible name of the group. */
     labelHidden: Boolean,
     variant: {
@@ -46,13 +43,13 @@ export const ToggleGroup = defineComponent({
     orientation: { type: String as PropType<"horizontal" | "vertical">, default: "horizontal" },
   },
   emits: { "update:modelValue": (_value: string | string[], _option?: Option | Option[]) => true },
-  setup(props, { attrs, emit, slots }) {
-    const id = `hw-${useId()}`;
+  setup(props, { attrs, emit, slots, expose }) {
     const element = ref<HTMLInputElement>();
     const group = ref<HTMLFieldSetElement>();
-    const failed = ref(false), settings = useSettings();
+    const settings = useSettings();
+    expose(controlHandle(group, getGroupControl));
     useRequiredMessage(group, () => props.multiple ? undefined : sharedText("ToggleGroup", "requiredMessage", props.requiredMessage, settings));
-    useFailedSubmission(group, failed);
+    const field = useFieldControl(props, attrs, { element: group, component: "ToggleGroup", group: () => props.multiple || "radiogroup" });
     let guards: ReturnType<typeof observeReadonlyChoice>[]=[];
     const bindGuards=()=>{guards.forEach(guard=>guard.destroy());guards=Array.from(group.value?.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? [],observeReadonlyChoice);};
     onMounted(bindGuards);onUpdated(bindGuards);onBeforeUnmount(()=>guards.forEach(guard=>guard.destroy()));
@@ -77,41 +74,21 @@ export const ToggleGroup = defineComponent({
     // Toggle buttons take no part in constraint validation: a checkbox carries the constraint of a required multiple group.
     const constraint = ref<HTMLInputElement>();
     watchEffect(() => {
-      constraint.value?.setCustomValidity(validity("ToggleGroup", "requiredMessage", Boolean(!props.disabled && !submitted.value.length), props.requiredMessage, "multiple and required are set", settings));
+      constraint.value?.setCustomValidity(validity("ToggleGroup", "requiredMessage", Boolean(!field.value.disabled && !submitted.value.length), props.requiredMessage, "multiple and required are set", settings));
     }, { flush: "post" });
-    const reasonOf = (option: Option, index: number) => option.disabled && optionalText(option.disabledReason) ? `${id}-${index}-reason` : undefined;
+    const reasonOf = (option: Option, index: number) => option.disabled && optionalText(option.disabledReason) ? `${field.value.id}-${index}-reason` : undefined;
     return () => {
-      // A forwarded aria-label or aria-labelledby names the group; otherwise `label` is required text.
-      const named = optionalText(attrs["aria-label"]) || optionalText(attrs["aria-labelledby"]);
-      const legend = named ? optionalText(props.label) : needText("ToggleGroup", "label", props.label);
-      const labelledBy = named ? attrs["aria-labelledby"] as string | undefined : legend && `${id}-legend`;
+      const { id, givenId, labelId, required, readOnly } = field.value;
       checkSegmentOptions("ToggleGroup", props.options, props.iconOnly && !slots.item);
       if (props.multiple && optionalText(props.clearLabel)) warnIgnored("ToggleGroup", "clearLabel", "with multiple");
-      return h(
-        "fieldset",
-        mergeProps(props.multiple ? {} : { role: "radiogroup" }, attrs, {
-          class: "hw-toggle-group",ref:group,"data-hw-readonly":props.readonly || undefined,
-          "data-variant": props.variant,
-          "data-orientation": props.orientation,
-          ...props.fullWidth ? { "data-full-width": "true" } : {},
-          disabled: props.disabled,
-          ...props.multiple ? {} : {
-            "aria-required": props.required || undefined,
-            "aria-orientation": props.orientation === "vertical" ? "vertical" : undefined,
-            "aria-labelledby": labelledBy,
-          },
-          "aria-describedby": joinIds(attrs["aria-describedby"], props.hint && `${id}-hint`, props.error && `${id}-error`),
-          "aria-invalid": props.error || failed.value ? true : attrs["aria-invalid"],
-          onKeydown: (event: KeyboardEvent) => {
-            if (props.multiple && group.value) moveGroupFocus(event, Array.from(group.value.querySelectorAll<HTMLElement>(".hw-toggle-group-list > button")));
-          },
-        }),
+      return renderGroup(
+        field.value,
+        slots,
         [
-          legend ? h("legend", { class: props.labelHidden ? "hw-label hw-sr-only" : "hw-label", id: `${id}-legend` }, [legend, props.required && requiredMarker()]) : null,
           props.multiple
             ? h("input", { ref: element, type: "hidden", form: props.form, disabled: true })
             : null,
-          props.multiple && props.required
+          props.multiple && required
             ? h("input", {
                 ref: constraint, type: "checkbox", class: "hw-sr-only", tabindex: -1, "aria-hidden": "true", form: props.form,
                 onFocus: () => group.value?.querySelector<HTMLElement>("button:not(:disabled)")?.focus(),
@@ -122,7 +99,7 @@ export const ToggleGroup = defineComponent({
               ? Array.isArray(model.value.value) &&
                 model.value.value.includes(option.value)
               : model.value.value === option.value;
-            const disabled = props.disabled || option.disabled;
+            const disabled = field.value.disabled || option.disabled;
             const own = slots.item?.({ item: option, index }), drawn = own && hasContent(own);
             const alone = props.iconOnly && Boolean(drawn || option.icon);
             const reason = reasonOf(option, index);
@@ -145,11 +122,11 @@ export const ToggleGroup = defineComponent({
                     ...aria,
                     "data-disabled": disabled ? "true" : undefined,
                     disabled,
-                    focusableWhenDisabled: reason && !props.disabled ? true : undefined,
+                    focusableWhenDisabled: reason && !field.value.disabled ? true : undefined,
                     "aria-pressed": selected,
-                    "aria-disabled": props.readonly || undefined,
+                    "aria-disabled": readOnly || undefined,
                     onClick: () => {
-                      if (disabled || props.readonly) return;
+                      if (disabled || readOnly) return;
                       const held = model.asked(), values = Array.isArray(held) ? held : [];
                       model.set(toggleOption(props.options, values, option.value, !values.includes(option.value)));
                     },
@@ -167,14 +144,14 @@ export const ToggleGroup = defineComponent({
                       name: props.name ?? id,
                       form: props.form,
                       value: option.value,
-                      required: props.required || undefined,
-                      checked: selected,readOnly:props.readonly,"aria-disabled":props.readonly || undefined,
+                      required: required || undefined,
+                      checked: selected,readOnly,"aria-disabled":readOnly || undefined,
                       disabled,
                       onClick: (event: MouseEvent) => {
-                        if (props.readonly) event.preventDefault();
+                        if (readOnly) event.preventDefault();
                       },
                       onChange: () => {
-                        if (!disabled && !props.readonly) {
+                        if (!disabled && !readOnly) {
                           model.set(option.value);
                           void nextTick(syncRadios);
                         }
@@ -188,21 +165,32 @@ export const ToggleGroup = defineComponent({
             const reason = reasonOf(option, index);
             return reason ? h("p", { key: `${option.value}-reason`, class: "hw-option-reason", id: reason }, option.disabledReason) : null;
           }),
-          props.multiple ? null : clear({ shown: Boolean(model.value.value) && !props.disabled && !props.readonly, required: props.required, labelledBy }),
-          props.hint && h("p", { class: "hw-hint", id: `${id}-hint` }, props.hint),
-          props.error && h("p", { class: "hw-error", id: `${id}-error` }, props.error),
-          ...(props.multiple
+          props.multiple ? null : clear({ shown: Boolean(model.value.value) && !field.value.disabled && !readOnly, required, labelledBy: labelId }),
+        ],
+        {
+          root: mergeProps(attrs, {
+            id: givenId, class: "hw-toggle-group", ref: group, "data-hw-readonly": readOnly || undefined,
+            "data-variant": props.variant,
+            "data-orientation": props.orientation,
+            ...props.fullWidth ? { "data-full-width": "true" } : {},
+            ...!props.multiple && props.orientation === "vertical" ? { "aria-orientation": "vertical" } : {},
+            onKeydown: (event: KeyboardEvent) => {
+              if (props.multiple && group.value) moveGroupFocus(event, Array.from(group.value.querySelectorAll<HTMLElement>(".hw-toggle-group-list > button")));
+            },
+          }),
+          labelHidden: props.labelHidden,
+          end: props.multiple
             ? submitted.value.map((value) =>
                 h("input", {
                   type: "hidden",
                   name: props.name,
                   form: props.form,
                   value,
-                  disabled: props.disabled,
+                  disabled: field.value.disabled,
                 }),
               )
-            : []),
-        ],
+            : [],
+        },
       );
     };
   },

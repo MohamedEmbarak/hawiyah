@@ -10,7 +10,7 @@ Use ErrorSummary for a form that the application checks after a submission. An e
 
 `items` holds the errors in the order of the fields. `fieldId` is the id of the control, or of the group or wrapper that holds it. In this example the errors are on the page from the start, so `autoFocus` is off. Leave it on in a form, so that the reader learns of the errors at once.
 
-```html live example=basic static differences=error-summary-field-attributes
+```html live example=basic static
 <div class="hw-stack">
   <div class="hw-error-summary" id="basic-errors" role="group" tabindex="-1" aria-labelledby="basic-errors-title" data-hw="error-summary" data-hw-auto-focus="false">
     <h2 class="hw-error-summary-title" id="basic-errors-title">The request was not sent</h2>
@@ -21,12 +21,12 @@ Use ErrorSummary for a form that the application checks after a submission. An e
   </div>
   <div class="hw-field">
     <label class="hw-label" for="basic-name" id="basic-name-label">Full name</label>
-    <input class="hw-input" id="basic-name" name="full-name" autocomplete="name" aria-invalid="true" aria-describedby="basic-name-error">
+    <input class="hw-input" data-size="md" data-variant="outline" id="basic-name" name="full-name" autocomplete="name" aria-invalid="true" aria-describedby="basic-name-error">
     <p class="hw-error" id="basic-name-error">Enter your full name.</p>
   </div>
   <div class="hw-field">
     <label class="hw-label" for="basic-email" id="basic-email-label">Email address</label>
-    <input class="hw-input" id="basic-email" name="email" type="email" autocomplete="email" aria-invalid="true" aria-describedby="basic-email-error">
+    <input class="hw-input" data-size="md" data-variant="outline" id="basic-email" name="email" type="email" autocomplete="email" aria-invalid="true" aria-describedby="basic-email-error">
     <p class="hw-error" id="basic-email-error">Enter an email address, such as name@example.com.</p>
   </div>
 </div>
@@ -312,12 +312,12 @@ Here the application checks the form itself. Send it without answers: the summar
 
 The form has the attribute novalidate. Without it the browser would stop the submission first and report one field in its own words.
 
-```html live example=submission static differences=error-summary-field-attributes
+```html live example=submission static
 <form class="hw-stack" novalidate>
   <div class="hw-error-summary" hidden></div>
   <div class="hw-field">
     <label class="hw-label" for="submission-name" id="submission-name-label">Full name<span class="hw-required-marker" aria-hidden="true"> *</span></label>
-    <input class="hw-input" id="submission-name" name="full-name" autocomplete="name" required>
+    <input class="hw-input" data-size="md" data-variant="outline" id="submission-name" name="full-name" autocomplete="name" required>
   </div>
   <fieldset class="hw-field hw-radio-group" id="submission-delivery" data-hw="radio-group" data-orientation="vertical">
     <legend class="hw-label">How would you like to receive the document?<span class="hw-required-marker" aria-hidden="true"> *</span></legend>

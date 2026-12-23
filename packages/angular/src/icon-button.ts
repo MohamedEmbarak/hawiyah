@@ -14,7 +14,7 @@ import { HwTooltipTriggerDirective } from './tooltip';
 /** A button that is an icon alone. The host is the application's own button or anchor, so what a native one does, and every
  * directive for one, is there: a form, hwMenuTrigger, hwPopoverTrigger, a router. An aria-label or aria-labelledby that the
  * application writes on it names it, else `label`. */
-@Component({selector: 'button[hwIconButton],a[hwIconButton]', standalone: true, imports: [HwIconComponent], providers: [{provide: HwButtonRoot, useExisting: HwIconButtonComponent}], host: {class: 'hw-icon-button', '[attr.data-shape]': 'shape'}, template: `<span aria-hidden="true">@if (icon) {<hw-icon [name]="icon" />} @else {<ng-content />}@if (badge || words) {<span class="hw-indicator-mark" aria-hidden="true" [attr.data-dot]="badge ? null : ''">{{ badge }}</span>}</span>@if (words) {<span [id]="id + '-badge'" hidden>{{ words }}</span>}@if (tooltip && !ownTooltip && shownName()) {<span #bubble class="hw-tooltip hw-icon-button-tooltip" aria-hidden="true" [attr.data-placement]="tooltipPlacement" hidden>{{ shownName() }}</span>}@if (external && !native) {<span [id]="id + '-external'" hidden>{{ texts.need('externalLabel', externalLabel, 'external is set') }}</span>}`})
+@Component({selector: 'button[hwIconButton],a[hwIconButton]', exportAs: 'hwIconButton', standalone: true, imports: [HwIconComponent], providers: [{provide: HwButtonRoot, useExisting: HwIconButtonComponent}], host: {class: 'hw-icon-button', '[attr.data-shape]': 'shape'}, template: `<span aria-hidden="true">@if (icon) {<hw-icon [name]="icon" />} @else {<ng-content />}@if (badge || words) {<span class="hw-indicator-mark" aria-hidden="true" [attr.data-dot]="badge ? null : ''">{{ badge }}</span>}</span>@if (words) {<span [id]="id + '-badge'" hidden>{{ words }}</span>}@if (tooltip && !ownTooltip && shownName()) {<span #bubble class="hw-tooltip hw-icon-button-tooltip" aria-hidden="true" [attr.data-placement]="tooltipPlacement" hidden>{{ shownName() }}</span>}@if (external && !native) {<span [id]="id + '-external'" hidden>{{ texts.need('externalLabel', externalLabel, 'external is set') }}</span>}`})
 export class HwIconButtonComponent extends HwButtonRoot implements OnDestroy {
   @Input() override variant: HwButtonVariant = 'ghost';
   /** The name of the button. Required unless the host carries aria-label or aria-labelledby. */
@@ -52,12 +52,12 @@ export class HwIconButtonComponent extends HwButtonRoot implements OnDestroy {
   protected get words(): string | null { return hasText(this.badge) ? this.texts.need('badgeLabel', this.badgeLabel, 'badge is given') : this.texts.own('badgeLabel', this.badgeLabel); }
   override ngDoCheck(): void {
     super.ngDoCheck();
-    this.name.fallback(this.label || null);
+    this.name.offer(this.label || null);
     if (!this.label && !hostHasName(this.element)) this.texts.need('label', this.label);
     this.shownName.set(this.label || (this.element.getAttribute('aria-label') ?? ''));
     // The number is a visible text, so the name has to hold it: the button names itself, whose aria-label counts, and the words.
     const words = this.words;
-    this.ownId.fallback(words ? this.generatedId : null);
+    this.ownId.offer(words ? this.generatedId : null);
     this.names.add([words && `${this.id}-badge`], this.id);
     this.description.add([this.external && !this.native && `${this.id}-external`]);
   }

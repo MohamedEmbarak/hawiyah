@@ -1,9 +1,10 @@
 import { defineComponent, h, mergeProps, nextTick, ref } from "vue";
 import type { PropType } from "vue";
 import { normalizeRatingMax, normalizeRatingValue } from "@hawiyah/core";
-import { isDisabled } from "@hawiyah/core/internal";
+import { getGroupControl, isDisabled } from "@hawiyah/core/internal";
 import { choiceAnswerProps, useChoiceClear } from "./choice-clear.js";
-import { cssValue, optionalText, requiredMarker, sharedText, textOf, useFailedSubmission, useField, useFormReset, useRequiredMessage, useSettings, useValue } from "./shared.js";
+import { renderGroup, useFieldControl } from "./field.js";
+import { controlHandle, cssValue, optionalText, sharedText, textOf, useFormReset, useRequiredMessage, useSettings, useValue } from "./shared.js";
 import { numberProps } from "./value-props.js";
 
 // A rating counts from 1 in whole stars.
@@ -20,12 +21,12 @@ export const Rating = defineComponent({
     ...choiceAnswerProps,
   },
   emits: { "update:modelValue": (_value: number) => true },
-  setup(props, { attrs, emit }) {
-    const field = useField(props, attrs);
+  setup(props, { attrs, slots, emit, expose }) {
     const element = ref<HTMLInputElement>();
-    const group = ref<HTMLElement>(), settings = useSettings();
+    const group = ref<HTMLFieldSetElement>(), settings = useSettings();
+    expose(controlHandle(group, getGroupControl));
     useRequiredMessage(group, () => sharedText("Rating", "requiredMessage", props.requiredMessage, settings));
-    useFailedSubmission(group, field.failed);
+    const field = useFieldControl(props, attrs, { element: group, group: "radiogroup" });
     const model = useValue(
       () => props.modelValue,
       props.defaultValue,
@@ -43,23 +44,13 @@ export const Rating = defineComponent({
     return () => {
       const count = normalizeRatingMax(props.max);
       const current = Math.floor(normalizeRatingValue(model.value.value, count));
-      // The radio buttons take the name and the form, not the fieldset.
-      const { name, form, ...rest } = attrs, legend = `${field.id.value}-legend`, named = attrs["aria-label"] || attrs["aria-labelledby"];
-      const labelledBy = props.label && !named ? legend : field.controlAttrs.value["aria-labelledby"] as string | undefined;
-      return h(
-        "fieldset",
-        mergeProps({ role: "radiogroup" }, rest, {
-          ref: group,
-          class: "hw-field hw-rating",
-          disabled: props.disabled,
-          "data-hw-readonly": props.readonly || undefined,
-          "aria-labelledby": labelledBy,
-          "aria-required": props.required || undefined,
-          "aria-describedby": field.controlAttrs.value["aria-describedby"],
-          "aria-invalid": field.controlAttrs.value["aria-invalid"],
-        }),
+      const { id, givenId, labelId, required, disabled, readOnly } = field.value;
+      // The radio buttons take the name and the form, not the fieldset, which says for all of them that they are disabled.
+      const { name, form, ...root } = attrs;
+      return renderGroup(
+        field.value,
+        slots,
         [
-          props.label && h("legend", { class: "hw-label", id: legend }, [props.label, props.required && requiredMarker()]),
           ...Array.from({ length: count }, (_, index) =>
             h(
               "label",
@@ -70,15 +61,15 @@ export const Rating = defineComponent({
                 h("input", {
                   ref: index === 0 ? element : undefined,
                   type: "radio",
-                  name: name ?? `${field.id.value}-rating`,
+                  name: name ?? `${id}-rating`,
                   form,
                   value: index + 1,
                   checked: current === index + 1,
-                  required: props.required,
+                  required,
                   "aria-label": textOf("Rating", "getRatingLabel", props.getRatingLabel, [index + 1, count]),
-                  "aria-disabled": props.readonly || undefined,
+                  "aria-disabled": readOnly || undefined,
                   onClick: (event: MouseEvent) => {
-                    if (props.readonly) {
+                    if (readOnly) {
                       event.preventDefault();
                       // Radios activate before click; restore the whole native group when cancellation rolls back only the target.
                       element.value?.closest('fieldset')?.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach(input => {
@@ -87,10 +78,10 @@ export const Rating = defineComponent({
                     }
                   },
                   onKeydown: (event: KeyboardEvent) => {
-                    if (props.readonly && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(event.key)) event.preventDefault();
+                    if (readOnly && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(event.key)) event.preventDefault();
                   },
                   onChange: (event: Event) => {
-                    if (!props.readonly && !isDisabled(event.currentTarget as HTMLInputElement))
+                    if (!readOnly && !isDisabled(event.currentTarget as HTMLInputElement))
                       model.set(index + 1);
                     void nextTick(syncRadios);
                   },
@@ -99,20 +90,9 @@ export const Rating = defineComponent({
               ],
             ),
           ),
-          clear({ shown: current > 0 && !props.disabled && !props.readonly, required: props.required, labelledBy }),
-          props.hint &&
-            h(
-              "p",
-              { id: `${field.id.value}-hint`, class: "hw-hint" },
-              props.hint,
-            ),
-          props.error &&
-            h(
-              "p",
-              { id: `${field.id.value}-error`, class: "hw-error" },
-              props.error,
-            ),
+          clear({ shown: current > 0 && !disabled && !readOnly, required, labelledBy: labelId }),
         ],
+        { root: mergeProps(root, { id: givenId, ref: group, class: "hw-field hw-rating", "data-hw-readonly": readOnly || undefined }) },
       );
     };
   },

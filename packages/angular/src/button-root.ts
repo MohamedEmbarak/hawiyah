@@ -66,7 +66,8 @@ export abstract class HwButtonRoot implements OnInit, DoCheck, AfterViewChecked 
     injectPressGuard(() => this.guarded);
     if (this.browser) afterNextRender(() => { if (this.texts.shared('loadingMessage', this.loadingMessage)) prepareAnnouncer(); });
   }
-  focus(): void { this.element.focus(); }
+  /** Moves the focus to the element, as its own method does. */
+  focus(options?: FocusOptions): void { this.element.focus(options); }
   protected get unavailable(): boolean { return this.disabled || this.popupDisabled() || Boolean(this.around?.disabled()); }
   protected get reachable(): boolean { return this.unavailable && (this.focusableWhenDisabled ?? this.around?.focusableWhenDisabled() ?? false); }
   /** Unavailable for the reader but not for the browser: the press is stopped. */
