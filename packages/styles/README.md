@@ -97,7 +97,7 @@ component writes; one marked "your own" is written by the application alone.
 | Button | `hw-button` with `data-variant="primary\|default\|secondary\|outline\|outline-white\|light\|danger\|ghost\|soft\|link"`, `data-size="sm\|md\|lg"`, `data-icon-only`, `aria-busy="true"`, `aria-disabled="true"`, `aria-pressed="true\|false"`, `aria-expanded="true\|false"`, `aria-current="page"` |
 | Button group | `hw-button-group` with `data-orientation="horizontal\|vertical"`, `data-variant="default\|attached"` |
 | Calendar | `hw-calendar`; `hw-calendar-prev`; `hw-calendar-heading`; `hw-calendar-next`; `hw-calendar-grid`; `hw-calendar-day` with `aria-current="date"` |
-| Card | `hw-card` with `data-variant="default\|flat\|elevated\|outlined\|ghost"`, `data-disabled="true"`, `aria-disabled="true"`; `hw-card-header`; `hw-card-body`; `hw-card-footer`; `hw-card-action` with `aria-disabled="true"` |
+| Card | `hw-card` with `data-variant="default\|flat\|elevated\|outlined\|ghost"`, `data-media-placement="top\|bottom\|start"`, `data-disabled="true"`, your own `aria-disabled="true"`; `hw-card-media`; `hw-card-content`; `hw-card-header` with `data-orientation="vertical"`, `data-actions="true"`; `hw-card-icon`; `hw-card-title`; `hw-card-description`; `hw-card-reason`; `hw-card-actions`; `hw-card-body`; `hw-card-expand`; `hw-card-details`; `hw-card-footer`; `hw-card-action` with your own `aria-disabled="true"`; `hw-card-link` with `aria-disabled="true"` |
 | Carousel | `hw-carousel`; `hw-carousel-viewport`; `hw-carousel-slides`; `hw-carousel-track`; `hw-carousel-slide`; `hw-carousel-empty`; `hw-carousel-controls`; `hw-carousel-pagination`; `hw-carousel-dot` with `aria-current="true"`; `hw-carousel-arrows`; `hw-carousel-arrow` with `aria-disabled="true"`; `hw-carousel-status` |
 | Center | `hw-center` |
 | Checkbox | `hw-checkbox` with `aria-invalid="true"`, `aria-disabled="true"` |
@@ -162,7 +162,7 @@ component writes; one marked "your own" is written by the application alone.
 | Section | `hw-section` with `data-tone="default\|muted\|brand"` |
 | Select | `hw-select` with `data-size="sm\|md\|lg"`, `data-variant="outline\|filled"`, `aria-invalid="true"` |
 | Service card | `hw-service-card` with `data-variant="featured\|compact"`; `hw-service-card-icon` |
-| Service details | `hw-service-details` |
+| Service details | `hw-service-details` with `data-layout="columns"`; `hw-service-layout`; `hw-service-main`; `hw-service-steps`; `hw-service-step-title`; `hw-service-documents`; `hw-service-document-meta`; `hw-service-document-description`; `hw-service-aside` |
 | Shared | `hw-sr-only`. `data-on-color="true\|false"` on a surface sets or takes back the three `--hw-on-color` values. |
 | Side navigation | `hw-side-navigation` with `data-sticky="true"` |
 | Sidebar | `hw-sidebar` with `data-side="start\|end"`, `data-collapse-at="sm\|md\|lg"` |
@@ -209,9 +209,7 @@ framework.
 | `hw-brand-loader-static` | `img` |  | The still image that stands there under reduced motion. |
 | `hw-brand-loader-light` | `picture`, `img`, `span` |  | The artwork for light mode. |
 | `hw-brand-loader-dark` | `picture`, `img`, `span` |  | The artwork for dark mode. |
-| `hw-card-title` | `h2`, `h3`, `h4`, `h5`, `h6`, `p` |  | The heading of a card outside `hw-card-header`. Markup only, until a component writes it. |
-| `hw-card-description` | `p`, `div` |  | The text under the heading. Markup only, until a component writes it. |
-| `hw-card-image` | `img` |  | A picture as wide as the card. Markup only, until a component writes it. |
+| `hw-card-image` | `img` |  | A picture as wide as the card, inside its text. |
 | `hw-code` | `code` |  | Code within a line of text. |
 | `hw-kbd` | `kbd` |  | A key of the keyboard. |
 | `hw-code-token-comment` | `span` |  | The colour of a comment in highlighted code. |
@@ -255,9 +253,6 @@ framework.
 | `hw-search-term` | `a`, `button` |  | One of them. |
 | `hw-search-advanced` | `div` |  | The way to the advanced search. |
 | `hw-service-container` | `div` |  | The content of a page in the width of the platform. |
-| `hw-service-layout` | `div` |  | The text about a service beside its facts; one column below 60rem. |
-| `hw-service-main` | `div` |  | The text. |
-| `hw-service-aside` | `aside` |  | The facts and the button that starts the service. |
 | `hw-service-metadata` | `dl` |  | The facts as names and values. |
 | `hw-indicator-mark` | `span` | `data-dot`, `data-tone="neutral\|primary\|info\|success\|warning\|danger"` | A count, or a dot, on the upper end corner of its parent. |
 | `hw-portal-masthead` | `div` | `data-variant="sticky"` | The line and the portal header together, with the same side space. |
@@ -278,6 +273,7 @@ the value in the DGA theme.
 | --- | --- | --- |
 | `--hw-avatar-size` | `2.5rem` | Width and height. 2.75rem in the theme hawiyah. |
 | `--hw-brand-loader-size` | `4rem` | Width and height of the artwork. |
+| `--hw-card-media-ratio` | `auto` | The ratio of the picture, such as `16/9`. |
 | `--hw-carousel-gap` | `1rem` | The space between two slides. |
 | `--hw-carousel-index` | `0` | The number of the slide in view, from 0. The component writes it; in HTML without it the first slide stands there. |
 | `--hw-listbox-max-block-size` | `18rem` | The height from which the open list scrolls. |

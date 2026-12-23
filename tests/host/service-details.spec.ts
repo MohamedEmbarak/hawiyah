@@ -34,7 +34,9 @@ for (const adapter of ADAPTERS) for (const dir of ['ltr', 'rtl'] as const) {
     // The first line of the text of every entry: how far it stands from the edge of the list, and from the middle of its number or icon.
     const lines = (list: string) => full.locator(`${list} > li`).evaluateAll((items) => items.map((item) => {
       const texts = document.createTreeWalker(item, NodeFilter.SHOW_TEXT); let text = texts.nextNode()!; while (!text.textContent!.trim()) text = texts.nextNode()!;
-      const range = document.createRange(); range.selectNodeContents(text); const line = range.getClientRects()[0]!, own = item.getBoundingClientRect(), icon = item.querySelector('.hw-icon')?.getBoundingClientRect();
+      const range = document.createRange(); range.selectNodeContents(text); const rects = [...range.getClientRects()], own = item.getBoundingClientRect(), icon = item.querySelector('.hw-icon')?.getBoundingClientRect();
+      // Words of the other direction split a line into several boxes.
+      const first = rects.filter((rect) => Math.abs(rect.top - rects[0]!.top) < 4), line = { top: rects[0]!.top, bottom: rects[0]!.bottom, left: Math.min(...first.map((rect) => rect.left)), right: Math.max(...first.map((rect) => rect.right)) };
       return { start: Math.round(getComputedStyle(item).direction === 'rtl' ? own.right - line.right : line.left - own.left), offset: Math.abs((line.top + line.bottom) / 2 - (icon ? (icon.top + icon.bottom) / 2 : own.top + 16)), icon: icon && Math.round(getComputedStyle(item).direction === 'rtl' ? own.right - icon.right : icon.left - own.left) };
     }));
     const steps = await lines('.hw-service-steps'), documents = await lines('.hw-service-documents');
@@ -48,6 +50,6 @@ for (const adapter of ADAPTERS) test(`service details ${adapter} [service-names]
   const full = look(page, adapter, 'full'), form = full.getByRole('link', { name: 'Application form', exact: true });
   await expect(form).toHaveAccessibleDescription('PDF, 240 KB'); await expect(full.getByRole('complementary', { name: 'Service details' })).toBeVisible();
   await expect(full.getByRole('list')).toHaveCount(3); await expect(full.getByRole('heading', { level: 3 })).toHaveText(['Steps', 'Requirements', 'Required documents', 'Service details']);
-  await form.locator('.hw-icon').click(); expect(new URL(page.url()).hash).toBe('#form');
   await keyboardFocus(page, form); expect((await computed(form, ['outline-style', 'outline-width']))).toEqual({ 'outline-style': 'solid', 'outline-width': '2px' });
+  await form.locator('.hw-icon').click(); expect(new URL(page.url()).hash).toBe('#form');
 });

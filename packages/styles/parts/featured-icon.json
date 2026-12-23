@@ -4,7 +4,7 @@
   "parts": [
     {
       "class": "hw-icon-background",
-      "element": "span, hw-featured-icon",
+      "element": "span, div, hw-featured-icon, hw-card-icon",
       "description": "An icon in a coloured circle or square. Without `data-variant` it is the older round background, with the sizes `xs`, `md` and `xl`.",
       "attributes": {
         "data-variant": ["featured"],

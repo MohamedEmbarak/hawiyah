@@ -3,20 +3,69 @@
   "parts": [
     {
       "class": "hw-card",
-      "element": "article, section, a, hw-card",
+      "element": "article, section, a",
       "description": "A bounded surface for one thing.",
       "attributes": {
         "data-variant": ["default", "flat", "elevated", "outlined", "ghost"],
-        "data-disabled": ["true"],
+        "data-media-placement": ["top", "bottom", "start"],
+        "data-disabled": ["true"]
+      },
+      "authored": {
         "aria-disabled": ["true"]
       },
       "since": "0.2.0"
     },
     {
+      "class": "hw-card-media",
+      "element": "div, figure, img, video, picture",
+      "description": "A picture or a video that reaches the edges of the card.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-card-content",
+      "element": "div",
+      "description": "The rest of a card whose picture stands at the start.",
+      "since": "1.0.0"
+    },
+    {
       "class": "hw-card-header",
       "element": "header",
-      "description": "The heading and what stands beside it.",
+      "description": "The icon, the title, the text under it and the actions.",
+      "attributes": {
+        "data-orientation": ["vertical"],
+        "data-actions": ["true"]
+      },
       "since": "0.2.0"
+    },
+    {
+      "class": "hw-card-icon",
+      "element": "span, div, hw-card-icon",
+      "description": "The featured icon above the title.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-card-title",
+      "element": "h1, h2, h3, h4, h5, h6, p",
+      "description": "The heading of the card.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-card-description",
+      "element": "div, p",
+      "description": "The text under the heading.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-card-reason",
+      "element": "p",
+      "description": "Why the card is disabled.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-card-actions",
+      "element": "div",
+      "description": "At most two icon buttons, or one menu, at the end of the title.",
+      "since": "1.0.0"
     },
     {
       "class": "hw-card-body",
@@ -25,43 +74,55 @@
       "since": "0.2.0"
     },
     {
+      "class": "hw-card-expand",
+      "element": "div",
+      "description": "The place of the button that opens the details.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-card-details",
+      "element": "div",
+      "description": "The part that opens.",
+      "since": "1.0.0"
+    },
+    {
       "class": "hw-card-footer",
       "element": "footer",
-      "description": "The actions or the facts at the end.",
+      "description": "The link of the card, or the facts at the end.",
       "since": "0.2.0"
     },
     {
       "class": "hw-card-action",
-      "element": "a",
-      "description": "A card that is one link as a whole.",
-      "attributes": {
+      "element": "article, a",
+      "description": "A card that leads somewhere. It has one `hw-card-link`; the whole card is an `a` only in older HTML.",
+      "authored": {
         "aria-disabled": ["true"]
       },
       "since": "0.2.0"
     },
     {
-      "class": "hw-card-title",
-      "element": "h2, h3, h4, h5, h6, p",
-      "description": "The heading of a card outside `hw-card-header`.",
-      "recipe": true,
-      "note": "Markup only, until a component writes it.",
-      "since": "0.2.0"
-    },
-    {
-      "class": "hw-card-description",
-      "element": "p, div",
-      "description": "The text under the heading.",
-      "recipe": true,
-      "note": "Markup only, until a component writes it.",
-      "since": "0.2.0"
+      "class": "hw-card-link",
+      "element": "a",
+      "description": "The one link of a card, whose area is the whole card.",
+      "attributes": {
+        "aria-disabled": ["true"]
+      },
+      "since": "1.0.0"
     },
     {
       "class": "hw-card-image",
       "element": "img",
-      "description": "A picture as wide as the card.",
+      "description": "A picture as wide as the card, inside its text.",
       "recipe": true,
-      "note": "Markup only, until a component writes it.",
       "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-card-media-ratio",
+      "default": "auto",
+      "description": "The ratio of the picture, such as `16/9`.",
+      "since": "1.0.0"
     }
   ]
 }
