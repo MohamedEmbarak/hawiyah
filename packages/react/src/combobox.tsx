@@ -26,8 +26,8 @@ interface ComboboxBaseProps extends Omit<ComponentPropsWithRef<'input'>, 'value'
 }
 /** `requiredMessage` is the custom validity message of a required combobox without a selected option. */
 export type ComboboxProps = ComboboxBaseProps & { required?: boolean; requiredMessage?: string };
-export function Combobox({ options, value, defaultValue = '', onValueChange, onQueryChange, open: controlledOpen, defaultOpen = false, onOpenChange, emptyMessage, getResultsMessage, requiredMessage, className, ref, onKeyDown, onFocus, onBlur, onClick, name, form, size, variant, ...all }: ComboboxProps) {
-  const [decoration, props] = splitDecoration(all);
+export function Combobox(all: ComboboxProps) {
+  const [decoration, { options, value, defaultValue = '', onValueChange, onQueryChange, open: controlledOpen, defaultOpen = false, onOpenChange, emptyMessage, getResultsMessage, requiredMessage, className, ref, onKeyDown, onFocus, onBlur, onClick, name, form, size, variant, ...props }] = splitDecoration(all);
   const copy = { empty: text('Combobox', 'emptyMessage', emptyMessage), results: text('Combobox', 'getResultsMessage', getResultsMessage) };
   const [input, assign] = useControlRef(ref);
   const field = useFieldControl(decoration, { ...props, size, variant }, { element: input });

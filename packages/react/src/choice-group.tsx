@@ -27,8 +27,8 @@ interface ChoiceGroupState {
   message?: (required: boolean | undefined) => string;
 }
 /** The one fieldset of RadioGroup and CheckboxGroup. Internal: not exported from index.ts. */
-export function ChoiceGroup({ component, type, selected, choose, restore, message, options, labelHidden, orientation, name, form, className, ref, ...all }: ChoiceGroupProps & ChoiceGroupState) {
-  const [decoration, props] = splitDecoration(all);
+export function ChoiceGroup(all: ChoiceGroupProps & ChoiceGroupState) {
+  const [decoration, { component, type, selected, choose, restore, message, options, labelHidden, orientation, name, form, className, ref, ...props }] = splitDecoration(all);
   const group = useRef<HTMLFieldSetElement | null>(null);
   const field = useFieldControl(decoration, props, { element: group, component, group: true });
   const { disabled, readOnly } = field;

@@ -8,8 +8,8 @@ import { assignRef, text, useControllable } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
 export interface PasswordFieldProps extends Omit<TextFieldProps, 'type'> { visible?: boolean; defaultVisible?: boolean; onVisibleChange?: (visible: boolean) => void; showLabel?: string; hideLabel?: string; toggleVariant?: 'icon' | 'text' }
-export function PasswordField({ visible, defaultVisible = false, onVisibleChange, showLabel, hideLabel, toggleVariant = 'icon', size, variant, ref, ...all }: PasswordFieldProps) {
-  const [decoration, props] = splitDecoration(all);
+export function PasswordField(all: PasswordFieldProps) {
+  const [decoration, { visible, defaultVisible = false, onVisibleChange, showLabel, hideLabel, toggleVariant = 'icon', size, variant, ref, ...props }] = splitDecoration(all);
   const toggleName = { show: text('PasswordField', 'showLabel', showLabel), hide: text('PasswordField', 'hideLabel', hideLabel) };
   const input = useRef<HTMLInputElement | null>(null); const [shown, setShown] = useControllable(visible, defaultVisible, onVisibleChange);
   const field = useFieldControl(decoration, { ...props, size, variant }, { element: input });

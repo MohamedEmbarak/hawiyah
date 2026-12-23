@@ -12,8 +12,8 @@ import { useFormReset } from './expanded-shared.js';
 interface FileDropzoneBaseProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | 'label' | 'accept' | 'children' | keyof FieldAppearance> { onFilesChange?: (files: File[]) => void; /** Called with the files of a rejected batch; the selection is then empty. */ onReject?: (files: File[]) => void; /** Visible instruction inside the drop area. The field is named by `label`. */ dropLabel?: ReactNode; /** When given, a visible status after the input shows this text for the selected files; `{count}` in a string is their number. */ getSelectedMessage?: string | ((files: readonly File[]) => string); /** Rendered after the status, for example a FileUploadList. The dropzone renders no file list itself. */ children?: ReactNode }
 /** `getRejectedMessage` is required with `accept` or `maxSize` (bytes); it receives the rejected files, and `{count}` in a string is their number. */
 export type FileDropzoneProps = FileDropzoneBaseProps & FieldName & { accept?: string; maxSize?: number; getRejectedMessage?: string | ((rejected: readonly File[]) => string) };
-export function FileDropzone({ onFilesChange, onReject, dropLabel, getRejectedMessage, getSelectedMessage, maxSize, children, ref, onChange, onClick, className, ...all }: FileDropzoneProps) {
-  const [decoration, props] = splitDecoration(all);
+export function FileDropzone(all: FileDropzoneProps) {
+  const [decoration, { onFilesChange, onReject, dropLabel, getRejectedMessage, getSelectedMessage, maxSize, children, ref, onChange, onClick, className, ...props }] = splitDecoration(all);
   const instruction = text('FileDropzone', 'dropLabel', dropLabel);
   const input = useRef<HTMLInputElement | null>(null); const [dragging, setDragging] = useState(false); const [files, setFiles] = useState<File[]>([]); const [rejected, setRejected] = useState<readonly File[]>([]);
   const restricted = Boolean(props.accept) || Boolean(maxSize); const selectedMessage = ownText('FileDropzone', 'getSelectedMessage', getSelectedMessage);

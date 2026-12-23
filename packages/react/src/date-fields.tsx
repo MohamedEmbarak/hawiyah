@@ -38,8 +38,8 @@ function PartInput(props: ComponentPropsWithRef<'input'>) {
 }
 
 /** A known date, such as a birth date, typed as day, month and year. */
-export function DateFields({ value, defaultValue = '', onValueChange, labelHidden = false, dayLabel, monthLabel, yearLabel, calendar: ownCalendar, min, max, name, form, autoComplete, requiredMessage, incompleteMessage, invalidMessage, unsupportedMessage, ref, className, size, variant, ...all }: DateFieldsProps) {
-  const [decoration, props] = splitDecoration(all);
+export function DateFields(all: DateFieldsProps) {
+  const [decoration, { value, defaultValue = '', onValueChange, labelHidden = false, dayLabel, monthLabel, yearLabel, calendar: ownCalendar, min, max, name, form, autoComplete, requiredMessage, incompleteMessage, invalidMessage, unsupportedMessage, ref, className, size, variant, ...props }] = splitDecoration(all);
   // Without its element: a failed submission and a violation mark the input to correct, not the group.
   const frame = useFieldControl(decoration, { ...props, size, variant }, { component: 'DateFields', group: true }); const { id, disabled, readOnly } = frame;
   const needed = Boolean(frame.required); const calendar = sharedText('DateFields', 'calendar', ownCalendar) ?? 'gregory';

@@ -9,8 +9,8 @@ import { cssValue, cx, text, useControllable, useControlRef } from './shared.js'
 import { useFormReset } from './expanded-shared.js';
 
 export interface RatingProps extends Omit<ComponentPropsWithRef<'fieldset'>, 'onChange' | 'defaultValue'>, FieldDecoration { value?: number; defaultValue?: number; onValueChange?: (value: number) => void; max?: number; name?: string; form?: string; readOnly?: boolean; getRatingLabel?: string | ((value: number, max: number) => string) }
-export function Rating({ value, defaultValue = 0, onValueChange, max = 5, name, form, getRatingLabel, className, ref, ...all }: RatingProps) {
-  const [decoration, props] = splitDecoration(all);
+export function Rating(all: RatingProps) {
+  const [decoration, { value, defaultValue = 0, onValueChange, max = 5, name, form, getRatingLabel, className, ref, ...props }] = splitDecoration(all);
   const [group, assign] = useControlRef(ref); const field = useFieldControl(decoration, props, { element: group, group: true }); const { required, readOnly } = field;
   const optionLabel = text('Rating', 'getRatingLabel', getRatingLabel); const input = useRef<HTMLInputElement | null>(null); const total = normalizeRatingMax(max); const [stored, setCurrent] = useControllable(value, defaultValue, onValueChange); const current = Math.floor(normalizeRatingValue(stored, total));
   useFormReset(input, () => setCurrent(defaultValue));

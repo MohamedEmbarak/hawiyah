@@ -15,8 +15,7 @@ type SingleToggleGroupProps = ToggleBase & { multiple?: false; requiredMessage?:
 type MultipleToggleGroupProps = ToggleBase & { multiple: true; value?: readonly string[]; defaultValue?: readonly string[]; onValueChange?: (value: string[]) => void; requiredMessage?: string };
 export type ToggleGroupProps = SingleToggleGroupProps | MultipleToggleGroupProps;
 export function ToggleGroup(all: ToggleGroupProps) {
-  const { options, labelHidden = false, requiredMessage, name, form, variant = 'segmented', multiple, value, defaultValue, onValueChange: _onValueChange, className, ref, ...others } = all;
-  const [decoration, props] = splitDecoration(others);
+  const [decoration, { options, labelHidden = false, requiredMessage, name, form, variant = 'segmented', multiple, value, defaultValue, onValueChange: _onValueChange, className, ref, ...props }] = splitDecoration(all);
   const group = useRef<HTMLFieldSetElement | null>(null);
   const field = useFieldControl(decoration, props, { element: group, component: 'ToggleGroup', group: true }); const { required, disabled, readOnly } = field;
   useEffect(() => { const guards = Array.from(group.current?.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? [], observeReadonlyChoice); return () => guards.forEach(guard => guard.destroy()); });
