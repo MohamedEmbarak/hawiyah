@@ -256,7 +256,7 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
     return h("section", mergeProps(section, { "data-months": props.visibleMonths }), [
       // The name of the region for keys is the name of the calendar and the month. Inside it there are only controls and
       // live regions, because a screen reader reads no other text there.
-      h("div", { class: "hw-calendar-months", role: "application", "aria-labelledby": joinIds(labelledBy ?? (label ? id : undefined), monthId) },
+      h("div", { class: "hw-calendar-months", role: "application", "aria-labelledby": joinIds((labelledBy as string | undefined) ?? (label ? id : undefined), monthId) },
         months.map((shown, index) => {
           const headingId = index ? `${monthId}-${index + 1}` : monthId;
           return h("div", { key: index, class: "hw-calendar-month" }, [
