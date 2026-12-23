@@ -257,7 +257,8 @@ for (const name of ['copyText','bindLinkNavigation','getNavigationGroupEntries',
 // What only the adapters use has its own entry, which promises nothing between versions.
 for (const name of ['createCopyFeedback','isLinkNavigationHandled','getNavigationItemKind','isNavigationGroupOpen','getNavigationCurrentId','revealNavigationCurrent','observeContentNavigation','createTypeahead',
   'isTypeaheadKey','getPortalBranchSummary','getSummaryListActions','prepareSummaryListFocus','checkLabelInName','getStepProgressState','closeFilterPanel','prepareAppliedFilterFocus',
-  'prepareFilterClearFocus','resolveIdentifierFormat','setCheckboxGroupValidity','getErrorTarget','getErrorSummaryEntries']) {
+  'prepareFilterClearFocus','resolveIdentifierFormat','setCheckboxGroupValidity','getErrorTarget','getErrorSummaryEntries',
+  'getGroupControl','focusContent','replaceFocus','observeScriptFocus']) {
   assert.equal(typeof internal[name],'function','core/internal missing '+name); assert.ok(!(name in core),name+' must not be a public name of core');
 }
 for (const name of ['HwTooltipTriggerDirective','HwLinkDirective']) assert.equal(typeof angular[name],'function','Angular missing '+name);

@@ -5,7 +5,7 @@ import { headingTemplate } from './heading-template';
 import { HwTexts } from './text';
 
 // The input named title is not a native tooltip on the wrapper element.
-@Component({ selector: 'hw-mobile-top-bar', standalone: true, host: { '[attr.title]': 'null' }, template: `
+@Component({ selector: 'hw-mobile-top-bar', exportAs: 'hwMobileTopBar', standalone: true, host: { '[attr.title]': 'null' }, template: `
   <header class="hw-mobile-top-bar" [attr.data-variant]="variant">
     <div class="hw-mobile-top-bar-leading"><ng-content select="[hwTopBarLeading]">@if (backHref) {<a class="hw-mobile-top-bar-back" [href]="backHref" [attr.aria-label]="texts.need('backLabel', backLabel, 'backHref is set')"><span class="hw-icon" data-icon="arrow-left-01" data-directional="true" aria-hidden="true"></span></a>}</ng-content></div>
     <div class="hw-mobile-top-bar-copy">${headingTemplate('titleLevel', '{{ title }}', ' class="hw-mobile-top-bar-title"')}@if (subtitle) {<p class="hw-mobile-top-bar-subtitle">{{ subtitle }}</p>}</div>

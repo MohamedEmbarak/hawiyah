@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, ref } from "vue";
 import type { PropType } from "vue";
 import { clampRange, isDisabled } from "@hawiyah/core/internal";
-import { needText, ownText, requiredMarker, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { controlHandle, needText, ownText, requiredMarker, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
 import { numberProps } from "./value-props.js";
 
 export const RangeSlider = defineComponent({
@@ -26,11 +26,12 @@ export const RangeSlider = defineComponent({
     form: String,
   },
   emits: { "update:modelValue": (_value: [number, number]) => true },
-  setup(props, { attrs, emit }) {
+  setup(props, { attrs, emit, expose }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
     const upper = ref<HTMLInputElement>();
-    const group = ref<HTMLElement>();
+    const group = ref<HTMLFieldSetElement>();
+    expose(controlHandle(group, () => element.value));
     useFailedSubmission(group, field.failed);
     const target = (): readonly [number, number] => props.defaultValue ?? [props.min, props.max];
     const model = useValue(

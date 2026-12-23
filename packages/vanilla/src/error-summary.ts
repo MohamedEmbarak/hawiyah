@@ -1,6 +1,6 @@
 import { focusErrorTarget, type ErrorSummaryItem } from '@hawiyah/core';
 import { bindFragmentLink, cancelMissingErrorLink, createCleanup, getErrorSummaryEntries, getFragmentHref, hasText, requireText, type FragmentLink } from '@hawiyah/core/internal';
-import { ensureId, named, remember, text } from './dom.js';
+import { ensureId, focusOn, named, remember, text } from './dom.js';
 
 export type { ErrorSummaryItem } from '@hawiyah/core';
 export interface ErrorSummaryOptions {
@@ -17,7 +17,7 @@ export interface ErrorSummaryController {
   /** Shows these errors instead of the current ones; an empty list hides the summary. */
   update(items: readonly ErrorSummaryItem[]): void;
   /** For a repeated failed submission with the same errors. */
-  focus(): void;
+  focus(options?: FocusOptions): void;
   destroy(): void;
 }
 /** Whether a link leads to a place in its own page, also under a `<base href>`. */
@@ -87,5 +87,5 @@ export function createErrorSummary(root: HTMLElement, options: ErrorSummaryOptio
   };
   if (options.items) update(options.items);
   else show(hasText(host.textContent));
-  return { update, focus: () => { if (!scope.destroyed) root.focus(); }, destroy: () => scope.destroy() };
+  return { update, focus: focusOn(scope, () => root), destroy: () => scope.destroy() };
 }

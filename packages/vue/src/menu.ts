@@ -2,7 +2,7 @@ import { computed, defineComponent, h, mergeProps, onBeforeUnmount, onMounted, r
 import type { PropType } from "vue";
 import { createTypeahead, getNextEnabledIndex, isTypeaheadKey, restoreFocus } from "@hawiyah/core/internal";
 import type { ButtonVariant } from "./button.js";
-import { needText, rootLabel, useValue, withoutName } from "./shared.js";
+import { controlHandle, needText, rootLabel, useValue, withoutName } from "./shared.js";
 import { usePanelInView } from "./panel.js";
 
 export interface MenuItem {
@@ -28,12 +28,13 @@ export const Menu = defineComponent({
     align: { type: String as PropType<"start" | "end">, default: "start" },
   },
   emits: { "update:open": (_value: boolean) => true, action: (_value: string) => true },
-  setup(props, { attrs, emit, slots }) {
+  setup(props, { attrs, emit, slots, expose }) {
     const id = `hw-${useId()}`;
     const root = ref<HTMLElement>();
     const panel = ref<HTMLElement>();
     // The trigger may be the application's own element, so it is found through the menu it controls.
     const trigger = () => root.value?.querySelector<HTMLElement>(`[aria-controls="${id}"]`);
+    expose(controlHandle(root, trigger));
     const open = useValue(() => props.open, props.defaultOpen, (v) => emit("update:open", v));
     const focused = ref(0);
     const items = new Map<number, HTMLElement>();

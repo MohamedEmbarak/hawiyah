@@ -4,7 +4,7 @@ import { toggleOption } from "@hawiyah/core/internal";
 import type { FeedbackValue, Option } from "@hawiyah/core";
 import { Button } from "./button.js";
 import { Textarea } from "./textarea.js";
-import { needText, optionalText, useValue } from "./shared.js";
+import { controlHandle, needText, optionalText, useValue } from "./shared.js";
 export type { FeedbackValue } from "@hawiyah/core";
 
 export const Feedback = defineComponent({
@@ -33,8 +33,9 @@ export const Feedback = defineComponent({
     "update:modelValue": (_value: FeedbackValue) => true,
     feedback: (_value: FeedbackValue) => true,
   },
-  setup(props, { attrs, emit, slots }) {
-    const id = useId();
+  setup(props, { attrs, emit, slots, expose }) {
+    const id = useId(), root = ref<HTMLElement>();
+    expose(controlHandle(root, group => group.querySelector<HTMLElement>(".hw-feedback-actions button")));
     const model = useValue<FeedbackValue>(
       () => props.modelValue,
       props.defaultValue,
@@ -62,7 +63,7 @@ export const Feedback = defineComponent({
       );
       return h(
         "div",
-        mergeProps(attrs, { class: "hw-feedback", role: "group", "aria-labelledby": attrs["aria-labelledby"] ?? (question && !optionalText(attrs["aria-label"]) ? `${id}-label` : undefined), "data-choice-variant": props.choiceVariant }),
+        mergeProps(attrs, { ref: root, class: "hw-feedback", role: "group", "aria-labelledby": attrs["aria-labelledby"] ?? (question && !optionalText(attrs["aria-label"]) ? `${id}-label` : undefined), "data-choice-variant": props.choiceVariant }),
         [
           question && h("p", { id: `${id}-label` }, question),
           h("div", { class: "hw-feedback-actions" }, [choice(true), choice(false)]),

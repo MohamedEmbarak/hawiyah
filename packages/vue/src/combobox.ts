@@ -4,7 +4,7 @@ import type { Option } from '@hawiyah/core';
 import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
 import type { ComboboxEvent } from '@hawiyah/core/internal';
 import { decorate } from './field.js';
-import { appearanceProps, decorationProps, needText, textOf, useFailedSubmission, useField, useFormReset, useSettings, validity } from './shared.js';
+import { appearanceProps, controlHandle, decorationProps, needText, textOf, useFailedSubmission, useField, useFormReset, useScriptFocus, useSettings, validity } from './shared.js';
 
 export const Combobox = defineComponent({
   name: 'HwCombobox', inheritAttrs: false,
@@ -71,12 +71,11 @@ export const Combobox = defineComponent({
     useFormReset(element, () => dispatch({ type: 'reset', value: props.defaultValue }), () => {
       if (element.value) element.value.value = effective.value.query;
     });
-    // The focus the component itself gives the input after a selection does not reopen the list.
-    let refocusing = false;
+    const scripted = useScriptFocus(element);
     const outside = (event: Event) => { if (!root.value?.contains(event.target as Node)) dispatch({ type: 'close' }); };
     onMounted(() => element.value?.ownerDocument.addEventListener('pointerdown', outside));
     onBeforeUnmount(() => element.value?.ownerDocument.removeEventListener('pointerdown', outside));
-    expose({ element, focus: () => element.value?.focus(), close: () => dispatch({ type: 'close' }), show: () => dispatch({ type: 'open' }) });
+    expose({ ...controlHandle(element), close: () => dispatch({ type: 'close' }), show: () => dispatch({ type: 'open' }) });
     return () => {
       const { name, form, ...inputAttrs } = attrs;
       const listId = `${field.id.value}-listbox`;
@@ -87,7 +86,7 @@ export const Combobox = defineComponent({
         h('input', mergeProps(inputAttrs, field.controlAttrs.value, { ref: element, form, disabled: props.disabled, readonly: props.readonly, class: 'hw-input', 'data-size': props.size, 'data-variant': props.variant, type: 'text', role: 'combobox', autocomplete: 'off', 'aria-autocomplete': 'list', 'aria-readonly': props.readonly || undefined, 'aria-expanded': open, 'aria-controls': listId,
           'aria-activedescendant': open && active && !active.disabled ? `${field.id.value}-option-${state.value.activeIndex}` : undefined, value: query,
           onInput: (event: Event) => { const input = event.target as HTMLInputElement; if (blocked()) { input.value = query; return; } const nextQuery = input.value; dispatch({ type: 'input', query: nextQuery }); emit('update:query', nextQuery); },
-          onFocus: (event: FocusEvent) => { if (!event.defaultPrevented && !refocusing) dispatch({ type: 'open' }); },
+          onFocus: (event: FocusEvent) => { if (!event.defaultPrevented && !scripted()) dispatch({ type: 'open' }); },
           onClick: (event: MouseEvent) => { if (!event.defaultPrevented && !open) dispatch({ type: 'open' }); },
           onKeydown: (event: KeyboardEvent) => {
             if (event.defaultPrevented || event.isComposing || blocked()) return;
@@ -110,7 +109,7 @@ export const Combobox = defineComponent({
         h('ul', { ref: list, id: listId, role: 'listbox', class: 'hw-listbox', 'aria-label': attrs['aria-label'], 'aria-labelledby': field.controlAttrs.value['aria-labelledby'], hidden: !open }, [
           ...results.value.map((option, index) => h('li', { key: option.value, id: `${field.id.value}-option-${index}`, role: 'option', class: 'hw-option', 'aria-selected': effective.value.value === option.value, 'aria-disabled': option.disabled || undefined,
             'data-active': state.value.activeIndex === index ? 'true' : undefined, 'data-state': state.value.activeIndex === index ? 'active' : undefined,
-            onPointerdown: (event: PointerEvent) => event.preventDefault(), onClick: () => { if (!option.disabled) { dispatch({ type: 'select', value: option.value }); refocusing = true; element.value?.focus(); refocusing = false; } },
+            onPointerdown: (event: PointerEvent) => event.preventDefault(), onClick: () => { if (!option.disabled) { dispatch({ type: 'select', value: option.value }); element.value?.focus(); } },
           }, option.label)), !results.value.length && h('li', { role: 'presentation', class: 'hw-hint' }, needText('Combobox', 'emptyMessage', props.emptyMessage)),
         ]),
         h('span', { class: 'hw-sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, open ? resultsText(results.value.length) : ''),

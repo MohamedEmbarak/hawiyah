@@ -6,7 +6,7 @@ import type { Option } from '@hawiyah/core';
 import { Alert } from './alert.js';
 import { Button } from './button.js';
 import { Select } from './select.js';
-import { listener, listens, needText, useValue } from './shared.js';
+import { controlHandle, listener, listens, needText, useValue } from './shared.js';
 
 export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
 /** The states around a list: loading, none, failed, sorted, paged. The content and the pagination stay mounted in every
@@ -54,8 +54,7 @@ export const ResultsView = defineComponent({
     const sort = useValue(() => props.sort, props.defaultSort ?? shownSort(), value => emit('update:sort', value));
     const pageSize = useValue(() => props.pageSize, props.defaultPageSize ?? shownPageSize(), value => emit('update:pageSize', value));
     const root = ref<HTMLElement>(), heading = ref<HTMLElement>();
-    const focus = (options?: FocusOptions) => heading.value?.focus(options);
-    expose({ focus });
+    expose(controlHandle(root, () => heading.value));
     // A retry usually leads to "loading", which removes the button that has focus; so does a retry that takes the listener away.
     let retried: (() => void) | undefined;
     onUpdated(() => { if (props.status !== 'error' || !listens(props.onRetry)) { retried?.(); retried = undefined; } });

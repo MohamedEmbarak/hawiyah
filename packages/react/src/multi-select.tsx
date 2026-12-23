@@ -4,7 +4,7 @@ import type { ComponentPropsWithRef } from 'react';
 import { filterOptions } from '@hawiyah/core';
 import type { Option } from '@hawiyah/core';
 import { hasText, observeReadonlyChoice, setOwnValidity } from '@hawiyah/core/internal';
-import { cx, descriptionIds, InputControl, ownText, requiredMarker, text, useControllable, useControlRef, useFailedSubmission } from './shared.js';
+import { cx, descriptionIds, InputControl, ownText, requiredMarker, text, useControllable, useFailedSubmission, useRootRef } from './shared.js';
 import type { FieldDecoration, FieldName } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
@@ -14,7 +14,7 @@ export type MultiSelectProps = MultiSelectBaseProps & FieldName & { required?: b
 export function MultiSelect({ options, value, defaultValue = [], onValueChange, name, form, required, readOnly, searchLabel, placeholder, emptyMessage, getResultsMessage, getSelectedMessage, requiredMessage, label, hint, error, className, disabled, ...props }: MultiSelectProps) {
   const legend = hasText(props['aria-label']) || hasText(props['aria-labelledby']) ? label : text('MultiSelect', 'label', label);
   const copy = { search: text('MultiSelect', 'searchLabel', searchLabel), empty: text('MultiSelect', 'emptyMessage', emptyMessage), results: text('MultiSelect', 'getResultsMessage', getResultsMessage), required: required ? text('MultiSelect', 'requiredMessage', requiredMessage, 'required is set') : undefined, selected: ownText('MultiSelect', 'getSelectedMessage', getSelectedMessage) };
-  const id = useId(); const input = useRef<HTMLInputElement | null>(null); const [query, setQuery] = useState(''); const [announce, setAnnounce] = useState(false); const [group, assignGroup] = useControlRef(props.ref); const failed = useFailedSubmission(group); const [resetCount, setResetCount] = useState(0); const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, next => onValueChange?.([...next])); const allowed = selected.filter(item => options.some(option => option.value === item && !option.disabled)); const results = filterOptions(options, query);
+  const id = useId(); const input = useRef<HTMLInputElement | null>(null); const [query, setQuery] = useState(''); const [announce, setAnnounce] = useState(false); const [group, assignGroup] = useRootRef(props.ref, (_group, options) => input.current?.focus(options)); const failed = useFailedSubmission(group); const [resetCount, setResetCount] = useState(0); const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, next => onValueChange?.([...next])); const allowed = selected.filter(item => options.some(option => option.value === item && !option.disabled)); const results = filterOptions(options, query);
   // The reset remounts the checkboxes, so that `checked` follows a controlled value the application kept.
   useFormReset(input, () => { setSelected(defaultValue); setQuery(''); setAnnounce(false); setResetCount(count => count + 1); });
   // A layout effect: the failed submission reads the validity in an effect of the same render.

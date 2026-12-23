@@ -2,7 +2,7 @@ import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, re
 import type { PropType } from "vue";
 import { getDirection } from "@hawiyah/core";
 import { createTypeahead, getNextEnabledIndex, isTypeaheadKey } from "@hawiyah/core/internal";
-import { rootLabel, textOf, useValue } from "./shared.js";
+import { controlHandle, rootLabel, textOf, useValue } from "./shared.js";
 
 export interface TreeNode {
   id: string;
@@ -31,7 +31,9 @@ export const TreeView = defineComponent({
     "update:modelValue": (_value: string) => true,
     "update:expanded": (_value: string[]) => true,
   },
-  setup(props, { attrs, emit }) {
+  setup(props, { attrs, emit, expose }) {
+    const root = ref<HTMLElement>();
+    expose(controlHandle(root, tree => tree.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]')));
     const model = useValue(
       () => props.modelValue,
       props.defaultValue,
@@ -91,6 +93,7 @@ export const TreeView = defineComponent({
       h(
         "ul",
         mergeProps(attrs, {
+          ref: root,
           class: "hw-tree-view",
           role: "tree",
           "aria-label": rootLabel("TreeView", props.label, attrs),

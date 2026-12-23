@@ -9,7 +9,7 @@ import { cx, text } from './shared.js';
 export type { ConfirmationTone } from '@hawiyah/core';
 export interface ConfirmationPanelHandle {
   /** Focuses the heading, so that the outcome is read first. Call it after navigation or after the panel replaced the form. */
-  focus(): void;
+  focus(options?: FocusOptions): void;
   /** The root section; null before mount. */
   readonly element: HTMLElement | null;
 }
@@ -33,7 +33,7 @@ export function ConfirmationPanel({ title, headingLevel = 1, description, tone =
   const generated = useId();
   const titleId = `${props.id ?? generated}-title`;
   const root = useRef<HTMLElement>(null), headingNode = useRef<HTMLHeadingElement>(null);
-  useImperativeHandle(ref, () => ({ focus: () => headingNode.current?.focus(), get element() { return root.current; } }), []);
+  useImperativeHandle(ref, () => ({ focus: (options?: FocusOptions) => headingNode.current?.focus(options), get element() { return root.current; } }), []);
   const heading = text('ConfirmationPanel', 'title', title);
   const Heading = `h${headingLevel}` as 'h1';
   const label = hasText(reference) ? text('ConfirmationPanel', 'referenceLabel', referenceLabel, 'reference is given') : undefined;

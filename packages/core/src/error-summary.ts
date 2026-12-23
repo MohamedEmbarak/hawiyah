@@ -1,3 +1,4 @@
+import { canTakeFocus, focusableElements, focusContent, getGroupControl } from './control-focus.js';
 import { getFragmentId } from './fragment-link.js';
 import { warnInDevelopment } from './text.js';
 
@@ -8,27 +9,10 @@ export interface ErrorSummaryItem {
   message: string;
 }
 
-const fields = 'input:not([type="hidden"]), select, textarea, [contenteditable=""], [contenteditable="true"]';
-const focusable = `${fields}, button, a[href], summary, [tabindex]`;
-
-/** Content of a closed `details` counts as visible, because focusErrorTarget opens it. */
-function available(element: Element): boolean {
-  const view = element.ownerDocument.defaultView;
-  if (!view || element.matches(':disabled') || element.closest('[inert]') || view.getComputedStyle(element).visibility !== 'visible') return false;
-  for (let node: Element | null = element; node; node = node.parentElement) if (view.getComputedStyle(node).display === 'none') return false;
-  return true;
-}
-
-/** Where focus goes for an error on `element`: the element itself when it can take focus, else its first enabled,
- * visible form field, else its first other control in the tab order (a toggle group of buttons), else null.
- * The checked radio of a radio group wins over the first one: Tab would land there too. */
+/** Where focus goes for an error on `element`: the element itself when it can take focus, else the control inside it that
+ * `focus()` of a group reaches. */
 export function getErrorTarget(element: Element): HTMLElement | null {
-  if (element.matches(focusable) && available(element)) return element as HTMLElement;
-  const controls = [...element.querySelectorAll<HTMLElement>(focusable)].filter(available);
-  const first = controls.find(control => control.matches(fields)) ?? controls.find(control => control.tabIndex >= 0);
-  if (!first?.matches('input[type="radio"]')) return first ?? null;
-  const { name, form } = first as HTMLInputElement;
-  return (controls as HTMLInputElement[]).find(radio => radio.type === 'radio' && radio.checked && radio.name === name && radio.form === form) ?? first;
+  return element.matches(focusableElements) && canTakeFocus(element) ? element as HTMLElement : getGroupControl(element);
 }
 
 /** Opens every closed `details` that hides `element`, the outermost first. The summary is clicked, as the reader would,
@@ -67,12 +51,7 @@ export function focusErrorTarget(element: HTMLElement): void {
     let field = target.closest('.hw-field');
     for (let outer = field; outer; outer = outer.parentElement?.closest('.hw-field') ?? null) field = outer;
     (field?.contains(element) ? field : element).scrollIntoView?.({ block: 'start', behavior: 'instant' as ScrollBehavior });
-    if (control || element.matches(focusable)) { target.focus(); return; }
-    const restore = () => element.removeAttribute('tabindex');
-    element.setAttribute('tabindex', '-1');
-    element.addEventListener('blur', restore, { once: true });
-    element.focus({ preventScroll: true });
-    if (element.ownerDocument.activeElement !== element) { element.removeEventListener('blur', restore); restore(); }
+    if (control || element.matches(focusableElements)) target.focus(); else focusContent(element, { preventScroll: true });
   };
   reveal(element);
   // A framework accordion lifts `inert` from its content with its next render.

@@ -4,7 +4,7 @@ import { HwObservedEmitter } from './platform';
 import { HwTexts } from './text';
 
 export interface HwToastMessage { id: string; title?: string; message: string; tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger'; urgent?: boolean; dismissible?: boolean; }
-@Component({selector: 'hw-toast-region', standalone: true, template: `
+@Component({selector: 'hw-toast-region', exportAs: 'hwToastRegion', standalone: true, template: `
   <section #region class="hw-toast-region" tabindex="-1" [attr.data-variant]="variant" [attr.data-position]="position || null" [attr.aria-label]="texts.need('label', label)">
     @for (group of groups; track group) {
       <div [attr.role]="group === 'polite' ? 'status' : 'alert'" [attr.aria-live]="group" [attr.data-hw-live]="group" aria-relevant="additions text">

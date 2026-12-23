@@ -1,6 +1,6 @@
 import { evaluateFileSelection, observeFieldValue, observeFormReset, sameValue } from '@hawiyah/core';
 import { createCleanup, isDisabled, isFileDrag, observeFailedSubmission } from '@hawiyah/core/internal';
-import { emit, ensureId, nativeChange, readOnly, remember, required, requireText, templated, text } from './dom.js';
+import { emit, ensureId, focusOn, nativeChange, readOnly, remember, required, requireText, templated, text } from './dom.js';
 import { bindSettings } from './provider.js';
 import type { FileUploadController } from './file-upload.js';
 
@@ -102,5 +102,5 @@ export function createFileDropzone(root: HTMLElement, options: FileDropzoneOptio
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) { const observer = new Observer(syncReadonly); observer.observe(root, { attributes: true, attributeFilter: ['data-hw-readonly', 'aria-readonly'] }); scope.add(() => observer.disconnect()); }
   syncReadonly();
-  return { get files() { return [...(input.files || [])]; }, destroy: () => scope.destroy() };
+  return { get files() { return [...(input.files || [])]; }, focus: focusOn(scope, () => input), destroy: () => scope.destroy() };
 }

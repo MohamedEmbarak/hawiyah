@@ -1,13 +1,14 @@
 import { observeFieldValue, observeFormReset, sameValue } from '@hawiyah/core';
 import { createCleanup } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
-import { emit, required } from './dom.js';
+import { emit, focusOn, required } from './dom.js';
+import type { FocusableController } from './value-controller.js';
 
 export interface FileUploadOptions {
   /** Called with the held files after each change (also as hw:change detail {files}). */
   onFilesChange?: (files: File[]) => void;
 }
-export interface FileUploadController { readonly files: File[]; destroy(): void }
+export interface FileUploadController extends FocusableController { readonly files: File[]; destroy(): void }
 /** Reports the selection of an authored file input. A form reset that empties it reports [] once. */
 export function createFileUpload(root: HTMLElement, options: FileUploadOptions = {}): FileUploadController {
   const input = required<HTMLInputElement>(root, 'input[type="file"]'), scope = createCleanup();
@@ -17,5 +18,5 @@ export function createFileUpload(root: HTMLElement, options: FileUploadOptions =
   const report = () => { const files = read(); if (sameValue(held, files)) return; held = files; emit(root, { files }); options.onFilesChange?.(files); };
   scope.listen(input, 'change', report);
   const reset = observeFormReset(input, () => { if (!scope.destroyed) report(); }); scope.add(() => reset.destroy());
-  return { get files() { return read(); }, destroy: () => scope.destroy() };
+  return { get files() { return read(); }, focus: focusOn(scope, () => input), destroy: () => scope.destroy() };
 }

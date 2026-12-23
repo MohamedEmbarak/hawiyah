@@ -4,7 +4,7 @@ import type { AppliedFilterItem } from '@hawiyah/core';
 import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
 import { Chip } from './chip.js';
 import { Button } from './button.js';
-import { listener, listens, needText, rootLabel, textOf, useValue } from './shared.js';
+import { controlHandle, listener, listens, needText, rootLabel, textOf, useValue } from './shared.js';
 
 export type { AppliedFilterItem } from '@hawiyah/core';
 
@@ -94,8 +94,9 @@ export const FilterGroup = defineComponent({
     open: { type: Boolean, default: undefined }, defaultOpen: { type: Boolean, default: true },
   },
   emits: { 'update:open': (_open: boolean) => true },
-  setup(props, { attrs, slots, emit }) {
-    const generated = useId();
+  setup(props, { attrs, slots, emit, expose }) {
+    const generated = useId(), element = ref<HTMLDetailsElement>();
+    expose(controlHandle(element, details => details.querySelector<HTMLElement>(':scope > summary')));
     const { value: open, set: setOpen } = useValue(() => props.open, props.defaultOpen, next => emit('update:open', next));
     // The browser opens details by itself (find in page). When the application keeps its value, the element shows that value again.
     const toggled = (event: Event) => {
@@ -111,7 +112,7 @@ export const FilterGroup = defineComponent({
     };
     return () => {
       const labelId = `${attrs.id ?? `hw-filter-group-${generated}`}-label`;
-      return h('details', mergeProps(attrs, { class: 'hw-filter-group', 'aria-labelledby': attrs['aria-labelledby'] ?? (hasText(attrs['aria-label']) ? undefined : labelId), open: open.value, onToggle: toggled, onInvalidCapture: reveal }), [
+      return h('details', mergeProps(attrs, { ref: element, class: 'hw-filter-group', 'aria-labelledby': attrs['aria-labelledby'] ?? (hasText(attrs['aria-label']) ? undefined : labelId), open: open.value, onToggle: toggled, onInvalidCapture: reveal }), [
         h('summary', { class: 'hw-filter-group-summary', id: labelId, onClick: (event: MouseEvent) => { event.preventDefault(); setOpen(!open.value); } }, needText('FilterGroup', 'label', props.label)),
         h('div', { class: 'hw-filter-group-content' }, slots.default?.()),
       ]);

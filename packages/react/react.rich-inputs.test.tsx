@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import ts from 'typescript';
 import { resetTextWarnings } from '@hawiyah/core';
 import { Combobox, FileDropzone, FileUpload, MultiSelect, PasswordField, PinInput, SearchField, TagInput } from './src/index.js';
+import { reach } from '../core/test/fixtures/reader-focus.js';
 import type { ComboboxProps, FileDropzoneProps, MultiSelectProps, PinInputProps, SearchFieldProps, TagInputProps } from './src/index.js';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -67,7 +68,7 @@ it('[STATE-01][STATE-02][STATE-03][rich-inputs-2] open is notified for reader ac
   const opened = vi.fn();
   const { host, render } = await mount(<Combobox label="المدينة" {...comboTexts} onOpenChange={opened} />);
   const input = q(host, 'input[role=combobox]');
-  await act(async () => { input.focus(); });
+  await act(async () => { reach(input); });
   expect(opened.mock.calls).toEqual([[true]]); expect(input.getAttribute('aria-expanded')).toBe('true');
   await act(async () => { key(input, 'Escape'); });
   expect(opened.mock.calls).toEqual([[true], [false]]); expect(q(host, 'ul').hidden).toBe(true);
@@ -83,8 +84,8 @@ it('[STATE-01][STATE-02][STATE-03][rich-inputs-2] open is notified for reader ac
 it('[COMBOBOX-05] focus on the input opens the popup and notifies open once; a read-only input stays closed', async () => {
   const opened = vi.fn(); const { host } = await mount(<><Combobox label="المدينة" {...comboTexts} onOpenChange={opened} /><Combobox label="المدينة" {...comboTexts} readOnly /></>);
   const [input, readOnly] = [...host.querySelectorAll<HTMLInputElement>('input[role=combobox]')];
-  await act(async () => input!.focus()); expect(input!.getAttribute('aria-expanded')).toBe('true'); expect(host.querySelector<HTMLElement>('[role=listbox]')!.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
-  await act(async () => readOnly!.focus()); expect(readOnly!.getAttribute('aria-expanded')).toBe('false');
+  await act(async () => reach(input!)); expect(input!.getAttribute('aria-expanded')).toBe('true'); expect(host.querySelector<HTMLElement>('[role=listbox]')!.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
+  await act(async () => reach(readOnly!)); expect(readOnly!.getAttribute('aria-expanded')).toBe('false');
 });
 it('[COMBOBOX-06] an option chosen with the pointer while the input has no focus sets the value and leaves the list closed', async () => {
   const opened = vi.fn(); const value = vi.fn();

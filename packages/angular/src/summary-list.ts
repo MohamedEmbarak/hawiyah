@@ -13,7 +13,7 @@ export type HwSummaryListItem = SummaryListItem;
 
 /** The answers a reader checks before submitting, each with the links or buttons that change it. */
 @Component({
-  selector: 'hw-summary-list', standalone: true, imports: [NgTemplateOutlet], host: forwardedAriaHost,
+  selector: 'hw-summary-list', exportAs: 'hwSummaryList', standalone: true, imports: [NgTemplateOutlet], host: forwardedAriaHost,
   template: `<dl class="hw-summary-list" [attr.tabindex]="hasActionListener() ? -1 : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (item of items; track item.id; let index = $index) {<div class="hw-summary-row"><dt class="hw-summary-term">{{ item.term }}</dt>@if (hasText(item.value)) {<dd class="hw-summary-value">@if (valueTemplate) {<ng-container [ngTemplateOutlet]="valueTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<bdi>{{ item.value }}</bdi>}</dd>} @else {<dd class="hw-summary-value" data-missing="true">{{ texts.need('missingMessage', missingMessage, 'an item has no value') }}</dd>}@if (actionsOf(item); as actions) {<dd class="hw-summary-actions">@for (action of actions; track action.value) {@if (action.href != null) {<a class="hw-link" [attr.href]="action.href" [attr.aria-label]="actionName(action, item)">{{ action.label }}</a>} @else {<button type="button" class="hw-button" data-variant="link" [attr.data-hw-action]="action.value" [attr.aria-label]="actionName(action, item)" (click)="activate(item, action, $event)">{{ action.label }}</button>}}</dd>}</div>}</dl>`,
 })
 export class HwSummaryListComponent implements DoCheck, AfterViewChecked {
@@ -59,7 +59,7 @@ export class HwSummaryListComponent implements DoCheck, AfterViewChecked {
  * written on the host. Content marked hwSummaryCardActions renders beside the heading; the stylesheet hides that region
  * while nothing is projected. */
 @Component({
-  selector: 'hw-summary-card', standalone: true, host: { ...forwardedAriaHost, '[attr.title]': 'null' },
+  selector: 'hw-summary-card', exportAs: 'hwSummaryCard', standalone: true, host: { ...forwardedAriaHost, '[attr.title]': 'null' },
   template: `<section class="hw-card hw-summary-card" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby ?? (!ariaLabel && hasText(title) ? titleId : null)" [attr.aria-describedby]="ariaDescribedby"><div class="hw-summary-card-header">@if (texts.need('title', title); as text) {@switch (headingLevel) {@case (1) {<h1 class="hw-summary-card-title" [id]="titleId">{{ text }}</h1>}@case (2) {<h2 class="hw-summary-card-title" [id]="titleId">{{ text }}</h2>}@case (4) {<h4 class="hw-summary-card-title" [id]="titleId">{{ text }}</h4>}@case (5) {<h5 class="hw-summary-card-title" [id]="titleId">{{ text }}</h5>}@case (6) {<h6 class="hw-summary-card-title" [id]="titleId">{{ text }}</h6>}@default {<h3 class="hw-summary-card-title" [id]="titleId">{{ text }}</h3>}}}<div class="hw-summary-card-actions"><ng-content select="[hwSummaryCardActions]" /></div></div><ng-content /></section>`,
 })
 export class HwSummaryCardComponent {

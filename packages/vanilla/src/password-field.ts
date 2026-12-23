@@ -1,8 +1,9 @@
 import { observeFieldValue, observeFormReset } from '@hawiyah/core';
 import { createCleanup, hasText, isDisabled } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
-import { emit, ensureId, remember, required, requireText, text } from './dom.js';
+import { emit, ensureId, focusOn, remember, required, requireText, text } from './dom.js';
 import { bindSettings } from './provider.js';
+import type { FocusableController } from './value-controller.js';
 
 /** showLabel and hideLabel are required. showLabel: the option, else the toggle's authored aria-label or text, else data-hw-show-label
  * on the toggle or the root. hideLabel: the option, else data-hw-hide-label on the toggle or the root. */
@@ -11,7 +12,7 @@ export interface PasswordFieldOptions {
   /** Called with the new state after the toggle or a form reset changed the visibility (also as hw:change detail {visible}). */
   onVisibleChange?: (visible: boolean) => void;
 }
-export interface PasswordFieldController { readonly visible: boolean; toggle(): void; destroy(): void }
+export interface PasswordFieldController extends FocusableController { readonly visible: boolean; toggle(): void; destroy(): void }
 export function createPasswordField(root: HTMLElement, options: PasswordFieldOptions = {}): PasswordFieldController {
   const input = required<HTMLInputElement>(root, '[data-hw-password-input]');
   const button = required<HTMLButtonElement>(root, '[data-hw-password-toggle]');
@@ -41,5 +42,5 @@ export function createPasswordField(root: HTMLElement, options: PasswordFieldOpt
   scope.add(() => reset.destroy());
   const Observer = input.ownerDocument.defaultView?.MutationObserver;
   if (Observer) { const observer = new Observer(render); observer.observe(input, { attributes: true, attributeFilter: ['disabled'] }); scope.add(() => observer.disconnect()); }
-  requireText('PasswordField', 'hideLabel', hide()); render(); return { get visible() { return input.type === 'text'; }, toggle, destroy: () => scope.destroy() };
+  requireText('PasswordField', 'hideLabel', hide()); render(); return { get visible() { return input.type === 'text'; }, toggle, focus: focusOn(scope, () => input), destroy: () => scope.destroy() };
 }

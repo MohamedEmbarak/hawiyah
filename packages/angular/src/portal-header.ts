@@ -11,7 +11,7 @@ export interface HwPortalNavLink { label: string; href: string; current?: boolea
 export interface HwPortalNavItem extends HwPortalNavLink {
   groups?: readonly { label?: string; links: readonly HwPortalNavLink[] }[];
 }
-@Component({selector: 'hw-portal-header', standalone: true, imports: [NgTemplateOutlet], template: `<header class="hw-portal-header">
+@Component({selector: 'hw-portal-header', exportAs: 'hwPortalHeader', standalone: true, imports: [NgTemplateOutlet], template: `<header class="hw-portal-header">
   @if (mainId) {<a class="hw-skip-link" [attr.href]="fragment(mainId)">{{ texts.need('skipLabel', skipLabel, 'mainId is set') }}</a>}
   <div class="hw-portal-notice"><ng-content select="[hwPortalNotice]" /></div>
   <ng-template #brandContent><ng-content select="[hwBrand]" />@if (brand) {<span>{{ brand }}</span>}</ng-template>@if (homeHref) {<a #brandElement class="hw-portal-brand" [attr.href]="homeHref" [attr.aria-label]="brandLabel || null"><ng-container [ngTemplateOutlet]="brandContent" /></a>} @else {<div #brandElement class="hw-portal-brand" [attr.role]="brandLabel ? 'img' : null" [attr.aria-label]="brandLabel || null"><ng-container [ngTemplateOutlet]="brandContent" /></div>}

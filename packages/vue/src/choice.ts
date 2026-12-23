@@ -1,7 +1,7 @@
 import { onMounted, onUpdated, onBeforeUnmount, defineComponent, h, mergeProps, ref, watchEffect } from 'vue';
 import type { PropType } from 'vue';
 import { observeReadonlyChoice } from '@hawiyah/core/internal';
-import { decorationProps, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
+import { controlHandle, decorationProps, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
 
 export function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio' | 'switch', normalize: (value: boolean | string) => Value) {
   return defineComponent({
@@ -38,7 +38,7 @@ export function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio
       onUpdated(() => { readonlyGuard?.refresh(); syncDefault(); });
       onBeforeUnmount(() => readonlyGuard?.destroy());
       watchEffect(() => { if (element.value) element.value.indeterminate = kind === 'checkbox' && props.indeterminate; });
-      expose({ element, focus: () => element.value?.focus() });
+      expose(controlHandle(element));
       return () => h('div', { class: 'hw-field' }, [
         h('label', { class: 'hw-choice', for: field.id.value, id: props.label ? `${field.id.value}-label` : undefined }, [
           h('input', mergeProps(attrs, field.controlAttrs.value, { ref: element, class: `hw-${kind}`, type: kind === 'radio' ? 'radio' : 'checkbox', role: kind === 'switch' ? 'switch' : attrs.role,

@@ -1,7 +1,7 @@
 import { observeFormReset } from '@hawiyah/core';
-import { createCleanup, isDisabled } from '@hawiyah/core/internal';
+import { createCleanup, getGroupControl, isDisabled } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
-import { emit, readOnly, remember } from './dom.js';
+import { emit, focusOn, readOnly, remember } from './dom.js';
 import type { ValueController } from './value-controller.js';
 
 export interface RatingOptions { onValueChange?: (value: number) => void }
@@ -37,5 +37,5 @@ export function createRating(root: HTMLElement, options: RatingOptions = {}): Ra
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) { const observer = new Observer(readonlyState); observer.observe(root, { attributes: true, attributeFilter: ['data-hw-readonly', 'aria-readonly'] }); scope.add(() => observer.disconnect()); }
   readonlyState();
-  return { get value() { return value; }, destroy: () => scope.destroy() };
+  return { get value() { return value; }, focus: focusOn(scope, () => getGroupControl(root)), destroy: () => scope.destroy() };
 }

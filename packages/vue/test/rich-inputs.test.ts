@@ -11,6 +11,7 @@ import { PinInput } from '../src/pin-input.js';
 import { SearchField } from '../src/search-field.js';
 import { TagInput } from '../src/tag-input.js';
 import { comboboxText, dropzoneText, multiSelectText, tagInputText } from './texts.js';
+import { reach } from '../../core/test/fixtures/reader-focus.js';
 
 let app: App | undefined;
 let warn: ReturnType<typeof vi.spyOn>;
@@ -61,7 +62,7 @@ it('[STATE-01] Combobox open, uncontrolled: focus opens and notifies true once; 
   const opened: boolean[] = [];
   const host = mount(() => h(Combobox, { ...comboboxText, label: 'City', options, 'onUpdate:open': (value: boolean) => opened.push(value) }));
   const input = host.querySelector<HTMLInputElement>('[role=combobox]')!;
-  input.focus(); await nextTick();
+  reach(input); await nextTick();
   expect(input.getAttribute('aria-expanded')).toBe('true'); expect(opened).toEqual([true]);
   key(input, 'Escape'); await nextTick();
   expect(input.getAttribute('aria-expanded')).toBe('false'); expect(host.querySelector('ul')!.hidden).toBe(true); expect(opened).toEqual([true, false]);
@@ -104,8 +105,8 @@ it('[STATE-05] Combobox with defaultOpen and with open renders the list open on 
 it('[COMBOBOX-05] focus on the input opens the popup and notifies open once; a read-only input stays closed', async () => {
   const opened = vi.fn(); const host = mount(() => h('div', [h(Combobox, { ...comboboxText, label: 'City', options, 'onUpdate:open': opened }), h(Combobox, { ...comboboxText, label: 'City', options, readonly: true })]));
   const [input, readOnly] = [...host.querySelectorAll<HTMLInputElement>('input[role=combobox]')];
-  input!.focus(); await settle(); expect(input!.getAttribute('aria-expanded')).toBe('true'); expect(host.querySelector<HTMLElement>('[role=listbox]')!.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
-  readOnly!.focus(); await settle(); expect(readOnly!.getAttribute('aria-expanded')).toBe('false');
+  reach(input!); await settle(); expect(input!.getAttribute('aria-expanded')).toBe('true'); expect(host.querySelector<HTMLElement>('[role=listbox]')!.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
+  reach(readOnly!); await settle(); expect(readOnly!.getAttribute('aria-expanded')).toBe('false');
 });
 
 it('[COMBOBOX-06] an option chosen with the pointer while the input has no focus sets the value and leaves the list closed', async () => {
@@ -134,7 +135,7 @@ interface Case { name: string; component: Component; props: Record<string, unkno
 const control = (host: HTMLElement, selector = 'input:not([type=hidden])') => host.querySelector<HTMLInputElement>(selector)!;
 const cases: Case[] = [
   { name: 'Combobox', component: Combobox, props: { ...comboboxText, label: 'City', options, defaultValue: 'a' },
-    change: host => { control(host).focus(); host.querySelectorAll<HTMLElement>('[role=option]')[2]!.click(); }, shown: host => control(host).value,
+    change: host => { reach(control(host)); host.querySelectorAll<HTMLElement>('[role=option]')[2]!.click(); }, shown: host => control(host).value,
     target: 'a', other: 'c', shownTarget: 'Alpha', shownOther: 'Gamma', submitted: [['a'], ['c']] },
   { name: 'PasswordField', component: PasswordField, props: { ...passwordText, label: 'Password', defaultValue: 'a' }, change: host => type(control(host), 'b'), shown: host => control(host).value,
     target: 'a', other: 'b', shownTarget: 'a', shownOther: 'b', submitted: [['a'], ['b']] },
@@ -226,7 +227,7 @@ it('[RESET-09] secondary state returns: popup closed and notified, filter and re
   const form = host.querySelector('form')!;
   form.checkValidity(); await nextTick();
   expect(host.querySelectorAll('[aria-invalid=true]').length).toBeGreaterThan(0);
-  const combobox = host.querySelector<HTMLInputElement>('[role=combobox]')!; combobox.focus(); await nextTick();
+  const combobox = host.querySelector<HTMLInputElement>('[role=combobox]')!; reach(combobox); await nextTick();
   const filter = host.querySelector<HTMLInputElement>('input[type=search]')!; type(filter, 'Al'); await nextTick();
   const draft = host.querySelector<HTMLInputElement>('.hw-tag-input > input')!; type(draft, 'draft'); await nextTick();
   host.querySelector<HTMLButtonElement>('.hw-password-toggle')!.click(); await nextTick();
@@ -322,7 +323,7 @@ for (const [name, render, owner] of [
     let prevented = true; element.addEventListener('invalid', event => { prevented = event.defaultPrevented; });
     form.checkValidity(); await nextTick();
     expect(invalid().every(value => value === 'true')).toBe(true); expect(prevented).toBe(false);
-    if (name === 'Combobox') { element.focus(); await nextTick(); host.querySelector<HTMLElement>('[role=option]')!.click(); }
+    if (name === 'Combobox') { reach(element); await nextTick(); host.querySelector<HTMLElement>('[role=option]')!.click(); }
     if (name === 'TagInput') { type(element, 'x'); key(element, 'Enter'); }
     if (name === 'MultiSelect') host.querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
     await nextTick(); await nextTick();

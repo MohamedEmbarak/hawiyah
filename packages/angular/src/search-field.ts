@@ -1,12 +1,13 @@
 import { booleanAttribute, Component, ElementRef, EventEmitter, forwardRef, Input, Output, ViewChild } from '@angular/core';
 import type { SimpleChanges } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
-import { getSearchSuggestions, isDisabled, requestSearchDialogClose } from '@hawiyah/core/internal';
+import { getSearchSuggestions, isDisabled, observeScriptFocus, requestSearchDialogClose } from '@hawiyah/core/internal';
+import type { ScriptFocus } from '@hawiyah/core/internal';
 import { HwTexts } from './text';
 import { controlAria, fieldEnd, fieldLabel } from './field-templates';
 import { HwExpandedValueControl } from './value-control';
 
-@Component({selector: 'hw-search-field', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwSearchFieldComponent), multi: true}], template: `
+@Component({selector: 'hw-search-field', exportAs: 'hwSearchField', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwSearchFieldComponent), multi: true}], template: `
 <div #searchRoot class="hw-field hw-search-field">${fieldLabel}<div class="hw-input-group"><div class="hw-search-control">
 <input #input class="hw-input" [attr.data-size]="size" [attr.data-variant]="variant" type="search" [autofocus]="autofocus" [id]="controlId" [value]="value" [name]="name" [attr.form]="form" [disabled]="disabled" [readOnly]="readOnly" [required]="required" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete" ${controlAria} [attr.role]="suggestions !== undefined ? 'combobox' : null" [attr.aria-autocomplete]="suggestions !== undefined ? 'list' : null" [attr.aria-expanded]="suggestions !== undefined ? expanded : null" [attr.aria-controls]="suggestions !== undefined ? listId : null" [attr.aria-activedescendant]="expanded && active >= 0 && active < matches.length ? listId + '-' + active : null" (input)="inputChanged($event)" (keydown)="searchKey($event)" (focus)="focused(); focusEvents.emit($event)" (compositionstart)="compositionStart()" (compositionend)="compositionEnd()" (blur)="blurred(); blurEvents.emit($event)">
 <button type="button" class="hw-button hw-search-clear" data-variant="ghost" [hidden]="!value || readOnly" [disabled]="disabled" [attr.aria-controls]="controlId" [attr.aria-label]="texts.need('clearLabel', clearLabel)" (pointerdown)="keepFocus($event)" (mousedown)="keepFocus($event)" (click)="clear()"><span class="hw-search-clear-icon" aria-hidden="true"></span></button>
@@ -36,8 +37,9 @@ export class HwSearchFieldComponent extends HwExpandedValueControl<string> {
   protected get expanded(): boolean {return this.opened && this.suggestions !== undefined && !this.disabled && !this.readOnly && !this.composing && this.matches.length > 0;}
   private editable(): boolean {return !!this.input && !this.readOnly && !this.input.nativeElement.readOnly && !isDisabled(this.input.nativeElement);}
   private close(): void {this.opened = false;this.active = -1;}
-  focus(): void {if (this.input && !isDisabled(this.input.nativeElement)) this.input.nativeElement.focus();}
-  protected focused(): void {if (this.editable() && !this.composing) this.opened = true;}
+  /** Tells a script that moves the focus here from the reader: only the reader opens the suggestions by reaching the input. */
+  private script?: ScriptFocus;
+  protected focused(): void {if (this.editable() && !this.composing && !this.script?.active) this.opened = true;}
   protected blurred(): void {this.touch();this.close();}
   protected compositionStart(): void {this.composing = true;this.close();}
   protected compositionEnd(): void {this.composing = false;if (this.editable()) this.opened = true;}
@@ -62,6 +64,7 @@ export class HwSearchFieldComponent extends HwExpandedValueControl<string> {
   }
   ngAfterViewInit(): void {
     const input = this.input!.nativeElement;input.ownerDocument.addEventListener('pointerdown', this.outside);
+    this.script = observeScriptFocus(input);
     const Observer = input.ownerDocument.defaultView?.MutationObserver;
     this.observer = Observer ? new Observer(() => {if (input.readOnly || isDisabled(input)) {this.close();this.changeDetector.markForCheck();}}) : undefined;
     this.observer?.observe(input, {attributes: true, attributeFilter: ['readonly','disabled','aria-disabled']});
@@ -75,5 +78,5 @@ export class HwSearchFieldComponent extends HwExpandedValueControl<string> {
   protected override afterReset(): void {this.close();this.composing = false;}
   protected override syncDom(): void {if (this.input) this.input.nativeElement.value = this.value;}
   override setDisabledState(disabled: boolean): void {super.setDisabledState(disabled);if (disabled) this.close();}
-  ngOnDestroy(): void {this.observer?.disconnect();this.input?.nativeElement.ownerDocument.removeEventListener('pointerdown', this.outside);}
+  ngOnDestroy(): void {this.observer?.disconnect();this.script?.destroy();this.input?.nativeElement.ownerDocument.removeEventListener('pointerdown', this.outside);}
 }

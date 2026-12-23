@@ -516,7 +516,11 @@ import from it. The comment of each function in `src/` is its reference.
 - Focus and lifecycle: `createCleanup`, `isDisabled`, `restoreFocus`,
   `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
   `getErrorTarget` and the focus helpers of SummaryList and FilterPanel
-  (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it).
+  (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it);
+  for `focus()` of a component `getGroupControl` (the control of a group),
+  `focusContent` (a title or a section, focusable only while it has the focus),
+  `replaceFocus` and `observeScriptFocus` (tells a script that moves the focus from the
+  reader, so that only the reader opens a list by reaching its input).
 - Layout: `keepPanelInView`, `observeTabOverflow`, `getTabOverflowIndices`,
   `createAccordionMotion`, `revealNavigationCurrent`.
 - Links and lists of links: `bindFragmentLink`, `getFragmentHref`, `getFragmentId`,

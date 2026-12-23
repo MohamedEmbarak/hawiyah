@@ -4,5 +4,5 @@ import { dialogTemplate } from './dialog-template';
 import { forwardedAriaHost } from './host-attributes';
 import { HW_TEXT_OWNER, HwTexts } from './text';
 
-@Component({selector: 'hw-drawer', standalone: true, host: {...forwardedAriaHost, '[attr.title]': 'null'}, template: dialogTemplate('hwDrawerFooter', true)})
+@Component({selector: 'hw-drawer', exportAs: 'hwDrawer', standalone: true, host: {...forwardedAriaHost, '[attr.title]': 'null'}, template: dialogTemplate('hwDrawerFooter', true)})
 export class HwDrawerComponent extends HwDialogComponent { @Input() side: 'start' | 'end' | 'bottom' = 'end'; protected override readonly texts = new HwTexts(inject(HW_TEXT_OWNER, { optional: true }) ?? 'hw-drawer'); }

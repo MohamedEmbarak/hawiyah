@@ -4,7 +4,7 @@ import {normalizeHeadingLevel} from '@hawiyah/core/internal';
 import {headingTemplate} from './heading-template';
 import {HwTexts} from './text';
 
-@Component({selector:'hw-site-verification',standalone:true,template:`
+@Component({selector:'hw-site-verification', exportAs: 'hwSiteVerification',standalone:true,template:`
   <aside class="hw-site-verification" [attr.aria-label]="texts.need('label', label)">
     <details [open]="open" (toggle)="toggled($event)">
       <summary><span class="hw-verification-mark"><ng-content select="[hwVerificationMark]" /></span><span>{{texts.need('label', label)}}</span><span class="hw-verification-toggle">{{texts.need('detailsLabel', detailsLabel)}}<span class="hw-icon" data-icon="arrow-down-01" aria-hidden="true"></span></span></summary>

@@ -1,6 +1,6 @@
 import { observeFormReset, prepareRemovalFocus } from '@hawiyah/core';
 import { createCleanup, hasText } from '@hawiyah/core/internal';
-import { emit, ensureId, eventElement, named, ownText, remember, required, requireText, text, writeContent } from './dom.js';
+import { emit, ensureId, eventElement, focusOn, named, ownText, remember, required, requireText, text, writeContent } from './dom.js';
 import { bindSettings } from './provider.js';
 
 export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
@@ -37,7 +37,7 @@ export interface ResultsViewController {
   readonly pageSize: number;
   setPageSize(pageSize: number): void;
   /** Focuses the heading: call it after a page change. */
-  focus(): void;
+  focus(options?: FocusOptions): void;
   destroy(): void;
 }
 
@@ -135,6 +135,6 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
     get status() { return status; }, setStatus,
     get sort() { return selected(sortSelect); }, setSort(sort) { if (!scope.destroyed) { choose(sortSelect, sort); sync(); } },
     get pageSize() { return Number(selected(pageSizeSelect)); }, setPageSize(pageSize) { if (!scope.destroyed) { choose(pageSizeSelect, String(pageSize)); sync(); } },
-    focus: () => title.focus(), destroy: () => scope.destroy(),
+    focus: focusOn(scope, () => title), destroy: () => scope.destroy(),
   };
 }

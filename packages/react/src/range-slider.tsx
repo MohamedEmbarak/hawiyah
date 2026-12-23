@@ -2,14 +2,14 @@
 import { useId, useRef } from 'react';
 import type { ComponentPropsWithRef } from 'react';
 import { clampRange, isDisabled } from '@hawiyah/core/internal';
-import { cx, descriptionIds, ownText, requiredMarker, text, useControllable, useControlRef, useFailedSubmission } from './shared.js';
+import { cx, descriptionIds, ownText, requiredMarker, text, useControllable, useFailedSubmission, useRootRef } from './shared.js';
 import type { FieldDecoration } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
 export interface RangeSliderProps extends Omit<ComponentPropsWithRef<'fieldset'>, 'onChange' | 'defaultValue'>, FieldDecoration { value?: readonly [number, number]; defaultValue?: readonly [number, number]; onValueChange?: (value: [number, number]) => void; min?: number; max?: number; step?: number; lowerLabel: string; upperLabel: string; name?: string; lowerName?: string; upperName?: string; form?: string; readOnly?: boolean; required?: boolean; formatValue?: (value: number) => string; /** Visible output of both values. In a string `{lower}` and `{upper}` are the values as `formatValue` prints them. */ getRangeLabel?: string | ((lower: number, upper: number) => string) }
 const sliderKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'];
 export function RangeSlider({ value, defaultValue, onValueChange, min = 0, max = 100, step, lowerLabel, upperLabel, name, lowerName, upperName, form, readOnly, required, formatValue, getRangeLabel, label, hint, error, className, disabled, ref, ...props }: RangeSliderProps) {
-  const [group, assign] = useControlRef(ref); const failed = useFailedSubmission(group);
+  const [group, assign] = useRootRef(ref); const failed = useFailedSubmission(group);
   const id = useId(); const first = useRef<HTMLInputElement | null>(null); const initial = defaultValue ?? [min, max] as const; const [stored, setStored] = useControllable<readonly [number, number]>(value, initial, next => onValueChange?.([next[0], next[1]])); const current = clampRange([stored[0], stored[1]], min, max, 'lower');
   useFormReset(first, () => setStored(initial));
   const rangeLabel = ownText('RangeSlider', 'getRangeLabel', getRangeLabel) as ((lower: number | string, upper: number | string) => string) | undefined;

@@ -17,9 +17,9 @@ export const CheckboxGroup = defineComponent({
     defaultValue: { type: Array as PropType<readonly string[]>, default: () => [] },
   },
   emits: { 'update:modelValue': (_value: string[]) => true },
-  setup(props, { attrs, emit }) {
+  setup(props, { attrs, emit, expose }) {
     const model = useValue<readonly string[]>(() => props.modelValue, props.defaultValue, value => emit('update:modelValue', [...value]));
-    return useChoiceGroup(props, attrs, {
+    return useChoiceGroup(props, { attrs, expose }, {
       component: 'CheckboxGroup', type: 'checkbox', selected: () => model.value.value,
       choose: (option, checked) => model.set(toggleOption(props.options, model.value.value, option, checked)), restore: () => model.set(props.defaultValue),
       message: required => validity('CheckboxGroup', 'requiredMessage', Boolean(required), props.requiredMessage, 'required is set'),

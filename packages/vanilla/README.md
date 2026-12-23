@@ -29,6 +29,15 @@ bubbling `hw:change` event whose `detail` key is `<name>` (a state without
 `onDismiss` is `detail.dismiss`. Every controller `create<Name>` returns
 `<Name>Controller` and takes `<Name>Options`, both exported.
 
+A controller whose root is not the control has `focus(options?: FocusOptions)`. It moves
+the focus to the control: the input of a field, the checked or first enabled choice of a
+group, the day of `createCalendar` or the row of `createTreeView` in the tab order (or
+the row with a value, `focus(value)`), the selected tab, the trigger of a popover or a
+menu, the first answer of `createFeedback`, the title of `createResultsView`, the
+summary of `createErrorSummary`. A disabled control does not take it, and a list does not
+open: the combobox and the search field open when the reader reaches the input with Tab
+or a click, or with `show()` of the combobox.
+
 The [expansion markup contract](./EXPANSION-API.md) covers password visibility,
 range and PIN inputs, tag editing, checkbox MultiSelect, file dropzone, calendar
 and date picker, toggle group, popover, menu, drawer, toast region, tree, carousel,

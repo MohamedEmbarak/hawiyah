@@ -3,7 +3,7 @@ import type { PropType } from "vue";
 import { filterOptions } from "@hawiyah/core";
 import type { Option } from "@hawiyah/core";
 import { setOwnValidity } from "@hawiyah/core/internal";
-import { needText, optionalText, ownText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset, useSettings, useValue, validity } from "./shared.js";
+import { controlHandle, needText, optionalText, ownText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset, useSettings, useValue, validity } from "./shared.js";
 import { arrayProps } from "./value-props.js";
 
 export const MultiSelect = defineComponent({
@@ -22,9 +22,10 @@ export const MultiSelect = defineComponent({
     requiredMessage: String,
   },
   emits: { "update:modelValue": (_value: string[]) => true },
-  setup(props, { attrs, emit }) {
+  setup(props, { attrs, emit, expose }) {
     const field = useField(props, attrs);
-    const element = ref<HTMLInputElement>();
+    const element = ref<HTMLInputElement>(), group = ref<HTMLFieldSetElement>();
+    expose(controlHandle(group, () => element.value));
     useFailedSubmission(element, field.failed);
     const query = ref("");
     // The results status stays empty until the reader filters, and again after a reset.
@@ -59,6 +60,7 @@ export const MultiSelect = defineComponent({
       return h(
         "fieldset",
         {
+          ref: group,
           class: "hw-field hw-multi-select",
           disabled: props.disabled,
           "aria-label": ariaLabel,

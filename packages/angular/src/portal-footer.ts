@@ -7,7 +7,7 @@ import type { HwPortalNavLink } from './portal-header';
 
 export interface HwPortalFooterLink extends HwPortalNavLink { external?: boolean }
 export interface HwPortalFooterGroup { title: string; links: readonly HwPortalFooterLink[] }
-@Component({selector: 'hw-portal-footer', standalone: true, template: `<footer class="hw-portal-footer">
+@Component({selector: 'hw-portal-footer', exportAs: 'hwPortalFooter', standalone: true, template: `<footer class="hw-portal-footer">
   <div class="hw-portal-footer-main">
     <div class="hw-portal-footer-brand"><div #brandMarks class="hw-portal-footer-brand-marks" [attr.role]="brandName ? 'group' : null" [attr.aria-label]="brandName"><ng-content select="[hwFooterBrand]" />@if (brand) {<strong>{{ brand }}</strong>}</div>@if (description) {<p>{{ description }}</p>}</div>
     @if (links.length) {<nav class="hw-portal-footer-group" [attr.aria-label]="texts.need('navigationLabel', navigationLabel, 'links are given')">${headingTemplate('titleLevel', "{{ texts.need('navigationLabel', navigationLabel, 'links are given') }}")}<ul class="hw-portal-footer-links">@for (link of links; track $index) {<li><a class="hw-link" [href]="link.href" [attr.target]="link.external ? '_blank' : null" [attr.rel]="link.external ? 'noopener noreferrer' : null">{{ link.label }}@if (link.external) {<span class="hw-portal-footer-external hw-icon" data-icon="link-square-02" data-size="sm" aria-hidden="true"></span>@if (texts.need('externalLabel', externalLabel); as external) {<span class="hw-sr-only"> {{ external }}</span>}}</a></li>}</ul></nav>}

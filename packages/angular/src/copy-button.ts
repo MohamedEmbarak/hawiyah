@@ -6,7 +6,7 @@ import { HwTexts } from './text';
 export type { CopyResult, CopyStatus } from '@hawiyah/core';
 /** Copies a value the page already shows. The host element is the root: it carries hw-copy and data-state.
  * The clipboard is written only when the reader activates the button; nothing is read from it, ever. */
-@Component({ selector: 'hw-copy-button', standalone: true, host: { class: 'hw-copy', 'data-state': 'idle' }, template: `<button #button type="button" [class]="display === 'text' ? 'hw-button' : 'hw-button hw-icon-button'" [disabled]="disabled" [attr.data-variant]="variant" [attr.data-size]="size" [attr.aria-label]="display === 'text' ? null : texts.need('label', label)" (click)="activate()"><span class="hw-icon" [attr.data-icon]="icons[state]" aria-hidden="true"></span>@if (display === 'text') {{{ texts.need('label', label) }}}</button><span class="hw-copy-message" role="status" aria-live="polite" aria-atomic="true" [textContent]="message(texts.need('copiedMessage', copiedMessage), texts.need('failedMessage', failedMessage))"></span>` })
+@Component({ selector: 'hw-copy-button', exportAs: 'hwCopyButton', standalone: true, host: { class: 'hw-copy', 'data-state': 'idle' }, template: `<button #button type="button" [class]="display === 'text' ? 'hw-button' : 'hw-button hw-icon-button'" [disabled]="disabled" [attr.data-variant]="variant" [attr.data-size]="size" [attr.aria-label]="display === 'text' ? null : texts.need('label', label)" (click)="activate()"><span class="hw-icon" [attr.data-icon]="icons[state]" aria-hidden="true"></span>@if (display === 'text') {{{ texts.need('label', label) }}}</button><span class="hw-copy-message" role="status" aria-live="polite" aria-atomic="true" [textContent]="message(texts.need('copiedMessage', copiedMessage), texts.need('failedMessage', failedMessage))"></span>` })
 export class HwCopyButtonComponent {
   /** The value to copy. A function is called at activation and never before. */
   @Input({ required: true }) text: string | (() => string) = '';
@@ -43,6 +43,7 @@ export class HwCopyButtonComponent {
   protected message(copied: string | null, failed: string | null): string { return (this.state === 'copied' ? copied : this.state === 'failed' ? failed : '') ?? ''; }
   /** The native click of the button: pointer, Enter or Space. Returns nothing, so Angular never cancels the event. */
   protected activate(): void { void this.feedback.copy(); }
-  focus() { this.button?.nativeElement.focus(); }
+  /** Moves the focus to the button. */
+  focus(options?: FocusOptions): void { this.button?.nativeElement.focus(options); }
   ngOnDestroy(): void { this.feedback.destroy(); }
 }
