@@ -29,8 +29,9 @@ export abstract class HwValueControl<T extends Given, Given = T> implements Cont
     let observer: FormResetObserver | undefined;
     let submission: FailedSubmissionObserver | undefined;
     afterNextRender(() => {
-      observer = observeFormReset(this.hostElement, () => this.resetFromForm());
+      // First: a reset ends the state here, unless a submission has failed since.
       submission = observeFailedSubmission(this.hostElement, failed => { if (failed !== this.submissionInvalid) { this.submissionInvalid = failed; this.changeDetector.markForCheck(); } });
+      observer = observeFormReset(this.hostElement, () => this.resetFromForm());
     });
     // Sees a value or a custom validity that the application or the component wrote without an event.
     afterEveryRender(() => { if (this.submissionInvalid) submission?.refresh(); });
@@ -111,7 +112,7 @@ export abstract class HwValueControl<T extends Given, Given = T> implements Cont
    * It does not go through update(): read-only and disabled controls are reset too. */
   private resetFromForm(): void {
     if (!this.formsBound && !sameValue(this.value, this.initial)) { const initial = copy<T>(this.initial); this.value = initial; this.valueChange.emit(initial); }
-    this.submissionInvalid = false; this.afterReset(); this.syncDom(); this.changeDetector.markForCheck();
+    this.afterReset(); this.syncDom(); this.changeDetector.markForCheck();
   }
 }
 
