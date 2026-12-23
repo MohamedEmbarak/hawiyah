@@ -51,6 +51,11 @@ describe('layout', () => {
   it('[pagination-arrow-text] the words are only heard where the numbers need the width', () => {
     const hidden = (look: typeof wide, attributes = '') => look.style(show(row(attributes), '.hw-pagination-arrow-label'), 'clip-path') === 'inset(50%)';
     expect([hidden(wide), hidden(narrow), hidden(narrow, 'data-display="responsive"'), hidden(narrow, 'data-display="compact"')]).toEqual([false, true, false, false]);
+    // A reader who makes the text twice as large leaves no room beside the status either: 20rem are then 640 pixels.
+    const large = palette('dga', 'light', ['(max-width: 39.999rem)', '(max-width: 19.999rem)']);
+    expect([hidden(large, 'data-display="responsive"'), hidden(large, 'data-display="compact"')]).toEqual([true, true]);
+    // The arrow keeps its size beside words that wrap.
+    expect(wide.style(show(row(), '.hw-pagination-arrow'), 'flex', '::before')).toBe('none');
   });
 
   it('[look-n17] the menu hangs on its own dots, and on a phone on the whole row', () => {

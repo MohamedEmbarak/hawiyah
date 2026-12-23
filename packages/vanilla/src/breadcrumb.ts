@@ -56,7 +56,7 @@ export function createBreadcrumb(root: HTMLElement, options: BreadcrumbOptions =
     // The button goes away with the items it hid, so the focus that was on it goes on to them.
     const focused = document.activeElement === button;
     expanded = next; render(); if (focused) focusRevealedItem(list);
-    emit(root, { expanded }); options.onExpandedChange?.(expanded);
+    emit<'Breadcrumb'>(root, { expanded }); options.onExpandedChange?.(expanded);
   };
   scope.listen(button, 'click', () => { button.focus(); setExpanded(true); });
   bindSettings(scope, root, 'Breadcrumb', render);

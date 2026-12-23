@@ -115,7 +115,7 @@ export const nativeGuides: Record<string, GuideInput> = {
     accessibility: ['Use a nav label distinct from the main navigation.', 'Separators should not become extra focusable controls.', 'Pressing the button of a shortened trail moves the focus to the first page that was hidden.', 'Keep meaningful link text and allow normal browser link behavior.'], related: ['page-header', 'link'], source: 'packages/vanilla/src/breadcrumb.ts',
   },
   pagination: {
-    summary: 'Chooses a bounded page number, including pages hidden behind ellipsis disclosures. The application owns fetching, filtering and rendering results; pagination does not change the route or scroll the page.',
+    summary: 'Chooses a page of a result, including pages hidden behind ellipsis disclosures. With getPageHref every page is a link. The application owns fetching, filtering and rendering results; pagination does not change the route itself or scroll the page.',
     usage: paginationDemoMarkup('en','middle'),
     lifecycle: ['Enhance a mounted navigation with a known page count. Vanilla generates its page window only inside an authored data-hw-pagination-items container; fully authored legacy buttons remain supported.', 'Selection updates aria-current and the boundary arrows, which carry aria-disabled=true and stay focusable at the first and last page, then emits hw:change with {page}. Native adapters report through their own controlled or uncontrolled APIs.', 'Open an ellipsis to choose a hidden page. Up to 100 hidden pages appear as buttons; larger gaps offer a bounded whole-page input instead of allocating thousands of buttons.', 'Selection closes the disclosure and focuses the current page control. Escape closes it and returns focus to its summary; outside clicks close it without navigating.', 'Destroy the vanilla controller before removing or replacing its structure. Data fetching, result announcements and URL state remain application responsibilities.'],
     api: api(
@@ -126,12 +126,16 @@ export const nativeGuides: Record<string, GuideInput> = {
       ['siblingCount / data-hw-siblings', 'number', 'Visible neighboring pages in all native adapters; default 1. The window expands near the first and last page.'],
       ['disabled / hideOnSinglePage', 'boolean', 'Disable interaction or opt in to hiding one-page navigation. Vanilla uses aria-disabled=true and data-hw-hide-single=true.'],
       ['getGapLabel / jumpLabel / goLabel', 'Required text inputs', 'getGapLabel(start, end) receives inclusive bounds in every adapter. Name the large-gap input and action separately.'],
-      ['getPageLabel / formatPage', 'Label formatters', 'getPageLabel(page) is required and returns the whole accessible page name; formatPage optionally formats the visible page text.']
+      ['getPageLabel / formatPage', 'Label formatters', 'getPageLabel(page) is required and returns the whole accessible page name; formatPage optionally formats the visible page text.'],
+      ['getPageHref / data-hw-page-href', 'string | (page: number) => string', 'Makes the pages and the arrows links, so that they can be copied, opened in a new tab and used without scripts. Vanilla takes a template such as ?page={page}.'],
+      ['display / getStatusLabel', "'responsive' | 'compact'", 'With getStatusLabel a screen narrower than 40rem shows the two arrows and that status in place of the numbers; compact does so at every width.'],
+      ['hasNextPage / data-hw-has-next', 'boolean', 'For a result without a total: leave out the total and say whether a page follows.'],
+      ['showArrowLabels', 'boolean', 'Shows previousLabel and nextLabel beside the arrows. Vanilla authors the words in span.hw-pagination-arrow-label.']
     ),
     frameworkNotes: 'React uses page/defaultPage/onPageChange; Vue uses v-model:page/defaultPage; Angular uses [(page)]. Each adapter owns its navigation DOM. Native defaults keep single-page navigation visible; hideOnSinglePage opts in to the source-site behavior.',
-    accessibility: ['Use a unique nav label and one aria-current=page control.', 'Page controls are native buttons. Ellipses are disclosures with Enter/Space activation, ordinary Tab navigation and Escape dismissal, not ARIA application menus.', 'The current page has a green underline; keyboard focus remains separate and visible. Narrow screens retain usable targets and wrapping.'],
-    variants: ['First / middle / last page', 'One page', 'Disabled', 'Large hidden ranges with direct page entry'],
-    related: ['table', 'data-table'], limitations: ['No remote fetching, automatic URL synchronization, result rendering or automatic scrolling.'], source: 'packages/vanilla/src/pagination.ts',
+    accessibility: ['Use a unique nav label and one aria-current=page control.', 'Page controls are native buttons, or links with getPageHref. Ellipses are disclosures with Enter/Space activation, ordinary Tab navigation and Escape dismissal, not ARIA application menus.', 'The current page has a green underline; keyboard focus remains separate and visible. On narrow screens the numbers wrap; a status replaces them when the application gives its text.'],
+    variants: ['First / middle / last page', 'One page', 'Disabled', 'Large hidden ranges with direct page entry', 'Links', 'Status between the arrows', 'Unknown total'],
+    related: ['table', 'data-table'], limitations: ['No remote fetching, automatic URL synchronization, result rendering or automatic scrolling. With links the router of the application follows the click.'], source: 'packages/vanilla/src/pagination.ts',
   },
   stepper: {
     summary: 'Displays progress through a finite process. It is an ordered status presentation, rather than an automatic routing or form-validation engine.',

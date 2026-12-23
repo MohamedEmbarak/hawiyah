@@ -13,6 +13,9 @@ interface FieldContext { id: string; labelId?: string; describedby?: string; inv
 const fieldKey: InjectionKey<ComputedRef<FieldContext>> = Symbol('hawiyah-field');
 /** The element of a printed heading: the level the application asked for, else the component's own; `nested` as in core normalizeHeadingLevel. */
 export const headingTag = (level: HeadingLevel | undefined, fallback: HeadingLevel, nested = 0) => `h${normalizeHeadingLevel(level, fallback, nested)}`;
+/** The properties of an element that hands CSS a value: the `style` that a server writes, and the same value once more after
+ * mounting. A content policy may refuse the attribute, hydration leaves it as it is, and the style object is always allowed. */
+export const cssValue = (name: `--hw-${string}`, value: string | number) => ({ style: { [name]: value }, onVnodeMounted: ({ el }: VNode) => { (el as HTMLElement).style.setProperty(name, String(value)); } });
 export function provideField(value: ComputedRef<FieldContext>) { provide(fieldKey, value); }
 export function joinIds(...values: unknown[]): string | undefined {
   const ids = values.filter(Boolean).flatMap(value => String(value).trim().split(/\s+/)).filter(Boolean);

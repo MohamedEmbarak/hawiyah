@@ -152,6 +152,7 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
     input('getGapLabel', '(start: number, end: number) => string', ['Required (vanilla: with an items container, data-hw-gap-label="… {start} … {end}")', 'مطلوب دائمًا (في Vanilla: مع حاوية العناصر، data-hw-gap-label="… {start} … {end}")']),
     input('jumpLabel', text, ['Required (vanilla: with an items container)', 'مطلوب دائمًا (في Vanilla: مع حاوية العناصر)']),
     input('goLabel', text, ['Required (vanilla: with an items container)', 'مطلوب دائمًا (في Vanilla: مع حاوية العناصر)']),
+    input('getStatusLabel', 'string | (page: number, total?: number) => string', ["Optional; required when display is 'compact'. Without it no status is shown", "اختياري؛ ومطلوب عندما يكون display هو 'compact'. ومن دونه لا تُعرض حالة"]),
   ],
   'password-field': [input('showLabel', text, always), input('hideLabel', text, always)],
   'portal-header': [input('skipLabel', text, when('mainId is set', 'يُضبط mainId')), ...portalHeader],

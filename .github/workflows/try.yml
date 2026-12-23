@@ -106,7 +106,7 @@ jobs:
         if: always()
         run: node .github/try-report.mjs host-chromium
         env: { OUTCOME: '${{ job.status }}' }
-  host-firefox:
+  browser:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults: { run: { shell: bash } }
@@ -120,35 +120,12 @@ jobs:
         id: build
         run: pnpm build:packages 2>&1 | tee try.log
       - name: Install the browser
-        run: pnpm exec playwright install --with-deps firefox > /dev/null
+        run: pnpm exec playwright install --with-deps chromium > /dev/null
+      - run: node scripts/prepare-demo.mjs
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/pagination.spec.ts tests/host/tabs.spec.ts tests/host/breadcrumb.spec.ts 2>&1 | tee try.log
-        env: { HAWIYAH_HOST_BROWSERS: firefox }
+          pnpm exec playwright test --reporter=line tests/browser/project-editor.spec.ts 2>&1 | tee try.log
       - name: Report
         if: always()
-        run: node .github/try-report.mjs host-firefox
-        env: { OUTCOME: '${{ job.status }}' }
-  host-webkit:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    defaults: { run: { shell: bash } }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with: { node-version: '24', cache: pnpm }
-      - run: pnpm install --frozen-lockfile
-      - name: Build
-        id: build
-        run: pnpm build:packages 2>&1 | tee try.log
-      - name: Install the browser
-        run: pnpm exec playwright install --with-deps webkit > /dev/null
-      - name: Run
-        run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/pagination.spec.ts tests/host/tabs.spec.ts tests/host/breadcrumb.spec.ts 2>&1 | tee try.log
-        env: { HAWIYAH_HOST_BROWSERS: webkit }
-      - name: Report
-        if: always()
-        run: node .github/try-report.mjs host-webkit
+        run: node .github/try-report.mjs browser
         env: { OUTCOME: '${{ job.status }}' }

@@ -322,5 +322,6 @@ export function fillText(component: string, name: string, template: string, valu
 /** The settings below a provider: what it was given replaces the outer value as a whole, the rest is the outer one.
  * Texts are not merged name by name, so a part of the page in another language never shows a word of the first. */
 export function inheritSettings(outer: HawiyahSettings | undefined, own: HawiyahSettings): HawiyahSettings {
-  return { texts: own.texts ?? outer?.texts, locale: own.locale ?? outer?.locale, calendar: own.calendar ?? outer?.calendar };
+  const given = <T>(value: T, inherited: T): T => hasText(value) ? value : inherited;
+  return { texts: given(own.texts, outer?.texts), locale: given(own.locale, outer?.locale), calendar: given(own.calendar, outer?.calendar) };
 }

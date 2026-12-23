@@ -46,7 +46,8 @@ for (const adapter of ADAPTERS) {
     const send = async () => { await button(page, adapter, 'Send the request').focus(); await page.keyboard.press('Enter'); };
     await send();
     await expect(first).toBeFocused();
-    expect(await view(first)).toBe('seen');
+    // WebKit scrolls a moment after it has set the focus.
+    await expect.poll(() => view(first)).toBe('seen');
     await expect(documents).toHaveAttribute('aria-invalid', 'true');
     expect(await sent()).toBeNull();
     // The message is the one of the application. Where a browser finds no place for it, it says so in the console.

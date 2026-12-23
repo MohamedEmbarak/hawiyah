@@ -34,21 +34,25 @@ for (const adapter of ADAPTERS) {
     expect(await tile('tile-square')).toEqual([48, 48, 24, '8px']); expect((await tile('tile-long')).slice(0, 3)).toEqual([48, 48, 24]);
   });
 
-  test(`icon ${adapter} [ICON-06] each tone of the Featured icon has the colours of its role, and none is the primary one`, async ({ page }) => {
-    await openCase(page, 'icon', { adapters: [adapter] });
+  for (const mode of ['light', 'dark'] as const) test(`icon ${adapter} [ICON-06] each tone of the Featured icon has the colours of its role, and none is the primary one (${mode})`, async ({ page }) => {
+    await openCase(page, 'icon', { adapters: [adapter], mode });
     const colours = async (name: string) => Object.values(await computed(shown(page, adapter, name).locator('.hw-icon-background'), ['color', 'background-color']));
     const role = (name: string) => section(page, adapter).evaluate((root, token) => { const probe = document.createElement('i'); probe.style.color = `var(--hw-color-${token})`; root.append(probe); const { color } = getComputedStyle(probe); probe.remove(); return color; }, name);
-    for (const [tone, text, ground] of [['neutral', 'text-muted', 'surface-muted'], ['primary', 'primary-text', 'primary-subtle'], ['info', 'info', 'info-subtle'], ['success', 'success', 'success-subtle'], ['warning', 'warning', 'warning-subtle'], ['danger', 'danger', 'danger-subtle']] as const)
+    const card = await role('surface');
+    for (const [tone, text, ground] of [['neutral', 'text-muted', 'surface-subtle'], ['primary', 'primary-text', 'primary-subtle'], ['info', 'info', 'info-subtle'], ['success', 'success', 'success-subtle'], ['warning', 'warning', 'warning-subtle'], ['danger', 'danger', 'danger-subtle']] as const) {
       expect(await colours(`tile-${tone}-light`), tone).toEqual([await role(text), await role(ground)]);
+      // On a card the tile is still a tile.
+      expect(await role(ground), tone).not.toBe(card);
+    }
     expect(await colours('tile-md')).toEqual(await colours('tile-primary-light'));
   });
 
   for (const dir of ['ltr', 'rtl'] as const)
-    test(`icon ${adapter} [ICON-05] in ${dir} the five arrows ${dir === 'rtl' ? 'turn' : 'stand as drawn'}, and one that is meant physically never turns`, async ({ page }) => {
+    test(`icon ${adapter} [ICON-05] in ${dir} the five arrows and an own one ${dir === 'rtl' ? 'turn' : 'stand as drawn'}, and one that is meant physically never turns`, async ({ page }) => {
       await openCase(page, 'icon', { adapters: [adapter], dir });
       const turned = async (name: string) => (await computed(icon(page, adapter, name), ['transform'])).transform !== 'none';
-      for (const name of arrows) expect(await turned(name), name).toBe(dir === 'rtl');
-      expect(await turned('physical')).toBe(false); expect(await turned('alone')).toBe(false); expect(await turned('tile-square')).toBe(dir === 'rtl');
+      for (const name of [...arrows, 'own-arrow', 'tile-square']) expect(await turned(name), name).toBe(dir === 'rtl');
+      for (const name of ['physical', 'alone', 'own']) expect(await turned(name), name).toBe(false);
     });
 
   test(`icon ${adapter} [ICON-08] in forced colours an icon has the colour of text and a tile an edge`, async ({ page }) => {

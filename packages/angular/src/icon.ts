@@ -21,7 +21,7 @@ export function injectIconCheck(component: string, icon: (host: HTMLElement) => 
 }
 
 /** The host is the icon. name is an input, not an attribute of the element, and is removed from the host. */
-@Component({selector: 'hw-icon', standalone: true, host: {class: 'hw-icon', '[attr.name]': 'null', '[attr.data-icon]': 'name', '[attr.data-directional]': "turns ? 'true' : null", '[attr.data-size]': 'size'}, template: ''})
+@Component({selector: 'hw-icon', standalone: true, host: {class: 'hw-icon', '[attr.name]': 'null', '[attr.data-icon]': 'name', '[attr.data-directional]': "turns ? 'true' : null"}, template: ''})
 export class HwIconComponent implements OnChanges, DoCheck {
   /** A packaged icon, or an icon of the application: a class or an attribute rule that sets `--hw-icon-image`. */
   @Input({required: true}) name: IconName = '';
@@ -30,11 +30,12 @@ export class HwIconComponent implements OnChanges, DoCheck {
   /** What the icon says to assistive technology. Beside a text that says the same leave it out: the icon is then hidden. */
   @Input() label?: string;
   /** Whether the icon turns in a right-to-left page. The arrows to the left, to the right and out of the page do so without
-   * it; `false` is for a direction that is meant physically. */
+   * it; `false` is for a direction that is meant physically, `true` for an arrow of the application. */
   @Input({transform: (value: unknown) => value == null ? undefined : booleanAttribute(value)}) directional?: boolean;
   private readonly writeRole = injectIconRole();
+  private readonly sizeAttribute = injectHostAttribute('data-size');
   private readonly check = injectIconCheck('hw-icon', host => host);
   protected get turns(): boolean { return isDirectionalIcon(this.name, this.directional); }
   ngOnChanges(changes: SimpleChanges): void { if (changes['name']) this.check(); }
-  ngDoCheck(): void { this.writeRole(this.label); }
+  ngDoCheck(): void { this.writeRole(this.label); this.sizeAttribute.set(this.size ?? null); }
 }

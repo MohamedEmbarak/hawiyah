@@ -73,7 +73,7 @@ const tabs = '<hw-tab value="one" label="One">Panel</hw-tab>';
 const roots: [tag: string, attributes: string, named: string, content?: string, finding?: string][] = [
   ['hw-tabs', `overflowLabel="More"`, '[role=tablist]', tabs],
   ['hw-breadcrumb', `expandLabel="All pages" [items]="[{label: 'Home', href: '/'}, {label: 'Here'}]"`, 'nav.hw-breadcrumb'],
-  ['hw-pagination', withText.pagination.replace(/(^|\s)label="[^"]*"/, ''), 'nav.hw-pagination'],
+  ['hw-pagination', `[totalPages]="3" ${withText.pagination.replace(/(^|\s)label="[^"]*"/, '')}`, 'nav.hw-pagination'],
   ['hw-stepper', `${withText.stepper} [items]="[{value: 'a', label: 'A'}]"`, 'ol.hw-stepper'],
   ['hw-secondary-nav', `[items]="[{label: 'Home', href: '/'}]"`, 'nav.hw-secondary-nav'],
   ['hw-content-navigation', `[items]="[{id: 'intro', label: 'Intro'}]"`, 'nav.hw-content-nav'],

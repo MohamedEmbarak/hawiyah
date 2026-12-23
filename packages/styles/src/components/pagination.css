@@ -79,12 +79,12 @@
 .hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page]):active:not(:disabled, [aria-disabled='true']) { background: var(--hw-color-action-outline-active); color: var(--hw-color-text); box-shadow: none; }
 /* An arrow at the first or last page, and an unavailable gap trigger, stay focusable and keep the ring. */
 .hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
-.hw-pagination-arrow::before { content: ''; inline-size: 18px; block-size: 18px; background: currentColor; mask: url('../assets/icons/arrow-right-01.svg') center / contain no-repeat; transform: scaleX(var(--_hw-inline-sign, 1)); }
+.hw-pagination-arrow::before { content: ''; flex: none; inline-size: 18px; block-size: 18px; background: currentColor; mask: url('../assets/icons/arrow-right-01.svg') center / contain no-repeat; transform: scaleX(var(--_hw-inline-sign, 1)); }
 .hw-pagination-arrow[data-hw-previous]::before { transform: scaleX(calc(-1 * var(--_hw-inline-sign, 1))); }
 /* The arrow points away from the words: before "Previous", after "Next". */
 .hw-pagination-arrow[data-hw-next]::before { order: 1; }
 .hw-pagination .hw-pagination-arrow { gap: var(--hw-space-1); }
-.hw-pagination-arrow-label { margin-inline: var(--hw-space-1); overflow-wrap: anywhere; }
+.hw-pagination-arrow-label { margin-inline: var(--hw-space-1); line-height: 1.4; overflow-wrap: anywhere; }
 .hw-pagination-gap { position: relative; }
 .hw-pagination-gap-trigger { list-style: none; }
 .hw-pagination-gap-trigger::-webkit-details-marker { display: none; }
@@ -103,7 +103,7 @@
   display: flex; inline-size: 100%; min-block-size: 40px; block-size: 40px; padding-inline: 16px;
   border: 0; border-radius: 0; font-size: var(--hw-text-sm); transition-duration: var(--hw-duration-pagination-item);
 }
-.hw-pagination .hw-pagination-menu > .hw-pagination-item:focus-visible { outline-color: var(--hw-color-focus); outline-offset: -2px; }
+.hw-pagination .hw-pagination-menu > .hw-pagination-item:focus-visible { outline-color: var(--hw-color-focus); outline-offset: calc(-1 * var(--hw-focus-width)); }
 .hw-pagination-jump { display: grid; gap: .5rem; padding: var(--hw-space-2) var(--hw-space-4); inline-size: 12rem; max-inline-size: 100%; box-sizing: border-box; }
 .hw-pagination-jump .hw-label { display: grid; gap: .5rem; margin: 0; }
 .hw-pagination-jump .hw-input { min-inline-size: 0; inline-size: 100%; }
@@ -121,6 +121,10 @@
   .hw-pagination[data-display='responsive'] .hw-pagination-arrow { min-inline-size: 44px; min-block-size: 44px; block-size: auto; }
   /* The numbers need the width here. The words are still the name of the arrow. */
   .hw-pagination:not([data-display]) .hw-pagination-arrow-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Beside a status there is room for the words on a phone, until the reader makes the text larger. */
+@media (max-width: 19.999rem) {
+  .hw-pagination .hw-pagination-arrow-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 576px) {
   :where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
