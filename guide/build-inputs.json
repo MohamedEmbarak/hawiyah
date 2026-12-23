@@ -1,5 +1,5 @@
 {
-  "description": "Every repository path that the guide build and its tests read. The single source of the path filters and the sparse checkout of .github/workflows/guide.yml (scripts/test/build-inputs.test.mjs compares them) and of the link check of step 20: a link to a repository file outside these paths must be listed in link-targets.json. A directory ends with a slash.",
+  "description": "Every repository path that the guide build and its tests read. The single source of the sparse checkout of .github/workflows/guide.yml (scripts/test/build-inputs.test.mjs compares them) and of the link check of step 20: a link to a repository file outside these paths must be listed in link-targets.json. A directory ends with a slash.",
   "inputs": [
     { "path": "guide/", "reason": "the guide itself" },
     { "path": "docs/", "reason": "the component pages and the documents they link to" },

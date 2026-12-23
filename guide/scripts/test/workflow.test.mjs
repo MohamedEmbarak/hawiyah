@@ -2,8 +2,8 @@
 // the single-page check tests after it, step 80 in four
 // shards and the browser tests in eight on that build, and a final job that needs
 // every shard job and fails unless the build is deployable and the union of the shard
-// reports covers every live group and every test. The sparse checkout and the path
-// filters are compared with build-inputs.json in build-inputs.test.mjs.
+// reports covers every live group and every test. The sparse checkout is
+// compared with build-inputs.json in build-inputs.test.mjs.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';

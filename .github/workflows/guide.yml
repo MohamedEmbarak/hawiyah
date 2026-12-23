@@ -6,9 +6,12 @@ name: Guide
 # it and pages.yml deploys it). The build artifact (guide-build) is shared by the
 # jobs below only.
 #
-# The paths below are every input of the guide build and its tests, as listed in
+# It starts by hand only (Actions, Guide, Run workflow): this guide is not deployed,
+# so its checks do not run on pushes and pull requests.
+#
+# Every job checks out the inputs of the guide build and its tests only, as listed in
 # guide/build-inputs.json (the single source; guide/scripts/test/build-inputs.test.mjs
-# requires the two path filters and the sparse checkout of every job to equal it):
+# requires the sparse checkout of every job to equal it):
 # guide/, docs/ (component pages and the files they link to), the root files
 # components.json, NOTICE, CHANGELOG.md and pnpm-workspace.yaml, and this file.
 #
@@ -20,26 +23,7 @@ name: Guide
 # cached and nothing is sampled; no job uses --pages, --docs or --only
 # (guide/scripts/test/workflow.test.mjs).
 on:
-  push:
-    # The branches of single areas of 1.0 are checked here once they are joined: one run takes most of the machines.
-    branches-ignore: ['feature/v1-rich-*']
-    paths:
-      - 'guide/**'
-      - 'docs/**'
-      - 'components.json'
-      - 'NOTICE'
-      - 'CHANGELOG.md'
-      - 'pnpm-workspace.yaml'
-      - '.github/workflows/guide.yml'
-  pull_request:
-    paths:
-      - 'guide/**'
-      - 'docs/**'
-      - 'components.json'
-      - 'NOTICE'
-      - 'CHANGELOG.md'
-      - 'pnpm-workspace.yaml'
-      - '.github/workflows/guide.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -60,7 +44,7 @@ jobs:
         working-directory: guide
     steps:
       # A sparse checkout holds only what the guide build and its tests read,
-      # guide/build-inputs.json, as the path filters above. packages/, apps/,
+      # guide/build-inputs.json, the single source. packages/, apps/,
       # examples/ and the other root files are absent, so a read of them fails
       # here instead of passing silently.
       - uses: actions/checkout@v7

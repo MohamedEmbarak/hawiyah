@@ -27,8 +27,8 @@ cd guide && npm ci && npm run check:unreleased
 
 `npm run check:unreleased -- <id>` checks one component page, `guide:<id>` a guide
 and `template:<id>` a template. The Guide preview workflow builds the whole guide
-with these pages in place and compares their examples in the four frameworks: for
-a pull request, and for a push to a `feature/` branch that changes this folder.
+with these pages in place and compares their examples in the four frameworks. It
+starts by hand (Actions, Guide preview, Run workflow).
 
 After the version is published and the guide is pinned to it, move the pages into
 place:
