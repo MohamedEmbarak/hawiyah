@@ -1,6 +1,8 @@
 import '@angular/compiler';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { Fragment, useState } from 'react';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { defineComponent, shallowRef } from 'vue';
 import * as angular from '../packages/angular/dist/fesm2022/hawiyah-angular.mjs';
 import * as react from '../packages/react/src/index';
 import * as vanilla from '../packages/vanilla/src/index';
@@ -161,5 +163,25 @@ describe('The parts of the components', () => {
       if (adapters.every(adapter => !unlisted(id, adapter, seen[adapter], rest).length && JSON.stringify(besideReact(seen, adapter, { apart: rest })) === JSON.stringify(besideReact(seen, 'react', { apart: rest })))) needless.push(`tests/parts/${id}.ts: ${name}`);
     }
     expect(needless, 'take these out of "apart"').toEqual([]);
+  });
+
+  it('[PARTS-10] the class of a number field stands once, on its root, and stays there when a hint goes', async () => {
+    const steps = { incrementLabel: 'More', decrementLabel: 'Fewer' }, named = { 'aria-label': 'Copies' };
+    // The field, else the row of the buttons, else the input. A frame that came with a hint stays without it.
+    const cases: [root: string, first: object, then?: object][] = [
+      ['div.hw-field', { ...steps, label: 'Copies' }], ['div.hw-number-field-control', { ...steps, ...named }], ['input.hw-input', named],
+      ['div.hw-field', { ...steps, ...named, hint: 'At most 9' }, { ...steps, ...named }],
+    ];
+    for (const [root, first, then = first] of cases) {
+      const fixture: Fixture = {
+        vanilla: '', angular: '', show: host => host.querySelector('button')!.click(),
+        react: ({ NumberField }, h) => [h(function Page() { const [props, change] = useState(first); return h(Fragment, null, h('button', { onClick: () => change(then) }), h(NumberField, props)); })],
+        vue: ({ NumberField }, h) => [h(defineComponent(() => { const props = shallowRef(first); return () => [h('button', { onClick: () => { props.value = then; } }), h(NumberField, props.value)]; }))],
+      };
+      for (const adapter of ['react', 'vue'] as const) {
+        const found = await render(fixture, adapter, libraries, host => [...host.querySelectorAll('.hw-number-field')].map(node => `${node.parentElement === host ? '' : 'inside '}${node.localName}.${[...node.classList].find(name => name !== 'hw-number-field')}`));
+        expect(found, `${names[adapter]}: ${JSON.stringify(then)}`).toEqual([root]);
+      }
+    }
   });
 });
