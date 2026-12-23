@@ -4,7 +4,7 @@ import {getSearchSuggestions, isDisabled, requestSearchDialogClose} from '@hawiy
 import { Button } from './button.js';
 import { TextField } from './text-field.js';
 import type { TextFieldProps } from './text-field.js';
-import {assignRef, Field, text as copy, useControllable} from './shared.js';
+import {assignRef, Field, text as copy, useControllable, useScriptFocus} from './shared.js';
 import type {FieldName} from './shared.js';
 import {useFormReset} from './expanded-shared.js';
 
@@ -32,12 +32,11 @@ export function SearchField({value, defaultValue = '', onValueChange, clearLabel
   const listId = `${props.id ?? id}-suggestions`;
   const suggestionSignature = JSON.stringify(suggestions);
   const write = (next: string) => {expectedValue.current = next;setText(next);};
+  const [script, scripted] = useScriptFocus(ref);
   const setInput = useCallback((node: HTMLInputElement | null) => {
-    input.current = node;
-    if (!node) {assignRef(ref, null);return;}
-    const cleanup = typeof ref === 'function' ? ref(node) : (assignRef(ref, node), undefined);
-    return () => {input.current = null;if(typeof cleanup === 'function')cleanup();else assignRef(ref,null);};
-  }, [ref]);
+    input.current = node;const cleanup = scripted(node);
+    return () => {input.current = null;cleanup?.();};
+  }, [scripted]);
   useFormReset(input, () => {close();composing.current=false;setText(defaultValue);});
   useEffect(() => {setActive(-1);}, [text]);
   useEffect(() => {if(value !== expectedValue.current)close();expectedValue.current=undefined;}, [value]);
@@ -63,7 +62,7 @@ export function SearchField({value, defaultValue = '', onValueChange, clearLabel
     <div className="hw-input-group"><div className="hw-search-control">
       <TextField {...props} ref={setInput} type="search" value={text} autoComplete={props.autoComplete ?? (suggestions !== undefined ? 'off' : undefined)} role={suggestions !== undefined ? 'combobox' : props.role} aria-autocomplete={suggestions !== undefined ? 'list' : props['aria-autocomplete']} aria-expanded={suggestions !== undefined ? expanded : props['aria-expanded']} aria-controls={suggestions !== undefined ? listId : props['aria-controls']} aria-activedescendant={expanded && active >= 0 && active < matches.length ? `${listId}-${active}` : undefined}
         onChange={event=>{onChange?.(event);if(event.defaultPrevented || !canEdit())return;write(event.currentTarget.value);setActive(-1);setOpened(!composing.current);}}
-        onFocus={event=>{onFocus?.(event);if(!event.defaultPrevented && canEdit() && !composing.current)setOpened(true);}}
+        onFocus={event=>{onFocus?.(event);if(!event.defaultPrevented && canEdit() && !composing.current && !script.current?.active)setOpened(true);}}
         onBlur={event=>{onBlur?.(event);close();}}
         onCompositionStart={event=>{onCompositionStart?.(event);composing.current=true;close();}}
         onCompositionEnd={event=>{onCompositionEnd?.(event);composing.current=false;if(!event.defaultPrevented && canEdit())setOpened(true);}}

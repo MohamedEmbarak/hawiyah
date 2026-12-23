@@ -1,7 +1,8 @@
 import { getDirection } from '@hawiyah/core';
 import { createCleanup, getNextEnabledIndex, isDisabled, observeTabOverflow } from '@hawiyah/core/internal';
-import { emit, ensureId, eventElement, remember, required, text, writeOptional, writeText } from './dom.js';
+import { emit, ensureId, eventElement, focusOn, remember, required, text, writeOptional, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
+import type { FocusableController } from './value-controller.js';
 
 export interface TabsOptions {
   value?: string;
@@ -12,7 +13,7 @@ export interface TabsOptions {
   onValueChange?: (value: string) => void;
 }
 
-export interface TabsController {
+export interface TabsController extends FocusableController {
   readonly value: string;
   select(value: string): void;
   destroy(): void;
@@ -181,5 +182,9 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
     scope.add(() => mutations.disconnect());
   }
   render();
-  return { get value() { return values[selected] ?? ''; }, select, destroy: () => scope.destroy() };
+  return {
+    get value() { return values[selected] ?? ''; }, select,
+    // The overflow button is the only stop while the menu holds every tab.
+    focus: focusOn(scope, () => tabs.find(tab => tab.tabIndex === 0) ?? (details.hidden || blocked() ? undefined : summary)), destroy: () => scope.destroy(),
+  };
 }

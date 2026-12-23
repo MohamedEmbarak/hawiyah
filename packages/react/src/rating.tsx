@@ -3,13 +3,13 @@ import { useId, useRef } from 'react';
 import type { ComponentPropsWithRef } from 'react';
 import { normalizeRatingMax, normalizeRatingValue } from '@hawiyah/core';
 import { isDisabled } from '@hawiyah/core/internal';
-import { cssValue, cx, descriptionIds, requiredMarker, text, useControllable, useControlRef, useFailedSubmission } from './shared.js';
+import { cssValue, cx, descriptionIds, requiredMarker, text, useControllable, useFailedSubmission, useRootRef } from './shared.js';
 import type { FieldDecoration } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
 export interface RatingProps extends Omit<ComponentPropsWithRef<'fieldset'>, 'onChange' | 'defaultValue'>, FieldDecoration { value?: number; defaultValue?: number; onValueChange?: (value: number) => void; max?: number; name?: string; form?: string; required?: boolean; readOnly?: boolean; getRatingLabel?: string | ((value: number, max: number) => string) }
 export function Rating({ value, defaultValue = 0, onValueChange, max = 5, name, form, required, readOnly, getRatingLabel, label, hint, error, className, disabled, ref, ...props }: RatingProps) {
-  const [group, assign] = useControlRef(ref); const failed = useFailedSubmission(group);
+  const [group, assign] = useRootRef(ref); const failed = useFailedSubmission(group);
   const optionLabel = text('Rating', 'getRatingLabel', getRatingLabel); const id = useId(); const input = useRef<HTMLInputElement | null>(null); const total = normalizeRatingMax(max); const [stored, setCurrent] = useControllable(value, defaultValue, onValueChange); const current = Math.floor(normalizeRatingValue(stored, total));
   useFormReset(input, () => setCurrent(defaultValue));
   return <fieldset {...props} ref={assign} className={cx('hw-field hw-rating', className)} disabled={disabled} data-hw-readonly={readOnly || undefined} aria-describedby={descriptionIds(props['aria-describedby'], hint ? `${id}-hint` : undefined, error ? `${id}-error` : undefined)} aria-invalid={failed || (error ? true : props['aria-invalid'])}><legend className="hw-label">{label}{required && requiredMarker}</legend>{Array.from({ length: total }, (_, index) => index + 1).map(number => <label key={number}><input ref={number === 1 ? input : undefined} type="radio" name={name ?? id} form={form} value={number} checked={current === number} required={required} aria-label={optionLabel?.(number, total) || undefined} aria-disabled={readOnly || undefined} onClick={event => { if (readOnly) event.preventDefault(); }} onKeyDown={event => { if (readOnly && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(event.key)) event.preventDefault(); }} onChange={event => { if (!readOnly && !isDisabled(event.currentTarget)) setCurrent(number); }} /><span aria-hidden="true">★</span></label>)}{hint && <p id={`${id}-hint`} className="hw-hint">{hint}</p>}{error && <p id={`${id}-error`} className="hw-error">{error}</p>}</fieldset>;

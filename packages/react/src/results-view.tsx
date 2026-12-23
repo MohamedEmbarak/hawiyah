@@ -8,8 +8,7 @@ import { Alert } from './alert.js';
 import { useFormReset } from './expanded-shared.js';
 import { Button } from './button.js';
 import { Select } from './select.js';
-import { cx, text, useControllable } from './shared.js';
-import { headingTag } from './shared.js';
+import { cx, headingTag, text, useControllable } from './shared.js';
 
 export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
 interface ResultsViewBaseProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> {

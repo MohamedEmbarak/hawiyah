@@ -2,7 +2,7 @@ import { computed, defineComponent, h, mergeProps, onBeforeUnmount, onMounted, r
 import type { PropType } from "vue";
 import { createTypeahead, getNextEnabledIndex, isTypeaheadKey, restoreFocus } from "@hawiyah/core/internal";
 import type { ButtonVariant } from "./button.js";
-import { needText, rootLabel, useValue, withoutName } from "./shared.js";
+import { controlHandle, needText, rootLabel, useValue, withoutName } from "./shared.js";
 import { usePanelInView, useFocusReturn, useClosedWhileDisabled } from "./panel.js";
 
 export interface MenuItem {
@@ -59,6 +59,7 @@ export const Menu = defineComponent({
       open.set(true);
     };
     expose({
+      ...controlHandle(root, trigger),
       close: () => close(),
       show: () => show(),
     });
