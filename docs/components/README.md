@@ -60,7 +60,7 @@ table, the outcome of each keyboard step and the equivalence of the four results
 No check proves that a sentence is true: that is the reviewer's work.
 
 The lead's lists are `exclusions.json`, `defaults.json`,
-`vocabulary-exceptions.json`, and `TARGET_OVERRIDES`, `VUE_SLOT_PATTERNS` and
+`vocabulary-exceptions.json`, `vue-slot-patterns.json`, and `TARGET_OVERRIDES` and
 `UNOWNED_EXPORTS` of `targets.mjs` (in `guide/scripts/api-tables/`);
 `arabic-exceptions.json`, `claim-exceptions.json`,
 `live-component-exceptions.json` and `marketing-terms.json` (in
@@ -217,8 +217,7 @@ Table: Header rows of the API tables
 - A Vue table lists the slots the published `@hawiyah/vue` build reads, as rows
   of kind `slot`, although 0.3.0 types none of them. A slot whose name the build
   computes is written as a pattern, for example `tab:<value>` on the Tabs page;
-  each pattern is an entry of `VUE_SLOT_PATTERNS` in
-  `guide/scripts/api-tables/targets.mjs`.
+  each pattern is an entry of `guide/scripts/api-tables/vue-slot-patterns.json`.
 - A table that documents several exports lists the members of the first by
   name and the members of each further export with a qualifier: an Angular
   class by its element (`hw-tab value` and `hw-tab *` on the Tabs page), a
