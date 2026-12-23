@@ -13,7 +13,7 @@ import { resetTextWarnings } from '@hawiyah/core';
 import { focusPath, stubNativeDialog } from '../../tests/helpers/native-dialog';
 import { Calendar, ContentNavigation, CookieConsent, DatePicker, Dialog, Drawer, EmptyState, MobileTopBar, NavigationDrawer, NotificationList, PageHeader, PortalFooter, PortalHeader, PortalLayout, ServiceCard, ServiceDetails, SiteVerification, TextField, Timeline } from './src/index.js';
 import { ConfirmationPanel, ResultsView, SummaryCard } from './src/index.js';
-import type { HeadingLevel, PortalLayoutProps } from './src/index.js';
+import type { HeadingLevel, PortalLayoutProps, SiteVerificationProps } from './src/index.js';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let container: HTMLDivElement; let root: Root; let warn: ReturnType<typeof vi.spyOn>;
@@ -121,6 +121,26 @@ describe('PortalLayout', () => {
     container.innerHTML = html; await act(async () => { root = hydrateRoot(container, node, { onRecoverableError: recovered }); });
     expect(recovered).not.toHaveBeenCalled(); expect(error).not.toHaveBeenCalled(); error.mockRestore();
     expect(links('Footer')).toEqual(['/contact']);
+  });
+  const parts = () => Array.from(q('.hw-portal-layout').children, child => child.classList[0]);
+  it('[PORTAL-LAYOUT-05] top stands between the skip link and the header, and the header prints no second skip link', async () => {
+    const top = <><aside aria-label="Site">Checked</aside><section aria-label="Notice">Closed on Friday</section></>;
+    await render(<PortalLayout {...layout} top={top} />);
+    expect(parts()).toEqual(['hw-skip-link', 'hw-portal-layout-top', 'hw-portal-header', 'hw-secondary-nav', 'hw-portal-layout-main', 'hw-portal-footer']);
+    expect(Array.from(q('.hw-portal-layout-top').children, child => child.localName)).toEqual(['aside', 'section']); expect(q('.hw-portal-layout-top').getAttributeNames()).toEqual(['class']);
+    expect(container.querySelectorAll('.hw-skip-link')).toHaveLength(1); expect(q('.hw-skip-link').textContent).toBe('Skip to content'); expect(warnings()).toEqual([]);
+  });
+  it('[PORTAL-LAYOUT-06] without content there is no region above the header', async () => {
+    for (const top of [undefined, null, false, ''] as ReactNode[]) { await render(<PortalLayout {...layout} top={top} />); expect(parts().slice(0, 2), String(top)).toEqual(['hw-skip-link', 'hw-portal-header']); }
+  });
+});
+
+describe('SiteVerification', () => {
+  const rest = { label: checks.label, detailsLabel: checks.detailsLabel, httpsLabel: checks.httpsLabel, httpsDescription: checks.httpsDescription };
+  it('[SITE-VERIFICATION-02] the texts about the domain are asked for only with a domain', async () => {
+    await render(<SiteVerification {...rest} />); expect(container.querySelectorAll('.hw-verification-checks section')).toHaveLength(1); expect(warnings()).toEqual([]);
+    await render(<SiteVerification {...{ ...rest, domain: 'example.test' } as unknown as SiteVerificationProps} />); expect(container.querySelectorAll('.hw-verification-checks section')).toHaveLength(2);
+    for (const name of ['domainLabel', 'domainDescription']) expect(warnings().filter(message => message.includes(`SiteVerification requires "${name}"`) && message.includes('domain is set')), name).toHaveLength(1);
   });
 });
 

@@ -2,9 +2,15 @@
 
 `SiteVerification` (React/Vue), `HwSiteVerificationComponent` (Angular), and
 `.hw-site-verification` native HTML provide an optional disclosure above a portal
-header. Use `.hw-portal-masthead` around the banner and `PortalHeader`; the shared
-gutter is 32px on larger screens and 16px below 600px, overridable with
-`--hw-portal-gutter`. `data-variant="sticky"` sticks the complete masthead.
+header. In a `PortalLayout` it is the first part of the region above the header: `top` in
+React, `#top` in Vue, `[hwPortalTop]` in Angular and `div.hw-portal-layout-top` in native
+HTML. A page built without the layout puts `.hw-portal-masthead` around the banner and
+`PortalHeader`; `data-variant="sticky"` sticks that complete masthead.
+
+The stamp starts and ends at the same edge as the header, the content and the footer: the
+gutter of the theme (`--hw-content-gutter`, 32px, and `--hw-content-gutter-mobile`, 16px
+below 600px). An application that needs another gutter sets `--hw-portal-gutter` once, on
+the page: every part of the shell reads it.
 
 The component has no text of its own and does not assert government ownership,
 registration or compliance. An authorized deployment supplies its own approved
@@ -33,8 +39,8 @@ requirements should be checked with the [official Platforms Code portal](https:/
 
 ## API and ownership
 
-The application supplies `label`, `detailsLabel`, `domainLabel`,
-`domainDescription`, `httpsLabel` and `httpsDescription` in every use, and
+The application supplies `label`, `detailsLabel`, `httpsLabel` and `httpsDescription` in
+every use, `domainLabel` and `domainDescription` when `domain` is set, and
 `registrationLabel` and `externalLabel` when `registrationHref` is set. There is
 no `locale` input and no default wording; the former core helper
 `getSiteVerificationLabels` is removed, and core exports only the

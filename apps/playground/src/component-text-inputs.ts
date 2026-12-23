@@ -188,8 +188,8 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
   'site-verification': [
     input('label', text, always),
     input('detailsLabel', text, always),
-    input('domainLabel', text, always),
-    input('domainDescription', text, always),
+    input('domainLabel', text, when('domain is set', 'يُضبط domain')),
+    input('domainDescription', text, when('domain is set', 'يُضبط domain')),
     input('httpsLabel', text, always),
     input('httpsDescription', text, always),
     input('registrationLabel', text, when('registrationHref is set', 'يُضبط registrationHref')),

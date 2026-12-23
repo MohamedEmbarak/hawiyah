@@ -1,11 +1,12 @@
-import { defineComponent, h, mergeProps, useId } from 'vue';
+import { defineComponent, h, mergeProps, ref, useId } from 'vue';
 import type { HTMLAttributes, PropType } from 'vue';
+import { getFragmentHref } from '@hawiyah/core/internal';
 import type { HeadingLevel } from '@hawiyah/core';
 import { Breadcrumb } from './breadcrumb.js';
 import type { BreadcrumbItem } from './breadcrumb.js';
 import { PortalHeader } from './portal-header.js';
 import { PortalFooter } from './portal-footer.js';
-import { needText } from './shared.js';
+import { hasContent, needText, useFragmentLinks } from './shared.js';
 import type { PortalFooterGroup, PortalFooterLink } from './portal-footer.js';
 import type { PortalNavItem } from './portal-header.js';
 import type { SecondaryNavItem } from './secondary-nav.js';
@@ -26,6 +27,9 @@ export interface PortalLayoutFooterProps extends HTMLAttributes {
   legalLinks?: readonly PortalFooterLink[]; legalLinksLabel?: string; supportLabel?: string;
   externalLabel?: string; headingLevel?: HeadingLevel;
 }
+/** The slot top stands above the header, over the full width: the stamp of the platform, the question about cookies, a notice
+ * for the whole site. Each part is a landmark with a name. The region has no role and is rendered only while it has content.
+ * The skip link is the first element of the page. */
 export const PortalLayout = defineComponent({
   name: 'HwPortalLayout', inheritAttrs: false,
   props: {
@@ -41,9 +45,12 @@ export const PortalLayout = defineComponent({
     footerProps: Object as PropType<PortalLayoutFooterProps>,
   },
   setup(props, { attrs, slots }) {
-    const id = useId();
-    return () => { const mainId = props.mainId ?? `${id}-main`; return h('div', mergeProps(attrs, { class: 'hw-portal-layout', dir: props.dir }), [
-      h(PortalHeader, { ...props.headerProps, brand: props.brand, brandLabel: props.brandLabel, mainId, skipLabel: needText('PortalLayout', 'skipLabel', props.skipLabel), menuLabel: needText('PortalLayout', 'menuLabel', props.menuLabel), navigationLabel: props.navigationLabel }, { brand: slots.brand, notice: slots.notice, actions: slots.actions }),
+    const id = useId(); const skip = ref<HTMLAnchorElement>();
+    useFragmentLinks(() => [skip.value]);
+    return () => { const mainId = props.mainId ?? `${id}-main`, top = slots.top?.(); return h('div', mergeProps(attrs, { class: 'hw-portal-layout', dir: props.dir }), [
+      h('a', { ref: skip, class: 'hw-skip-link', href: getFragmentHref(mainId) }, needText('PortalLayout', 'skipLabel', props.skipLabel)),
+      hasContent(top) && h('div', { class: 'hw-portal-layout-top' }, top),
+      h(PortalHeader, { ...props.headerProps, brand: props.brand, brandLabel: props.brandLabel, menuLabel: needText('PortalLayout', 'menuLabel', props.menuLabel), navigationLabel: props.navigationLabel }, { brand: slots.brand, notice: slots.notice, actions: slots.actions }),
       props.secondaryNavigation.length > 0 && h(SecondaryNav, { items: props.secondaryNavigation, label: needText('PortalLayout', 'secondaryLabel', props.secondaryLabel, 'secondaryNavigation is given') as string }),
       h('main', { id: mainId, tabindex: -1, class: 'hw-portal-layout-main hw-container' }, [props.breadcrumbs.length > 0 && h(Breadcrumb, { items: props.breadcrumbs, label: needText('PortalLayout', 'breadcrumbLabel', props.breadcrumbLabel, 'breadcrumbs are given') as string }), slots.default?.()]),
       h(PortalFooter, { brand: props.brand, brandLabel: props.brandLabel, ...props.footerProps, externalLabel: needText('PortalLayout', 'externalLabel', props.footerProps?.externalLabel), navigationLabel: props.footerProps?.links?.length ? needText('PortalLayout', 'footerLabel', props.footerLabel, 'footer links are given') : undefined }, { brand: slots.brand, support: slots.support, partners: slots.partners, default: slots.footer }),

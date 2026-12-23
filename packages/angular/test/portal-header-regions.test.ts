@@ -58,7 +58,8 @@ describe('portal header notice and actions', () => {
     const { root } = page(`<hw-portal-layout brand="Portal" mainId="layout-main" skipLabel="Skip to content" menuLabel="Menu" navigationLabel="Main navigation" [headerProps]="{links: links}" [footerProps]="{externalLabel: 'opens in a new window'}"><p hwPortalNotice id="notice">Scheduled maintenance tonight.</p><button hwPortalActions type="button" id="sign-in">Sign in</button><p id="body">Content</p></hw-portal-layout>`, { links });
     const notice = root.querySelector('hw-portal-header header.hw-portal-header > .hw-portal-notice')!;
     expect([...notice.children].map(child => child.id)).toEqual(['notice']); expect(notice.textContent).toBe('Scheduled maintenance tonight.');
-    expect(order(root)).toEqual(['a.hw-skip-link', 'div.hw-portal-notice', 'a.hw-portal-brand', 'button.hw-portal-menu-toggle', 'nav', 'div.hw-portal-header-actions']);
+    // The skip link of a layout stands before the header.
+    expect(order(root)).toEqual(['div.hw-portal-notice', 'a.hw-portal-brand', 'button.hw-portal-menu-toggle', 'nav', 'div.hw-portal-header-actions']);
     expect(root.querySelector('.hw-portal-header-actions > #sign-in')).not.toBeNull(); expect(root.querySelector('main > #body')).not.toBeNull(); expect(root.querySelectorAll('#notice')).toHaveLength(1);
     // Without one the header keeps its empty container.
     const plain = page(`<hw-portal-layout brand="Portal" skipLabel="Skip to content" menuLabel="Menu" navigationLabel="Main navigation" [headerProps]="{links: links}" [footerProps]="{externalLabel: 'opens in a new window'}"><p>Content</p></hw-portal-layout>`, { links });

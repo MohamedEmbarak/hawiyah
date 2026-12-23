@@ -1,14 +1,19 @@
-// portal-layout: a page of a portal in its whole frame. The stamp of the platform, the header with its menu, the secondary
-// navigation, the breadcrumb with the title, and the footer start and end at one edge.
+// portal-layout: a page of a portal in its whole frame. Above the header stand the stamp of the platform, the question about
+// cookies and a notice for the whole site; then come the header with its menu, the secondary navigation, the breadcrumb with
+// the title, and the footer. All of them start and end at one edge. `top=none` in the address leaves the region above the
+// header empty, `sticky=1` keeps the header in view and makes the page longer than the window.
 import { Component } from '@angular/core';
-import { HwPageHeaderComponent, HwPortalLayoutComponent, HwSiteVerificationComponent } from '@hawiyah/angular';
-import { PageHeader, PortalLayout, SiteVerification } from '@hawiyah/react';
+import { HwAlertComponent, HwContainerComponent, HwCookieConsentComponent, HwPageHeaderComponent, HwPortalLayoutComponent, HwSiteVerificationComponent } from '@hawiyah/angular';
+import { Alert, Container, CookieConsent, PageHeader, PortalLayout, SiteVerification } from '@hawiyah/react';
 import { enhance } from '@hawiyah/vanilla';
-import { PageHeader as VuePageHeader, PortalLayout as VuePortalLayout, SiteVerification as VueSiteVerification } from '@hawiyah/vue';
-import { h as vh } from 'vue';
+import { Alert as VueAlert, Container as VueContainer, CookieConsent as VueCookieConsent, PageHeader as VuePageHeader, PortalLayout as VuePortalLayout, SiteVerification as VueSiteVerification } from '@hawiyah/vue';
+import { Fragment } from 'react';
+import { createCommentVNode, h as vh } from 'vue';
 import { h, html, mountAngular, mountReact, mountVue, type FixtureCase, type FixtureContext } from '../host';
 
-const texts = ({ t, adapter }: FixtureContext) => ({
+const texts = ({ t, adapter, params }: FixtureContext) => ({
+  empty: params.get('top') === 'none',
+  sticky: params.has('sticky'),
   stamp: {
     label: t('A government website of the Kingdom', 'موقع حكومي في المملكة'),
     detailsLabel: t('How to check', 'كيفية التحقق'),
@@ -18,6 +23,13 @@ const texts = ({ t, adapter }: FixtureContext) => ({
     httpsDescription: t('What you send is encrypted.', 'البيانات المرسلة مشفرة.'),
     domain: 'example.test',
   },
+  cookies: {
+    title: t('Cookies', 'ملفات تعريف الارتباط'),
+    description: t('This site keeps your language. Choose whether it may also count visits.', 'يحفظ هذا الموقع اللغة المختارة. حدد ما إذا كان يمكنه أيضًا إحصاء الزيارات.'),
+    acceptLabel: t('Allow counting', 'السماح بالإحصاء'),
+    rejectLabel: t('Only what is needed', 'الضروري فقط'),
+  },
+  notice: { name: t('Notice', 'تنبيه'), text: t('On Friday the portal is closed from 2 to 4 in the morning.', 'يتوقف العمل في البوابة يوم الجمعة من الساعة 2 إلى 4 صباحًا.') },
   page: {
     brand: t('Permits portal', 'بوابة التصاريح'),
     mainId: `content-${adapter}`,
@@ -40,6 +52,7 @@ const texts = ({ t, adapter }: FixtureContext) => ({
   description: t('Requests for new buildings and for changes to existing ones.', 'طلبات المباني الجديدة وتعديل المباني القائمة.'),
 });
 type Texts = ReturnType<typeof texts>;
+const tall = 'block-size: 200vh';
 
 const link = ({ label, href, current }: { label: string; href: string; current?: boolean }) => `<a class="hw-link" href="${href}"${current ? ' aria-current="page"' : ''}>${label}</a>`;
 
@@ -55,10 +68,15 @@ function vanillaStamp({ stamp }: Texts): string {
 
 const fixture: FixtureCase = {
   vanilla(root, context) {
-    const text = texts(context), { page } = text;
-    html(root, `${vanillaStamp(text)}<div class="hw-portal-layout">
-      <header class="hw-portal-header" data-hw="portal-header">
-        <a class="hw-skip-link" href="#${page.mainId}">${page.skipLabel}</a>
+    const text = texts(context), { page, cookies, notice } = text;
+    html(root, `<div class="hw-portal-layout">
+      <a class="hw-skip-link" data-hw="skip-link" href="#${page.mainId}">${page.skipLabel}</a>
+      ${text.empty ? '' : `<div class="hw-portal-layout-top">
+        ${vanillaStamp(text)}
+        <div class="hw-container"><section class="hw-cookie-consent" data-hw="cookie-consent" aria-labelledby="cookies-title"><h2 id="cookies-title">${cookies.title}</h2><p>${cookies.description}</p><div class="hw-button-group"><button class="hw-button" type="button" data-variant="primary" data-size="md" data-hw-consent="accepted">${cookies.acceptLabel}</button><button class="hw-button" type="button" data-variant="secondary" data-size="md" data-hw-consent="rejected">${cookies.rejectLabel}</button></div></section></div>
+        <div class="hw-container"><div class="hw-alert" data-tone="warning" role="region" aria-label="${notice.name}"><div class="hw-alert-content">${notice.text}</div></div></div>
+      </div>`}
+      <header class="hw-portal-header" data-hw="portal-header"${text.sticky ? ' data-variant="sticky"' : ''}>
         <a class="hw-link hw-portal-brand" href="${page.headerProps.homeHref}">${page.brand}</a>
         <button class="hw-button hw-portal-menu-toggle" type="button" data-hw-portal-toggle><span class="hw-icon" data-icon="menu-01" aria-hidden="true"></span>${page.menuLabel}</button>
         <nav aria-label="${page.navigationLabel}" data-hw-portal-navigation><ul>${page.headerProps.links.map((item) => `<li>${link(item)}</li>`).join('')}</ul></nav>
@@ -67,6 +85,7 @@ const fixture: FixtureCase = {
       <main class="hw-portal-layout-main hw-container" id="${page.mainId}" tabindex="-1">
         <nav class="hw-breadcrumb" aria-label="${page.breadcrumbLabel}"><ol>${page.breadcrumbs.map(({ label, href }) => `<li>${href ? `<a href="${href}">${label}</a>` : `<span aria-current="page">${label}</span>`}</li>`).join('')}</ol></nav>
         <header class="hw-page-header"><div class="hw-page-header-main"><div><h1>${text.title}</h1><p>${text.description}</p></div></div></header>
+        ${text.sticky ? `<div style="${tall}"></div>` : ''}
       </main>
       <footer class="hw-portal-footer">
         <div class="hw-portal-footer-main">
@@ -79,27 +98,38 @@ const fixture: FixtureCase = {
     return enhance(root);
   },
   react(root, context) {
-    const { stamp, page, title, description } = texts(context);
-    return mountReact(root, h('div', null, h(SiteVerification, stamp), h(PortalLayout, page, h(PageHeader, { title, description }))));
+    const { empty, sticky, stamp, cookies, notice, page, title, description } = texts(context);
+    const top = empty ? undefined : h(Fragment, null, h(SiteVerification, stamp), h(Container, null, h(CookieConsent, cookies)), h(Container, null, h(Alert, { tone: 'warning', role: 'region', 'aria-label': notice.name }, notice.text)));
+    const headerProps = { ...page.headerProps, ...(sticky ? { 'data-variant': 'sticky' } : {}) };
+    return mountReact(root, h(PortalLayout, { ...page, headerProps, top }, h(PageHeader, { title, description }), sticky ? h('div', { style: { blockSize: '200vh' } }) : null));
   },
   vue(root, context) {
-    const { stamp, page, title, description } = texts(context);
-    return mountVue(root, { render: () => vh('div', [vh(VueSiteVerification, stamp), vh(VuePortalLayout, page, () => vh(VuePageHeader, { title, description }))]) });
+    const { empty, sticky, stamp, cookies, notice, page, title, description } = texts(context);
+    // A slot whose v-if is false is a slot with a comment in it.
+    const top = () => empty ? [createCommentVNode('v-if')] : [vh(VueSiteVerification, stamp), vh(VueContainer, () => vh(VueCookieConsent, cookies)), vh(VueContainer, () => vh(VueAlert, { tone: 'warning', role: 'region', 'aria-label': notice.name }, () => notice.text))];
+    const headerProps = { ...page.headerProps, ...(sticky ? { 'data-variant': 'sticky' } : {}) };
+    return mountVue(root, { render: () => vh(VuePortalLayout, { ...page, headerProps }, { top, default: () => [vh(VuePageHeader, { title, description }), sticky ? vh('div', { style: tall }) : null] }) });
   },
   angular(root, context) {
     const text = texts(context);
     @Component({
       selector: 'fixture-portal-layout',
       standalone: true,
-      imports: [HwPageHeaderComponent, HwPortalLayoutComponent, HwSiteVerificationComponent],
-      template: `<hw-site-verification [label]="stamp.label" [detailsLabel]="stamp.detailsLabel" [domain]="stamp.domain" [domainLabel]="stamp.domainLabel" [domainDescription]="stamp.domainDescription" [httpsLabel]="stamp.httpsLabel" [httpsDescription]="stamp.httpsDescription" />
-        <hw-portal-layout [brand]="page.brand" [mainId]="page.mainId" [skipLabel]="page.skipLabel" [menuLabel]="page.menuLabel" [navigationLabel]="page.navigationLabel" [headerProps]="page.headerProps" [secondaryNavigation]="page.secondaryNavigation" [secondaryLabel]="page.secondaryLabel" [breadcrumbs]="page.breadcrumbs" [breadcrumbLabel]="page.breadcrumbLabel" [footerProps]="page.footerProps" [footerLabel]="page.footerLabel">
+      imports: [HwAlertComponent, HwContainerComponent, HwCookieConsentComponent, HwPageHeaderComponent, HwPortalLayoutComponent, HwSiteVerificationComponent],
+      template: `<hw-portal-layout [brand]="page.brand" [mainId]="page.mainId" [skipLabel]="page.skipLabel" [menuLabel]="page.menuLabel" [navigationLabel]="page.navigationLabel" [headerProps]="page.headerProps" [secondaryNavigation]="page.secondaryNavigation" [secondaryLabel]="page.secondaryLabel" [breadcrumbs]="page.breadcrumbs" [breadcrumbLabel]="page.breadcrumbLabel" [footerProps]="page.footerProps" [footerLabel]="page.footerLabel">
+          @if (!text.empty) {<ng-container hwPortalTop>
+            <hw-site-verification [label]="stamp.label" [detailsLabel]="stamp.detailsLabel" [domain]="stamp.domain" [domainLabel]="stamp.domainLabel" [domainDescription]="stamp.domainDescription" [httpsLabel]="stamp.httpsLabel" [httpsDescription]="stamp.httpsDescription" />
+            <hw-container><hw-cookie-consent [title]="cookies.title" [description]="cookies.description" [acceptLabel]="cookies.acceptLabel" [rejectLabel]="cookies.rejectLabel" /></hw-container>
+            <hw-container><hw-alert tone="warning" role="region" [attr.aria-label]="notice.name">{{ notice.text }}</hw-alert></hw-container>
+          </ng-container>}
           <hw-page-header [title]="text.title" [description]="text.description" />
         </hw-portal-layout>`,
     })
     class FixturePortalLayout {
       text = text;
       stamp = text.stamp;
+      cookies = text.cookies;
+      notice = text.notice;
       page = text.page;
     }
     return mountAngular(root, FixturePortalLayout);

@@ -4,7 +4,7 @@ import type { HeadingLevel, SiteVerificationOptions } from '@hawiyah/core';
 import { Icon } from './icon.js';
 import { cx, headingTag, text, useControllable, useNativeToggle } from './shared.js';
 
-interface SiteVerificationBaseProps extends ComponentPropsWithRef<'aside'>, Omit<SiteVerificationOptions, 'registrationHref' | 'registrationLabel' | 'externalLabel' | 'registrationExternal'> {
+interface SiteVerificationBaseProps extends ComponentPropsWithRef<'aside'> {
   mark?: ReactNode;
   /** Secondary elements beside the stamp, at most two, such as a share link or a link to accessibility tools. They follow
    * the disclosure and stay visible while it is closed; the region is rendered only when the prop is given. */
@@ -15,13 +15,14 @@ interface SiteVerificationBaseProps extends ComponentPropsWithRef<'aside'>, Omit
   /** Level of the two check headings, 1 to 6 (default 2). */
   headingLevel?: HeadingLevel;
 }
-/** `registrationLabel` is required with `registrationHref`; `externalLabel`, the screen-reader text of a registration link
- * that opens in a new window, is required with it too unless `registrationExternal` (on by default) is false. */
-export type SiteVerificationProps = SiteVerificationBaseProps & { registrationExternal?: boolean; externalLabel?: string } & ({ registrationHref?: undefined; registrationLabel?: string } | { registrationHref?: string; registrationLabel: string });
+/** `domainLabel` and `domainDescription` are required with `domain`, `registrationLabel` with `registrationHref`.
+ * `externalLabel`, the screen-reader text of a registration link that opens in a new window, is required with it too
+ * unless `registrationExternal` (on by default) is false. */
+export type SiteVerificationProps = SiteVerificationBaseProps & SiteVerificationOptions;
 export function SiteVerification({label, detailsLabel, domainLabel, domainDescription, httpsLabel, httpsDescription, registrationLabel, externalLabel, registrationExternal=true, domain, registrationHref, registrationNumber, mark, actions, open, defaultOpen=false, onOpenChange, headingLevel, children, className, ...props}: SiteVerificationProps) {
   const Heading=headingTag(headingLevel,2);
   const name=(key:string,value:string|undefined,when?:string)=>text('SiteVerification',key,value,when),[expanded,setExpanded]=useControllable(open,defaultOpen,onOpenChange),toggled=useNativeToggle(expanded,setExpanded);
-  const copy={label:name('label',label),detailsLabel:name('detailsLabel',detailsLabel),domainLabel:name('domainLabel',domainLabel),domainDescription:name('domainDescription',domainDescription),httpsLabel:name('httpsLabel',httpsLabel),httpsDescription:name('httpsDescription',httpsDescription),registrationLabel:registrationHref?name('registrationLabel',registrationLabel,'registrationHref is set'):undefined,externalLabel:registrationHref&&registrationExternal?name('externalLabel',externalLabel,'registrationHref is set and registrationExternal is on'):undefined};
+  const copy={label:name('label',label),detailsLabel:name('detailsLabel',detailsLabel),domainLabel:domain?name('domainLabel',domainLabel,'domain is set'):undefined,domainDescription:domain?name('domainDescription',domainDescription,'domain is set'):undefined,httpsLabel:name('httpsLabel',httpsLabel),httpsDescription:name('httpsDescription',httpsDescription),registrationLabel:registrationHref?name('registrationLabel',registrationLabel,'registrationHref is set'):undefined,externalLabel:registrationHref&&registrationExternal?name('externalLabel',externalLabel,'registrationHref is set and registrationExternal is on'):undefined};
   return <aside {...props} className={cx('hw-site-verification',className)} aria-label={props['aria-label'] ?? copy.label}>
     <details open={expanded} onToggle={toggled}>
       <summary onClick={event=>{event.preventDefault();setExpanded(held=>!held);}}>{mark && <span className="hw-verification-mark">{mark}</span>}<span>{copy.label}</span><span className="hw-verification-toggle">{copy.detailsLabel}<Icon name="arrow-down-01" /></span></summary>

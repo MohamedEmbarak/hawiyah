@@ -78,7 +78,8 @@ function pageFromClick(event${ts('MouseEvent')}) {
       </ul></nav></div></dialog>`;
     const topBar = `<header class="hw-mobile-top-bar" data-variant="main"><div class="hw-mobile-top-bar-leading">${trigger}</div><div class="hw-mobile-top-bar-copy"><h1 class="hw-mobile-top-bar-title">${portal}</h1><p class="hw-mobile-top-bar-subtitle">${account}</p></div><div class="hw-mobile-top-bar-actions">${helpLink}</div></header>`;
     const layout = `<div class="hw-portal-layout">
-  <header class="hw-portal-header" data-hw="portal-header"><a class="hw-skip-link" href="#service-content">${skip}</a><div class="hw-portal-header-main"><a class="hw-portal-brand" href="${pages[0]!.href}">${portal}</a>
+  <a class="hw-skip-link" data-hw="skip-link" href="#service-content">${skip}</a>
+  <header class="hw-portal-header" data-hw="portal-header"><div class="hw-portal-header-main"><a class="hw-portal-brand" href="${pages[0]!.href}">${portal}</a>
     <button type="button" class="hw-button hw-portal-menu-toggle" data-hw-portal-toggle>${menu}</button><nav data-hw-portal-navigation aria-label="${mainNav}"><ul>${links}</ul></nav><span>${account}</span></div></header>
   ${nav(false)}
   <main id="service-content" tabindex="-1" class="hw-portal-layout-main hw-container"><nav class="hw-breadcrumb" aria-label="${trail}"><ol><li><a href="${pages[0]!.href}">${portal}</a></li><li><span aria-current="page" data-crumb>${pages[0]!.label}</span></li></ol></nav>${markup.vanilla.replaceAll('h2','h1')}</main>

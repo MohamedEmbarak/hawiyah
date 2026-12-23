@@ -33,7 +33,7 @@ remaining header API (`homeHref`, `links`, `navigationId`, `actions`,
 for the headings they print. Their types are exported as `PortalLayoutHeaderProps` and
 `PortalLayoutFooterProps`; Vue and Angular use the same shape. `mainId` is generated with React `useId` unless supplied.
 `headerProps.notice` renders in `div.hw-portal-notice`, a direct child of the header
-between the skip link and the brand; it is application content with no role and no
+before the brand; it is application content with no role and no
 text requirement. Actions render in `div.hw-portal-header-actions`, which replaces
 `hw-portal-actions`. Each container exists only when its content is given.
 
@@ -43,6 +43,27 @@ takes its accessible name from `brandLabel`, which is written as `aria-label` on
 the header brand link (or on the header brand container, a div with `role="img"`, when
 `homeHref` is an empty string; it defaults to `'/'`) and, with `role="group"`, on the footer brand marks. In development, a mounted brand with no text, no `aria-label` and no
 image `alt` warns once through `console.warn`; server rendering never warns.
+
+## Above the header
+
+The skip link is the first element of the layout. `top` follows it, over the full
+width of the page: the stamp of the platform, the question about cookies, then a
+notice for the whole site, in this order. Put content that belongs to the text column
+in a `Container`. Each part is a landmark with a name of its own; the region
+(`div.hw-portal-layout-top`) has no role and exists only while `top` is given.
+The region scrolls away; only the header can stay in view.
+
+```tsx
+<PortalLayout {...layout} top={<>
+  <SiteVerification {...stamp} />
+  {!cookies.answered && <Container><CookieConsent {...cookieTexts} onConsent={save} /></Container>}
+  {closing && <Container><Alert role="region" aria-label="تنبيه" tone="warning">{closing}</Alert></Container>}
+</>}>…</PortalLayout>
+```
+
+Decide on the server whether the question and the notice are shown, for example from
+a cookie of the request: a part that appears after the first paint moves the page
+under the reader.
 
 For English, set `lang="en" dir="ltr"` and pass English texts. Language and
 direction are independent attributes.

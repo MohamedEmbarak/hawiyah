@@ -112,8 +112,8 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
   'portal-layout': {
     summary: 'Start a public service portal with a responsive header, secondary navigation, breadcrumb, main container and footer already composed.',
     usage: `<div class="hw-portal-layout" lang="ar" dir="rtl">
+  <a class="hw-skip-link" data-hw="skip-link" href="#portal-content">انتقل إلى المحتوى</a>
   <header class="hw-portal-header" data-hw="portal-header">
-    <a class="hw-skip-link" href="#portal-content">انتقل إلى المحتوى</a>
     <a class="hw-portal-brand" href="./">هوية</a>
     <button class="hw-button hw-portal-menu-toggle" type="button" data-hw-portal-toggle>القائمة</button>
     <nav aria-label="التنقل الرئيسي" data-hw-portal-navigation><ul><li><a href="./services" aria-current="page">الخدمات</a></li></ul></nav>
@@ -127,13 +127,14 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
 </div>`,
     api: [
       { name: 'brand / lang / dir / mainId', type: 'content / string', description: 'Brand content is required; brandLabel names an artwork-only brand. lang and dir are rendered only when the application supplies them. Generated mainId connects the skip link to the focusable main; explicit IDs must be unique.' },
+      { name: 'top / #top / [hwPortalTop] / .hw-portal-layout-top', type: 'content', description: 'What stands above the header, over the full width: the stamp of the platform, the question about cookies, a notice for the whole site. Each part is a landmark with a name. The region scrolls away and takes no space while it is empty.' },
       { name: 'headerProps / footerProps', type: 'PortalLayoutHeaderProps / PortalLayoutFooterProps (Hw prefix in Angular)', description: 'One shape in every adapter. headerProps configures homeHref, links, navigationId and headingLevel; React also takes actions and notice there. footerProps configures links, groups, legalLinks, description, copyright and the required externalLabel. Top-level skipLabel, menuLabel and navigationLabel are required; footerLabel is required when footerProps.links is given.' },
-      { name: 'Vue slots / Angular projection', type: 'application content', description: 'Vue slots: brand, notice, actions, footer, support, partners and default. Angular projection: [hwBrand], [hwPortalNotice], [hwPortalActions], [hwFooterBrand], [hwFooterSupport], [hwFooterPartners], [hwPortalFooter] and default.' },
+      { name: 'Vue slots / Angular projection', type: 'application content', description: 'Vue slots: top, brand, notice, actions, footer, support, partners and default. Angular projection: [hwPortalTop], [hwBrand], [hwPortalNotice], [hwPortalActions], [hwFooterBrand], [hwFooterSupport], [hwFooterPartners], [hwPortalFooter] and default.' },
       { name: 'secondaryNavigation / breadcrumbs', type: 'readonly item arrays', description: 'Optional navigation and breadcrumb collections. secondaryLabel and breadcrumbLabel are required when their collections are given. Breadcrumb items use label/href; React/Vue also accept current.' },
       { name: 'Vanilla .hw-portal-layout', type: 'semantic HTML', description: 'Compose the shared classes with one main landmark and enhance only the marked header. The embedded gallery substitutes a section for main to avoid nesting page landmarks.' },
     ],
     lifecycle: ['Render one shell around application content; the application supplies a page heading, routes and data.', 'Enhance vanilla header markup after mounting and release it before replacement. Framework components own their DOM and event cleanup.', 'Update current links, breadcrumb and title together on route changes. Route focus and document.title remain application responsibilities.'],
-    accessibility: ['The skip target is programmatically focusable. Keep one main landmark per document.', 'Name the primary, secondary, breadcrumb and footer landmarks distinctly.', 'Set lang and dir for the active language, and supply all content and accessible labels in that language. Direction may be configured independently.'],
+    accessibility: ['The skip link is the first element of the layout and its target is programmatically focusable. Keep one main landmark per document.', 'Name the primary, secondary, breadcrumb and footer landmarks distinctly.', 'Set lang and dir for the active language, and supply all content and accessible labels in that language. Direction may be configured independently.'],
     variants: ['Header and footer', 'Secondary navigation and breadcrumb', 'Arabic/RTL or English/LTR'], related: ['portal-header', 'secondary-nav', 'portal-footer', 'breadcrumb', 'app-shell'],
     frameworkNotes: 'React/Vue export PortalLayout. Angular exports HwPortalLayoutComponent with selector hw-portal-layout. See each package PORTAL.md and run its native example with ?preview=portal. Supply stable explicit mainId/navigationId values when independently serializing Angular app roots; Angular SSR/hydration is not claimed verified.',
     limitations: ['48rem disclosure breakpoint is Hawiyah policy. Layout uses semantic theme tokens and adds no animation.', 'No route loader, authentication, government asset entitlement or DGA certification is implied.'], source: 'packages/styles/src/components/portal-layout.css',

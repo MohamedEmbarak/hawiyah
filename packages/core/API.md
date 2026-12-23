@@ -549,7 +549,9 @@ an empty string counts as not given. A name in braces that the text does not hav
 stays as written and is reported once in development.
 
 `resetTextWarnings()` clears the once-only memory, for tests. `SiteVerificationLabels` is
-the shape of the texts of SiteVerification; every label is required.
+the shape of the texts of SiteVerification. `SiteVerificationOptions` are the data and texts a
+component takes: the texts about the domain are required with `domain`, `registrationLabel` with
+`registrationHref`.
 
 ## Copying text
 

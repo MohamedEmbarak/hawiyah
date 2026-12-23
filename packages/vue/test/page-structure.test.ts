@@ -1,7 +1,7 @@
 // The structure the four adapters share: heading levels, item content, the parts of PageHeader and PortalLayout, and the
 // first focus of a dialog. packages/react/react.page-structure.test.tsx and packages/{angular,vanilla}/test hold the same case ids.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createApp, createSSRApp, defineComponent, h, nextTick, ref, shallowRef, type App, type Slots, type VNode } from 'vue';
+import { createApp, createCommentVNode, createSSRApp, defineComponent, h, nextTick, ref, shallowRef, type App, type Slots, type VNode } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -162,6 +162,27 @@ describe('PortalLayout', () => {
   });
   it('[PORTAL-LAYOUT-04] the server renders the shell that the client hydrates', async () => {
     const server = await hydrates(() => h(PortalLayout, layout, page)); expect(host.innerHTML).toBe(server); expect(links('Footer')).toEqual(['/contact']);
+  });
+  const parts = () => Array.from(q('.hw-portal-layout').children, child => child.classList[0]);
+  it('[PORTAL-LAYOUT-05] #top stands between the skip link and the header, and the header prints no second skip link', () => {
+    mount(() => h(PortalLayout, layout, { ...page, top: () => [h('aside', { 'aria-label': 'Site' }, 'Checked'), h('section', { 'aria-label': 'Notice' }, 'Closed on Friday')] }));
+    expect(parts()).toEqual(['hw-skip-link', 'hw-portal-layout-top', 'hw-portal-header', 'hw-secondary-nav', 'hw-portal-layout-main', 'hw-portal-footer']);
+    expect(Array.from(q('.hw-portal-layout-top').children, child => child.localName)).toEqual(['aside', 'section']); expect(q('.hw-portal-layout-top').getAttributeNames()).toEqual(['class']);
+    expect(host.querySelectorAll('.hw-skip-link')).toHaveLength(1); expect(q('.hw-skip-link').textContent).toBe('Skip to content'); expect(warnings()).toEqual([]);
+  });
+  it('[PORTAL-LAYOUT-06] without content there is no region above the header', async () => {
+    const shown = ref(false); mount(() => h(PortalLayout, layout, { ...page, top: () => shown.value ? h('p', 'Closed') : createCommentVNode('v-if') }));
+    expect(parts().slice(0, 2)).toEqual(['hw-skip-link', 'hw-portal-header']);
+    shown.value = true; await nextTick(); expect(parts().slice(0, 3)).toEqual(['hw-skip-link', 'hw-portal-layout-top', 'hw-portal-header']);
+  });
+});
+
+describe('SiteVerification', () => {
+  const rest = { label: checks.label, detailsLabel: checks.detailsLabel, httpsLabel: checks.httpsLabel, httpsDescription: checks.httpsDescription };
+  it('[SITE-VERIFICATION-02] the texts about the domain are asked for only with a domain', () => {
+    mount(() => h(SiteVerification, rest)); expect(host.querySelectorAll('.hw-verification-checks section')).toHaveLength(1); expect(warnings()).toEqual([]);
+    app!.unmount(); mount(() => h(SiteVerification, { ...rest, domain: 'example.test' })); expect(host.querySelectorAll('.hw-verification-checks section')).toHaveLength(2);
+    for (const name of ['domainLabel', 'domainDescription']) expect(warnings().filter(message => message.includes(`SiteVerification requires "${name}"`) && message.includes('domain is set')), name).toHaveLength(1);
   });
 });
 

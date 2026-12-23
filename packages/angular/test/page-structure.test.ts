@@ -125,6 +125,28 @@ describe('hw-portal-layout', () => {
     expect(bare.querySelector('.hw-secondary-nav, .hw-breadcrumb')).toBeNull(); expect(bare.querySelector('.hw-portal-footer-support')!.hasAttribute('hidden')).toBe(true); expect(warnings).toEqual([]);
     page(layout(''), state); for (const name of ['secondaryLabel', 'breadcrumbLabel', 'footerLabel']) expect(warnings.filter(message => message.includes(`hw-portal-layout requires "${name}"`)), name).toHaveLength(1);
   });
+  // The hosts of the other components stand between the layout and the element that carries the class.
+  const parts = (root: Element) => Array.from(root.querySelector('.hw-portal-layout')!.children, child => (child.className ? child : child.firstElementChild!).classList[0]);
+  it('[PORTAL-LAYOUT-05] [hwPortalTop] stands between the skip link and the header, and the header prints no second skip link', () => {
+    const warnings = missingTextWarnings(), { root } = page(layout().replace('<h1>', '<ng-container hwPortalTop><aside aria-label="Site">Checked</aside><section aria-label="Notice">Closed on Friday</section></ng-container><h1>'), state), top = root.querySelector('.hw-portal-layout-top')!;
+    expect(parts(root)).toEqual(['hw-skip-link', 'hw-portal-layout-top', 'hw-portal-header', 'hw-secondary-nav', 'hw-portal-layout-main', 'hw-portal-footer']);
+    expect(Array.from(top.children, child => child.localName)).toEqual(['aside', 'section']); expect(top.getAttribute('role')).toBeNull(); expect(top.matches(':empty')).toBe(false);
+    expect(root.querySelectorAll('.hw-skip-link')).toHaveLength(1); expect(root.querySelector('.hw-skip-link')!.textContent).toBe('Skip to content'); expect(root.querySelector('main')!.children).toHaveLength(2); expect(warnings).toEqual([]);
+  });
+  it('[PORTAL-LAYOUT-06] without content the region above the header is empty, so the stylesheet hides it', () => {
+    const { root, update } = page(layout().replace('<h1>', '@if (closed) {<p hwPortalTop>Closed</p>}<h1>'), { ...state, closed: false }), top = root.querySelector('.hw-portal-layout-top')!;
+    expect(top.matches(':empty')).toBe(true); update({ closed: true }); expect(top.textContent).toBe('Closed');
+  });
+});
+
+describe('hw-site-verification', () => {
+  const rest = checks.replace(/ domain\w*="[^"]*"/g, '');
+  it('[SITE-VERIFICATION-02] the texts about the domain are asked for only with a domain', () => {
+    const warnings = missingTextWarnings(); expect(rest).not.toContain('omain');
+    expect(page(`<hw-site-verification ${rest} />`).root.querySelectorAll('.hw-verification-checks section')).toHaveLength(1); expect(warnings).toEqual([]);
+    expect(page(`<hw-site-verification ${rest} domain="example.test" />`).root.querySelectorAll('.hw-verification-checks section')).toHaveLength(2);
+    for (const name of ['domainLabel', 'domainDescription']) expect(warnings.filter(message => message.includes(`hw-site-verification requires "${name}"`) && message.includes('domain is set')), name).toHaveLength(1);
+  });
 });
 
 describe('first focus of hw-dialog and hw-drawer', () => {

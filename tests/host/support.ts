@@ -12,6 +12,8 @@ export interface OpenOptions {
   mode?: 'light' | 'dark';
   adapters?: readonly Adapter[];
   viewport?: { width: number; height: number };
+  /** What the case itself reads from the address. */
+  params?: Record<string, string>;
 }
 
 /** Opens one fixture case and waits until every requested adapter has mounted. */
@@ -23,6 +25,7 @@ export async function openCase(page: Page, id: string, options: OpenOptions = {}
     dir: options.dir ?? (lang === 'ar' ? 'rtl' : 'ltr'),
     mode: options.mode ?? 'light',
     adapters: (options.adapters ?? ADAPTERS).join(','),
+    ...options.params,
   });
   if (options.viewport) await page.setViewportSize(options.viewport);
   const errors: string[] = [];
