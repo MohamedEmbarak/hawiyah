@@ -47,7 +47,9 @@ export function useNavigationGroups(items: readonly Item[], { expanded, defaultE
     setHeld(current => followNavigationGroups(groups, previous, current, named, exclusive));
   });
   const open = getOpenNavigationGroups(groups, held, exclusive);
-  return { open, exclusive, currentShown: isNavigationCurrentShown(groups, open), toggle: (id: string, next: boolean) => setHeld(current => toggleNavigationGroup(groups, current, id, next, exclusive)) };
+  /** Without `next` the group is opened or closed: a second press in the same task turns the first one back. */
+  const toggle = (id: string, next?: boolean) => setHeld(current => toggleNavigationGroup(groups, current, id, next ?? !getOpenNavigationGroups(groups, current, exclusive).includes(id), exclusive));
+  return { open, exclusive, currentShown: isNavigationCurrentShown(groups, open), toggle };
 }
 interface Shared extends Pick<ReturnType<typeof useNavigationGroups>, 'open' | 'exclusive' | 'toggle'> { id: string; Heading: 'h2'; externalLabel: () => string | undefined; onAction?: (id: string) => void }
 /** Where a list stands: the group around it, its position for ids, and whether a section holds it. */
@@ -62,7 +64,7 @@ function RowContent({ item, externalLabel }: { item: Row; externalLabel?: string
 function Group({ item, shared, place }: { item: Exclude<Row, { type: 'action' }>; shared: Shared; place: Place }) {
   const open = shared.open.includes(item.id), native = useNativeToggle(open, next => shared.toggle(item.id, next));
   return <details className="hw-navigation-drawer-group" name={shared.exclusive ? `${shared.id}-${place.parent}` : undefined} open={open} data-current={isNavigationGroupCurrent(item) ? 'true' : undefined} onToggle={native}>
-    <summary className="hw-navigation-drawer-row" onClick={event => { event.preventDefault(); shared.toggle(item.id, !open); }}><RowContent item={item} /></summary>
+    <summary className="hw-navigation-drawer-row" onClick={event => { event.preventDefault(); shared.toggle(item.id); }}><RowContent item={item} /></summary>
     <Entries items={getNavigationGroupEntries<Item>(item)} shared={shared} place={{ ...place, parent: item.id }} />
   </details>;
 }

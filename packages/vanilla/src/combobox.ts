@@ -1,9 +1,10 @@
 import { observeFieldValue, observeFormReset } from '@hawiyah/core';
 import type { Option } from '@hawiyah/core';
-import { createCleanup, createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, observeFailedSubmission, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
+import { createCleanup, createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, observeFailedSubmission, observeScriptFocus, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
 import type { ComboboxEvent } from '@hawiyah/core/internal';
-import { emit, ensureId, eventElement, keywords, nativeChange, remember, rememberValidity, required, requireText, templated, text, validityMessage } from './dom.js';
+import { emit, ensureId, eventElement, focusOn, keywords, nativeChange, remember, rememberValidity, required, requireText, templated, text, validityMessage } from './dom.js';
 import { bindSettings } from './provider.js';
+import type { FocusableController } from './value-controller.js';
 
 export interface ComboboxOptions {
   value?: string;
@@ -18,7 +19,7 @@ export interface ComboboxOptions {
   onQueryChange?: (query: string) => void;
 }
 
-export interface ComboboxController {
+export interface ComboboxController extends FocusableController {
   readonly value: string;
   readonly open: boolean;
   select(value: string): void;
@@ -162,9 +163,9 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     if (canOpen()) query(); else render();
   });
   // Focus opens the popup, as in the framework adapters; a click covers an input that already has focus.
-  // The focus the controller itself gives the input after a selection does not reopen it.
-  let refocusing = false;
-  scope.listen(input, 'focus', () => { if (!state.open && !refocusing) show(); });
+  // Focus that a script moves here does not: focus() of the controller, a link of an ErrorSummary, or the selection below.
+  const script = observeScriptFocus(input); scope.add(script.destroy);
+  scope.listen(input, 'focus', () => { if (!state.open && !script.active) show(); });
   scope.listen(input, 'click', () => { if (!state.open) show(); });
   scope.listen(input, 'keydown', event => {
     const keyboard = event as KeyboardEvent;
@@ -195,7 +196,7 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     const option = eventElement(event)?.closest<HTMLElement>('[data-hw-value]');
     if (!option || !nodes.includes(option) || option.hidden || isDisabled(option)) return;
     select(option.dataset.hwValue ?? '');
-    refocusing = true; input.focus(); refocusing = false;
+    input.focus();
   });
   scope.listen(root, 'focusout', event => {
     const related = (event as FocusEvent).relatedTarget as Node | null;
@@ -206,7 +207,7 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     if (!target || !root.contains(target)) close();
   });
   const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
-  const reset = observeFormReset(input, () => { failed = false; applyInvalid(); send({ type: 'reset', value: initialValue }); });
+  const reset = observeFormReset(input, () => send({ type: 'reset', value: initialValue }));
   scope.add(() => reset.destroy());
   const Observer = input.ownerDocument.defaultView?.MutationObserver;
   if (Observer) {
@@ -221,5 +222,5 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     scope.add(() => observer.disconnect());
   }
   render();
-  return { get value() { return state.value; }, get open() { return state.open; }, select, show, close, destroy: () => scope.destroy() };
+  return { get value() { return state.value; }, get open() { return state.open; }, select, show, close, focus: focusOn(scope, () => input), destroy: () => scope.destroy() };
 }

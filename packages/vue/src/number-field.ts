@@ -5,7 +5,7 @@ import type { NumberStepRules } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { decorate } from "./field.js";
 import { Icon } from "./icon.js";
-import { appearanceProps, decorationProps, needText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { appearanceProps, controlHandle, decorationProps, needText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
 
 export const NumberField = defineComponent({
   name: "HwNumberField",
@@ -39,7 +39,7 @@ export const NumberField = defineComponent({
     useFormReset(element, () => model.set(props.defaultValue), () => {
       if (element.value) element.value.value = shown();
     });
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     const step = (direction: "up" | "down", label: string) =>
       h(
         Button,

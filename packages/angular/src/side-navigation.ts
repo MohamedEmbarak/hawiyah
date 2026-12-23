@@ -11,13 +11,12 @@ export type HwSideNavigationItem = HwNavigationDrawerItem;
 /** The page list of NavigationDrawer outside a drawer. The host element is the navigation landmark, because a sticky box must
  * be the child of the application's column. Header and footer are always rendered, because a component cannot know whether
  * something is projected; the stylesheet hides an empty one. */
-@Component({ selector: 'hw-side-navigation, nav[hwSideNavigation]', standalone: true, imports: [HwIconComponent, NgTemplateOutlet], host: { class: 'hw-side-navigation hw-navigation-drawer-nav', '[attr.role]': 'role', '[attr.data-sticky]': "sticky ? 'true' : null", '[attr.data-surface]': 'surface', '[attr.data-collapsible]': "collapsible ? 'true' : null", '[attr.data-open]': 'collapsible ? open : null' }, template: `@if (collapsible) {<button #toggle type="button" class="hw-button hw-side-navigation-toggle" data-variant="secondary" [attr.aria-expanded]="open" [attr.aria-controls]="part('header') + ' ' + part('body') + ' ' + part('footer')" (click)="setOpen(!open)"><hw-icon name="menu-01" />{{ texts.need('label', label, 'collapsible is set') }}</button>}<div class="hw-side-navigation-header" [attr.id]="part('header')"><ng-content select="[hwSideNavigationHeader]" /></div><div #body class="hw-side-navigation-body" [attr.id]="part('body')">${navigationListOutlet()}</div><div class="hw-side-navigation-footer" [attr.id]="part('footer')"><ng-content select="[hwSideNavigationFooter]" /></div>${navigationListTemplate}` })
+@Component({ selector: 'hw-side-navigation, nav[hwSideNavigation]', exportAs: 'hwSideNavigation', standalone: true, imports: [HwIconComponent, NgTemplateOutlet], host: { class: 'hw-side-navigation hw-navigation-drawer-nav', '[attr.role]': 'role', '[attr.data-sticky]': "sticky ? 'true' : null", '[attr.data-surface]': 'surface', '[attr.data-collapsible]': "collapsible ? 'true' : null", '[attr.data-open]': 'collapsible ? open : null' }, template: `@if (collapsible) {<button #toggle type="button" class="hw-button hw-side-navigation-toggle" data-variant="secondary" [attr.aria-expanded]="open" [attr.aria-controls]="part('header') + ' ' + part('body') + ' ' + part('footer')" (click)="setOpen(!open)"><hw-icon name="menu-01" />{{ texts.need('label', label, 'collapsible is set') }}</button>}<div class="hw-side-navigation-header" [attr.id]="part('header')"><ng-content select="[hwSideNavigationHeader]" /></div><div #body class="hw-side-navigation-body" [attr.id]="part('body')">${navigationListOutlet()}</div><div class="hw-side-navigation-footer" [attr.id]="part('footer')"><ng-content select="[hwSideNavigationFooter]" /></div>${navigationListTemplate}` })
 export class HwSideNavigationComponent extends HwNavigationList {
   /** The same array NavigationDrawer takes. The application marks the current page with `current` on each route change. */
   @Input({ required: true }) override items: readonly HwNavigationDrawerItem[] = [];
-  /** Accessible name of the navigation landmark. Required unless the element itself carries aria-label or aria-labelledby.
-   * While it is given it is the aria-label of the element; give one source of the name. With `collapsible` it is also the
-   * text of the button. */
+  /** Accessible name of the navigation landmark, and with `collapsible` the text of the button. An aria-label or
+   * aria-labelledby on the element names the landmark instead. */
   @Input() label = '';
   private readonly name = injectHostAttribute('aria-label');
   /** From 64rem the navigation stays in view and scrolls inside its own box. */
@@ -53,7 +52,7 @@ export class HwSideNavigationComponent extends HwNavigationList {
   private reveal(): void { if (this.currentShown && !revealNavigationCurrent(this.body?.nativeElement)) revealNavigationCurrent(this.host); }
   override ngDoCheck(): void {
     super.ngDoCheck();
-    this.name.set(this.label || null);
+    this.name.offer(this.label || null);
     if (!this.label && !hostHasName(this.host)) this.texts.need('label', this.label);
     const now = `${getNavigationCurrentId(this.items)} ${this.currentShown} ${this.open}`;
     if (now !== this.revealed) { this.revealed = now; afterNextRender(() => { this.reveal(); }, { injector: this.injector }); }

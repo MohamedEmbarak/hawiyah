@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openLook, ratio, wear } from './look';
 import { qualityCases } from './quality';
 import { reported } from './request-parts';
@@ -75,6 +75,33 @@ test('[side-navigation-groups] the group of the current page is open and marked 
     expect.soft((await reported(page, adapter)).length, adapter).toBe(1);
   }
 });
+
+// The navigation stays in the window beside a long page, so a test opens one adapter.
+for (const adapter of ADAPTERS)
+  test(`[side-navigation-sticky] ${adapter}: the list alone scrolls between its header and its footer, and in a low window the three scroll together`, async ({ page }) => {
+    const nav = section(page, adapter).locator('[data-look="page"] .hw-side-navigation'), current = nav.locator('[aria-current="page"]'), part = (name: string) => nav.locator(`.hw-side-navigation-${name}`);
+    // Whether a box is lower than its content, and whether it has been scrolled.
+    const scroll = (locator: Locator) => locator.evaluate((node) => [node.scrollHeight > node.clientHeight, node.scrollTop > 0]), end = (locator: Locator, top: number) => locator.evaluate((node, to) => { node.scrollTop = to; }, top);
+    const within = async (inner: Locator, outer: Locator) => { const [small, large] = [await box(inner), await box(outer)]; return small.top >= large.top - 0.5 && small.bottom <= large.bottom + 0.5; };
+
+    await openCase(page, 'side-navigation-sticky', { adapters: [adapter], viewport: { width: 1100, height: 600 } });
+    expect([await scroll(nav), await scroll(part('body'))]).toEqual([[false, false], [true, true]]);
+    expect(await within(current, part('body')), 'the list starts at the current page').toBe(true);
+    // The page moves on, and the navigation stands whole in the window, wherever its list is.
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect.poll(async () => { const { top, bottom } = await box(nav); return [top, bottom]; }).toEqual([16, 584]);
+    for (const top of [0, 9999]) { await end(part('body'), top); for (const name of ['header', 'footer']) expect(await within(part(name), nav), `${name} at ${top}`).toBe(true); }
+
+    // A window lower than 30rem has no room for two parts that stay.
+    await openCase(page, 'side-navigation-sticky', { adapters: [adapter], viewport: { width: 1100, height: 440 } });
+    expect([await scroll(nav), await scroll(part('body'))]).toEqual([[true, true], [false, false]]);
+    expect(await within(current, nav), 'the navigation starts at the current page').toBe(true);
+    await end(nav, 9999); expect([await within(part('header'), nav), await within(part('footer'), nav)]).toEqual([false, true]);
+
+    // Below 64rem it is as high as its content and leaves with the page.
+    await page.setViewportSize({ width: 1000, height: 600 });
+    expect([await scroll(nav), await scroll(part('body'))]).toEqual([[false, false], [false, false]]);
+  });
 
 for (const theme of ['dga', 'hawiyah']) for (const mode of ['light', 'dark'] as const)
   test(`[side-navigation-look] rows can be read and told apart on grey and on the page (${theme}, ${mode})`, async ({ page }) => {

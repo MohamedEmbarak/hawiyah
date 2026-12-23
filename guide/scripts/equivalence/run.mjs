@@ -343,7 +343,8 @@ export function documentReferenceError(reference, { changelog = readChangelog(),
 /**
  * The designed differences of one component: { emptyClasses, vanillaAttributes,
  * angularHosts }, where angularHosts maps each listed Angular host element to the tag
- * it is compared with ({ 'hw-avatar': 'span' }).
+ * it is compared with ({ 'hw-avatar': 'span' }). An entry about the host of its own
+ * component applies wherever that component is used.
  */
 export function designedOf(id, lists) {
   // A guide or a template composes components, so the designed differences of every component apply to its groups.
@@ -351,7 +352,8 @@ export function designedOf(id, lists) {
   return {
     emptyClasses: [...new Set(lists.empty.filter(own).map((entry) => entry.class))],
     vanillaAttributes: [...new Set(lists.hooks.filter(own).map((entry) => entry.attribute))],
-    angularHosts: Object.fromEntries((lists.hosts ?? []).filter(own).map((entry) => [entry.element, entry.tag])),
+    // The host of a component (hw-icon of icon) also stands inside other components, as the icon of an Alert does.
+    angularHosts: Object.fromEntries((lists.hosts ?? []).filter((entry) => own(entry) || entry.element === `hw-${entry.component}`).map((entry) => [entry.element, entry.tag])),
   };
 }
 

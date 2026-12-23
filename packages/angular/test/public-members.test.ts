@@ -7,6 +7,7 @@ import { reflectComponentType, type Type } from '@angular/core';
 import ts from 'typescript';
 import { expect, it } from 'vitest';
 import * as library from '@hawiyah/angular';
+import { valueControls } from './fixtures/scenarios';
 
 const compiler = { strict: true, noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts'], skipLibCheck: true, types: [] };
 const message = (diagnostic: ts.Diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ').split('.')[0]!;
@@ -16,10 +17,11 @@ const methods: Record<string, string[]> = {
   HwIdSource: ['next'],
   // HW_FIELD: what a field offers to the control inside it.
   HwFieldComponent: ['descriptionIds', 'invalid', 'labelId'],
-  HwSearchFieldComponent: ['focus'], HwDateFieldsComponent: ['focus'], HwIdentifierFieldComponent: ['focus'],
-  HwIconButtonComponent: ['focus'], HwCopyButtonComponent: ['focus'], HwErrorSummaryComponent: ['focus'], HwConfirmationPanelComponent: ['focus'], HwResultsViewComponent: ['focus'],
+  // Every form control, and the other components that have a control or a title to focus.
+  ...Object.fromEntries([...valueControls, 'HwButtonDirective', 'HwLinkComponent', 'HwSkipLinkComponent', 'HwIconButtonComponent', 'HwCopyButtonComponent', 'HwCardComponent', 'HwFeedbackComponent', 'HwTabsComponent', 'HwCollapsibleComponent', 'HwFilterGroupComponent',
+    'HwPageHeaderComponent', 'HwResultsViewComponent', 'HwConfirmationPanelComponent', 'HwErrorSummaryComponent'].map(name => [name, ['focus']])),
   HwDialogComponent: ['close', 'show'], HwDrawerComponent: ['close', 'show'], HwNavigationDrawerComponent: ['close', 'show'],
-  HwPopoverComponent: ['close', 'show', 'toggle'], HwMenuComponent: ['close', 'show', 'toggle'], HwPortalHeaderComponent: ['close'],
+  HwPopoverComponent: ['close', 'focus', 'show', 'toggle'], HwMenuComponent: ['close', 'focus', 'show', 'toggle'], HwPortalHeaderComponent: ['close'],
 };
 const hooks = ['writeValue', 'registerOnChange', 'registerOnTouched', 'setDisabledState', 'validate', 'registerOnValidatorChange'];
 
@@ -50,4 +52,11 @@ it('[SURFACE-03] a list input takes a read-only list and reports a list the appl
     `Property 'panelId' does not exist on type 'HwTabComponent'`,
     `Property 'triggerKey' does not exist on type 'HwMenuComponent'`,
   ]);
+}, 240_000);
+
+it('[SURFACE-10] an input with a fixed set of values takes only these, as in React and Vue', () => {
+  const options = { ...compiler, experimentalDecorators: true, strictTemplates: true }, fixture = resolve(import.meta.dirname, 'fixtures/closed-sets.ts');
+  const program = new NgtscProgram([fixture], options, ts.createCompilerHost(options));
+  expect([...program.getTsOptionDiagnostics(), ...program.getTsSyntacticDiagnostics(), ...program.getTsSemanticDiagnostics()].map(message)).toEqual([]);
+  expect(program.getNgSemanticDiagnostics().map(diagnostic => /^Type '"?(\w+)"?' is not assignable/.exec(message(diagnostic))?.[1])).toEqual(['round', 'xl', 'large', '7']);
 }, 240_000);

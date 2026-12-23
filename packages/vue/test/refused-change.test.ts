@@ -59,3 +59,12 @@ it('[REFUSED-02] a radio that the application has not bound keeps the choice of 
   const app = createApp({ render: () => h('div', options.map(option => h(Radio, { ...option, name: 'x', defaultValue: 'a' }))) }); apps.push(app); app.mount(container);
   click('input', 1)(); await nextTick(); await nextTick(); expect(checked()).toEqual([false, true]);
 });
+it('[REFUSED-03] a radio that the application has not bound reports each choice, also an earlier one again, and the one that a form reset brings back', async () => {
+  container = document.createElement('div'); document.body.append(container); const settled = async () => { await nextTick(); await nextTick(); };
+  const app = createApp({ render: () => h('form', options.map(option => h(Radio, { ...option, name: 'x', defaultValue: 'a', 'onUpdate:modelValue': hear }))) }); apps.push(app); app.mount(container); await settled();
+  for (const index of [1, 0, 1]) { click('input', index)(); await settled(); } expect(heard).toEqual(['b', 'a', 'b']); expect(checked()).toEqual([false, true]);
+  all<HTMLFormElement>('form')[0]!.reset(); await settled(); expect(heard).toEqual(['b', 'a', 'b', 'a']); expect(checked()).toEqual([true, false]);
+  // Radios without a name are no group: the browser lets each keep its mark.
+  heard.length = 0; app.unmount(); const single = createApp({ render: () => h('div', options.map(option => h(Radio, { ...option, 'onUpdate:modelValue': hear }))) }); apps.splice(0, 1, single); single.mount(container); await settled();
+  click('input', 0)(); await settled(); click('input', 1)(); await settled(); expect(checked()).toEqual([true, true]);
+});

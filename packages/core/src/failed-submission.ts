@@ -4,16 +4,18 @@ export interface FailedSubmissionObserver { refresh(): void; destroy(): void }
 
 const controls = 'input, select, textarea';
 
-/** Follows the failed submission of `control`, a native control or the element that groups several
- * (CONTRACT.md "Validation state"). `report(true)` runs when a native `invalid` event fires, and
+/** Follows the failed submission of `control` (CONTRACT.md "Validation state"): a native control, the element that groups
+ * several, or their list when that element can hold others too. `report(true)` runs when a native `invalid` event fires, and
  * `report(false)` when every enabled native control is valid after a value change, and after a form reset.
  * A state that does not change can be reported again. Call `refresh` after a change that fires no event.
  * `later` runs the check of a value change once a framework that renders after the event has applied the value and its rules. */
-export function observeFailedSubmission(control: Element, report: (failed: boolean) => void, later = (check: () => void): void => check()): FailedSubmissionObserver {
-  const doc = control.ownerDocument;
-  const origin = typeof control.getRootNode === 'function' ? control.getRootNode() : doc;
-  if (!doc || typeof origin?.addEventListener !== 'function') return { refresh() {}, destroy() {} };
-  const natives = () => (control.matches(controls) ? [control] : Array.from(control.querySelectorAll(controls))) as HTMLInputElement[];
+export function observeFailedSubmission(control: Element | readonly Element[], report: (failed: boolean) => void, later = (check: () => void): void => check()): FailedSubmissionObserver {
+  const parts = (Array.isArray(control) ? control : [control]) as readonly Element[];
+  const first = parts[0];
+  const doc = first?.ownerDocument;
+  const origin = typeof first?.getRootNode === 'function' ? first.getRootNode() : doc;
+  if (!first || !doc || typeof origin?.addEventListener !== 'function') return { refresh() {}, destroy() {} };
+  const natives = () => parts.flatMap(part => part.matches(controls) ? [part] : Array.from(part.querySelectorAll(controls))) as HTMLInputElement[];
   // A disabled control is not validated, whatever its validity still says.
   const refresh = () => { if (natives().every(native => native.matches(':disabled') || native.validity?.valid !== false)) report(false); };
   let failures = 0, known = 0;
@@ -24,17 +26,17 @@ export function observeFailedSubmission(control: Element, report: (failed: boole
     const target = event.target as Element;
     // The browser fires `change` right after the `input` of a choice, and a component takes the choice, or takes it back, with `change`.
     if (event.type === 'input' && target.matches?.('[type=checkbox], [type=radio], select')) return;
-    if (control.contains(target) || peer(target as HTMLInputElement)) later(refresh);
+    if (parts.some(part => part.contains(target)) || peer(target as HTMLInputElement)) later(refresh);
   };
   // The root is heard last: the listeners of the application and of a framework have set the value and the custom validity.
   const targets: EventTarget[] = origin.nodeType !== 9 && !(origin.nodeType === 11 && 'host' in origin) ? [origin, doc] : [origin];
-  control.addEventListener('invalid', failed, true);
+  for (const part of parts) part.addEventListener('invalid', failed, true);
   for (const target of targets) { target.addEventListener('input', changed); target.addEventListener('change', changed); }
   // The end of a reset is reported a moment after its event. A submission that failed in between came after it, and stays.
-  const starts = observeFormEvent(control, 'reset', () => { known = failures; });
-  const resets = observeFormReset(control, () => { if (failures === known) report(false); });
+  const starts = observeFormEvent(first, 'reset', () => { known = failures; });
+  const resets = observeFormReset(first, () => { if (failures === known) report(false); });
   return { refresh, destroy() {
-    control.removeEventListener('invalid', failed, true);
+    for (const part of parts) part.removeEventListener('invalid', failed, true);
     for (const target of targets) { target.removeEventListener('input', changed); target.removeEventListener('change', changed); }
     starts.destroy(); resets.destroy();
   } };
