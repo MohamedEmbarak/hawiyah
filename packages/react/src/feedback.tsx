@@ -8,7 +8,7 @@ import { Icon } from './icon.js';
 import { AnswerStep, useSending } from './sending.js';
 import type { SendingProps } from './sending.js';
 import { cx, text, useControllable, useRootRef } from './shared.js';
-import type { FieldName } from './shared.js';
+import type { FieldName } from './field.js';
 export type { FeedbackStatus, FeedbackValue } from '@hawiyah/core';
 
 interface FeedbackBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue'>, SendingProps { value?: FeedbackValue; defaultValue?: FeedbackValue; onValueChange?: (value: FeedbackValue) => void; onFeedback?: (value: FeedbackValue) => void; yesLabel?: string; noLabel?: string; commentLabel?: string; submitLabel?: string; disabled?: boolean; choiceVariant?: 'text' | 'icon' | 'icon-text';

@@ -105,7 +105,8 @@ export function answerStep<Value extends Answer>(component: string, model: Pick<
         option.label,
       ])),
     ]) : null,
-    h(Textarea, { label: commentLabel, modelValue: current.comment, 'onUpdate:modelValue': (comment: string) => model.set({ ...model.asked(), comment }), disabled, readonly: waiting }),
+    // A form reset is applied to the whole answer, so the comment has nothing of its own to go back to.
+    h(Textarea, { label: commentLabel, modelValue: current.comment, defaultValue: current.comment, 'onUpdate:modelValue': (comment: string) => model.set({ ...model.asked(), comment }), disabled, readonly: waiting }),
     h(Button, { disabled, 'aria-disabled': waiting, 'aria-busy': waiting, onClick: onSend }, () => submitLabel),
     sending.alert(),
   ]);

@@ -17,6 +17,8 @@ const slow = { value: 'slow', label: 'It took too long' }, unclear = { value: 'u
 const functions = { getReasons: (rating: number) => rating <= 2 ? [slow, unclear] : rating === 3 ? [quick, slow] : [], starLabel: (value: number, max: number) => `${value} of ${max} stars` };
 const texts = 'label="How would you rate this service?" [getRatingLabel]="starLabel" commentLabel="Tell us more" submitLabel="Send" successMessage="Thank you" reasonsLabel="What was the reason?" loadingMessage="Sending your answer" errorMessage="Your answer did not arrive."';
 const stars = () => $$<HTMLInputElement>('.hw-rating input[type=radio]'), chosen = () => stars().filter(star => star.checked).map(star => star.value);
+/** The name of a star: an aria-label, or a text that only a screen reader finds. */
+const starNames = () => stars().map(star => star.getAttribute('aria-label') ?? star.parentElement!.querySelector('.hw-sr-only')!.textContent);
 const boxes = () => $$<HTMLInputElement>('.hw-feedback-reasons input'), comment = () => $<HTMLTextAreaElement>('textarea'), send = () => $<HTMLButtonElement>('.hw-rating-feedback-comment > button');
 const step = () => $('.hw-rating-feedback-comment'), thanks = () => $('.hw-feedback-success'), section = () => $('.hw-rating-feedback');
 const type = (value: string) => { comment().value = value; comment().dispatchEvent(new Event('input', { bubbles: true })); };
@@ -30,7 +32,7 @@ it('[RATINGFEEDBACK-01] the question is the heading of the section and the name 
   expect(markup(live!)).toBe('<div role="status"></div>'); expect(markup(description!)).toBe('<p class="hw-rating-feedback-description" id="rate-description">Your answer is not published.</p>');
   expect(summary!.className).toBe('hw-rating-feedback-summary'); expect(summary!.textContent).toContain('4.2 of 5, 1,284 votes'); expect(group!.contains(summary!)).toBe(false); expect(own!.id).toBe('own');
   const fieldset = group!.querySelector('fieldset.hw-rating')!; expect(group!.localName).toBe('hw-rating'); expect(fieldset.querySelector('legend')!.textContent).toBe('How would you rate this service?'); expect(fieldset.getAttribute('aria-describedby')).toBe('rate-description');
-  expect(stars().map(star => star.parentElement!.querySelector('.hw-sr-only')!.textContent)).toEqual([1, 2, 3, 4, 5].map(value => `${value} of 5 stars`)); expect(chosen()).toEqual([]); expect(step()).toBeNull(); expect(section().hasAttribute('data-status')).toBe(false); expect(warnings).toEqual([]);
+  expect(starNames()).toEqual([1, 2, 3, 4, 5].map(value => `${value} of 5 stars`)); expect(chosen()).toEqual([]); expect(step()).toBeNull(); expect(section().hasAttribute('data-status')).toBe(false); expect(warnings).toEqual([]);
 });
 
 it('[RATINGFEEDBACK-02] the first star opens the step and keeps the focus, another star changes the reasons and keeps the comment, and only the button sends', () => {
@@ -82,5 +84,5 @@ it('[TEXT-01] each missing text is reported once under the name of the component
   const { update } = page(`<hw-rating-feedback label="" successMessage="" [getReasons]="getReasons" [value]="{rating: 1, comment: ''}" />`, functions); update();
   expect(named()).toEqual(['commentLabel', 'getRatingLabel', 'label', 'reasonsLabel', 'submitLabel'].map(name => `hw-rating-feedback.${name}`)); expect($('h2')).toBeNull(); expect($('legend')).toBeNull();
   TestBed.resetTestingModule(); document.body.replaceChildren(); warnings.length = 0; TestBed.configureTestingModule({ providers: [provideHawiyah({ texts: { getRatingLabel: '{value} of {max}', commentLabel: 'More', submitLabel: 'Go' } })] });
-  page(`<hw-rating-feedback label="Rate" successMessage="Thanks" [value]="{rating: 1, comment: ''}" />`); expect(warnings).toEqual([]); expect(stars()[0]!.parentElement!.querySelector('.hw-sr-only')!.textContent).toBe('1 of 5'); expect(send().textContent).toBe('Go');
+  page(`<hw-rating-feedback label="Rate" successMessage="Thanks" [value]="{rating: 1, comment: ''}" />`); expect(warnings).toEqual([]); expect(starNames()[0]).toBe('1 of 5'); expect(send().textContent).toBe('Go');
 });

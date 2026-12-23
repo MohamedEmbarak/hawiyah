@@ -42,9 +42,8 @@ export async function markup(page: Page, adapter: Adapter, ignore: readonly stri
       for (const { name, value } of [...node.attributes].sort((a, b) => a.name.localeCompare(b.name))) {
         if (!kept.test(name) || ignored.includes(name) || (quietWhenFalse.has(name) && value === 'false')) continue;
         if (name === 'tabindex' && value === '0' && node.matches('a[href], button, input, select, textarea, summary')) continue;
-        if (node.localName === 'input' && ((name === 'type' && value === 'text') || (name === 'value' && value === ''))) continue;
-        // A reference to the control's own label says nothing that the label does not.
-        if (name === 'aria-labelledby' && [...(node as HTMLInputElement).labels ?? []].some((label) => label.id === value)) continue;
+        // React writes the empty value of an input that it controls.
+        if (node.localName === 'input' && name === 'value' && value === '') continue;
         // The href of an in-page link and the name of a radio group may hold a generated id.
         const shown = references.has(name) ? value.split(/\s+/).filter(Boolean).map(describe).join(' + ')
           : name === 'href' && value.startsWith('#') ? `#${describe(decodeURIComponent(value.slice(1)))}`
@@ -55,8 +54,10 @@ export async function markup(page: Page, adapter: Adapter, ignore: readonly stri
       const hiddenRegion = !node.childElementCount && !text && getComputedStyle(node).display === 'none' && node.localName !== 'input';
       // What a form submits is tested by its FormData, not by the hidden inputs an adapter uses for it.
       if (hiddenRegion || node.matches('input[type="hidden"]')) return;
-      // The element of an Angular component without a class of its own carries the component's inputs, not markup.
-      const wrapper = !own.length && !text && (node.localName.includes('-') || (box && !attributes.length));
+      // The element of an Angular component without a class of its own carries the component's inputs, not markup. An Angular
+      // control inside a Field keeps a frame of its own, which is a plain box while no text stands around the control.
+      const wrapper = !own.length && !text && (node.localName.includes('-') || (box && !attributes.length))
+        || node.matches('.hw-field .hw-field:not(fieldset, :has(> .hw-label, > .hw-choice, > .hw-hint, > .hw-error))');
       if (!wrapper) lines.push(`${'  '.repeat(depth)}${box ? 'box' : node.localName}${own.map((name) => `.${name}`).join('')}${attributes.length ? ` [${attributes.join(', ')}]` : ''}${text ? ` ${text}` : ''}`);
       if (node.localName === 'svg') return;
       for (const child of node.children) visit(child, wrapper ? depth : depth + 1);
