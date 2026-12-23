@@ -1,8 +1,9 @@
 // What an overlay has to know about its height: how much of the window is left while the on-screen keyboard is open, and
 // whether its own content scrolls.
-import { focusedBeside, getView } from './browser-view.js';
+import { getView } from './browser-view.js';
 import { createCleanup } from './cleanup.js';
 import { pixels, removeProperties, writeProperty } from './custom-properties.js';
+import { focusedBeside } from './dialog.js';
 import { createFrameTask } from './frame-task.js';
 import { watchContent } from './overflow.js';
 

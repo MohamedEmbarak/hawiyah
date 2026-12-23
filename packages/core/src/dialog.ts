@@ -1,4 +1,3 @@
-import { focusedBeside } from './browser-view.js';
 import { warnInDevelopment } from './text.js';
 import { enterTopLayer } from './top-layer.js';
 
@@ -17,6 +16,9 @@ export interface CloseRequest {
 
 /** Where the focus goes when a dialog opens or has closed: an element, or a function that is asked at that moment. */
 export type FocusTarget = HTMLElement | null | (() => HTMLElement | null);
+
+/** The element that has the focus in the tree of `node`, which can be a shadow tree. */
+export const focusedBeside = (node: Element) => (node.getRootNode() as Document | ShadowRoot).activeElement;
 
 /** The element inside the dialog that names it. */
 function titleOf(dialog: HTMLDialogElement): HTMLElement | undefined {

@@ -5,9 +5,6 @@ export function getView(node: Element | Document | null | undefined): (WindowPro
   return typeof element?.getBoundingClientRect === 'function' && typeof view?.getComputedStyle === 'function' ? view : undefined;
 }
 
-/** The element that has the focus in the tree of `node`, which can be a shadow tree. */
-export const focusedBeside = (node: Element) => (node.getRootNode() as Document | ShadowRoot).activeElement;
-
 /** Whether `moment`, a value of `performance.now()`, is less than `time` milliseconds ago. One that lies ahead is not: the
  * clock has started anew since then, as it does between two tests with false timers. */
 export function isRecent(view: Window, moment: number, time: number): boolean {

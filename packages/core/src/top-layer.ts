@@ -1,5 +1,4 @@
 // The panels and dialogs that the library has put into the top layer of the browser, where the last one that entered is in front.
-import { focusedBeside } from './browser-view.js';
 
 const LAYER = 'dialog, [popover]';
 
@@ -16,7 +15,7 @@ const layers = new WeakMap<Element, Reentry>();
  * this one enters later.
  */
 export function enterTopLayer(element: Element, enter: () => void, reentry: Reentry): void {
-  const focused = focusedBeside(element) as HTMLElement | null; const holder = focused?.closest(LAYER);
+  const focused = (element.getRootNode() as Document | ShadowRoot).activeElement as HTMLElement | null; const holder = focused?.closest(LAYER);
   // The innermost one is first, so that the browser gives the focus back step by step.
   const inside = [...element.querySelectorAll(LAYER)].reverse().map(inner => ({ inner, again: layers.get(inner)?.() })).reverse();
   try { enter(); layers.set(element, reentry); } finally { for (const { inner, again } of inside) again?.(inner === holder ? focused : null); }
