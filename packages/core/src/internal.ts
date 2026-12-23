@@ -4,7 +4,7 @@
 export { prepareAnnouncer } from './announce.js';
 export { createCleanup, undoOnError } from './cleanup.js';
 export type { CleanupScope } from './cleanup.js';
-export { openWithFocus } from './dialog.js';
+export { focusedBeside, openWithFocus } from './dialog.js';
 export { isDisabled, restoreFocus, restoreFocusAfterClose } from './focus.js';
 export { hasText, requireText, formatTextTemplate, warnInDevelopment } from './text.js';
 export { groupClasses } from './group-classes.js';

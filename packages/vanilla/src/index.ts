@@ -74,7 +74,7 @@ export { createPasswordField, createNumberField, createRangeSlider, createRating
 export { createCalendar, createDatePicker };
 export { createToggleGroup, createFeedback, createCookieConsent, createTreeView, createCarousel, createDataTable };
 export type { ToggleGroupOptions, ToggleGroupController } from './toggle-group.js';
-export type { FeedbackOptions, FeedbackController, FeedbackValue } from './feedback.js';
+export type { FeedbackOptions, FeedbackController, FeedbackStatus, FeedbackValue } from './feedback.js';
 export type { ConsentChoice, CookieConsentOptions, CookieConsentController } from './cookie-consent.js';
 export type { TreeViewOptions, TreeViewController, TreeViewNode } from './tree-view.js';
 export type { CarouselOptions, CarouselController } from './carousel.js';
